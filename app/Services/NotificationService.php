@@ -138,15 +138,21 @@ class NotificationService
             return null;
         }
 
-        // Idempotency guard
+        // Idempotency guard: harmonize sliding window with unique database constraint
         if ($idempotencyKey) {
+            // Free up unique constraint for notifications that have expired past the deduplication window
+            Notification::where('user_id', $userId)
+                ->where('idempotency_key', $idempotencyKey)
+                ->where('created_at', '<', Carbon::now()->subMinutes($dedupeWindowMinutes))
+                ->update(['idempotency_key' => null]);
+
             $existing = Notification::where('user_id', $userId)
                 ->where('idempotency_key', $idempotencyKey)
                 ->where('created_at', '>=', Carbon::now()->subMinutes($dedupeWindowMinutes))
                 ->first();
 
             if ($existing) {
-                return null; // Duplicate suppressed
+                return null; // Duplicate suppressed within window
             }
         }
 
@@ -162,9 +168,18 @@ class NotificationService
                 'is_read'          => false,
                 'is_archived'      => false,
             ]);
-        } catch (\Illuminate\Database\UniqueConstraintViolationException | \Illuminate\Database\QueryException $e) {
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
             // Concurrent race caught by database unique constraint
             return null;
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($this->isUniqueViolation($e)) {
+                return null;
+            }
+            Log::error("Database error while creating notification: {$e->getMessage()}", [
+                'user_id' => $userId,
+                'type' => $type,
+            ]);
+            throw $e;
         }
 
         // Broadcast (graceful degradation on log driver)
@@ -404,7 +419,20 @@ class NotificationService
     }
 
     /**
+     * Determine if a QueryException represents a database unique constraint violation.
+     */
+    protected function isUniqueViolation(\Illuminate\Database\QueryException $e): bool
+    {
+        $code = (string) $e->getCode();
+        $sqlState = (string) ($e->errorInfo[0] ?? '');
+        $errorCode = (int) ($e->errorInfo[1] ?? 0);
+
+        return $code === '23000' || $sqlState === '23000' || in_array($errorCode, [1062, 19, 2067], true);
+    }
+
+    /**
      * Check if current time in user's timezone falls within configured quiet hours.
+     * Strictly validates 24-hour HH:mm time formats to prevent unexpected evaluations.
      */
     public function isQuietHours(array $preferences, Carbon $now): bool
     {
@@ -412,6 +440,13 @@ class NotificationService
         $qEnd = $preferences['quiet_hours_end'] ?? null;
 
         if (!$qStart || !$qEnd) {
+            return false;
+        }
+
+        // Validate 24-hour time format (00:00 - 23:59)
+        if (!is_string($qStart) || !is_string($qEnd) ||
+            !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $qStart) ||
+            !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $qEnd)) {
             return false;
         }
 

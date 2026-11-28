@@ -24,7 +24,9 @@ return new class extends Migration
                 $table->index(['user_id', 'is_archived']);
                 $table->index(['user_id', 'type']);
             });
-        } catch (\Throwable $e) {}
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Illuminate\Support\Facades\Log::warning("Notification index creation skipped: " . $e->getMessage());
+        }
 
         // 2. Add performance indexes for analytics aggregations
         try {
@@ -32,19 +34,25 @@ return new class extends Migration
                 $table->index(['user_id', 'status', 'due_date']);
                 $table->index(['user_id', 'completed_at']);
             });
-        } catch (\Throwable $e) {}
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Illuminate\Support\Facades\Log::warning("Tasks performance index skipped: " . $e->getMessage());
+        }
 
         try {
             Schema::table('learning_sessions', function (Blueprint $table) {
                 $table->index(['user_id', 'status']);
             });
-        } catch (\Throwable $e) {}
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Illuminate\Support\Facades\Log::warning("Learning sessions index skipped: " . $e->getMessage());
+        }
 
         try {
             Schema::table('exam_attempts', function (Blueprint $table) {
                 $table->index(['user_id', 'status', 'submitted_at']);
             });
-        } catch (\Throwable $e) {}
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Illuminate\Support\Facades\Log::warning("Exam attempts index skipped: " . $e->getMessage());
+        }
     }
 
     /**

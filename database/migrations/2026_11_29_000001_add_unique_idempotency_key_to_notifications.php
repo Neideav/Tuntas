@@ -11,12 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        try {
-            Schema::table('notifications', function (Blueprint $table) {
-                $table->unique(['user_id', 'idempotency_key'], 'notifications_user_id_idempotency_key_unique');
-            });
-        } catch (\Throwable $e) {
-            // Index may already exist or cannot be added if duplicates exist
+        if (Schema::hasTable('notifications')) {
+            try {
+                if (!Schema::hasIndex('notifications', 'notifications_user_id_idempotency_key_unique')) {
+                    Schema::table('notifications', function (Blueprint $table) {
+                        $table->unique(['user_id', 'idempotency_key'], 'notifications_user_id_idempotency_key_unique');
+                    });
+                }
+            } catch (\Illuminate\Database\QueryException $e) {
+                // Log query exception for auditability if index creation encounters duplicate keys
+                \Illuminate\Support\Facades\Log::warning("Unique idempotency constraint skipped: " . $e->getMessage());
+            }
         }
     }
 
@@ -25,12 +30,16 @@ return new class extends Migration
      */
     public function down(): void
     {
-        try {
-            Schema::table('notifications', function (Blueprint $table) {
-                $table->dropUnique('notifications_user_id_idempotency_key_unique');
-            });
-        } catch (\Throwable $e) {
-            // Silent fallback
+        if (Schema::hasTable('notifications')) {
+            try {
+                if (Schema::hasIndex('notifications', 'notifications_user_id_idempotency_key_unique')) {
+                    Schema::table('notifications', function (Blueprint $table) {
+                        $table->dropUnique('notifications_user_id_idempotency_key_unique');
+                    });
+                }
+            } catch (\Illuminate\Database\QueryException $e) {
+                \Illuminate\Support\Facades\Log::warning("Drop unique constraint skipped: " . $e->getMessage());
+            }
         }
     }
 };

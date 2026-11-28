@@ -178,6 +178,9 @@ export function NotificationDropdown({
       await api.patch(`/notifications/${id}/read`);
       setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
       setUnread((u) => Math.max(0, u - 1));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tuntas:notification-updated'));
+      }
     } catch {}
   };
 
@@ -186,6 +189,9 @@ export function NotificationDropdown({
       await api.post('/notifications/read-all');
       setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnread(0);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tuntas:notification-updated'));
+      }
     } catch {}
   };
 
@@ -369,6 +375,9 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
       await api.patch(`/notifications/${id}/read`);
       setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
       setUnreadCount((u) => Math.max(0, u - 1));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tuntas:notification-updated'));
+      }
     } catch {}
   };
 
@@ -377,6 +386,9 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
       await api.post('/notifications/read-all');
       setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tuntas:notification-updated'));
+      }
     } catch {}
   };
 
@@ -384,6 +396,9 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
     try {
       await api.patch(`/notifications/${id}/archive`);
       setItems((prev) => prev.filter((n) => n.id !== id));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tuntas:notification-updated'));
+      }
     } catch {}
   };
 
@@ -391,6 +406,9 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
     try {
       await api.delete(`/notifications/${id}`);
       setItems((prev) => prev.filter((n) => n.id !== id));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tuntas:notification-updated'));
+      }
     } catch {}
   };
 
@@ -722,7 +740,11 @@ export function useNotifications() {
   useEffect(() => {
     const handler = () => refresh();
     window.addEventListener('tuntas:notification-created', handler);
-    return () => window.removeEventListener('tuntas:notification-created', handler);
+    window.addEventListener('tuntas:notification-updated', handler);
+    return () => {
+      window.removeEventListener('tuntas:notification-created', handler);
+      window.removeEventListener('tuntas:notification-updated', handler);
+    };
   }, [refresh]);
 
   return { unreadCount, refresh };

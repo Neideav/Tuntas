@@ -249,9 +249,9 @@ class NotificationController extends Controller
             'mention_notifications' => 'nullable|boolean',
             'report_notifications' => 'nullable|boolean',
             'note_notifications' => 'nullable|boolean',
-            'preferred_reminder_time' => 'nullable|string|regex:/^\d{2}:\d{2}$/',
-            'quiet_hours_start' => 'nullable|string|regex:/^\d{2}:\d{2}$/',
-            'quiet_hours_end' => 'nullable|string|regex:/^\d{2}:\d{2}$/',
+            'preferred_reminder_time' => 'nullable|date_format:H:i',
+            'quiet_hours_start' => 'nullable|date_format:H:i',
+            'quiet_hours_end' => 'nullable|date_format:H:i',
         ]);
 
         $updated = $this->notificationService->updatePreferences($request->user(), $validated);

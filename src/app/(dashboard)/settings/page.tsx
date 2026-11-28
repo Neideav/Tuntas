@@ -1,324 +1,245 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState, useCallback } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'motion/react';
+import { Settings, Shield, Sliders } from 'lucide-react';
+import api from '@/lib/api';
+import { useTheme, type Theme } from '@/components/theme/ThemeProvider';
+import { SettingsNav } from '@/components/settings/SettingsNav';
+import { ProfileSection } from '@/components/settings/ProfileSection';
+import { AppearanceSection } from '@/components/settings/AppearanceSection';
+import { NotificationSection } from '@/components/settings/NotificationSection';
+import { SecuritySection } from '@/components/settings/SecuritySection';
+import { WorkspaceSection } from '@/components/settings/WorkspaceSection';
+import { DataPrivacySection } from '@/components/settings/DataPrivacySection';
+import { AboutSection } from '@/components/settings/AboutSection';
 import {
-  Settings,
-  User as UserIcon,
-  Lock,
-  Globe,
-  Bell,
-  Save,
-  CheckCircle2,
-  AlertCircle,
-} from 'lucide-react';
-import api, { extractApiErrorMessage } from '@/lib/api';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+  SettingsTabId,
+  UserProfileData,
+  WorkspacePreferences,
+} from '@/components/settings/types';
 
-export default function SettingsPage() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [timezone, setTimezone] = useState('Asia/Jakarta');
-  const [emailNotif, setEmailNotif] = useState(true);
-  const [inAppNotif, setInAppNotif] = useState(true);
+const VALID_TABS: SettingsTabId[] = [
+  'profile',
+  'appearance',
+  'notifications',
+  'security',
+  'workspace',
+  'privacy',
+  'about',
+];
 
-  // Password state
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+function SettingsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { setTheme } = useTheme();
 
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [passwordStatusMsg, setPasswordStatusMsg] = useState<string | null>(null);
-  const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null);
+  const tabParam = searchParams.get('tab') as SettingsTabId | null;
+  const initialTab: SettingsTabId =
+    tabParam && VALID_TABS.includes(tabParam) ? tabParam : 'profile';
+
+  const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
   const [loading, setLoading] = useState(true);
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
+
+  const [user, setUser] = useState<UserProfileData>({
+    name: '',
+    email: '',
+    timezone: 'Asia/Jakarta',
+  });
+
+  const [preferences, setPreferences] = useState<WorkspacePreferences>({
+    default_task_view: 'list',
+    sidebar_collapsed: false,
+    calendar_start_day: 'monday',
+    date_format: 'DD/MM/YYYY',
+    time_format: '24h',
+    interface_density: 'comfortable',
+    accent_color: 'sky',
+    reduced_motion: false,
+    language: 'id',
+  });
+
+  // Sync tab with URL
+  useEffect(() => {
+    if (tabParam && VALID_TABS.includes(tabParam) && tabParam !== activeTab) {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam, activeTab]);
+
+  const handleSelectTab = useCallback(
+    (tab: SettingsTabId) => {
+      setActiveTab(tab);
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('tab', tab);
+      router.replace(`/settings?${params.toString()}`, { scroll: false });
+    },
+    [router, searchParams]
+  );
 
   useEffect(() => {
-    fetchUserData();
+    fetchSettingsData();
   }, []);
 
-  const fetchUserData = async () => {
+  const fetchSettingsData = async () => {
     try {
+      setLoading(true);
       const [userRes, settingsRes] = await Promise.all([
         api.get('/auth/me'),
         api.get('/settings'),
       ]);
 
-      if (userRes.data?.success) {
-        setName(userRes.data.data.name || '');
-        setEmail(userRes.data.data.email || '');
-        setTimezone(userRes.data.data.timezone || 'Asia/Jakarta');
+      if (userRes.data?.success && userRes.data.data) {
+        const u = userRes.data.data;
+        setUser({
+          id: u.id,
+          name: u.name || '',
+          email: u.email || '',
+          role: u.role || 'member',
+          timezone: u.timezone || 'Asia/Jakarta',
+          avatar: u.avatar || null,
+          created_at: u.created_at,
+        });
       }
 
-      if (settingsRes.data?.success) {
-        setEmailNotif(settingsRes.data.data.email_notifications ?? true);
-        setInAppNotif(settingsRes.data.data.in_app_notifications ?? true);
+      if (settingsRes.data?.success && settingsRes.data.data) {
+        const s = settingsRes.data.data;
+        if (s.theme) {
+          setTheme(s.theme as Theme);
+        }
+        if (s.preferences && typeof s.preferences === 'object') {
+          setPreferences((prev) => ({
+            ...prev,
+            ...s.preferences,
+          }));
+        }
       }
     } catch (err) {
-      console.error(err);
+      console.error('Failed to load settings data:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatusMsg(null);
-    setErrorMsg(null);
-    try {
-      setSavingProfile(true);
-      const res = await api.put('/auth/profile', {
-        name,
-        email,
-        timezone,
-      });
-
-      if (res.data?.success) {
-        // Update user in localStorage
-        const stored = localStorage.getItem('tuntas_user');
-        if (stored) {
-          try {
-            const user = JSON.parse(stored);
-            localStorage.setItem(
-              'tuntas_user',
-              JSON.stringify({ ...user, name, email, timezone })
-            );
-          } catch {
-            // ignore
-          }
-        }
-
-        // Notify Navbar and other components of updated profile
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(
-            new CustomEvent('tuntas:profile-updated', {
-              detail: { name, email },
-            })
-          );
-        }
-
-        // Also save settings
-        await api.put('/settings', {
-          email_notifications: emailNotif,
-          in_app_notifications: inAppNotif,
-          timezone,
-        });
-
-        setStatusMsg('Profile and preferences updated successfully.');
-        setTimeout(() => setStatusMsg(null), 4000);
-      }
-    } catch (err: any) {
-      setErrorMsg(extractApiErrorMessage(err, 'Failed to update profile. Please check your inputs.'));
-    } finally {
-      setSavingProfile(false);
+  const handleUserUpdated = (
+    updatedUser: UserProfileData,
+    updatedPrefs?: WorkspacePreferences
+  ) => {
+    setUser(updatedUser);
+    if (updatedPrefs) {
+      setPreferences(updatedPrefs);
     }
   };
 
-  const handleUpdatePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasswordStatusMsg(null);
-    setPasswordErrorMsg(null);
-
-    if (newPassword.length < 8) {
-      setPasswordErrorMsg('New password must be at least 8 characters.');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPasswordErrorMsg('New password and confirmation do not match.');
-      return;
-    }
-
-    try {
-      setSavingPassword(true);
-      const res = await api.put('/auth/password', {
-        current_password: currentPassword,
-        password: newPassword,
-        password_confirmation: confirmPassword,
-      });
-
-      if (res.data?.success) {
-        setPasswordStatusMsg('Password changed successfully.');
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        setTimeout(() => setPasswordStatusMsg(null), 4000);
-      }
-    } catch (err: any) {
-      setPasswordErrorMsg(extractApiErrorMessage(err, 'Password update failed. Please check your current password.'));
-    } finally {
-      setSavingPassword(false);
-    }
+  const handlePreferencesUpdated = (updatedPrefs: WorkspacePreferences) => {
+    setPreferences(updatedPrefs);
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Top Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">Account & Settings</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Manage your personal profile, authentication credentials, and notification channels.
-        </p>
+    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+      {/* Top Header Card */}
+      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-100 dark:border-sky-800">
+              <Settings className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                Pusat Pengaturan (Settings Center)
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Kelola profil, keamanan, notifikasi, tema antarmuka, dan preferensi ruang kerja Tuntas.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700">
+              Zona Waktu: {user.timezone || 'Asia/Jakarta'}
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Profile Form */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <UserIcon className="h-4 w-4 text-sky-600" />
-          <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-            Profile Details
-          </h3>
+      {/* Main Grid: Navigation + Active Section */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        {/* Navigation Sidebar */}
+        <div className="md:col-span-4 lg:col-span-3 sticky top-4">
+          <SettingsNav activeTab={activeTab} onSelectTab={handleSelectTab} />
         </div>
 
-        {statusMsg && (
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>{statusMsg}</span>
-          </div>
-        )}
-
-        {errorMsg && (
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleUpdateProfile} className="space-y-4">
-          <Input
-            label="Full Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-
-          <Input
-            label="Email Address"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Timezone
-            </label>
-            <select
-              value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-sky-500 focus:outline-none"
-            >
-              <option value="Asia/Jakarta">Asia/Jakarta (WIB / UTC+7)</option>
-              <option value="Asia/Makassar">Asia/Makassar (WITA / UTC+8)</option>
-              <option value="Asia/Jayapura">Asia/Jayapura (WIT / UTC+9)</option>
-              <option value="UTC">UTC</option>
-            </select>
-          </div>
-
-          {/* Notification toggles */}
-          <div className="pt-2 border-t border-slate-100 space-y-3">
-            <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Notification Preferences
-            </h4>
-
-            <label className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 cursor-pointer">
-              <div>
-                <span className="text-xs font-bold text-slate-800">Email Notifications</span>
-                <p className="text-[11px] text-slate-500">Receive exam reminders and weekly digest reports.</p>
+        {/* Tab Content Panel */}
+        <main className="md:col-span-8 lg:col-span-9 min-w-0">
+          {loading ? (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xs space-y-4 animate-pulse">
+              <div className="h-6 w-1/3 bg-slate-200 dark:bg-slate-800 rounded-lg" />
+              <div className="h-4 w-1/2 bg-slate-100 dark:bg-slate-800/60 rounded-lg" />
+              <div className="pt-4 space-y-3">
+                <div className="h-10 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl" />
+                <div className="h-10 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl" />
+                <div className="h-10 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl" />
               </div>
-              <input
-                type="checkbox"
-                checked={emailNotif}
-                onChange={(e) => setEmailNotif(e.target.checked)}
-                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500"
-              />
-            </label>
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+              >
+                {activeTab === 'profile' && (
+                  <ProfileSection
+                    user={user}
+                    preferences={preferences}
+                    onUserUpdated={handleUserUpdated}
+                  />
+                )}
 
-            <label className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 cursor-pointer">
-              <div>
-                <span className="text-xs font-bold text-slate-800">In-App Alerts</span>
-                <p className="text-[11px] text-slate-500">Show notification badge and banner warnings.</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={inAppNotif}
-                onChange={(e) => setInAppNotif(e.target.checked)}
-                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500"
-              />
-            </label>
-          </div>
+                {activeTab === 'appearance' && (
+                  <AppearanceSection
+                    preferences={preferences}
+                    onPreferencesUpdated={handlePreferencesUpdated}
+                  />
+                )}
 
-          <div className="pt-2 flex justify-end">
-            <Button loading={savingProfile} leftIcon={<Save className="h-4 w-4" />}>
-              Save Profile
-            </Button>
-          </div>
-        </form>
-      </div>
+                {activeTab === 'notifications' && (
+                  <NotificationSection userTimezone={user.timezone} />
+                )}
 
-      {/* Password Form */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <Lock className="h-4 w-4 text-sky-600" />
-          <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-            Change Password
-          </h3>
-        </div>
+                {activeTab === 'security' && <SecuritySection />}
 
-        {passwordStatusMsg && (
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>{passwordStatusMsg}</span>
-          </div>
-        )}
+                {activeTab === 'workspace' && (
+                  <WorkspaceSection
+                    preferences={preferences}
+                    onPreferencesUpdated={handlePreferencesUpdated}
+                  />
+                )}
 
-        {passwordErrorMsg && (
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
-            <span>{passwordErrorMsg}</span>
-          </div>
-        )}
+                {activeTab === 'privacy' && <DataPrivacySection />}
 
-        <form onSubmit={handleUpdatePassword} className="space-y-4">
-          <Input
-            label="Current Password"
-            type="password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-          />
-
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label="New Password"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
-            <Input
-              label="Confirm New Password"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="pt-2 flex justify-end">
-            <Button
-              variant="secondary"
-              loading={savingPassword}
-              leftIcon={<Save className="h-4 w-4" />}
-            >
-              Update Password
-            </Button>
-          </div>
-        </form>
+                {activeTab === 'about' && <AboutSection />}
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </main>
       </div>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-6xl mx-auto p-8 text-center text-xs text-slate-500 animate-pulse">
+          Memuat Pusat Pengaturan...
+        </div>
+      }
+    >
+      <SettingsContent />
+    </Suspense>
   );
 }

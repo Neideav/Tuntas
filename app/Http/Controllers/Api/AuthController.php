@@ -132,20 +132,51 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:100',
+            'email' => 'nullable|email|max:255|unique:users,email,' . $user->id,
             'timezone' => 'nullable|string|max:50',
             'avatar' => 'nullable|url|max:500',
+            'theme' => 'nullable|string|in:dark,light,cyber',
+            'email_notifications' => 'nullable|boolean',
+            'in_app_notifications' => 'nullable|boolean',
+            'daily_digest' => 'nullable|boolean',
+            'preferences' => 'nullable|array',
+            'preferences.quiet_hours_start' => 'nullable|date_format:H:i',
+            'preferences.quiet_hours_end' => 'nullable|date_format:H:i',
+            'preferences.preferred_reminder_time' => 'nullable|date_format:H:i',
         ]);
 
-        $user->update($validated);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated) {
+            $userProfileData = array_filter([
+                'name' => $validated['name'],
+                'email' => $validated['email'] ?? null,
+                'timezone' => $validated['timezone'] ?? null,
+                'avatar' => $validated['avatar'] ?? null,
+            ], fn($v) => !is_null($v));
 
-        if (isset($validated['timezone'])) {
-            UserSetting::updateOrCreate(['user_id' => $user->id], ['timezone' => $validated['timezone']]);
-        }
+            $user->update($userProfileData);
+
+            // Sync user settings atomically
+            $settingsData = [];
+            if (isset($validated['timezone'])) $settingsData['timezone'] = $validated['timezone'];
+            if (isset($validated['theme'])) $settingsData['theme'] = $validated['theme'];
+            if (isset($validated['email_notifications'])) $settingsData['email_notifications'] = $validated['email_notifications'];
+            if (isset($validated['in_app_notifications'])) $settingsData['in_app_notifications'] = $validated['in_app_notifications'];
+            if (isset($validated['daily_digest'])) $settingsData['daily_digest'] = $validated['daily_digest'];
+            if (isset($validated['preferences'])) {
+                $existingSetting = $user->settings;
+                $existing = ($existingSetting && is_array($existingSetting->preferences)) ? $existingSetting->preferences : [];
+                $settingsData['preferences'] = array_merge($existing, $validated['preferences']);
+            }
+
+            if (!empty($settingsData)) {
+                UserSetting::updateOrCreate(['user_id' => $user->id], $settingsData);
+            }
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Profil berhasil diperbarui',
-            'data' => $user,
+            'data' => $user->fresh(),
         ]);
     }
 

@@ -38,12 +38,23 @@ import { HelpModal } from '@/components/ui/HelpModal';
 import { showToast } from '@/components/ui/Toast';
 
 // Sidebar Groups Configuration
-const navigationGroups = [
+interface NavigationItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeKey?: string;
+}
+
+interface NavigationGroup {
+  title: string;
+  items: NavigationItem[];
+}
+
+const navigationGroups: NavigationGroup[] = [
   {
     title: 'Workspace',
     items: [
       { name: 'Dashboard', href: '/dashboard', icon: Home },
-      { name: 'Notifications', href: '/notifications', icon: Bell, badgeKey: 'notifications' },
       { name: 'Tasks', href: '/tasks', icon: CheckSquare },
       { name: 'Notes', href: '/notes', icon: FileText },
       { name: 'Reports', href: '/reports', icon: ClipboardCheck },

@@ -32,24 +32,40 @@ class UserSettingController extends Controller
         ]);
 
         $validated = $request->validate([
+            'name' => 'nullable|string|max:100',
             'theme' => 'nullable|string|in:dark,light,cyber',
             'email_notifications' => 'nullable|boolean',
             'in_app_notifications' => 'nullable|boolean',
             'daily_digest' => 'nullable|boolean',
             'timezone' => 'nullable|string|max:50',
             'preferences' => 'nullable|array',
+            'preferences.quiet_hours_start' => 'nullable|date_format:H:i',
+            'preferences.quiet_hours_end' => 'nullable|date_format:H:i',
+            'preferences.preferred_reminder_time' => 'nullable|date_format:H:i',
         ]);
 
-        $settings->update($validated);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $settings, $validated) {
+            if (isset($validated['name'])) {
+                $request->user()->update(['name' => $validated['name']]);
+            }
+            if (isset($validated['timezone'])) {
+                $request->user()->update(['timezone' => $validated['timezone']]);
+            }
 
-        if (isset($validated['timezone'])) {
-            $request->user()->update(['timezone' => $validated['timezone']]);
-        }
+            $settingsUpdate = collect($validated)->except(['name'])->all();
+            if (isset($validated['preferences'])) {
+                $existing = is_array($settings->preferences) ? $settings->preferences : [];
+                $settingsUpdate['preferences'] = array_merge($existing, $validated['preferences']);
+            }
+            if (!empty($settingsUpdate)) {
+                $settings->update($settingsUpdate);
+            }
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Pengaturan berhasil disimpan',
-            'data' => $settings,
+            'data' => $settings->fresh(),
         ]);
     }
 }

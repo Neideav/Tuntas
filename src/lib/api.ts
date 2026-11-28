@@ -81,9 +81,21 @@ export function clearApiCache(): void {
   inFlightRequests.clear();
 }
 
+/**
+ * Retrieve current authentication scope hash to isolate cache entries between user accounts.
+ */
+export function getAuthScope(): string {
+  if (typeof window === 'undefined') return 'ssr';
+  const token = localStorage.getItem('tuntas_token');
+  return token ? token.slice(-12) : 'anon';
+}
+
 function buildCacheKey(url: string, params?: Record<string, any>): string {
-  if (!params || Object.keys(params).length === 0) return url;
-  return `${url}?${new URLSearchParams(params as any).toString()}`;
+  const scope = getAuthScope();
+  const query = params && Object.keys(params).length > 0
+    ? `?${new URLSearchParams(params as any).toString()}`
+    : '';
+  return `${scope}:${url}${query}`;
 }
 
 export const api: AxiosInstance = axios.create({
@@ -247,9 +259,7 @@ const rawGet = api.get.bind(api);
   url: string,
   config?: any
 ): Promise<R> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('tuntas_token') : null;
-  const authScope = token ? token.slice(-8) : 'anon';
-  const cacheKey = `${authScope}:${buildCacheKey(url, config?.params)}`;
+  const cacheKey = buildCacheKey(url, config?.params);
 
   // If identical request is already currently in flight, reuse the active promise
   if (inFlightRequests.has(cacheKey)) {
