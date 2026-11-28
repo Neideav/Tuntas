@@ -37,7 +37,7 @@ class UserSettingController extends Controller
             'email_notifications' => 'nullable|boolean',
             'in_app_notifications' => 'nullable|boolean',
             'daily_digest' => 'nullable|boolean',
-            'timezone' => 'nullable|string|max:50',
+            'timezone' => ['nullable', 'string', 'max:50', 'timezone:all'],
             'preferences' => 'nullable|array',
             'preferences.quiet_hours_start' => 'nullable|date_format:H:i',
             'preferences.quiet_hours_end' => 'nullable|date_format:H:i',

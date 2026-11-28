@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Bell,
   Mail,
@@ -12,10 +12,15 @@ import {
   Moon,
   Clock,
   Sparkles,
+  RotateCcw,
+  Check,
+  AlertTriangle,
+  Info,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
+import { Modal } from '@/components/ui/Modal';
 import { NotificationPreferences } from './types';
 
 interface NotificationSectionProps {
@@ -25,7 +30,7 @@ interface NotificationSectionProps {
 const DEFAULT_PREFS: NotificationPreferences = {
   email_notifications: true,
   in_app_notifications: true,
-  daily_digest: true,
+  daily_digest: false,
   timezone: 'Asia/Jakarta',
   task_reminders: true,
   project_reminders: true,
@@ -36,6 +41,7 @@ const DEFAULT_PREFS: NotificationPreferences = {
   mention_notifications: true,
   report_notifications: true,
   note_notifications: true,
+  quiet_hours_enabled: false,
   quiet_hours_start: '22:00',
   quiet_hours_end: '07:00',
   preferred_reminder_time: '09:00',
@@ -43,13 +49,16 @@ const DEFAULT_PREFS: NotificationPreferences = {
 
 export function NotificationSection({ userTimezone }: NotificationSectionProps) {
   const [prefs, setPrefs] = useState<NotificationPreferences>(DEFAULT_PREFS);
+  const [savedPrefs, setSavedPrefs] = useState<NotificationPreferences>(DEFAULT_PREFS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
   useEffect(() => {
     fetchPreferences();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchPreferences = async () => {
@@ -57,11 +66,16 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
       setLoading(true);
       const res = await api.get('/notifications/preferences');
       if (res.data?.success && res.data.data) {
-        setPrefs({
+        const loaded: NotificationPreferences = {
           ...DEFAULT_PREFS,
           ...res.data.data,
           timezone: res.data.data.timezone || userTimezone || 'Asia/Jakarta',
-        });
+          quiet_hours_enabled:
+            res.data.data.quiet_hours_enabled ??
+            Boolean(res.data.data.quiet_hours_start && res.data.data.quiet_hours_end),
+        };
+        setPrefs(loaded);
+        setSavedPrefs(loaded);
       }
     } catch (err) {
       console.error('Failed to load notification preferences:', err);
@@ -70,6 +84,30 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
     }
   };
 
+  // Determine if there are unsaved pending changes
+  const isDirty = useMemo(() => {
+    const keys: (keyof NotificationPreferences)[] = [
+      'email_notifications',
+      'in_app_notifications',
+      'daily_digest',
+      'task_reminders',
+      'project_reminders',
+      'habit_reminders',
+      'goal_reminders',
+      'learning_reminders',
+      'exam_reminders',
+      'mention_notifications',
+      'report_notifications',
+      'note_notifications',
+      'quiet_hours_enabled',
+      'quiet_hours_start',
+      'quiet_hours_end',
+      'preferred_reminder_time',
+    ];
+
+    return keys.some((k) => (prefs[k] ?? null) !== (savedPrefs[k] ?? null));
+  }, [prefs, savedPrefs]);
+
   const handleToggle = (key: keyof NotificationPreferences) => {
     setPrefs((prev) => ({
       ...prev,
@@ -77,44 +115,98 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
     }));
   };
 
-  const handleTimeChange = (key: 'quiet_hours_start' | 'quiet_hours_end' | 'preferred_reminder_time', val: string) => {
+  const handleTimeChange = (
+    key: 'quiet_hours_start' | 'quiet_hours_end' | 'preferred_reminder_time',
+    val: string
+  ) => {
     setPrefs((prev) => ({
       ...prev,
       [key]: val.trim() || null,
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleDiscardChanges = () => {
+    setPrefs(savedPrefs);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    showToast('Perubahan dibatalkan', 'info');
+  };
+
+  const handleResetToDefaults = () => {
+    const defaultState: NotificationPreferences = {
+      ...DEFAULT_PREFS,
+      timezone: userTimezone || savedPrefs.timezone || 'Asia/Jakarta',
+    };
+    setPrefs(defaultState);
+    setIsResetModalOpen(false);
+    showToast('Preferensi dikembalikan ke setelan default. Klik Simpan untuk menerapkan.', 'info');
+  };
+
+  // Check overnight quiet hours condition
+  const isOvernight = useMemo(() => {
+    if (!prefs.quiet_hours_start || !prefs.quiet_hours_end) return false;
+    return prefs.quiet_hours_start > prefs.quiet_hours_end;
+  }, [prefs.quiet_hours_start, prefs.quiet_hours_end]);
+
+  // Check identical start & end times
+  const isIdenticalQuietHours = useMemo(() => {
+    if (!prefs.quiet_hours_start || !prefs.quiet_hours_end) return false;
+    return prefs.quiet_hours_start === prefs.quiet_hours_end;
+  }, [prefs.quiet_hours_start, prefs.quiet_hours_end]);
+
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setStatusMsg(null);
     setErrorMsg(null);
 
     // Validate 24h format H:i if provided
     const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     if (prefs.quiet_hours_start && !timePattern.test(prefs.quiet_hours_start)) {
-      setErrorMsg('Format waktu mulai Jam Hening harus format 24 jam (JJ:MM, misal 22:00)');
+      setErrorMsg('Format waktu mulai Jam Hening harus 24 jam (JJ:MM, misal 22:00)');
       return;
     }
     if (prefs.quiet_hours_end && !timePattern.test(prefs.quiet_hours_end)) {
-      setErrorMsg('Format waktu selesai Jam Hening harus format 24 jam (JJ:MM, misal 07:00)');
+      setErrorMsg('Format waktu selesai Jam Hening harus 24 jam (JJ:MM, misal 07:00)');
       return;
     }
     if (prefs.preferred_reminder_time && !timePattern.test(prefs.preferred_reminder_time)) {
-      setErrorMsg('Format Waktu Pengingat Utama harus format 24 jam (JJ:MM, misal 09:00)');
+      setErrorMsg('Format Waktu Pengingat Utama harus 24 jam (JJ:MM, misal 09:00)');
+      return;
+    }
+
+    if (
+      prefs.quiet_hours_enabled &&
+      prefs.quiet_hours_start &&
+      prefs.quiet_hours_end &&
+      prefs.quiet_hours_start === prefs.quiet_hours_end
+    ) {
+      setErrorMsg('Waktu selesai jam hening tidak boleh sama dengan waktu mulai.');
       return;
     }
 
     try {
       setSaving(true);
-      const res = await api.put('/notifications/preferences', {
+      const payload = {
         ...prefs,
-        timezone: userTimezone || prefs.timezone,
-      });
+        timezone: userTimezone || prefs.timezone || 'Asia/Jakarta',
+      };
+
+      const res = await api.put('/notifications/preferences', payload);
 
       if (res.data?.success) {
+        const updated: NotificationPreferences = {
+          ...DEFAULT_PREFS,
+          ...res.data.data,
+          timezone: res.data.data.timezone || userTimezone || 'Asia/Jakarta',
+          quiet_hours_enabled:
+            res.data.data.quiet_hours_enabled ??
+            Boolean(res.data.data.quiet_hours_start && res.data.data.quiet_hours_end),
+        };
+        setPrefs(updated);
+        setSavedPrefs(updated);
         setStatusMsg('Preferensi notifikasi dan jam hening berhasil disimpan.');
         showToast('Preferensi notifikasi diperbarui', 'success');
-        setTimeout(() => setStatusMsg(null), 4000);
+        setTimeout(() => setStatusMsg(null), 5000);
       }
     } catch (err) {
       const msg = extractApiErrorMessage(err, 'Gagal memperbarui preferensi notifikasi.');
@@ -135,34 +227,75 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
 
   return (
     <div className="space-y-6">
+      {/* Sticky Unsaved Changes Notification Bar */}
+      {isDirty && (
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition-all animate-fadeIn">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <div>
+              <p className="text-xs font-bold">Ada perubahan preferensi yang belum disimpan.</p>
+              <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80">
+                Simpan konfigurasi Anda untuk memperbarui jadwal dan filter pengiriman notifikasi.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+            <Button size="sm" variant="outline" onClick={handleDiscardChanges} disabled={saving}>
+              Batalkan
+            </Button>
+            <Button
+              size="sm"
+              loading={saving}
+              onClick={() => handleSubmit()}
+              leftIcon={<Save className="h-3.5 w-3.5" />}
+            >
+              Simpan Sekarang
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Status Alerts */}
+      {statusMsg && (
+        <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2 animate-fadeIn">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2 animate-fadeIn">
+          <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Main Delivery Channels */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Saluran Pengiriman Notifikasi
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Pilih media yang Anda izinkan untuk menerima pemberitahuan dari Tuntas.
-            </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                Saluran Pengiriman Notifikasi
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Pilih media yang Anda izinkan untuk menerima pemberitahuan dari Tuntas.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsResetModalOpen(true)}
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+              className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+            >
+              Atur Ulang ke Default
+            </Button>
           </div>
 
-          {statusMsg && (
-            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>{statusMsg}</span>
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
           <div className="space-y-3 pt-2">
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer">
+            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
                   <Mail className="h-4 w-4" />
@@ -172,19 +305,19 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     Email Notifications
                   </span>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Kirim ringkasan tugas penting, undangan proyek, dan laporan ke email Anda.
+                    Kirim ringkasan tugas penting, undangan proyek, dan laporan ke alamat email terdaftar.
                   </p>
                 </div>
               </div>
               <input
                 type="checkbox"
-                checked={prefs.email_notifications}
+                checked={Boolean(prefs.email_notifications)}
                 onChange={() => handleToggle('email_notifications')}
                 className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
               />
             </label>
 
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer">
+            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                   <Smartphone className="h-4 w-4" />
@@ -194,19 +327,19 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     In-App Notification Center & Alerts
                   </span>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Tampilkan badge merah di Navbar, banner peringatan, dan popup audio.
+                    Tampilkan badge merah di Navbar, banner peringatan, dan popup notifikasi aplikasi secara real-time.
                   </p>
                 </div>
               </div>
               <input
                 type="checkbox"
-                checked={prefs.in_app_notifications}
+                checked={Boolean(prefs.in_app_notifications)}
                 onChange={() => handleToggle('in_app_notifications')}
                 className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
               />
             </label>
 
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer">
+            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
                   <Calendar className="h-4 w-4" />
@@ -216,13 +349,13 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     Daily Digest Report
                   </span>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Ringkasan harian produktivitas dan agenda yang dijadwalkan setiap pagi.
+                    Kompilasi ringkasan harian produktivitas, jadwal tugas, dan agenda yang dikirim setiap pagi.
                   </p>
                 </div>
               </div>
               <input
                 type="checkbox"
-                checked={prefs.daily_digest}
+                checked={Boolean(prefs.daily_digest)}
                 onChange={() => handleToggle('daily_digest')}
                 className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
               />
@@ -230,14 +363,14 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           </div>
         </div>
 
-        {/* Granular Notification Categories */}
+        {/* Granular Notification Categories (All 9 Modules) */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Kategori & Pemicu Notifikasi
+              Kategori & Pemicu Notifikasi Modul
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Atur peristiwa spesifik yang memicu pembuatan notifikasi untuk akun Anda.
+              Atur modul dan peristiwa spesifik yang diizinkan untuk menghasilkan notifikasi.
             </p>
           </div>
 
@@ -246,11 +379,11 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               {
                 key: 'task_reminders',
                 label: 'Tenggat Waktu Tugas (Tasks)',
-                desc: 'Pengingat deadline tugas hari ini & mendekati jatuh tempo',
+                desc: 'Pengingat deadline tugas & status penyelesaian',
               },
               {
                 key: 'project_reminders',
-                label: 'Perubahan & Undangan Proyek',
+                label: 'Proyek & Anggota (Projects)',
                 desc: 'Undangan anggota baru, perubahan status, & milestone',
               },
               {
@@ -260,13 +393,13 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               },
               {
                 key: 'goal_reminders',
-                label: 'Sasaran Target (Goals)',
-                desc: 'Peringatan progres target triwulan & tahunan',
+                label: 'Sasaran Target (Goals / OKR)',
+                desc: 'Peringatan progres target & jatuh tempo milestone',
               },
               {
                 key: 'learning_reminders',
                 label: 'Modul Belajar (Learning)',
-                desc: 'Pengingat sesi belajar kursus yang belum selesai',
+                desc: 'Pengingat sesi belajar kursus yang sedang berjalan',
               },
               {
                 key: 'exam_reminders',
@@ -276,22 +409,22 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               {
                 key: 'mention_notifications',
                 label: 'Penyebutan (@Mentions)',
-                desc: 'Ketika pengguna lain menyebut @nama_anda di catatan/laporan',
+                desc: 'Ketika Anda disebut (@nama_anda) di catatan atau laporan',
               },
               {
                 key: 'report_notifications',
                 label: 'Laporan Kerja (Work Reports)',
-                desc: 'Status review, feedback koreksi, dan persetujuan laporan',
+                desc: 'Review laporan, revisi diminta, dan approval hasil kerja',
               },
               {
                 key: 'note_notifications',
-                label: 'Catatan & Komentar (Notes)',
-                desc: 'Komentar baru pada catatan yang Anda buat atau ikuti',
+                label: 'Catatan Dokumen (Notes)',
+                desc: 'Komentar baru pada catatan kolaboratif Anda',
               },
             ].map((item) => (
               <label
                 key={item.key}
-                className="flex items-start justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                className="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
               >
                 <div className="pr-3">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -313,18 +446,42 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
         </div>
 
         {/* Quiet Hours & Timing */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2">
-            <Moon className="h-4 w-4 text-indigo-500" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Jam Hening & Jadwal Pengingat
-            </h3>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Hindari gangguan notifikasi suara dan pop-up selama waktu istirahat Anda.
-          </p>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                <Moon className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Jam Hening & Pengingat Terjadwal
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Redam suara notifikasi pop-up otomatis selama waktu istirahat atau fokus Anda.
+                </p>
+              </div>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            {/* Quiet Hours Master Toggle */}
+            <label className="inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {prefs.quiet_hours_enabled ? 'Jam Hening Aktif' : 'Jam Hening Nonaktif'}
+              </span>
+              <input
+                type="checkbox"
+                checked={Boolean(prefs.quiet_hours_enabled)}
+                onChange={() => handleToggle('quiet_hours_enabled')}
+                className="h-4 w-4 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer"
+              />
+            </label>
+          </div>
+
+          {/* Time Inputs */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 transition-opacity ${
+              prefs.quiet_hours_enabled ? 'opacity-100' : 'opacity-60 pointer-events-none'
+            }`}
+          >
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Mulai Jam Hening
@@ -334,9 +491,10 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   type="text"
                   placeholder="22:00"
                   maxLength={5}
+                  disabled={!prefs.quiet_hours_enabled}
                   value={prefs.quiet_hours_start || ''}
                   onChange={(e) => handleTimeChange('quiet_hours_start', e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/50"
                 />
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
               </div>
@@ -352,16 +510,17 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   type="text"
                   placeholder="07:00"
                   maxLength={5}
+                  disabled={!prefs.quiet_hours_enabled}
                   value={prefs.quiet_hours_end || ''}
                   onChange={(e) => handleTimeChange('quiet_hours_end', e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/50"
                 />
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
               </div>
               <p className="mt-1 text-[11px] text-slate-400">Format 24 jam (misal 07:00)</p>
             </div>
 
-            <div>
+            <div className="opacity-100 pointer-events-auto">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Waktu Pengingat Utama
               </label>
@@ -372,7 +531,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   maxLength={5}
                   value={prefs.preferred_reminder_time || ''}
                   onChange={(e) => handleTimeChange('preferred_reminder_time', e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-indigo-500 focus:outline-none"
                 />
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
               </div>
@@ -380,22 +539,103 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             </div>
           </div>
 
+          {/* Overnight Badge and Equality Warnings */}
+          {prefs.quiet_hours_enabled && (
+            <div className="space-y-2">
+              {isOvernight && (
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/60">
+                  <Moon className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    <strong>Rentang Melewati Tengah Malam:</strong> Jam hening berlangsung mulai{' '}
+                    {prefs.quiet_hours_start} malam hingga {prefs.quiet_hours_end} pagi keesokan harinya.
+                  </span>
+                </div>
+              )}
+
+              {isIdenticalQuietHours && (
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>
+                    Waktu mulai dan selesai sama. Jam hening akan diabaikan karena durasi 0 menit.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-sky-500 shrink-0" />
             <span>
               Jadwal di atas dikonfigurasi mengikuti zona waktu akun Anda:{' '}
-              <strong className="text-slate-700 dark:text-slate-200">{userTimezone || 'Asia/Jakarta'}</strong>.
+              <strong className="text-slate-700 dark:text-slate-200">
+                {userTimezone || prefs.timezone || 'Asia/Jakarta'}
+              </strong>
+              .
             </span>
           </div>
         </div>
 
-        {/* Submit */}
-        <div className="flex justify-end pt-2">
-          <Button type="submit" loading={saving} leftIcon={<Save className="h-4 w-4" />}>
-            Simpan Preferensi Notifikasi
+        {/* Submit & Reset Bar */}
+        <div className="flex items-center justify-between pt-2">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setIsResetModalOpen(true)}
+            leftIcon={<RotateCcw className="h-4 w-4" />}
+            className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
+          >
+            Atur Ulang ke Default
           </Button>
+
+          <div className="flex items-center gap-2">
+            {isDirty && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDiscardChanges}
+                disabled={saving}
+              >
+                Batalkan
+              </Button>
+            )}
+            <Button
+              type="submit"
+              loading={saving}
+              leftIcon={<Save className="h-4 w-4" />}
+            >
+              Simpan Preferensi Notifikasi
+            </Button>
+          </div>
         </div>
       </form>
+
+      {/* Confirmation Modal for Reset to Defaults */}
+      <Modal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+        title="Atur Ulang Preferensi Notifikasi?"
+        description="Tindakan ini akan mengembalikan semua saluran, kategori pengingat, dan jam hening ke konfigurasi default yang direkomendasikan."
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <Button variant="secondary" onClick={() => setIsResetModalOpen(false)}>
+              Batal
+            </Button>
+            <Button variant="primary" onClick={handleResetToDefaults}>
+              Ya, Atur Ulang
+            </Button>
+          </div>
+        }
+      >
+        <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2 py-2">
+          <p>Konfigurasi default:</p>
+          <ul className="list-disc list-inside space-y-1 text-slate-500 dark:text-slate-400">
+            <li>Saluran: Email & In-App aktif, Daily Digest nonaktif</li>
+            <li>Pengingat: Seluruh 9 modul aktif</li>
+            <li>Jam Hening: Nonaktif (jadwal default 22:00 - 07:00)</li>
+            <li>Waktu Pengingat Utama: 09:00</li>
+          </ul>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Lock,
   Eye,
@@ -12,23 +13,46 @@ import {
   Shield,
   Server,
   Save,
+  Laptop,
+  Smartphone,
+  Monitor,
+  Globe,
+  Trash2,
+  LogOut,
+  RefreshCw,
 } from 'lucide-react';
-import api, { extractApiErrorMessage } from '@/lib/api';
+import api, { extractApiErrorMessage, getApiValidationErrors } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Modal } from '@/components/ui/Modal';
 import { showToast } from '@/components/ui/Toast';
+import { AuthSessionToken } from './types';
 
 export function SecuritySection() {
+  // Password State
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [logoutOtherDevices, setLogoutOtherDevices] = useState(false);
 
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const [saving, setSaving] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordStatusMsg, setPasswordStatusMsg] = useState<string | null>(null);
+  const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null);
+  const [passwordFieldErrors, setPasswordFieldErrors] = useState<Record<string, string[]>>({});
+
+  // Session Tokens State
+  const [tokens, setTokens] = useState<AuthSessionToken[]>([]);
+  const [loadingTokens, setLoadingTokens] = useState(true);
+  const [revokingTokenId, setRevokingTokenId] = useState<number | null>(null);
+  const [revokingOthers, setRevokingOthers] = useState(false);
+
+  // Modal State for session revocation
+  const [selectedTokenToRevoke, setSelectedTokenToRevoke] = useState<AuthSessionToken | null>(null);
+  const [isRevokeOthersModalOpen, setIsRevokeOthersModalOpen] = useState(false);
 
   // Password strength checks
   const hasMinLength = newPassword.length >= 8;
@@ -39,46 +63,151 @@ export function SecuritySection() {
 
   const strengthScore = [hasMinLength, hasNumber, hasMixedCase, hasSpecial].filter(Boolean).length;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const fetchTokens = useCallback(async () => {
+    try {
+      setLoadingTokens(true);
+      const res = await api.get('/auth/tokens');
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        setTokens(res.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch session tokens:', err);
+    } finally {
+      setLoadingTokens(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTokens();
+  }, [fetchTokens]);
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMsg(null);
-    setErrorMsg(null);
+    setPasswordStatusMsg(null);
+    setPasswordErrorMsg(null);
+    setPasswordFieldErrors({});
 
     if (!hasMinLength) {
-      setErrorMsg('Kata sandi baru minimal harus terdiri dari 8 karakter.');
+      setPasswordErrorMsg('Kata sandi baru minimal harus terdiri dari 8 karakter.');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setErrorMsg('Konfirmasi kata sandi baru tidak cocok.');
+      setPasswordErrorMsg('Konfirmasi kata sandi baru tidak cocok.');
       return;
     }
 
     try {
-      setSaving(true);
+      setSavingPassword(true);
       const res = await api.put('/auth/password', {
         current_password: currentPassword,
         password: newPassword,
         password_confirmation: confirmPassword,
+        logout_other_devices: logoutOtherDevices,
       });
 
       if (res.data?.success) {
-        setStatusMsg('Kata sandi berhasil diubah.');
+        setPasswordStatusMsg('Kata sandi berhasil diubah.');
         showToast('Kata sandi berhasil diperbarui', 'success');
+
+        // Clean up password input state immediately
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
-        setTimeout(() => setStatusMsg(null), 4000);
+        setLogoutOtherDevices(false);
+
+        // Refresh sessions list
+        fetchTokens();
+
+        setTimeout(() => setPasswordStatusMsg(null), 4000);
       }
     } catch (err: any) {
+      const errors = getApiValidationErrors(err);
+      if (errors) {
+        setPasswordFieldErrors(errors);
+      }
       const msg = extractApiErrorMessage(
         err,
         'Gagal memperbarui kata sandi. Pastikan kata sandi saat ini benar.'
       );
-      setErrorMsg(msg);
+      setPasswordErrorMsg(msg);
       showToast(msg, 'error');
     } finally {
-      setSaving(false);
+      setSavingPassword(false);
+    }
+  };
+
+  const handleConfirmRevokeSingle = async () => {
+    if (!selectedTokenToRevoke) return;
+
+    const token = selectedTokenToRevoke;
+    try {
+      setRevokingTokenId(token.id);
+      const res = await api.delete(`/auth/tokens/${token.id}`);
+
+      if (res.data?.success) {
+        if (res.data.is_current) {
+          showToast('Sesi Anda telah dicabut. Mengalihkan ke login...', 'info');
+          localStorage.removeItem('tuntas_token');
+          localStorage.removeItem('tuntas_user');
+          window.location.href = '/login';
+          return;
+        }
+
+        showToast('Sesi perangkat berhasil dicabut.', 'success');
+        setTokens((prev) => prev.filter((t) => t.id !== token.id));
+      }
+    } catch (err) {
+      showToast(extractApiErrorMessage(err, 'Gagal mencabut sesi perangkat.'), 'error');
+    } finally {
+      setRevokingTokenId(null);
+      setSelectedTokenToRevoke(null);
+    }
+  };
+
+  const handleConfirmRevokeOthers = async () => {
+    try {
+      setRevokingOthers(true);
+      const res = await api.post('/auth/tokens/revoke-others');
+
+      if (res.data?.success) {
+        showToast(res.data.message || 'Semua sesi perangkat lain berhasil dikeluarkan.', 'success');
+        fetchTokens();
+      }
+    } catch (err) {
+      showToast(extractApiErrorMessage(err, 'Gagal mengeluarkan sesi lainnya.'), 'error');
+    } finally {
+      setRevokingOthers(false);
+      setIsRevokeOthersModalOpen(false);
+    }
+  };
+
+  const getDeviceIcon = (name: string) => {
+    const lower = name.toLowerCase();
+    if (lower.includes('phone') || lower.includes('android') || lower.includes('ios')) {
+      return <Smartphone className="h-4 w-4" />;
+    }
+    if (lower.includes('mac') || lower.includes('laptop')) {
+      return <Laptop className="h-4 w-4" />;
+    }
+    if (lower.includes('windows') || lower.includes('desktop') || lower.includes('linux')) {
+      return <Monitor className="h-4 w-4" />;
+    }
+    return <Globe className="h-4 w-4" />;
+  };
+
+  const formatDate = (isoString: string | null) => {
+    if (!isoString) return 'Tidak diketahui';
+    try {
+      return new Date(isoString).toLocaleString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return isoString;
     }
   };
 
@@ -93,21 +222,33 @@ export function SecuritySection() {
           </h3>
         </div>
 
-        {statusMsg && (
-          <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>{statusMsg}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {passwordStatusMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2"
+            >
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{passwordStatusMsg}</span>
+            </motion.div>
+          )}
 
-        {errorMsg && (
-          <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
+          {passwordErrorMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2"
+            >
+              <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span>{passwordErrorMsg}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleUpdatePassword} className="space-y-4">
           {/* Current Password */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
@@ -130,6 +271,9 @@ export function SecuritySection() {
                 {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            {passwordFieldErrors.current_password && (
+              <p className="mt-1 text-xs text-rose-600">{passwordFieldErrors.current_password[0]}</p>
+            )}
           </div>
 
           {/* New Password & Confirm */}
@@ -155,6 +299,9 @@ export function SecuritySection() {
                   {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {passwordFieldErrors.password && (
+                <p className="mt-1 text-xs text-rose-600">{passwordFieldErrors.password[0]}</p>
+              )}
             </div>
 
             <div>
@@ -178,12 +325,19 @@ export function SecuritySection() {
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {passwordFieldErrors.password_confirmation && (
+                <p className="mt-1 text-xs text-rose-600">{passwordFieldErrors.password_confirmation[0]}</p>
+              )}
             </div>
           </div>
 
           {/* Password Strength Meter */}
           {newPassword.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-2">
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-2 overflow-hidden"
+            >
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="text-slate-600 dark:text-slate-300">Kekuatan Kata Sandi:</span>
                 <span
@@ -223,13 +377,28 @@ export function SecuritySection() {
                   {passwordsMatch ? '✓ Cocok' : '✗ Belum cocok'}
                 </span>
               </div>
-            </div>
+            </motion.div>
           )}
+
+          {/* Logout other devices option */}
+          <div className="pt-2">
+            <label className="flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={logoutOtherDevices}
+                onChange={(e) => setLogoutOtherDevices(e.target.checked)}
+                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
+              />
+              <span className="text-xs text-slate-700 dark:text-slate-300">
+                Keluarkan semua sesi perangkat lain setelah kata sandi berhasil diubah
+              </span>
+            </label>
+          </div>
 
           <div className="pt-2 flex justify-end">
             <Button
               type="submit"
-              loading={saving}
+              loading={savingPassword}
               leftIcon={<Save className="h-4 w-4" />}
             >
               Perbarui Kata Sandi
@@ -238,55 +407,185 @@ export function SecuritySection() {
         </form>
       </div>
 
-      {/* Security Architecture & Sessions Info */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-            Arsitektur Keamanan & Sesi
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-2">
-            <div className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-              <span className="text-xs font-bold text-slate-900 dark:text-white">
-                Laravel Sanctum Token Authentication
-              </span>
+      {/* Active Sessions & Devices Management */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="flex items-center gap-2">
+            <Shield className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                Sesi & Perangkat Aktif
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Daftar token sesi Sanctum yang terotentikasi ke akun Anda di berbagai perangkat.
+              </p>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Setiap sesi diamankan dengan personal access token Sanctum yang dienkripsi secara aman dan diisolasi per perangkat.
-            </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-2">
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-xs font-bold text-slate-900 dark:text-white">
-                Enkripsi Standar Industri (Bcrypt)
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Kata sandi Anda di-hash menggunakan algoritma Bcrypt dengan cost factor tinggi sebelum disimpan di basis data.
-            </p>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              loading={loadingTokens}
+              onClick={fetchTokens}
+              leftIcon={<RefreshCw className="h-3 w-3" />}
+              className="text-xs h-8"
+            >
+              Segarkan
+            </Button>
+
+            {tokens.length > 1 && (
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => setIsRevokeOthersModalOpen(true)}
+                leftIcon={<LogOut className="h-3 w-3" />}
+                className="text-xs h-8"
+              >
+                Keluarkan Semua Sesi Lain
+              </Button>
+            )}
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-          <div className="space-y-0.5">
-            <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              Sesi Peramban Ini
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Terhubung aktif melalui token Bearer di peramban saat ini.
-            </p>
+        {loadingTokens ? (
+          <div className="p-8 text-center text-xs text-slate-400 animate-pulse">
+            Memuat daftar sesi aktif...
           </div>
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
-            Aktif
-          </span>
-        </div>
+        ) : tokens.length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+            Tidak ada data sesi aktif ditemukan.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {tokens.map((token) => (
+              <motion.div
+                key={token.id}
+                layout
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                  token.is_current
+                    ? 'border-sky-300 dark:border-sky-800/80 bg-sky-50/40 dark:bg-sky-950/20'
+                    : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`p-2.5 rounded-lg shrink-0 ${
+                      token.is_current
+                        ? 'bg-sky-500 text-white shadow-xs shadow-sky-500/20'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    }`}
+                  >
+                    {getDeviceIcon(token.name)}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                        {token.name}
+                      </span>
+                      {token.is_current && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300/60 dark:border-sky-800">
+                          Perangkat Ini
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
+                      <span>Dibuat: {formatDate(token.created_at)}</span>
+                      {token.last_used_at && (
+                        <span>• Terakhir aktif: {formatDate(token.last_used_at)}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="self-end sm:self-center shrink-0">
+                  <Button
+                    size="sm"
+                    variant={token.is_current ? 'outline' : 'ghost'}
+                    onClick={() => setSelectedTokenToRevoke(token)}
+                    leftIcon={<Trash2 className="h-3.5 w-3.5 text-rose-500" />}
+                    className={`text-xs h-8 ${
+                      token.is_current
+                        ? 'text-slate-700 dark:text-slate-300'
+                        : 'text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
+                    }`}
+                  >
+                    {token.is_current ? 'Keluar dari Sesi Ini' : 'Cabut Akses'}
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Confirmation Modal: Revoke Single Session */}
+      <Modal
+        isOpen={Boolean(selectedTokenToRevoke)}
+        onClose={() => setSelectedTokenToRevoke(null)}
+        title={selectedTokenToRevoke?.is_current ? 'Akhiri Sesi Saat Ini?' : 'Cabut Akses Perangkat?'}
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedTokenToRevoke(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              loading={revokingTokenId === selectedTokenToRevoke?.id}
+              onClick={handleConfirmRevokeSingle}
+            >
+              {selectedTokenToRevoke?.is_current ? 'Ya, Logout Sekarang' : 'Ya, Cabut Akses'}
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          {selectedTokenToRevoke?.is_current
+            ? 'Anda akan dikeluarkan dari sesi di peramban ini dan diarahkan kembali ke halaman login.'
+            : `Perangkat "${selectedTokenToRevoke?.name}" akan segera kehilangan akses ke akun Anda.`}
+        </p>
+      </Modal>
+
+      {/* Confirmation Modal: Revoke All Other Sessions */}
+      <Modal
+        isOpen={isRevokeOthersModalOpen}
+        onClose={() => setIsRevokeOthersModalOpen(false)}
+        title="Keluarkan Semua Sesi Lain?"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsRevokeOthersModalOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              loading={revokingOthers}
+              onClick={handleConfirmRevokeOthers}
+            >
+              Keluarkan Semua
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Semua sesi perangkat lain yang terhubung akan segera dicabut. Hanya sesi di peramban saat ini yang akan tetap aktif.
+        </p>
+      </Modal>
     </div>
   );
 }

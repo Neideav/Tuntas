@@ -24,7 +24,6 @@ import api from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Modal } from '@/components/ui/Modal';
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -33,21 +32,9 @@ export default function NotificationsPage() {
   const [scanning, setScanning] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  // Notification Preferences Modal State
-  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
-  const [prefsLoading, setPrefsLoading] = useState(false);
-  const [savingPrefs, setSavingPrefs] = useState(false);
-  const [prefs, setPrefs] = useState<any>({
-    task_reminders: true,
-    project_reminders: true,
-    habit_reminders: true,
-    goal_reminders: true,
-    exam_reminders: true,
-    learning_reminders: true,
-    preferred_reminder_time: '09:00',
-    quiet_hours_start: '',
-    quiet_hours_end: '',
-  });
+  // Quiet Hours state
+  const [quietHoursActive, setQuietHoursActive] = useState(false);
+  const [quietHoursEnd, setQuietHoursEnd] = useState<string | null>(null);
 
   const fetchNotifications = async (cat?: string) => {
     setLoading(true);
@@ -70,44 +57,49 @@ export default function NotificationsPage() {
         setUnreadCount(response.data.unread_count || 0);
       }
     } catch (err) {
-      console.error(err);
+      console.error('Failed to fetch notifications:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchPreferences = async () => {
+  const checkQuietHoursStatus = async () => {
     try {
-      setPrefsLoading(true);
       const res = await api.get('/notifications/preferences');
-      if (res.data?.success) {
-        setPrefs(res.data.data);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setPrefsLoading(false);
-    }
-  };
+      if (res.data?.success && res.data.data) {
+        const p = res.data.data;
+        const enabled = p.quiet_hours_enabled ?? Boolean(p.quiet_hours_start && p.quiet_hours_end);
+        const start = p.quiet_hours_start;
+        const end = p.quiet_hours_end;
 
-  const handleSavePreferences = async () => {
-    try {
-      setSavingPrefs(true);
-      const res = await api.put('/notifications/preferences', prefs);
-      if (res.data?.success) {
-        setPrefs(res.data.data);
-        setIsPreferencesOpen(false);
+        if (enabled && start && end && start !== end) {
+          setQuietHoursEnd(end);
+          const now = new Date();
+          const currentHHMM =
+            ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+
+          const isActive =
+            start < end
+              ? currentHHMM >= start && currentHHMM < end
+              : currentHHMM >= start || currentHHMM < end;
+
+          setQuietHoursActive(isActive);
+        } else {
+          setQuietHoursActive(false);
+        }
       }
-    } catch (err) {
-      alert('Gagal menyimpan preferensi notifikasi.');
-    } finally {
-      setSavingPrefs(false);
+    } catch {
+      // Graceful fallback if preferences fetch fails
     }
   };
 
   useEffect(() => {
     fetchNotifications(activeCategory);
   }, [activeCategory]);
+
+  useEffect(() => {
+    checkQuietHoursStatus();
+  }, []);
 
   const handleCheckReminders = async () => {
     try {
@@ -117,7 +109,7 @@ export default function NotificationsPage() {
         fetchNotifications(activeCategory);
       }
     } catch (err) {
-      console.error(err);
+      console.error('Failed to trigger reminder check:', err);
     } finally {
       setScanning(false);
     }
@@ -186,33 +178,34 @@ export default function NotificationsPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Notification Center</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Notification Center
+            </h2>
             {unreadCount > 0 && (
               <span className="flex h-5 items-center justify-center rounded-full bg-rose-500 px-2 text-[10px] font-bold text-white">
                 {unreadCount} Baru
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Pusat peringatan cerdas: pengingat batas waktu, jadwal ujian, kebiasaan, dan progres target.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              fetchPreferences();
-              setIsPreferencesOpen(true);
-            }}
-            leftIcon={<Settings className="h-3.5 w-3.5" />}
-          >
-            Pengaturan
-          </Button>
+          {/* Centralized Notification Settings Link */}
+          <Link href="/settings?tab=notifications">
+            <Button
+              size="sm"
+              variant="outline"
+              leftIcon={<Settings className="h-3.5 w-3.5" />}
+            >
+              Pengaturan
+            </Button>
+          </Link>
 
           <Button
             size="sm"
@@ -237,6 +230,24 @@ export default function NotificationsPage() {
         </div>
       </div>
 
+      {/* Quiet Hours Active Notification */}
+      {quietHoursActive && (
+        <div className="flex items-center justify-between p-4 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl text-xs text-indigo-900 dark:text-indigo-200 shadow-2xs">
+          <div className="flex items-center gap-2.5">
+            <Moon className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span>
+              <strong>Jam Hening Sedang Berlangsung:</strong> Notifikasi baru tidak akan memicu suara atau popup hingga pukul {quietHoursEnd}.
+            </span>
+          </div>
+          <Link
+            href="/settings?tab=notifications"
+            className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline shrink-0"
+          >
+            Ubah Pengaturan
+          </Link>
+        </div>
+      )}
+
       {/* Category Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         {categories.map((cat) => (
@@ -245,8 +256,8 @@ export default function NotificationsPage() {
             onClick={() => setActiveCategory(cat.id)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
               activeCategory === cat.id
-                ? 'bg-slate-900 text-white shadow-xs font-bold'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
             {cat.label}
@@ -257,12 +268,16 @@ export default function NotificationsPage() {
       {/* Notifications List */}
       {loading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-900 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-900 dark:border-white border-t-transparent" />
         </div>
       ) : notifications.length === 0 ? (
         <EmptyState
           icon={Bell}
-          title={activeCategory === 'archived' ? 'Tidak ada notifikasi yang diarsipkan' : 'Tidak ada notifikasi aktif'}
+          title={
+            activeCategory === 'archived'
+              ? 'Tidak ada notifikasi yang diarsipkan'
+              : 'Tidak ada notifikasi aktif'
+          }
           description="Semua jadwal dan tugas Anda dalam kondisi terkini. Peringatan baru akan muncul di sini."
         />
       ) : (
@@ -272,22 +287,22 @@ export default function NotificationsPage() {
               key={notif.id}
               className={`flex items-start justify-between gap-4 p-4 rounded-2xl border transition ${
                 notif.is_read
-                  ? 'bg-white border-slate-200/80 shadow-2xs'
-                  : 'bg-slate-50 border-slate-300 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-2xs'
+                  : 'bg-slate-50 dark:bg-slate-850 border-slate-300 dark:border-slate-700 shadow-sm'
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                     notif.type === 'deadline'
-                      ? 'bg-rose-50 text-rose-600'
+                      ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'
                       : notif.type === 'exam'
-                      ? 'bg-purple-50 text-purple-600'
+                      ? 'bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400'
                       : notif.type === 'habit'
-                      ? 'bg-emerald-50 text-emerald-600'
+                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
                       : notif.type === 'goal'
-                      ? 'bg-amber-50 text-amber-600'
-                      : 'bg-slate-100 text-slate-700'
+                      ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400'
+                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   {notif.type === 'deadline' ? (
@@ -305,12 +320,16 @@ export default function NotificationsPage() {
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-bold text-slate-900">{notif.title}</h4>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {notif.title}
+                    </h4>
                     {!notif.is_read && (
-                      <span className="h-2 w-2 rounded-full bg-slate-900" />
+                      <span className="h-2 w-2 rounded-full bg-slate-900 dark:bg-white" />
                     )}
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{notif.message}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {notif.message}
+                  </p>
                   <div className="flex items-center gap-3 pt-1">
                     <span className="text-[10px] text-slate-400 font-medium">
                       {new Date(notif.created_at).toLocaleString()}
@@ -318,7 +337,7 @@ export default function NotificationsPage() {
                     {notif.action_url && (
                       <Link
                         href={notif.action_url}
-                        className="text-[11px] font-semibold text-slate-900 hover:underline flex items-center gap-1"
+                        className="text-[11px] font-semibold text-slate-900 dark:text-white hover:underline flex items-center gap-1"
                       >
                         Lihat Detail <ExternalLink className="h-3 w-3" />
                       </Link>
@@ -333,7 +352,7 @@ export default function NotificationsPage() {
                   <button
                     onClick={() => handleMarkAsRead(notif.id)}
                     title="Tandai Dibaca"
-                    className="p-1.5 text-slate-400 hover:text-slate-900 transition cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                   >
                     <CheckCheck className="h-4 w-4" />
                   </button>
@@ -342,7 +361,7 @@ export default function NotificationsPage() {
                   <button
                     onClick={() => handleUnarchive(notif.id)}
                     title="Kembalikan dari Arsip"
-                    className="p-1.5 text-slate-400 hover:text-slate-900 transition cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                   >
                     <RotateCcw className="h-4 w-4" />
                   </button>
@@ -350,7 +369,7 @@ export default function NotificationsPage() {
                   <button
                     onClick={() => handleArchive(notif.id)}
                     title="Arsipkan / Tutup"
-                    className="p-1.5 text-slate-400 hover:text-slate-900 transition cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
                   >
                     <Archive className="h-4 w-4" />
                   </button>
@@ -367,84 +386,6 @@ export default function NotificationsPage() {
           ))}
         </div>
       )}
-
-      {/* NOTIFICATION PREFERENCES MODAL */}
-      <Modal
-        isOpen={isPreferencesOpen}
-        onClose={() => setIsPreferencesOpen(false)}
-        title="Preferensi Notifikasi & Jam Tenang"
-        description="Atur jenis pengingat otomatis dan tentukan jam tenang agar tidak terganggu."
-        footer={
-          <div className="flex items-center justify-end gap-2 w-full">
-            <Button variant="secondary" onClick={() => setIsPreferencesOpen(false)}>
-              Batal
-            </Button>
-            <Button loading={savingPrefs} onClick={handleSavePreferences}>
-              Simpan Pengaturan
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-4 text-xs">
-          {/* Categories Toggle Grid */}
-          <div className="space-y-2">
-            <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px] block">
-              Kategori Pengingat Otomatis
-            </span>
-            <div className="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              {[
-                { key: 'task_reminders', label: 'Pengingat Deadline Task (<24 jam)' },
-                { key: 'project_reminders', label: 'Pengingat Deadline Proyek (<48 jam)' },
-                { key: 'habit_reminders', label: 'Pengingat Kebiasaan Harian' },
-                { key: 'goal_reminders', label: 'Pengingat Milestone Target (<72 jam)' },
-                { key: 'exam_reminders', label: 'Pengingat Jadwal Ujian (<48 jam)' },
-                { key: 'learning_reminders', label: 'Pengingat Sesi Belajar Rutin' },
-              ].map((item) => (
-                <label key={item.key} className="flex items-center justify-between cursor-pointer py-1">
-                  <span className="font-medium text-slate-700">{item.label}</span>
-                  <input
-                    type="checkbox"
-                    checked={!!prefs[item.key]}
-                    onChange={(e) => setPrefs({ ...prefs, [item.key]: e.target.checked })}
-                    className="h-4 w-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
-                  />
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Quiet Hours */}
-          <div className="space-y-2">
-            <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-              <Moon className="h-3.5 w-3.5 text-slate-500" />
-              <span>Jam Tenang (Quiet Hours)</span>
-            </span>
-            <p className="text-[11px] text-slate-500">
-              Sistem tidak akan mengirimkan pengingat selama rentang waktu ini.
-            </p>
-            <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Mulai Jam</label>
-                <input
-                  type="time"
-                  value={prefs.quiet_hours_start || ''}
-                  onChange={(e) => setPrefs({ ...prefs, quiet_hours_start: e.target.value })}
-                  className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Berakhir Jam</label>
-                <input
-                  type="time"
-                  value={prefs.quiet_hours_end || ''}
-                  onChange={(e) => setPrefs({ ...prefs, quiet_hours_end: e.target.value })}
-                  className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }

@@ -41,7 +41,7 @@ class NotificationService
             'email_notifications' => (bool) $settings->email_notifications,
             'in_app_notifications' => (bool) $settings->in_app_notifications,
             'daily_digest' => (bool) $settings->daily_digest,
-            'timezone' => $settings->timezone ?? 'UTC',
+            'timezone' => $settings->timezone ?? ($user->timezone ?? 'UTC'),
             'task_reminders' => (bool) ($prefs['task_reminders'] ?? true),
             'project_reminders' => (bool) ($prefs['project_reminders'] ?? true),
             'habit_reminders' => (bool) ($prefs['habit_reminders'] ?? true),
@@ -52,6 +52,7 @@ class NotificationService
             'report_notifications' => (bool) ($prefs['report_notifications'] ?? true),
             'note_notifications' => (bool) ($prefs['note_notifications'] ?? true),
             'preferred_reminder_time' => (string) ($prefs['preferred_reminder_time'] ?? '09:00'),
+            'quiet_hours_enabled' => (bool) ($prefs['quiet_hours_enabled'] ?? (!empty($prefs['quiet_hours_start']) && !empty($prefs['quiet_hours_end']))),
             'quiet_hours_start' => $prefs['quiet_hours_start'] ?? null,
             'quiet_hours_end' => $prefs['quiet_hours_end'] ?? null,
         ];
@@ -90,6 +91,7 @@ class NotificationService
             'report_notifications',
             'note_notifications',
             'preferred_reminder_time',
+            'quiet_hours_enabled',
             'quiet_hours_start',
             'quiet_hours_end',
         ];
@@ -394,20 +396,31 @@ class NotificationService
         $typePrefsMap = [
             'user_mentioned'    => 'mention_notifications',
             'role_mentioned'    => 'mention_notifications',
+            'mention'           => 'mention_notifications',
             'task_assigned'     => 'task_reminders',
             'task_completed'    => 'task_reminders',
+            'task_reminder'     => 'task_reminders',
+            'deadline'          => 'task_reminders',
+            'deadline_reminder' => 'task_reminders',
             'report_submitted'  => 'report_notifications',
             'report_approved'   => 'report_notifications',
             'revision_requested' => 'report_notifications',
             'report_rejected'   => 'report_notifications',
+            'report'            => 'report_notifications',
             'note_commented'    => 'note_notifications',
+            'note'              => 'note_notifications',
             'project_invitation' => 'project_reminders',
             'member_joined'     => 'project_reminders',
             'role_changed'      => 'project_reminders',
-            'deadline'          => 'task_reminders',
+            'project_reminder'  => 'project_reminders',
             'habit'             => 'habit_reminders',
+            'habit_reminder'    => 'habit_reminders',
             'goal'              => 'goal_reminders',
+            'goal_reminder'     => 'goal_reminders',
             'exam'              => 'exam_reminders',
+            'exam_reminder'     => 'exam_reminders',
+            'learning'          => 'learning_reminders',
+            'learning_reminder' => 'learning_reminders',
         ];
 
         $prefKey = $typePrefsMap[$type] ?? null;
@@ -436,6 +449,10 @@ class NotificationService
      */
     public function isQuietHours(array $preferences, Carbon $now): bool
     {
+        if (isset($preferences['quiet_hours_enabled']) && !$preferences['quiet_hours_enabled']) {
+            return false;
+        }
+
         $qStart = $preferences['quiet_hours_start'] ?? null;
         $qEnd = $preferences['quiet_hours_end'] ?? null;
 
@@ -450,12 +467,17 @@ class NotificationService
             return false;
         }
 
+        // When start and end are identical, the interval duration is zero -> quiet hours disabled
+        if ($qStart === $qEnd) {
+            return false;
+        }
+
         $currentTime = $now->format('H:i');
-        if ($qStart <= $qEnd) {
-            return ($currentTime >= $qStart && $currentTime <= $qEnd);
+        if ($qStart < $qEnd) {
+            return ($currentTime >= $qStart && $currentTime < $qEnd);
         } else {
             // Over midnight range, e.g. 22:00 to 07:00
-            return ($currentTime >= $qStart || $currentTime <= $qEnd);
+            return ($currentTime >= $qStart || $currentTime < $qEnd);
         }
     }
 
@@ -481,6 +503,8 @@ class NotificationService
 
         $createdCount = 0;
         $userId = $user->id;
+        $preferredTime = $prefs['preferred_reminder_time'] ?? '09:00';
+        $preferredHour = (int) explode(':', $preferredTime)[0];
 
         // 1. Task Due Reminders (<24 hours)
         if ($prefs['task_reminders']) {
@@ -500,15 +524,19 @@ class NotificationService
                     ->exists();
 
                 if (!$already) {
-                    Notification::create([
-                        'user_id' => $userId,
-                        'title' => "Tenggat Waktu: {$task->title}",
-                        'message' => "Task '{$task->title}' mendekati batas waktu dalam 24 jam ({$task->due_date->format('M d, H:i')}).",
-                        'type' => 'deadline',
-                        'action_url' => $actionUrl,
-                        'is_read' => false,
-                    ]);
-                    $createdCount++;
+                    $notif = $this->createIdempotent(
+                        userId:         $userId,
+                        title:          "Tenggat Waktu: {$task->title}",
+                        message:        "Task '{$task->title}' mendekati batas waktu dalam 24 jam ({$task->due_date->format('M d, H:i')}).",
+                        type:           'deadline',
+                        actionUrl:      $actionUrl,
+                        idempotencyKey: "reminder.task.{$task->id}.{$now->toDateString()}",
+                        meta:           ['task_id' => $task->id, 'due_date' => $task->due_date->toIso8601String()],
+                        dedupeWindowMinutes: 1440
+                    );
+                    if ($notif) {
+                        $createdCount++;
+                    }
                 }
             }
         }
@@ -531,21 +559,25 @@ class NotificationService
                     ->exists();
 
                 if (!$already) {
-                    Notification::create([
-                        'user_id' => $userId,
-                        'title' => "Deadline Proyek: {$proj->title}",
-                        'message' => "Proyek '{$proj->title}' memiliki target selesai pada {$proj->deadline}. Periksa progres milestone Anda.",
-                        'type' => 'deadline',
-                        'action_url' => $actionUrl,
-                        'is_read' => false,
-                    ]);
-                    $createdCount++;
+                    $notif = $this->createIdempotent(
+                        userId:         $userId,
+                        title:          "Deadline Proyek: {$proj->title}",
+                        message:        "Proyek '{$proj->title}' memiliki target selesai pada {$proj->deadline}. Periksa progres milestone Anda.",
+                        type:           'deadline',
+                        actionUrl:      $actionUrl,
+                        idempotencyKey: "reminder.project.{$proj->id}.{$now->toDateString()}",
+                        meta:           ['project_id' => $proj->id, 'deadline' => (string) $proj->deadline],
+                        dedupeWindowMinutes: 2880
+                    );
+                    if ($notif) {
+                        $createdCount++;
+                    }
                 }
             }
         }
 
-        // 3. Habit Reminders (Uncompleted habits for today, sent after 14:00)
-        if ($prefs['habit_reminders'] && $now->hour >= 14) {
+        // 3. Habit Reminders (Uncompleted habits for today, sent after preferred hour or 14:00)
+        if ($prefs['habit_reminders'] && $now->hour >= min(14, $preferredHour)) {
             $todayStr = $now->toDateString();
             $completedHabitIds = HabitLog::where('user_id', $userId)
                 ->whereDate('log_date', $todayStr)
@@ -572,15 +604,19 @@ class NotificationService
                         ? "Jangan lupa menyelesaikan kebiasaan '{$firstHabit->title}' hari ini untuk menjaga streak Anda!"
                         : "Anda memiliki {$pendingHabits->count()} kebiasaan yang belum dicatat hari ini. Jaga momentum streak Anda!";
 
-                    Notification::create([
-                        'user_id' => $userId,
-                        'title' => 'Pengingat Kebiasaan Harian',
-                        'message' => $msg,
-                        'type' => 'habit',
-                        'action_url' => $actionUrl,
-                        'is_read' => false,
-                    ]);
-                    $createdCount++;
+                    $notif = $this->createIdempotent(
+                        userId:         $userId,
+                        title:          'Pengingat Kebiasaan Harian',
+                        message:        $msg,
+                        type:           'habit',
+                        actionUrl:      $actionUrl,
+                        idempotencyKey: "reminder.habit.{$userId}.{$todayStr}",
+                        meta:           ['uncompleted_count' => $pendingHabits->count()],
+                        dedupeWindowMinutes: 1440
+                    );
+                    if ($notif) {
+                        $createdCount++;
+                    }
                 }
             }
         }
@@ -607,15 +643,19 @@ class NotificationService
                         ->exists();
 
                     if (!$already) {
-                        Notification::create([
-                            'user_id' => $userId,
-                            'title' => "Milestone Target: {$milestone->title}",
-                            'message' => "Milestone '{$milestone->title}' untuk target '{$goal->title}' jatuh tempo pada {$milestone->due_date}.",
-                            'type' => 'goal',
-                            'action_url' => $actionUrl,
-                            'is_read' => false,
-                        ]);
-                        $createdCount++;
+                        $notif = $this->createIdempotent(
+                            userId:         $userId,
+                            title:          "Milestone Target: {$milestone->title}",
+                            message:        "Milestone '{$milestone->title}' untuk target '{$goal->title}' jatuh tempo pada {$milestone->due_date}.",
+                            type:           'goal',
+                            actionUrl:      $actionUrl,
+                            idempotencyKey: "reminder.goal.{$goal->id}.{$milestone->id}.{$now->toDateString()}",
+                            meta:           ['goal_id' => $goal->id, 'milestone_id' => $milestone->id],
+                            dedupeWindowMinutes: 4320
+                        );
+                        if ($notif) {
+                            $createdCount++;
+                        }
                     }
                 }
             }
@@ -639,15 +679,51 @@ class NotificationService
                     ->exists();
 
                 if (!$already) {
-                    Notification::create([
-                        'user_id' => $userId,
-                        'title' => "Jadwal Ujian: {$exam->title}",
-                        'message' => "Ujian '{$exam->title}' ({$exam->subject}) akan berlangsung pada {$exam->examination_date->format('M d, Y')}.",
-                        'type' => 'exam',
-                        'action_url' => $actionUrl,
-                        'is_read' => false,
-                    ]);
-                    $createdCount++;
+                    $notif = $this->createIdempotent(
+                        userId:         $userId,
+                        title:          "Jadwal Ujian: {$exam->title}",
+                        message:        "Ujian '{$exam->title}' ({$exam->subject}) akan berlangsung pada {$exam->examination_date->format('M d, Y')}.",
+                        type:           'exam',
+                        actionUrl:      $actionUrl,
+                        idempotencyKey: "reminder.exam.{$exam->id}.{$now->toDateString()}",
+                        meta:           ['exam_id' => $exam->id, 'examination_date' => $exam->examination_date->toIso8601String()],
+                        dedupeWindowMinutes: 2880
+                    );
+                    if ($notif) {
+                        $createdCount++;
+                    }
+                }
+            }
+        }
+
+        // 6. Learning Course Reminders (Active courses in progress)
+        if ($prefs['learning_reminders'] && $now->hour >= $preferredHour) {
+            $activeCourses = Course::where('user_id', $userId)
+                ->where('status', 'in_progress')
+                ->get();
+
+            foreach ($activeCourses as $course) {
+                $actionUrl = "/learning?course_id={$course->id}";
+                $already = Notification::where('user_id', $userId)
+                    ->where('type', 'learning')
+                    ->where('action_url', $actionUrl)
+                    ->where('created_at', '>=', Carbon::now()->subHours(24))
+                    ->exists();
+
+                if (!$already) {
+                    $notif = $this->createIdempotent(
+                        userId:         $userId,
+                        title:          "Lanjutkan Pembelajaran: {$course->title}",
+                        message:        "Anda memiliki progres belajar aktif pada kursus '{$course->title}'. Luangkan waktu untuk melanjutkan modul Anda hari ini.",
+                        type:           'learning',
+                        actionUrl:      $actionUrl,
+                        idempotencyKey: "reminder.learning.{$course->id}.{$now->toDateString()}",
+                        meta:           ['course_id' => $course->id],
+                        dedupeWindowMinutes: 1440
+                    );
+                    if ($notif) {
+                        $createdCount++;
+                    }
                 }
             }
         }

@@ -43,6 +43,7 @@ export function Navbar() {
 
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
+  const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isActivityOpen, setIsActivityOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -64,6 +65,7 @@ export function Navbar() {
           if (parsed && typeof parsed === 'object') {
             if (parsed.name) setUserName(parsed.name);
             if (parsed.email) setUserEmail(parsed.email);
+            if (parsed.avatar !== undefined) setUserAvatar(parsed.avatar);
           }
         } catch {
           // ignore
@@ -77,6 +79,7 @@ export function Navbar() {
         const u = res.data.data;
         if (u.name) setUserName(u.name);
         if (u.email) setUserEmail(u.email);
+        if (u.avatar !== undefined) setUserAvatar(u.avatar);
         localStorage.setItem('tuntas_user', JSON.stringify(u));
       }
     } catch {
@@ -91,6 +94,7 @@ export function Navbar() {
     const handleProfileUpdated = (e: any) => {
       if (e.detail?.name) setUserName(e.detail.name);
       if (e.detail?.email) setUserEmail(e.detail.email);
+      if (e.detail?.avatar !== undefined) setUserAvatar(e.detail.avatar);
     };
 
     window.addEventListener('tuntas:profile-updated', handleProfileUpdated);
@@ -194,16 +198,26 @@ export function Navbar() {
               onClick={() => setIsProfileMenuOpen((prev) => !prev)}
               className="flex items-center gap-2.5 p-1 sm:px-2 sm:py-1 rounded-xl border border-transparent hover:border-slate-200 hover:bg-slate-50 transition cursor-pointer select-none"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white font-bold text-xs ring-2 ring-slate-100 shadow-2xs">
-                {userName
-                  ? userName
-                      .split(' ')
-                      .map((n) => n[0])
-                      .slice(0, 2)
-                      .join('')
-                      .toUpperCase()
-                  : 'U'}
-              </div>
+              {userAvatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={userAvatar}
+                  alt={userName}
+                  className="h-8 w-8 rounded-full object-cover ring-2 ring-slate-100 shrink-0"
+                  onError={() => setUserAvatar(null)}
+                />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white font-bold text-xs ring-2 ring-slate-100 shadow-2xs shrink-0">
+                  {userName
+                    ? userName
+                        .split(' ')
+                        .map((n) => n[0])
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase()
+                    : 'U'}
+                </div>
+              )}
               <span className="text-xs font-semibold text-slate-800 hidden sm:inline max-w-[120px] truncate">
                 {userName}
               </span>

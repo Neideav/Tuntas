@@ -12,7 +12,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -86,7 +88,8 @@ class AuthController extends Controller
             ]);
         }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $deviceName = $this->resolveDeviceName($request);
+        $token = $user->createToken($deviceName)->plainTextToken;
 
         return response()->json([
             'success' => true,
@@ -133,7 +136,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'nullable|email|max:255|unique:users,email,' . $user->id,
-            'timezone' => 'nullable|string|max:50',
+            'timezone' => ['nullable', 'string', 'max:50', 'timezone:all'],
             'avatar' => 'nullable|url|max:500',
             'theme' => 'nullable|string|in:dark,light,cyber',
             'email_notifications' => 'nullable|boolean',
@@ -143,6 +146,9 @@ class AuthController extends Controller
             'preferences.quiet_hours_start' => 'nullable|date_format:H:i',
             'preferences.quiet_hours_end' => 'nullable|date_format:H:i',
             'preferences.preferred_reminder_time' => 'nullable|date_format:H:i',
+        ], [
+            'email.unique' => 'Alamat email ini sudah terdaftar pada akun lain.',
+            'timezone.timezone' => 'Zona waktu tidak valid. Gunakan format IANA yang valid (contoh: Asia/Jakarta).',
         ]);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated) {
@@ -150,7 +156,7 @@ class AuthController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'] ?? null,
                 'timezone' => $validated['timezone'] ?? null,
-                'avatar' => $validated['avatar'] ?? null,
+                'avatar' => array_key_exists('avatar', $validated) ? $validated['avatar'] : null,
             ], fn($v) => !is_null($v));
 
             $user->update($userProfileData);
@@ -181,6 +187,164 @@ class AuthController extends Controller
     }
 
     /**
+     * Upload and update user profile avatar with strict validation and sanitization.
+     */
+    public function uploadAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => [
+                'required',
+                'file',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'max:2048', // 2MB max
+            ],
+        ], [
+            'avatar.required' => 'Berkas gambar avatar harus dipilih.',
+            'avatar.image' => 'Berkas harus berupa gambar valid.',
+            'avatar.mimes' => 'Format gambar yang diizinkan hanya JPEG, PNG, JPG, dan WebP.',
+            'avatar.mimetypes' => 'Format MIME gambar tidak valid atau tidak aman.',
+            'avatar.max' => 'Ukuran gambar avatar maksimal adalah 2MB.',
+        ]);
+
+        $user = $request->user();
+        $file = $request->file('avatar');
+
+        // Delete previous avatar file from public storage if it was stored locally
+        if ($user->avatar && str_starts_with($user->avatar, '/storage/avatars/')) {
+            $oldPath = str_replace('/storage/', '', $user->avatar);
+            if (Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+        }
+
+        // Generate safe unique filename
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'webp');
+        if (in_array($extension, ['php', 'phtml', 'html', 'svg', 'sh', 'exe', 'js', 'phar'])) {
+            throw ValidationException::withMessages([
+                'avatar' => ['Ekstensi berkas tidak diizinkan untuk alasan keamanan.'],
+            ]);
+        }
+
+        $filename = 'avatar_' . $user->id . '_' . Str::random(24) . '.' . $extension;
+        $path = $file->storeAs('avatars', $filename, 'public');
+        $avatarUrl = '/storage/' . $path;
+
+        $user->update(['avatar' => $avatarUrl]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto profil berhasil diperbarui',
+            'data' => [
+                'avatar' => $avatarUrl,
+                'user' => $user->fresh(),
+            ],
+        ]);
+    }
+
+    /**
+     * Delete user profile avatar safely.
+     */
+    public function deleteAvatar(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->avatar) {
+            if (str_starts_with($user->avatar, '/storage/avatars/')) {
+                $oldPath = str_replace('/storage/', '', $user->avatar);
+                if (Storage::disk('public')->exists($oldPath)) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+            }
+            $user->update(['avatar' => null]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto profil berhasil dihapus',
+            'data' => [
+                'avatar' => null,
+                'user' => $user->fresh(),
+            ],
+        ]);
+    }
+
+    /**
+     * Get active tokens/sessions for the authenticated user.
+     */
+    public function tokens(Request $request)
+    {
+        $currentTokenId = $request->user()->currentAccessToken()?->id;
+
+        $tokens = $request->user()->tokens()
+            ->orderByDesc('last_used_at')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function ($token) use ($currentTokenId) {
+                return [
+                    'id' => $token->id,
+                    'name' => $token->name ?: 'Browser Session',
+                    'last_used_at' => $token->last_used_at ? $token->last_used_at->toIso8601String() : null,
+                    'created_at' => $token->created_at ? $token->created_at->toIso8601String() : null,
+                    'is_current' => $currentTokenId !== null && (int) $token->id === (int) $currentTokenId,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $tokens,
+        ]);
+    }
+
+    /**
+     * Revoke a specific token/session.
+     */
+    public function revokeToken(Request $request, $id)
+    {
+        $token = $request->user()->tokens()->where('id', $id)->first();
+
+        if (! $token) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi tidak ditemukan atau Anda tidak memiliki akses.',
+            ], 404);
+        }
+
+        $currentTokenId = $request->user()->currentAccessToken()?->id;
+        $isCurrent = $currentTokenId !== null && (int) $token->id === (int) $currentTokenId;
+
+        $token->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => $isCurrent ? 'Sesi saat ini berhasil diakhiri' : 'Sesi berhasil dicabut',
+            'is_current' => $isCurrent,
+        ]);
+    }
+
+    /**
+     * Revoke all tokens/sessions except the current one.
+     */
+    public function revokeOtherTokens(Request $request)
+    {
+        $currentToken = $request->user()->currentAccessToken();
+        $count = 0;
+
+        if ($currentToken) {
+            $count = $request->user()->tokens()->where('id', '!=', $currentToken->id)->delete();
+        } else {
+            $count = $request->user()->tokens()->delete();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Berhasil mengeluarkan {$count} sesi lainnya.",
+            'revoked_count' => $count,
+        ]);
+    }
+
+    /**
      * Update user password.
      */
     public function updatePassword(Request $request)
@@ -190,6 +354,12 @@ class AuthController extends Controller
         $validated = $request->validate([
             'current_password' => 'required|string',
             'password' => 'required|string|min:8|confirmed',
+            'logout_other_devices' => 'nullable|boolean',
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
         if (! Hash::check($validated['current_password'], $user->password)) {
@@ -202,10 +372,43 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        if (!empty($validated['logout_other_devices'])) {
+            $currentTokenId = $request->user()->currentAccessToken()?->id;
+            if ($currentTokenId) {
+                $request->user()->tokens()->where('id', '!=', $currentTokenId)->delete();
+            }
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Kata sandi berhasil diperbarui',
         ]);
+    }
+
+    /**
+     * Resolve descriptive device name from request or User-Agent.
+     */
+    protected function resolveDeviceName(Request $request): string
+    {
+        if ($request->filled('device_name')) {
+            return substr(strip_tags($request->input('device_name')), 0, 100);
+        }
+
+        $ua = $request->header('User-Agent', '');
+        $platform = 'Desktop';
+        if (preg_match('/windows|win32/i', $ua)) $platform = 'Windows';
+        elseif (preg_match('/macintosh|mac os x/i', $ua)) $platform = 'macOS';
+        elseif (preg_match('/linux/i', $ua)) $platform = 'Linux';
+        elseif (preg_match('/android/i', $ua)) $platform = 'Android';
+        elseif (preg_match('/iphone|ipad|ipod/i', $ua)) $platform = 'iOS';
+
+        $browser = 'Web Browser';
+        if (preg_match('/edg/i', $ua)) $browser = 'Edge';
+        elseif (preg_match('/chrome|crios/i', $ua)) $browser = 'Chrome';
+        elseif (preg_match('/firefox|fxios/i', $ua)) $browser = 'Firefox';
+        elseif (preg_match('/safari/i', $ua)) $browser = 'Safari';
+
+        return "{$browser} on {$platform}";
     }
 
     /**

@@ -239,7 +239,7 @@ class NotificationController extends Controller
             'email_notifications' => 'nullable|boolean',
             'in_app_notifications' => 'nullable|boolean',
             'daily_digest' => 'nullable|boolean',
-            'timezone' => 'nullable|string|max:50',
+            'timezone' => ['nullable', 'string', 'max:50', 'timezone:all'],
             'task_reminders' => 'nullable|boolean',
             'project_reminders' => 'nullable|boolean',
             'habit_reminders' => 'nullable|boolean',
@@ -249,10 +249,26 @@ class NotificationController extends Controller
             'mention_notifications' => 'nullable|boolean',
             'report_notifications' => 'nullable|boolean',
             'note_notifications' => 'nullable|boolean',
+            'quiet_hours_enabled' => 'nullable|boolean',
             'preferred_reminder_time' => 'nullable|date_format:H:i',
             'quiet_hours_start' => 'nullable|date_format:H:i',
             'quiet_hours_end' => 'nullable|date_format:H:i',
+        ], [
+            'timezone.timezone' => 'Zona waktu tidak valid. Gunakan format IANA yang valid (contoh: Asia/Jakarta).',
+            'quiet_hours_start.date_format' => 'Format waktu mulai Jam Hening harus berupa JJ:MM (24 jam).',
+            'quiet_hours_end.date_format' => 'Format waktu selesai Jam Hening harus berupa JJ:MM (24 jam).',
+            'preferred_reminder_time.date_format' => 'Format Waktu Pengingat Utama harus berupa JJ:MM (24 jam).',
         ]);
+
+        if (
+            !empty($validated['quiet_hours_start']) &&
+            !empty($validated['quiet_hours_end']) &&
+            $validated['quiet_hours_start'] === $validated['quiet_hours_end']
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'quiet_hours_end' => ['Waktu selesai tidak boleh sama dengan waktu mulai jam hening.'],
+            ]);
+        }
 
         $updated = $this->notificationService->updatePreferences($request->user(), $validated);
 

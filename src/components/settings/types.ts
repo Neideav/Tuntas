@@ -55,7 +55,16 @@ export interface NotificationPreferences {
   mention_notifications: boolean;
   report_notifications: boolean;
   note_notifications: boolean;
+  quiet_hours_enabled?: boolean;
   quiet_hours_start: string | null;
   quiet_hours_end: string | null;
   preferred_reminder_time: string | null;
+}
+
+export interface AuthSessionToken {
+  id: number;
+  name: string;
+  last_used_at: string | null;
+  created_at: string | null;
+  is_current: boolean;
 }

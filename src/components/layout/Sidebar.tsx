@@ -109,6 +109,7 @@ export function Sidebar() {
 
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
+  const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -138,6 +139,7 @@ export function Sidebar() {
           if (parsed && typeof parsed === 'object') {
             if (parsed.name) setUserName(parsed.name);
             if (parsed.email) setUserEmail(parsed.email);
+            if (parsed.avatar !== undefined) setUserAvatar(parsed.avatar);
           }
         } catch {
           // ignore
@@ -156,6 +158,7 @@ export function Sidebar() {
         const u = userRes.value.data.data;
         if (u.name) setUserName(u.name);
         if (u.email) setUserEmail(u.email);
+        if (u.avatar !== undefined) setUserAvatar(u.avatar);
         localStorage.setItem('tuntas_user', JSON.stringify(u));
       }
 
@@ -181,6 +184,7 @@ export function Sidebar() {
     const handleProfileUpdated = (e: any) => {
       if (e.detail?.name) setUserName(e.detail.name);
       if (e.detail?.email) setUserEmail(e.detail.email);
+      if (e.detail?.avatar !== undefined) setUserAvatar(e.detail.avatar);
     };
 
     window.addEventListener('tuntas:profile-updated', handleProfileUpdated);
@@ -766,16 +770,26 @@ export function Sidebar() {
           }`}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-800 font-bold text-xs shadow-2xs">
-              {userName
-                ? userName
-                    .split(' ')
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join('')
-                    .toUpperCase()
-                : 'U'}
-            </div>
+            {userAvatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={userAvatar}
+                alt={userName}
+                className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-slate-100 shadow-2xs"
+                onError={() => setUserAvatar(null)}
+              />
+            ) : (
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-800 font-bold text-xs shadow-2xs">
+                {userName
+                  ? userName
+                      .split(' ')
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join('')
+                      .toUpperCase()
+                  : 'U'}
+              </div>
+            )}
             <AnimatePresence initial={false}>
               {!isCollapsed && (
                 <div className="truncate text-xs text-left">

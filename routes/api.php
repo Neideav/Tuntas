@@ -135,6 +135,16 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
         Route::put('/auth/password', [AuthController::class, 'updatePassword']);
+
+        // Avatar Management
+        Route::post('/auth/avatar', [AuthController::class, 'uploadAvatar'])->middleware('throttle:20,1');
+        Route::delete('/auth/avatar', [AuthController::class, 'deleteAvatar']);
+
+        // Active Sessions & Token Management
+        Route::get('/auth/tokens', [AuthController::class, 'tokens']);
+        Route::delete('/auth/tokens/{id}', [AuthController::class, 'revokeToken']);
+        Route::post('/auth/tokens/revoke-others', [AuthController::class, 'revokeOtherTokens']);
+
         Route::get('/activity', [\App\Http\Controllers\Api\ActivityController::class, 'index']);
 
         // Routes berikut memerlukan autentikasi
