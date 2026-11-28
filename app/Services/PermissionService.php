@@ -198,38 +198,97 @@ class PermissionService
 
         // D4. If visibility is team, user must share at least one active project with the author
         if ($note->visibility === Note::VISIBILITY_TEAM) {
-            $sharesProject = ProjectMember::where('user_id', $user->id)
-                ->whereIn('project_id', function ($query) use ($note) {
-                    $query->select('project_id')
-                        ->from('project_members')
-                        ->where('user_id', $note->user_id);
-                })
-                ->exists();
-
-            if ($sharesProject) {
-                return true;
-            }
-
-            // Check if author owns a project where user is member
-            $authorProjectMember = Project::where('user_id', $note->user_id)
-                ->whereHas('members', fn ($mq) => $mq->where('user_id', $user->id))
-                ->exists();
-
-            if ($authorProjectMember) {
-                return true;
-            }
-
-            // Check if user owns a project where author is member
-            $userProjectAuthor = Project::where('user_id', $user->id)
-                ->whereHas('members', fn ($mq) => $mq->where('user_id', $note->user_id))
-                ->exists();
-
-            if ($userProjectAuthor) {
-                return true;
-            }
+            return $this->userSharesActiveProjectWith($user, $note->user_id);
         }
 
         return false;
+    }
+
+    /**
+     * Check if user shares an active project with another user (as member or owner).
+     */
+    public function userSharesActiveProjectWith(User $user, int $otherUserId): bool
+    {
+        if ($user->id === $otherUserId) {
+            return true;
+        }
+
+        $sharesProject = ProjectMember::where('user_id', $user->id)
+            ->whereIn('project_id', function ($query) use ($otherUserId) {
+                $query->select('project_id')
+                    ->from('project_members')
+                    ->where('user_id', $otherUserId);
+            })
+            ->exists();
+
+        if ($sharesProject) {
+            return true;
+        }
+
+        // Check if otherUser owns a project where user is member
+        $authorProjectMember = Project::where('user_id', $otherUserId)
+            ->whereHas('members', fn ($mq) => $mq->where('user_id', $user->id))
+            ->exists();
+
+        if ($authorProjectMember) {
+            return true;
+        }
+
+        // Check if user owns a project where otherUser is member
+        $userProjectAuthor = Project::where('user_id', $user->id)
+            ->whereHas('members', fn ($mq) => $mq->where('user_id', $otherUserId))
+            ->exists();
+
+        return $userProjectAuthor;
+    }
+
+    /**
+     * Validate whether a designated reviewer is authorized to review a report.
+     * Returns null if valid, or an error message string if invalid.
+     */
+    public function validateReviewerEligibility(User $author, ?int $reviewerId, ?int $projectId, string $contextType): ?string
+    {
+        if ($reviewerId === null) {
+            return null;
+        }
+
+        if ((int) $reviewerId === (int) $author->id) {
+            return 'Penulis tidak dapat ditugaskan sebagai reviewer untuk laporannya sendiri.';
+        }
+
+        $reviewer = User::find($reviewerId);
+        if (!$reviewer) {
+            return 'Reviewer tidak ditemukan.';
+        }
+
+        if ($projectId) {
+            $project = Project::find($projectId);
+            if (!$project) {
+                return 'Proyek tidak ditemukan.';
+            }
+
+            // Project owner has all review permissions
+            if ($project->user_id === $reviewer->id) {
+                return null;
+            }
+
+            // Must be an active member with reports.review or reports.approve
+            $hasPerm = $this->userHasProjectPermission($reviewer, $project, 'reports.review') ||
+                       $this->userHasProjectPermission($reviewer, $project, 'reports.approve');
+
+            if (!$hasPerm) {
+                return 'Pengguna yang dipilih bukan anggota aktif proyek atau tidak memiliki izin review laporan.';
+            }
+
+            return null;
+        }
+
+        // Workspace context: reviewer must share an active project with author
+        if (!$this->userSharesActiveProjectWith($reviewer, $author->id)) {
+            return 'Reviewer laporan workspace harus merupakan anggota tim aktif dalam proyek bersama.';
+        }
+
+        return null;
     }
 
     /**

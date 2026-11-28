@@ -107,14 +107,27 @@ export const ReportModal: React.FC<ReportModalProps> = ({
     if (hoursSpent !== '') metricsData.hours_spent = Number(hoursSpent);
     if (deliverablesList.length > 0) metricsData.deliverables = deliverablesList;
 
+    let finalProjectId: number | null = null;
+    let finalTaskId: number | null = null;
+
+    if (contextType === 'project') {
+      finalProjectId = Number(projectId) || null;
+    } else if (contextType === 'task') {
+      finalTaskId = Number(taskId) || null;
+      const selectedTask = tasks.find((t) => t.id === finalTaskId);
+      if (selectedTask?.project_id) {
+        finalProjectId = selectedTask.project_id;
+      }
+    }
+
     const payload: any = {
       title: title.trim(),
       content: content.trim(),
       summary: summary.trim() || null,
       type,
       context_type: contextType,
-      project_id: contextType === 'project' || (contextType === 'task' && projectId) ? Number(projectId) || null : null,
-      task_id: contextType === 'task' ? Number(taskId) || null : null,
+      project_id: finalProjectId,
+      task_id: finalTaskId,
       metrics: Object.keys(metricsData).length > 0 ? metricsData : null,
       status: targetStatus,
     };

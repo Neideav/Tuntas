@@ -273,6 +273,22 @@ class NotificationService
     }
 
     /**
+     * Notify author that their report was rejected.
+     */
+    public function notifyReportRejected(User $reviewer, User $author, $report, string $feedback): void
+    {
+        $this->createIdempotent(
+            userId:         $author->id,
+            title:          "Laporan Ditolak",
+            message:        "{$reviewer->name} telah menolak laporan \"{$report->title}\": {$feedback}",
+            type:           'report_rejected',
+            actionUrl:      "/reports/{$report->id}",
+            idempotencyKey: "report.rejected.{$author->id}.{$report->id}.{$report->version}",
+            meta:           ['report_id' => $report->id, 'reviewer_id' => $reviewer->id]
+        );
+    }
+
+    /**
      * Notify an invited user of a project invitation.
      */
     public function notifyProjectInvitation(User $invitee, User $inviter, $project, string $token): void
@@ -566,10 +582,11 @@ class NotificationService
 
         // 5. Examination Upcoming Reminders (<48 hours)
         if ($prefs['exam_reminders']) {
-            $in48Hours = $now->copy()->addHours(48)->toDateString();
+            $in48Hours = $now->copy()->addHours(48);
             $upcomingExams = Examination::where('user_id', $userId)
                 ->whereIn('status', ['upcoming', 'preparing'])
-                ->whereBetween('examination_date', [$now->toDateString(), $in48Hours])
+                ->whereDate('examination_date', '>=', $now->toDateString())
+                ->whereDate('examination_date', '<=', $in48Hours->toDateString())
                 ->get();
 
             foreach ($upcomingExams as $exam) {

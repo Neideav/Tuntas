@@ -12,6 +12,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkReport;
 use App\Services\ContentSanitizerService;
+use App\Services\NotificationService;
 use App\Services\PermissionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -21,7 +22,8 @@ class WorkReportController extends Controller
 {
     public function __construct(
         protected PermissionService $permissionService,
-        protected ContentSanitizerService $sanitizer
+        protected ContentSanitizerService $sanitizer,
+        protected NotificationService $notificationService
     ) {}
 
     /**
@@ -40,41 +42,37 @@ class WorkReportController extends Controller
 
         // Review Queue mode: reports awaiting review where the user has review rights
         if ($request->boolean('queue') || $request->input('queue') === 'pending') {
-            $userProjectIds = ProjectMember::where('user_id', $user->id)->pluck('project_id')->toArray();
-            $ownedProjectIds = Project::where('user_id', $user->id)->pluck('id')->toArray();
-            $allAccessibleProjectIds = array_unique(array_merge($userProjectIds, $ownedProjectIds));
+            $reviewableProjectIds = $this->permissionService->getUserProjectsWithPermission($user, 'reports.review');
+            $approvableProjectIds = $this->permissionService->getUserProjectsWithPermission($user, 'reports.approve');
+            $canReviewProjectIds = array_values(array_unique(array_merge($reviewableProjectIds, $approvableProjectIds)));
 
             $query->whereIn('status', [WorkReport::STATUS_SUBMITTED, WorkReport::STATUS_IN_REVIEW])
                 ->where('user_id', '!=', $user->id) // Author cannot review own report
-                ->where(function ($q) use ($user, $allAccessibleProjectIds) {
-                    $q->whereIn('project_id', $allAccessibleProjectIds)
-                      ->orWhere('reviewer_id', $user->id);
+                ->where(function ($q) use ($user, $canReviewProjectIds) {
+                    if (!empty($canReviewProjectIds)) {
+                        $q->whereIn('project_id', $canReviewProjectIds);
+                    } else {
+                        $q->whereRaw('1 = 0');
+                    }
+                    // Or workspace reports where user is explicitly the designated reviewer
+                    $q->orWhere(function ($ws) use ($user) {
+                        $ws->whereNull('project_id')->where('reviewer_id', $user->id);
+                    });
                 });
         } else {
-            // General visibility: Author can see own personal/workspace reports, project members can see project reports, assigned reviewers
-            $userProjectIds = ProjectMember::where('user_id', $user->id)->pluck('project_id')->toArray();
-            $ownedProjectIds = Project::where('user_id', $user->id)->pluck('id')->toArray();
-            $allAccessibleProjectIds = array_unique(array_merge($userProjectIds, $ownedProjectIds));
+            // General visibility: Author can see own reports, assigned reviewer, project members with 'reports.view'
+            $viewableProjectIds = $this->permissionService->getUserProjectsWithPermission($user, 'reports.view');
 
-            $query->where(function ($q) use ($user, $allAccessibleProjectIds) {
-                // Workspace reports authored by user or assigned reviewer
-                $q->where(function ($personal) use ($user) {
-                    $personal->whereNull('project_id')
-                             ->where(function ($p) use ($user) {
-                                 $p->where('user_id', $user->id)
-                                   ->orWhere('reviewer_id', $user->id);
-                             });
-                });
+            $query->where(function ($q) use ($user, $viewableProjectIds) {
+                // 1. Authored by user or assigned reviewer
+                $q->where('user_id', $user->id)
+                  ->orWhere('reviewer_id', $user->id);
 
-                // Project reports in accessible projects
-                if (!empty($allAccessibleProjectIds)) {
-                    $q->orWhere(function ($sub) use ($user, $allAccessibleProjectIds) {
-                        $sub->whereIn('project_id', $allAccessibleProjectIds)
-                            ->where(function ($projSub) use ($user) {
-                                $projSub->where('user_id', $user->id)
-                                        ->orWhere('reviewer_id', $user->id)
-                                        ->orWhere('status', '!=', WorkReport::STATUS_DRAFT);
-                            });
+                // 2. Project reports in projects where user has 'reports.view' (non-drafts)
+                if (!empty($viewableProjectIds)) {
+                    $q->orWhere(function ($projSub) use ($viewableProjectIds) {
+                        $projSub->whereIn('project_id', $viewableProjectIds)
+                                ->where('status', '!=', WorkReport::STATUS_DRAFT);
                     });
                 }
             });
@@ -200,20 +198,86 @@ class WorkReportController extends Controller
         $user = $request->user();
         $projectId = $validated['project_id'] ?? null;
         $taskId = $validated['task_id'] ?? null;
-        $contextType = $validated['context_type'] ?? WorkReport::CONTEXT_WORKSPACE;
+        $contextType = $validated['context_type'] ?? (
+            !empty($taskId) ? WorkReport::CONTEXT_TASK : (
+                !empty($projectId) ? WorkReport::CONTEXT_PROJECT : WorkReport::CONTEXT_WORKSPACE
+            )
+        );
 
-        // Context normalization
-        if ($taskId) {
+        // Strict Context Validation
+        if ($contextType === WorkReport::CONTEXT_WORKSPACE) {
+            if ($projectId !== null || $taskId !== null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Laporan berkonteks workspace tidak boleh terhubung dengan project_id atau task_id.',
+                ], 422);
+            }
+        } elseif ($contextType === WorkReport::CONTEXT_PROJECT) {
+            if (!$projectId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Laporan berkonteks project wajib menentukan project_id.',
+                ], 422);
+            }
+            if ($taskId !== null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Laporan berkonteks project tidak boleh menentukan task_id (gunakan konteks task).',
+                ], 422);
+            }
+        } elseif ($contextType === WorkReport::CONTEXT_TASK) {
+            if (!$taskId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Laporan berkonteks task wajib menentukan task_id.',
+                ], 422);
+            }
             $task = Task::find($taskId);
             if (!$task) {
-                return response()->json(['success' => false, 'message' => 'Task not found.'], 404);
+                return response()->json(['success' => false, 'message' => 'Tugas tidak ditemukan.'], 404);
             }
-            $contextType = WorkReport::CONTEXT_TASK;
+
             if ($task->project_id) {
+                if ($projectId !== null && (int) $projectId !== (int) $task->project_id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Konteks proyek dan tugas tidak sesuai: tugas ini terikat pada proyek lain.',
+                    ], 422);
+                }
                 $projectId = $task->project_id;
+            } else {
+                if ($projectId !== null) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tugas personal tidak dapat dihubungkan dengan proyek.',
+                    ], 422);
+                }
+                $projectId = null;
+
+                // For personal task: author must be creator or assignee
+                if ($task->user_id !== $user->id && $task->assigned_to !== $user->id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Anda tidak memiliki otorisasi untuk membuat laporan pada tugas personal ini.',
+                    ], 403);
+                }
             }
-        } elseif ($projectId) {
-            $contextType = WorkReport::CONTEXT_PROJECT;
+        }
+
+        // Reviewer Eligibility Validation
+        if (!empty($validated['reviewer_id'])) {
+            $reviewerError = $this->permissionService->validateReviewerEligibility(
+                $user,
+                (int) $validated['reviewer_id'],
+                $projectId,
+                $contextType
+            );
+            if ($reviewerError) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $reviewerError,
+                ], 422);
+            }
         }
 
         // Authorization check
@@ -259,6 +323,14 @@ class WorkReportController extends Controller
                 $projectId,
                 ['report_id' => $report->id, 'context' => $contextType, 'type' => $report->type]
             );
+
+            // Notify reviewer if submitted and reviewer assigned
+            if ($initialStatus === WorkReport::STATUS_SUBMITTED && !empty($report->reviewer_id)) {
+                $reviewer = User::find($report->reviewer_id);
+                if ($reviewer) {
+                    $this->notificationService->notifyReportSubmitted($user, $reviewer, $report);
+                }
+            }
 
             return $report;
         });
@@ -315,6 +387,14 @@ class WorkReportController extends Controller
             ], 422);
         }
 
+        // RULE: In-review reports CANNOT be modified by author while review is active
+        if ($report->status === WorkReport::STATUS_IN_REVIEW) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Laporan sedang dalam proses review dan tidak dapat disunting saat ini.',
+            ], 422);
+        }
+
         // Only author can edit report content
         if ($report->user_id !== $user->id) {
             return response()->json([
@@ -330,30 +410,72 @@ class WorkReportController extends Controller
             'type' => 'nullable|string|max:50',
             'reviewer_id' => 'nullable|exists:users,id',
             'metrics' => 'nullable|array',
+            'version' => 'nullable|integer',
         ]);
 
-        DB::transaction(function () use ($request, $report, $validated, $user) {
-            if (isset($validated['content'])) {
-                $validated['content'] = $this->sanitizer->sanitizeHtml($validated['content']);
-                $this->sanitizer->extractAndStoreMentions($user, $report, $validated['content'], $report->project_id);
+        // Reviewer re-validation if updated
+        if (array_key_exists('reviewer_id', $validated)) {
+            $reviewerError = $this->permissionService->validateReviewerEligibility(
+                $user,
+                $validated['reviewer_id'] ? (int) $validated['reviewer_id'] : null,
+                $report->project_id,
+                $report->context_type
+            );
+            if ($reviewerError) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $reviewerError,
+                ], 422);
+            }
+        }
+
+        return DB::transaction(function () use ($request, $report, $validated, $user) {
+            $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            // Optimistic concurrency check
+            if (isset($validated['version']) && (int) $validated['version'] < (int) $locked->version) {
+                return response()->json([
+                    'success' => false,
+                    'conflict' => true,
+                    'message' => 'Konflik versi terdeteksi. Laporan telah diperbarui di sesi lain.',
+                    'server_version' => $locked->version,
+                    'server_data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email']),
+                ], 409);
             }
 
-            $report->update($validated);
+            $oldReviewerId = $locked->reviewer_id;
 
-            AuditLog::log(
-                $user->id,
-                'report.updated',
-                "Laporan '{$report->title}' diperbarui.",
-                $report->project_id,
-                ['report_id' => $report->id, 'version' => $report->version]
-            );
+            if (isset($validated['content'])) {
+                $validated['content'] = $this->sanitizer->sanitizeHtml($validated['content']);
+                $this->sanitizer->extractAndStoreMentions($user, $locked, $validated['content'], $locked->project_id);
+            }
+
+            $locked->update($validated);
+
+            if (array_key_exists('reviewer_id', $validated) && $validated['reviewer_id'] !== $oldReviewerId) {
+                AuditLog::log(
+                    $user->id,
+                    'report.reviewer_changed',
+                    "Reviewer laporan '{$locked->title}' diubah dari #{$oldReviewerId} ke #{$locked->reviewer_id}.",
+                    $locked->project_id,
+                    ['report_id' => $locked->id, 'old_reviewer_id' => $oldReviewerId, 'new_reviewer_id' => $locked->reviewer_id]
+                );
+            } else {
+                AuditLog::log(
+                    $user->id,
+                    'report.updated',
+                    "Laporan '{$locked->title}' diperbarui.",
+                    $locked->project_id,
+                    ['report_id' => $locked->id, 'version' => $locked->version]
+                );
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Laporan berhasil diperbarui.',
+                'data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
+            ]);
         });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Laporan berhasil diperbarui.',
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
-        ]);
     }
 
     /**
@@ -378,7 +500,9 @@ class WorkReportController extends Controller
         }
 
         DB::transaction(function () use ($report, $user) {
-            $report->update([
+            $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            $locked->update([
                 'status' => WorkReport::STATUS_SUBMITTED,
                 'submitted_at' => Carbon::now(),
             ]);
@@ -386,10 +510,17 @@ class WorkReportController extends Controller
             AuditLog::log(
                 $user->id,
                 'report.submitted',
-                "Laporan '{$report->title}' telah dikirimkan untuk review.",
-                $report->project_id,
-                ['report_id' => $report->id]
+                "Laporan '{$locked->title}' telah dikirimkan untuk review.",
+                $locked->project_id,
+                ['report_id' => $locked->id]
             );
+
+            if (!empty($locked->reviewer_id)) {
+                $reviewer = User::find($locked->reviewer_id);
+                if ($reviewer) {
+                    $this->notificationService->notifyReportSubmitted($user, $reviewer, $locked);
+                }
+            }
         });
 
         return response()->json([
@@ -428,9 +559,17 @@ class WorkReportController extends Controller
             ], 422);
         }
 
-        DB::transaction(function () use ($report, $user) {
+        return DB::transaction(function () use ($report, $user) {
             // Lock report row to prevent concurrency races
             $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            // Re-check status inside lock to catch race condition
+            if ($locked->status !== WorkReport::STATUS_SUBMITTED) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Laporan ini telah diproses atau sedang direview oleh reviewer lain.',
+                ], 409);
+            }
 
             $locked->update([
                 'status' => WorkReport::STATUS_IN_REVIEW,
@@ -444,13 +583,13 @@ class WorkReportController extends Controller
                 $locked->project_id,
                 ['report_id' => $locked->id]
             );
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Review laporan telah dimulai.',
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Review laporan telah dimulai.',
+                'data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
+            ]);
+        });
     }
 
     /**
@@ -518,13 +657,11 @@ class WorkReportController extends Controller
                 ['report_id' => $locked->id, 'version' => $locked->version]
             );
 
-            // Notify author
-            Notification::create([
-                'user_id' => $locked->user_id,
-                'title' => 'Revisi Laporan Diminta',
-                'message' => "Laporan '{$locked->title}' memerlukan revisi: {$validated['feedback']}",
-                'type' => 'report_revision_requested',
-            ]);
+            // Notify author via NotificationService
+            $author = User::find($locked->user_id);
+            if ($author) {
+                $this->notificationService->notifyRevisionRequested($user, $author, $locked, trim($validated['feedback']));
+            }
         });
 
         return response()->json([
@@ -595,6 +732,14 @@ class WorkReportController extends Controller
                 $locked->project_id,
                 ['report_id' => $locked->id, 'version' => $locked->version]
             );
+
+            // Notify reviewer via NotificationService
+            if (!empty($locked->reviewer_id)) {
+                $reviewer = User::find($locked->reviewer_id);
+                if ($reviewer) {
+                    $this->notificationService->notifyReportSubmitted($user, $reviewer, $locked);
+                }
+            }
         });
 
         return response()->json([
@@ -670,13 +815,11 @@ class WorkReportController extends Controller
                 ['report_id' => $locked->id, 'version' => $locked->version]
             );
 
-            // Notify author
-            Notification::create([
-                'user_id' => $locked->user_id,
-                'title' => 'Laporan Disetujui',
-                'message' => "Laporan '{$locked->title}' Anda telah disetujui oleh {$user->name}.",
-                'type' => 'report_approved',
-            ]);
+            // Notify author via NotificationService
+            $author = User::find($locked->user_id);
+            if ($author) {
+                $this->notificationService->notifyReportApproved($user, $author, $locked);
+            }
         });
 
         return response()->json([
@@ -752,13 +895,11 @@ class WorkReportController extends Controller
                 ['report_id' => $locked->id, 'version' => $locked->version]
             );
 
-            // Notify author
-            Notification::create([
-                'user_id' => $locked->user_id,
-                'title' => 'Laporan Ditolak',
-                'message' => "Laporan '{$locked->title}' Anda telah ditolak: {$validated['feedback']}",
-                'type' => 'report_rejected',
-            ]);
+            // Notify author via NotificationService
+            $author = User::find($locked->user_id);
+            if ($author) {
+                $this->notificationService->notifyReportRejected($user, $author, $locked, trim($validated['feedback']));
+            }
         });
 
         return response()->json([
