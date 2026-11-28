@@ -13,6 +13,8 @@ vendor/
 composer.lock.backup
 storage/*.key
 storage/logs/*.log
+storage/framework/*.txt
+storage/framework/*.lock
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*

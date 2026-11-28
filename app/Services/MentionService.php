@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\Log;
 class MentionService
 {
     public function __construct(
-        private readonly NotificationService $notificationService
+        private readonly NotificationService $notificationService,
+        private readonly PermissionService $permissionService
     ) {}
 
     // -------------------------------------------------------------------------
@@ -80,7 +81,7 @@ class MentionService
      * Return autocomplete candidates for a project context.
      * Returns members (users) and roles in one payload.
      */
-    public function getAutocompleteCandidates(?int $projectId, string $query = ''): array
+    public function getAutocompleteCandidates(?int $projectId, string $query = '', ?User $currentUser = null): array
     {
         $users = [];
         $roles = [];
@@ -126,9 +127,23 @@ class MentionService
                 ];
             }
         } else {
-            // Workspace: all users (no project filter — author can @mention anyone they can see)
-            // Limit to 20 for performance
+            // Workspace: return users with whom the user shares at least one active project, plus themselves
+            $accessibleUserIds = [];
+            if ($currentUser) {
+                $myProjects = ProjectMember::where('user_id', $currentUser->id)->pluck('project_id')->all();
+                $ownedProjects = \App\Models\Project::where('user_id', $currentUser->id)->pluck('id')->all();
+                $allProjectIds = array_unique(array_merge($myProjects, $ownedProjects));
+
+                $sharedUserIds = ProjectMember::whereIn('project_id', $allProjectIds)->pluck('user_id')->all();
+                $projectOwners = \App\Models\Project::whereIn('id', $allProjectIds)->pluck('user_id')->all();
+
+                $accessibleUserIds = array_unique(array_merge([$currentUser->id], $sharedUserIds, $projectOwners));
+            }
+
             $userQuery = User::query();
+            if ($currentUser) {
+                $userQuery->whereIn('id', $accessibleUserIds);
+            }
             if ($query) {
                 $userQuery->where(function ($q) use ($query) {
                     $q->where('name', 'like', "%{$query}%")
@@ -259,6 +274,11 @@ class MentionService
                 continue;
             }
 
+            // Workspace context isolation: author can only mention users they share an active project with
+            if (!$projectId && !$this->permissionService->userSharesActiveProjectWith($mentioner, $userId)) {
+                continue;
+            }
+
             // Respect notification preferences
             if (!$this->userWantsMentionNotification($mentionedUser)) {
                 continue;
@@ -385,9 +405,10 @@ class MentionService
 
     private function isProjectMember(int $userId, int $projectId): bool
     {
-        return ProjectMember::where('project_id', $projectId)
-            ->where('user_id', $userId)
-            ->exists();
+        return \App\Models\Project::where('id', $projectId)->where('user_id', $userId)->exists()
+            || ProjectMember::where('project_id', $projectId)
+                ->where('user_id', $userId)
+                ->exists();
     }
 
     private function userWantsMentionNotification(User $user): bool

@@ -7,11 +7,15 @@ use App\Models\Mention;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Services\MentionService;
+use App\Services\PermissionService;
 use Illuminate\Http\Request;
 
 class MentionController extends Controller
 {
-    public function __construct(private readonly MentionService $mentionService) {}
+    public function __construct(
+        private readonly MentionService $mentionService,
+        private readonly PermissionService $permissionService
+    ) {}
 
     /**
      * Autocomplete: return project members and roles matching a search query.
@@ -42,7 +46,7 @@ class MentionController extends Controller
             }
         }
 
-        $candidates = $this->mentionService->getAutocompleteCandidates($projectId, $query);
+        $candidates = $this->mentionService->getAutocompleteCandidates($projectId, $query, $user);
 
         return response()->json([
             'success' => true,
@@ -51,7 +55,7 @@ class MentionController extends Controller
     }
 
     /**
-     * Get mentions for the authenticated user (mentions of them).
+     * Get mentions for the authenticated user (mentions of them + role mentions they belong to).
      *
      * GET /api/v1/mentions/me
      */
@@ -60,12 +64,28 @@ class MentionController extends Controller
         $user    = $request->user();
         $perPage = min((int) $request->input('per_page', 20), 50);
 
+        // Fetch user's active project-role assignments to resolve relevant role mentions
+        $activeMemberships = ProjectMember::where('user_id', $user->id)
+            ->whereNotNull('role_id')
+            ->get(['project_id', 'role_id']);
+
         $mentions = Mention::with([
             'mentioner:id,name,email',
             'mentionable',
             'mentionedRole:id,name,color',
         ])
-            ->where('mentioned_user_id', $user->id)
+            ->where(function ($q) use ($user, $activeMemberships) {
+                // Direct user mentions
+                $q->where('mentioned_user_id', $user->id);
+
+                // Role mentions where user is currently an active member of that role in that project
+                foreach ($activeMemberships as $membership) {
+                    $q->orWhere(function ($rq) use ($membership) {
+                        $rq->where('project_id', $membership->project_id)
+                           ->where('mentioned_role_id', $membership->role_id);
+                    });
+                }
+            })
             ->latest()
             ->paginate($perPage);
 
@@ -82,6 +102,7 @@ class MentionController extends Controller
 
     /**
      * Get mentions on a specific mentionable model (note, task, report, comment).
+     * Strictly verifies user authorization before returning mentions (prevents IDOR).
      *
      * GET /api/v1/mentions?mentionable_type=note&mentionable_id=5
      */
@@ -92,6 +113,8 @@ class MentionController extends Controller
             'mentionable_id'   => 'required|integer',
         ]);
 
+        $user = $request->user();
+
         $typeMap = [
             'note'        => \App\Models\Note::class,
             'task'        => \App\Models\Task::class,
@@ -101,6 +124,34 @@ class MentionController extends Controller
         ];
 
         $fqn = $typeMap[$validated['mentionable_type']] ?? null;
+        $model = $fqn::find($validated['mentionable_id']);
+
+        if (!$model) {
+            return response()->json(['success' => false, 'message' => 'Resource tidak ditemukan.'], 404);
+        }
+
+        // IDOR Authorization Gate
+        $authorized = match ($validated['mentionable_type']) {
+            'note' => $this->permissionService->userHasNotePermission($user, $model, 'notes.view'),
+            'task' => $this->permissionService->userHasTaskPermission($user, $model, 'tasks.view'),
+            'report', 'work_report' => (
+                $model->user_id === $user->id ||
+                $model->reviewer_id === $user->id ||
+                ($model->project_id && $this->permissionService->userHasProjectPermission(
+                    $user,
+                    $model->project ?? Project::find($model->project_id),
+                    'reports.view'
+                ))
+            ),
+            'comment' => (
+                $model->note && $this->permissionService->userHasNotePermission($user, $model->note, 'notes.view')
+            ),
+            default => false,
+        };
+
+        if (!$authorized) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
 
         $mentions = Mention::with([
             'mentioner:id,name,email',

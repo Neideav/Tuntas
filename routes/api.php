@@ -86,19 +86,23 @@ Route::prefix('v1')->group(function () {
             ? ($dbConnected && $schedulerStatus === 'active' && (!$queueRequired || $queueStatus === 'active'))
             : $dbConnected;
 
-        return response()->json([
+        $payload = [
             'status' => $isHealthy ? 'ok' : 'degraded',
             'health' => $isHealthy ? 'healthy' : 'degraded',
-            'system' => 'Tuntas API',
-            'version' => '2.0.0',
-            'environment' => config('app.env'),
             'timestamp' => now()->toIso8601String(),
             'services' => [
                 'database' => $dbConnected ? 'connected' : 'disconnected',
                 'scheduler' => $schedulerStatus,
                 'queue' => $queueStatus,
             ],
-            'details' => [
+        ];
+
+        // Security: Avoid leaking internal diagnostics publicly in production
+        if (!$isProduction || request()->user()) {
+            $payload['system'] = 'Tuntas API';
+            $payload['version'] = '2.0.0';
+            $payload['environment'] = config('app.env');
+            $payload['details'] = [
                 'scheduler' => [
                     'status' => $schedulerStatus,
                     'last_heartbeat' => $lastHeartbeat,
@@ -110,8 +114,10 @@ Route::prefix('v1')->group(function () {
                     'last_heartbeat' => $queueLastHeartbeat,
                     'age_seconds' => $queueAgeSeconds,
                 ],
-            ],
-        ], $isHealthy ? 200 : 503);
+            ];
+        }
+
+        return response()->json($payload, $isHealthy ? 200 : 503);
     });
 
     // Public Authentication (rate limited)

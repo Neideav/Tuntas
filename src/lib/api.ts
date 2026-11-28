@@ -72,6 +72,15 @@ export function invalidateApiCache(urlPattern?: string | RegExp): void {
   }
 }
 
+/**
+ * Clear all API caches and active in-flight request promises.
+ * Must be invoked on user logout, account switch, or 401 unauthenticated state.
+ */
+export function clearApiCache(): void {
+  apiCache.clear();
+  inFlightRequests.clear();
+}
+
 function buildCacheKey(url: string, params?: Record<string, any>): string {
   if (!params || Object.keys(params).length === 0) return url;
   return `${url}?${new URLSearchParams(params as any).toString()}`;
@@ -118,6 +127,34 @@ api.interceptors.response.use(
         invalidateApiCache('/analytics');
         invalidateApiCache('/calendar');
         invalidateApiCache('/activity');
+      } else if (url.includes('/notes')) {
+        invalidateApiCache('/notes');
+        invalidateApiCache('/projects');
+        invalidateApiCache('/tasks');
+        invalidateApiCache('/activity');
+        invalidateApiCache('/dashboard');
+        invalidateApiCache('/mentions');
+      } else if (url.includes('/reports')) {
+        invalidateApiCache('/reports');
+        invalidateApiCache('/tasks');
+        invalidateApiCache('/projects');
+        invalidateApiCache('/activity');
+        invalidateApiCache('/dashboard');
+      } else if (url.includes('/members') || url.includes('/invitations')) {
+        invalidateApiCache('/members');
+        invalidateApiCache('/projects');
+        invalidateApiCache('/roles');
+        invalidateApiCache('/mentions');
+        invalidateApiCache('/activity');
+      } else if (url.includes('/roles')) {
+        invalidateApiCache('/roles');
+        invalidateApiCache('/projects');
+        invalidateApiCache('/members');
+        invalidateApiCache('/mentions');
+        invalidateApiCache('/activity');
+      } else if (url.includes('/mentions')) {
+        invalidateApiCache('/mentions');
+        invalidateApiCache('/notifications');
       } else if (url.includes('/habits')) {
         invalidateApiCache('/habits');
         invalidateApiCache('/dashboard');
@@ -184,7 +221,7 @@ api.interceptors.response.use(
         invalidateApiCache('/auth/me');
         invalidateApiCache('/dashboard');
       } else if (url.includes('/auth')) {
-        apiCache.clear();
+        clearApiCache();
       }
     }
 
@@ -194,7 +231,7 @@ api.interceptors.response.use(
     if (typeof window !== 'undefined' && error.response?.status === 401) {
       localStorage.removeItem('tuntas_token');
       localStorage.removeItem('tuntas_user');
-      apiCache.clear();
+      clearApiCache();
       const pathname = window.location.pathname;
       if (!pathname.startsWith('/login') && !pathname.startsWith('/register')) {
         window.location.href = '/login';
@@ -210,7 +247,9 @@ const rawGet = api.get.bind(api);
   url: string,
   config?: any
 ): Promise<R> {
-  const cacheKey = buildCacheKey(url, config?.params);
+  const token = typeof window !== 'undefined' ? localStorage.getItem('tuntas_token') : null;
+  const authScope = token ? token.slice(-8) : 'anon';
+  const cacheKey = `${authScope}:${buildCacheKey(url, config?.params)}`;
 
   // If identical request is already currently in flight, reuse the active promise
   if (inFlightRequests.has(cacheKey)) {

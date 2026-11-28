@@ -150,17 +150,22 @@ class NotificationService
             }
         }
 
-        $notification = Notification::create([
-            'user_id'          => $userId,
-            'title'            => $title,
-            'message'          => $message,
-            'type'             => $type,
-            'action_url'       => $actionUrl,
-            'idempotency_key'  => $idempotencyKey,
-            'meta'             => $meta,
-            'is_read'          => false,
-            'is_archived'      => false,
-        ]);
+        try {
+            $notification = Notification::create([
+                'user_id'          => $userId,
+                'title'            => $title,
+                'message'          => $message,
+                'type'             => $type,
+                'action_url'       => $actionUrl,
+                'idempotency_key'  => $idempotencyKey,
+                'meta'             => $meta,
+                'is_read'          => false,
+                'is_archived'      => false,
+            ]);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException | \Illuminate\Database\QueryException $e) {
+            // Concurrent race caught by database unique constraint
+            return null;
+        }
 
         // Broadcast (graceful degradation on log driver)
         try {
@@ -379,6 +384,7 @@ class NotificationService
             'report_submitted'  => 'report_notifications',
             'report_approved'   => 'report_notifications',
             'revision_requested' => 'report_notifications',
+            'report_rejected'   => 'report_notifications',
             'note_commented'    => 'note_notifications',
             'project_invitation' => 'project_reminders',
             'member_joined'     => 'project_reminders',
