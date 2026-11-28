@@ -18,12 +18,26 @@ import {
   Lock,
   Globe,
   Users,
+  Paperclip,
+  Download,
+  Upload,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { RichTextEditor } from './RichTextEditor';
 import { NoteVersionModal, VersionItem } from './NoteVersionModal';
 import { NoteCommentsModal, CommentItem } from './NoteCommentsModal';
+
+export interface AttachmentItem {
+  id: number;
+  note_id: number;
+  user_id?: number;
+  file_name: string;
+  file_path: string;
+  file_size: number;
+  file_type?: string;
+  created_at: string;
+}
 
 export interface NoteData {
   id?: number;
@@ -48,6 +62,7 @@ export interface NoteData {
   task?: { id: number; title: string };
   versions?: VersionItem[];
   comments?: CommentItem[];
+  attachments?: AttachmentItem[];
 }
 
 interface NoteEditorModalProps {
@@ -101,6 +116,8 @@ export function NoteEditorModal({
   const [commentsModalOpen, setCommentsModalOpen] = useState(false);
   const [versionsList, setVersionsList] = useState<VersionItem[]>([]);
   const [commentsList, setCommentsList] = useState<CommentItem[]>([]);
+  const [attachmentsList, setAttachmentsList] = useState<AttachmentItem[]>([]);
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
 
   // Project List for selection
   const [projectsList, setProjectsList] = useState<{ id: number; title: string }[]>([]);
@@ -135,6 +152,7 @@ export function NoteEditorModal({
         setCurrentVersion(note.version || 1);
         setVersionsList(note.versions || []);
         setCommentsList(note.comments || []);
+        setAttachmentsList(note.attachments || []);
       } else {
         setCurrentNoteId(null);
         setTitle('');
@@ -150,6 +168,7 @@ export function NoteEditorModal({
         setCurrentVersion(1);
         setVersionsList([]);
         setCommentsList([]);
+        setAttachmentsList([]);
       }
     }
   }, [isOpen, note, defaultContextType, defaultProjectId, defaultTaskId]);
@@ -164,6 +183,7 @@ export function NoteEditorModal({
         setCurrentVersion(d.version || 1);
         setVersionsList(d.versions || []);
         setCommentsList(d.comments || []);
+        setAttachmentsList(d.attachments || []);
         setIsPinned(!!d.is_pinned);
       }
     } catch (err: unknown) {
@@ -261,9 +281,68 @@ export function NoteEditorModal({
       }
       onSuccess();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menyimpan catatan.'), 'error');
+      if ((err as any)?.response?.status === 409) {
+        showToast('Konflik versi terdeteksi! Dokumen telah diperbarui oleh pengguna lain. Silakan periksa perubahan terbaru.', 'error');
+        refreshNoteDetails();
+      } else {
+        showToast(extractApiErrorMessage(err, 'Gagal menyimpan catatan.'), 'error');
+      }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleUploadAttachment = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !currentNoteId) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      setUploadingAttachment(true);
+      const res = await api.post(`/notes/${currentNoteId}/attachments`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (res.data?.success) {
+        showToast('Lampiran berhasil diunggah.', 'success');
+        refreshNoteDetails();
+      }
+    } catch (err: unknown) {
+      showToast(extractApiErrorMessage(err, 'Gagal mengunggah lampiran.'), 'error');
+    } finally {
+      setUploadingAttachment(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDownloadAttachment = async (att: AttachmentItem) => {
+    if (!currentNoteId) return;
+    try {
+      const res = await api.get(`/notes/${currentNoteId}/attachments/${att.id}/download`, {
+        responseType: 'blob',
+      });
+      const blobUrl = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.setAttribute('download', att.file_name);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (err: unknown) {
+      showToast(extractApiErrorMessage(err, 'Gagal mengunduh lampiran.'), 'error');
+    }
+  };
+
+  const handleDeleteAttachment = async (attId: number) => {
+    if (!currentNoteId || !confirm('Hapus lampiran ini?')) return;
+    try {
+      await api.delete(`/notes/${currentNoteId}/attachments/${attId}`);
+      showToast('Lampiran berhasil dihapus.', 'info');
+      refreshNoteDetails();
+    } catch (err: unknown) {
+      showToast(extractApiErrorMessage(err, 'Gagal menghapus lampiran.'), 'error');
     }
   };
 
@@ -590,6 +669,76 @@ export function NoteEditorModal({
               minHeight="340px"
               placeholder="Tuliskan dokumentasi, catatan teknis, atau ide Anda..."
             />
+
+            {/* Attachments Section */}
+            {currentNoteId && (
+              <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <Paperclip className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>Lampiran & Berkas Pendukung ({attachmentsList.length})</span>
+                  </span>
+
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer transition">
+                    <Upload className="h-3 w-3" />
+                    <span>{uploadingAttachment ? 'Mengunggah...' : 'Unggah Berkas'}</span>
+                    <input
+                      type="file"
+                      disabled={uploadingAttachment}
+                      onChange={handleUploadAttachment}
+                      className="hidden"
+                      accept=".jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.zip"
+                    />
+                  </label>
+                </div>
+
+                {attachmentsList.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {attachmentsList.map((att) => (
+                      <div
+                        key={att.id}
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Paperclip className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-800 truncate" title={att.file_name}>
+                              {att.file_name}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {(att.file_size / 1024).toFixed(1)} KB
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0 ml-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadAttachment(att)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                            title="Unduh Lampiran"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAttachment(att.id)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            title="Hapus Lampiran"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-slate-400 italic">
+                    Belum ada lampiran. Dokumen pendukung dapat diunggah maksimal 10MB.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Footer Save & Close */}

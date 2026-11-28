@@ -175,7 +175,9 @@ Route::prefix('v1')->group(function () {
         Route::post('notes/{note}/comments', [NoteController::class, 'addComment']);
         Route::delete('notes/{note}/comments/{comment}', [NoteController::class, 'deleteComment']);
         Route::post('notes/{note}/attachments', [NoteController::class, 'uploadAttachment']);
+        Route::get('notes/{note}/attachments/{attachment}/download', [NoteController::class, 'downloadAttachment']);
         Route::delete('notes/{note}/attachments/{attachment}', [NoteController::class, 'deleteAttachment']);
+        Route::get('notes/summary', [NoteController::class, 'summary']);
         Route::apiResource('notes', NoteController::class);
 
         // Reports Module (Workspace, Project, Task Reports with Review & Approval Workflow)

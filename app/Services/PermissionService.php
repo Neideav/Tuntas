@@ -139,7 +139,13 @@ class PermissionService
     {
         $normalizedPerm = str_replace(':', '.', $permission);
 
-        // 1. Project context note: strictly bound to project authorization
+        // Rule A: Strict Private Visibility Guard
+        // If note visibility is 'private', strictly ONLY the author can view or perform any action.
+        if ($note->visibility === Note::VISIBILITY_PRIVATE) {
+            return $note->user_id === $user->id;
+        }
+
+        // Rule B: Project Context Note
         if ($note->project_id) {
             $project = $note->project ?? Project::find($note->project_id);
             if (!$project) {
@@ -165,7 +171,7 @@ class PermissionService
             return $member->hasPermission($normalizedPerm);
         }
 
-        // 2. Task context note: bound to task permission
+        // Rule C: Task Context Note
         if ($note->task_id) {
             $task = $note->task ?? Task::find($note->task_id);
             if ($task) {
@@ -174,15 +180,53 @@ class PermissionService
             return false;
         }
 
-        // 3. Workspace/Personal note:
-        // 3a. Author always has full rights on their personal/workspace note
+        // Rule D: Workspace Context Note (project_id is null, task_id is null)
+        // D1. Author always has full rights on their own workspace note
         if ($note->user_id === $user->id) {
             return true;
         }
 
-        // 3b. Workspace context note: viewing allowed if visibility is public or team
-        if (in_array($normalizedPerm, ['notes.view'], true) && in_array($note->visibility, [Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC], true)) {
+        // D2. Non-authors can only view workspace notes (no update, delete, or management permissions)
+        if (!in_array($normalizedPerm, ['notes.view'], true)) {
+            return false;
+        }
+
+        // D3. If visibility is public, all authenticated users can view
+        if ($note->visibility === Note::VISIBILITY_PUBLIC) {
             return true;
+        }
+
+        // D4. If visibility is team, user must share at least one active project with the author
+        if ($note->visibility === Note::VISIBILITY_TEAM) {
+            $sharesProject = ProjectMember::where('user_id', $user->id)
+                ->whereIn('project_id', function ($query) use ($note) {
+                    $query->select('project_id')
+                        ->from('project_members')
+                        ->where('user_id', $note->user_id);
+                })
+                ->exists();
+
+            if ($sharesProject) {
+                return true;
+            }
+
+            // Check if author owns a project where user is member
+            $authorProjectMember = Project::where('user_id', $note->user_id)
+                ->whereHas('members', fn ($mq) => $mq->where('user_id', $user->id))
+                ->exists();
+
+            if ($authorProjectMember) {
+                return true;
+            }
+
+            // Check if user owns a project where author is member
+            $userProjectAuthor = Project::where('user_id', $user->id)
+                ->whereHas('members', fn ($mq) => $mq->where('user_id', $note->user_id))
+                ->exists();
+
+            if ($userProjectAuthor) {
+                return true;
+            }
         }
 
         return false;

@@ -37,24 +37,11 @@ class NoteController extends Controller
      */
     public function index(Request $request)
     {
-        $userId = $request->user()->id;
+        $user = $request->user();
+        $userId = $user->id;
+        $baseQuery = $this->getBaseAccessibleNotesQuery($user);
 
-        // Base query: accessible notes
-        // 1. Personal / workspace notes authored by the user (where project_id is null)
-        // 2. Project notes in projects where the user is an active member or owner
-        $query = Note::where(function ($q) use ($userId) {
-            $q->where(function ($personal) use ($userId) {
-                $personal->whereNull('project_id')
-                         ->where('user_id', $userId);
-            })
-            ->orWhere(function ($sub) use ($userId) {
-                $sub->whereNotNull('project_id')
-                    ->whereHas('project', function ($pq) use ($userId) {
-                        $pq->where('user_id', $userId)
-                           ->orWhereHas('members', fn ($mq) => $mq->where('user_id', $userId));
-                    });
-            });
-        })->with(['user:id,name,email', 'project:id,title', 'task:id,title']);
+        $query = (clone $baseQuery)->with(['user:id,name,email', 'project:id,title', 'task:id,title']);
 
         // Context filtering: 'workspace', 'project', 'task'
         if ($request->filled('context') && $request->context !== 'all') {
@@ -102,8 +89,8 @@ class NoteController extends Controller
         }
 
         // Search query in title, content, or tags
-        if ($request->filled('q')) {
-            $q = $request->q;
+        if ($request->filled('q') || $request->filled('search')) {
+            $q = $request->filled('q') ? $request->q : $request->search;
             $query->where(function ($sub) use ($q) {
                 $sub->where('title', 'like', "%{$q}%")
                     ->orWhere('content', 'like', "%{$q}%")
@@ -111,28 +98,16 @@ class NoteController extends Controller
             });
         }
 
-        // Summary statistics calculation
-        $accessibleBase = Note::where(function ($q) use ($userId) {
-            $q->where(function ($personal) use ($userId) {
-                $personal->whereNull('project_id')
-                         ->where('user_id', $userId);
-            })
-            ->orWhere(function ($sub) use ($userId) {
-                $sub->whereNotNull('project_id')
-                    ->whereHas('project', function ($pq) use ($userId) {
-                        $pq->where('user_id', $userId)
-                           ->orWhereHas('members', fn ($mq) => $mq->where('user_id', $userId));
-                    });
-            });
-        })->active();
+        // Summary statistics calculation strictly based on accessible active dataset
+        $accessibleActive = (clone $baseQuery)->active();
 
         $summary = [
-            'total' => (clone $accessibleBase)->count(),
-            'workspace_count' => (clone $accessibleBase)->workspace()->count(),
-            'project_count' => (clone $accessibleBase)->whereNotNull('project_id')->whereNull('task_id')->count(),
-            'task_count' => (clone $accessibleBase)->whereNotNull('task_id')->count(),
-            'pinned_count' => (clone $accessibleBase)->where('is_pinned', true)->count(),
-            'drafts_count' => Note::where('user_id', $userId)->where('status', Note::STATUS_DRAFT)->count(),
+            'total' => (clone $accessibleActive)->count(),
+            'workspace_count' => (clone $accessibleActive)->workspace()->count(),
+            'project_count' => (clone $accessibleActive)->whereNotNull('project_id')->whereNull('task_id')->count(),
+            'task_count' => (clone $accessibleActive)->whereNotNull('task_id')->count(),
+            'pinned_count' => (clone $accessibleActive)->where('is_pinned', true)->count(),
+            'drafts_count' => (clone $baseQuery)->where('user_id', $userId)->where('status', Note::STATUS_DRAFT)->count(),
         ];
 
         // Sorting: pinned notes always surface first, then requested order
@@ -163,6 +138,27 @@ class NoteController extends Controller
     }
 
     /**
+     * Get summary statistics for notes accessible to current user.
+     */
+    public function summary(Request $request)
+    {
+        $user = $request->user();
+        $baseQuery = $this->getBaseAccessibleNotesQuery($user);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total_notes' => (clone $baseQuery)->count(),
+                'workspace_notes' => (clone $baseQuery)->where('context_type', Note::CONTEXT_WORKSPACE)->count(),
+                'project_notes' => (clone $baseQuery)->where('context_type', Note::CONTEXT_PROJECT)->count(),
+                'task_notes' => (clone $baseQuery)->where('context_type', Note::CONTEXT_TASK)->count(),
+                'pinned_notes' => (clone $baseQuery)->where('is_pinned', true)->count(),
+                'draft_notes' => (clone $baseQuery)->where('status', Note::STATUS_DRAFT)->count(),
+            ],
+        ]);
+    }
+
+    /**
      * Store a newly created note.
      */
     public function store(Request $request)
@@ -183,37 +179,94 @@ class NoteController extends Controller
             'is_pinned' => 'nullable|boolean',
         ]);
 
-        $contextType = $validated['context_type'] ?? Note::CONTEXT_WORKSPACE;
+        $contextType = $validated['context_type'] ?? (
+            !empty($validated['task_id']) ? Note::CONTEXT_TASK : (
+                !empty($validated['project_id']) ? Note::CONTEXT_PROJECT : Note::CONTEXT_WORKSPACE
+            )
+        );
         $projectId = $validated['project_id'] ?? null;
         $taskId = $validated['task_id'] ?? null;
+        $contextId = null;
 
         // Context validation and authorization checks
-        if ($taskId) {
-            $task = Task::findOrFail($taskId);
-            $contextType = Note::CONTEXT_TASK;
-            if ($task->project_id) {
-                $projectId = $task->project_id;
+        if ($contextType === Note::CONTEXT_WORKSPACE) {
+            if ($projectId !== null || $taskId !== null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catatan konteks workspace tidak boleh terhubung ke project_id atau task_id.',
+                ], 422);
+            }
+            $contextId = null;
+        } elseif ($contextType === Note::CONTEXT_PROJECT) {
+            if (!$projectId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catatan konteks project wajib menentukan project_id.',
+                ], 422);
+            }
+            if ($taskId !== null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catatan konteks project tidak boleh memiliki task_id terpisah.',
+                ], 422);
+            }
+            $project = Project::find($projectId);
+            if (!$project) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Proyek tidak ditemukan.',
+                ], 404);
+            }
+            if (!$this->permissionService->userHasProjectPermission($user, $project, 'notes.create')) {
+                abort(403, 'Unauthorized to create notes in this project.');
+            }
+            $contextId = $projectId;
+        } elseif ($contextType === Note::CONTEXT_TASK) {
+            if (!$taskId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catatan konteks task wajib menentukan task_id.',
+                ], 422);
+            }
+            $task = Task::find($taskId);
+            if (!$task) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tugas tidak ditemukan.',
+                ], 404);
             }
             if (!$this->permissionService->userHasTaskPermission($user, $task, 'notes.create')) {
                 abort(403, 'Unauthorized to attach notes to this task.');
             }
-        } elseif ($projectId) {
-            $project = Project::findOrFail($projectId);
-            $contextType = Note::CONTEXT_PROJECT;
-            if (!$this->permissionService->userHasProjectPermission($user, $project, 'notes.create')) {
-                abort(403, 'Unauthorized to create notes in this project.');
+            if ($task->project_id) {
+                if ($projectId !== null && (int) $projectId !== (int) $task->project_id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Konteks proyek dan tugas tidak sesuai: tugas ini terikat pada proyek lain.',
+                    ], 422);
+                }
+                $projectId = $task->project_id;
+            } else {
+                if ($projectId !== null) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tugas personal tidak dapat dihubungkan dengan proyek.',
+                    ], 422);
+                }
+                $projectId = null;
             }
+            $contextId = $taskId;
         }
 
         // Sanitize content against XSS attacks
         $sanitizedContent = $this->sanitizerService->sanitize($validated['content']);
         $title = !empty($validated['title']) ? trim($validated['title']) : 'Untitled Note';
 
-        $note = DB::transaction(function () use ($user, $validated, $contextType, $projectId, $taskId, $sanitizedContent, $title) {
+        $note = DB::transaction(function () use ($user, $validated, $contextType, $projectId, $taskId, $contextId, $sanitizedContent, $title) {
             $note = Note::create([
                 'user_id' => $user->id,
                 'context_type' => $contextType,
-                'context_id' => $contextType === Note::CONTEXT_PROJECT ? $projectId : ($contextType === Note::CONTEXT_TASK ? $taskId : null),
+                'context_id' => $contextId,
                 'project_id' => $projectId,
                 'task_id' => $taskId,
                 'title' => $title,
@@ -310,76 +363,84 @@ class NoteController extends Controller
             'summary' => 'nullable|string|max:255',
         ]);
 
-        // Optimistic locking / Version conflict detection
-        if (isset($validated['version']) && $validated['version'] < $note->version) {
-            return response()->json([
-                'success' => false,
-                'conflict' => true,
-                'message' => 'Konflik versi terdeteksi. Catatan ini telah diperbarui oleh pengguna lain saat Anda sedang mengedit.',
-                'server_version' => $note->version,
-                'server_data' => $note->fresh(['user:id,name,email']),
-            ], 409);
-        }
-
-        $updateData = [];
-        $contentChanged = false;
-        $oldStatus = $note->status;
-
-        if (array_key_exists('title', $validated)) {
-            $updateData['title'] = $validated['title'] ? trim($validated['title']) : 'Untitled Note';
-        }
-
-        if (array_key_exists('content', $validated)) {
-            $sanitized = $this->sanitizerService->sanitize($validated['content']);
-            if ($sanitized !== $note->content) {
-                $contentChanged = true;
-                $updateData['content'] = $sanitized;
+        return DB::transaction(function () use ($note, $user, $validated) {
+            $lockedNote = Note::where('id', $note->id)->lockForUpdate()->first();
+            if (!$lockedNote) {
+                abort(404, 'Catatan tidak ditemukan.');
             }
-        }
 
-        if (isset($validated['status'])) {
-            $updateData['status'] = $validated['status'];
-            $updateData['is_archived'] = $validated['status'] === Note::STATUS_ARCHIVED;
-        }
+            // Optimistic locking / Version conflict detection
+            if (isset($validated['version']) && (int) $validated['version'] < (int) $lockedNote->version) {
+                return response()->json([
+                    'success' => false,
+                    'conflict' => true,
+                    'message' => 'Konflik versi terdeteksi. Catatan ini telah diperbarui oleh pengguna lain saat Anda sedang mengedit.',
+                    'server_version' => $lockedNote->version,
+                    'server_data' => $lockedNote->fresh(['user:id,name,email', 'project:id,title', 'task:id,title']),
+                ], 409);
+            }
 
-        if (isset($validated['visibility'])) {
-            $updateData['visibility'] = $validated['visibility'];
-        }
+            $updateData = [];
+            $contentChanged = false;
+            $oldStatus = $lockedNote->status;
 
-        if (isset($validated['color'])) {
-            $updateData['color'] = $validated['color'];
-        }
+            if (array_key_exists('title', $validated)) {
+                $updateData['title'] = $validated['title'] ? trim($validated['title']) : 'Untitled Note';
+            }
 
-        if (array_key_exists('tags', $validated)) {
-            $updateData['tags'] = array_values(array_unique($validated['tags']));
-        }
+            if (array_key_exists('content', $validated)) {
+                $sanitized = $this->sanitizerService->sanitize($validated['content']);
+                if ($sanitized !== $lockedNote->content) {
+                    $contentChanged = true;
+                    $updateData['content'] = $sanitized;
+                }
+            }
 
-        if (array_key_exists('is_pinned', $validated)) {
-            $updateData['is_pinned'] = $validated['is_pinned'];
-        }
+            if (isset($validated['status'])) {
+                $updateData['status'] = $validated['status'];
+                $updateData['is_archived'] = $validated['status'] === Note::STATUS_ARCHIVED;
+            }
 
-        DB::transaction(function () use ($note, $user, $updateData, $contentChanged, $validated) {
-            if ($contentChanged || (isset($updateData['title']) && $updateData['title'] !== $note->title)) {
-                $newVersion = $note->version + 1;
+            if (isset($validated['visibility'])) {
+                $updateData['visibility'] = $validated['visibility'];
+            }
+
+            if (isset($validated['color'])) {
+                $updateData['color'] = $validated['color'];
+            }
+
+            if (array_key_exists('tags', $validated)) {
+                $updateData['tags'] = array_values(array_unique($validated['tags']));
+            }
+
+            if (array_key_exists('is_pinned', $validated)) {
+                $updateData['is_pinned'] = $validated['is_pinned'];
+            }
+
+            $titleChanged = isset($updateData['title']) && $updateData['title'] !== $lockedNote->title;
+
+            if ($contentChanged || $titleChanged) {
+                $maxVersion = max((int) $lockedNote->version, (int) (NoteVersion::where('note_id', $lockedNote->id)->max('version') ?? 0));
+                $newVersion = $maxVersion + 1;
                 $updateData['version'] = $newVersion;
 
                 // Save snapshot to version history
                 NoteVersion::create([
-                    'note_id' => $note->id,
+                    'note_id' => $lockedNote->id,
                     'user_id' => $user->id,
                     'version' => $newVersion,
-                    'title' => $updateData['title'] ?? $note->title,
-                    'content' => $updateData['content'] ?? $note->content,
+                    'title' => $updateData['title'] ?? $lockedNote->title,
+                    'content' => $updateData['content'] ?? $lockedNote->content,
                     'summary' => $validated['summary'] ?? ($contentChanged ? 'Konten diperbarui' : 'Judul diperbarui'),
                 ]);
 
                 // Update mentions if content was modified
                 if ($contentChanged && isset($updateData['content'])) {
-                    $this->processMentions($note, $updateData['content'], $user->id, $note->project_id);
+                    $this->processMentions($lockedNote, $updateData['content'], $user->id, $lockedNote->project_id);
                 }
             }
 
-            $note->update($updateData);
+            $lockedNote->update($updateData);
 
             $action = 'notes.updated';
             if (isset($validated['status'])) {
@@ -393,28 +454,28 @@ class NoteController extends Controller
             AuditLog::create([
                 'user_id' => $user->id,
                 'actor_id' => $user->id,
-                'project_id' => $note->project_id,
+                'project_id' => $lockedNote->project_id,
                 'action' => $action,
                 'auditable_type' => Note::class,
-                'auditable_id' => (string) $note->id,
+                'auditable_id' => (string) $lockedNote->id,
                 'resource_type' => 'Note',
-                'resource_id' => (string) $note->id,
-                'context_type' => $note->project_id ? 'project' : 'workspace',
-                'context_id' => $note->project_id,
+                'resource_id' => (string) $lockedNote->id,
+                'context_type' => $lockedNote->project_id ? 'project' : 'workspace',
+                'context_id' => $lockedNote->project_id,
                 'payload' => [
-                    'title' => $note->title,
-                    'version' => $note->version,
-                    'status' => $note->status,
+                    'title' => $lockedNote->title,
+                    'version' => $lockedNote->version,
+                    'status' => $lockedNote->status,
                 ],
                 'created_at' => now(),
             ]);
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Catatan berhasil disimpan.',
-            'data' => $note->fresh(['user:id,name,email', 'project:id,title', 'task:id,title']),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Catatan berhasil disimpan.',
+                'data' => $lockedNote->fresh(['user:id,name,email', 'project:id,title', 'task:id,title']),
+            ]);
+        });
     }
 
     /**
@@ -507,63 +568,81 @@ class NoteController extends Controller
             }
         }
 
-        $task = DB::transaction(function () use ($note, $user) {
-            $taskTitle = $note->title && $note->title !== 'Untitled Note'
-                ? $note->title
-                : Str::limit(strip_tags($note->content), 60);
+        return DB::transaction(function () use ($note, $user) {
+            $lockedNote = Note::where('id', $note->id)->lockForUpdate()->first();
+            if (!$lockedNote) {
+                abort(404, 'Catatan tidak ditemukan.');
+            }
+
+            // Check if note has already been converted to an existing task
+            if ($lockedNote->task_id && Task::where('id', $lockedNote->task_id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catatan ini sudah pernah dikonversi menjadi tugas.',
+                ], 422);
+            }
+
+            $taskTitle = $lockedNote->title && $lockedNote->title !== 'Untitled Note'
+                ? $lockedNote->title
+                : Str::limit(strip_tags($lockedNote->content), 60);
 
             $task = Task::create([
                 'user_id' => $user->id,
-                'project_id' => $note->project_id,
+                'project_id' => $lockedNote->project_id,
                 'title' => $taskTitle,
-                'description' => $note->content,
+                'description' => $lockedNote->content,
                 'status' => 'todo',
                 'priority' => 'medium',
                 'due_date' => now()->addDays(3),
             ]);
 
             // Link note to created task
-            $note->task_id = $task->id;
-            $note->context_type = Note::CONTEXT_TASK;
-            $note->context_id = $task->id;
-            $note->save();
+            $lockedNote->task_id = $task->id;
+            $lockedNote->context_type = Note::CONTEXT_TASK;
+            $lockedNote->context_id = $task->id;
+
+            $maxVersion = max((int) $lockedNote->version, (int) (NoteVersion::where('note_id', $lockedNote->id)->max('version') ?? 0));
+            $newVersion = $maxVersion + 1;
+            $lockedNote->version = $newVersion;
+            $lockedNote->save();
 
             // Record version note
             NoteVersion::create([
-                'note_id' => $note->id,
+                'note_id' => $lockedNote->id,
                 'user_id' => $user->id,
-                'version' => $note->version + 1,
-                'title' => $note->title,
-                'content' => $note->content,
+                'version' => $newVersion,
+                'title' => $lockedNote->title,
+                'content' => $lockedNote->content,
                 'summary' => "Catatan dikonversi menjadi Tugas #{$task->id}",
             ]);
 
-            $note->increment('version');
-
             AuditLog::create([
                 'user_id' => $user->id,
-                'project_id' => $note->project_id,
+                'actor_id' => $user->id,
+                'project_id' => $lockedNote->project_id,
                 'action' => 'notes.converted_to_task',
                 'auditable_type' => Task::class,
                 'auditable_id' => (string) $task->id,
+                'resource_type' => 'Task',
+                'resource_id' => (string) $task->id,
+                'context_type' => $lockedNote->project_id ? 'project' : 'workspace',
+                'context_id' => $lockedNote->project_id,
                 'payload' => [
-                    'note_id' => $note->id,
+                    'note_id' => $lockedNote->id,
                     'task_title' => $task->title,
                 ],
                 'created_at' => now(),
             ]);
 
-            return $task;
+            return response()->json([
+                'success' => true,
+                'message' => 'Catatan berhasil dikonversi menjadi tugas.',
+                'data' => [
+                    'task' => $task->load(['project', 'category']),
+                    'note' => $lockedNote->fresh(),
+                ],
+            ], 201);
         });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Catatan berhasil dikonversi menjadi tugas.',
-            'data' => [
-                'task' => $task->load(['project', 'category']),
-                'note' => $note->fresh(),
-            ],
-        ], 201);
     }
 
     /**
@@ -573,7 +652,7 @@ class NoteController extends Controller
     {
         $user = $request->user();
 
-        if ($version->note_id !== $note->id) {
+        if ((int)$version->note_id !== (int)$note->id) {
             abort(404, 'Versi tidak ditemukan pada catatan ini.');
         }
 
@@ -581,11 +660,17 @@ class NoteController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        DB::transaction(function () use ($note, $version, $user) {
-            $newVerNum = $note->version + 1;
+        return DB::transaction(function () use ($note, $version, $user) {
+            $lockedNote = Note::where('id', $note->id)->lockForUpdate()->first();
+            if (!$lockedNote) {
+                abort(404, 'Catatan tidak ditemukan.');
+            }
+
+            $maxVersion = max((int) $lockedNote->version, (int) (NoteVersion::where('note_id', $lockedNote->id)->max('version') ?? 0));
+            $newVerNum = $maxVersion + 1;
 
             NoteVersion::create([
-                'note_id' => $note->id,
+                'note_id' => $lockedNote->id,
                 'user_id' => $user->id,
                 'version' => $newVerNum,
                 'title' => $version->title,
@@ -593,18 +678,36 @@ class NoteController extends Controller
                 'summary' => "Dipulihkan dari versi {$version->version}",
             ]);
 
-            $note->update([
+            $lockedNote->update([
                 'title' => $version->title,
                 'content' => $version->content,
                 'version' => $newVerNum,
             ]);
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => "Catatan berhasil dipulihkan ke versi {$version->version}.",
-            'data' => $note->fresh(['versions.user:id,name']),
-        ]);
+            AuditLog::create([
+                'user_id' => $user->id,
+                'actor_id' => $user->id,
+                'project_id' => $lockedNote->project_id,
+                'action' => 'notes.version_restored',
+                'auditable_type' => Note::class,
+                'auditable_id' => (string) $lockedNote->id,
+                'resource_type' => 'Note',
+                'resource_id' => (string) $lockedNote->id,
+                'context_type' => $lockedNote->project_id ? 'project' : 'workspace',
+                'context_id' => $lockedNote->project_id,
+                'payload' => [
+                    'restored_from_version' => $version->version,
+                    'new_version' => $newVerNum,
+                ],
+                'created_at' => now(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Catatan berhasil dipulihkan ke versi {$version->version}.",
+                'data' => $lockedNote->fresh(['versions.user:id,name']),
+            ]);
+        });
     }
 
     /**
@@ -620,8 +723,21 @@ class NoteController extends Controller
 
         $validated = $request->validate([
             'content' => 'required|string|max:2000',
-            'parent_id' => 'nullable|exists:note_comments,id',
+            'parent_id' => 'nullable|integer',
         ]);
+
+        if (!empty($validated['parent_id'])) {
+            $parentComment = NoteComment::where('id', $validated['parent_id'])
+                ->where('note_id', $note->id)
+                ->first();
+
+            if (!$parentComment) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Parent komentar tidak valid atau bukan milik catatan ini.',
+                ], 422);
+            }
+        }
 
         $sanitized = $this->sanitizerService->sanitize($validated['content']);
 
@@ -652,12 +768,12 @@ class NoteController extends Controller
     {
         $user = $request->user();
 
-        if ($comment->note_id !== $note->id) {
+        if ((int)$comment->note_id !== (int)$note->id) {
             abort(404, 'Komentar tidak ditemukan pada catatan ini.');
         }
 
         // Only comment author OR note owner OR project admin can delete comment
-        $canDelete = $comment->user_id === $user->id || $note->user_id === $user->id;
+        $canDelete = (int)$comment->user_id === (int)$user->id || (int)$note->user_id === (int)$user->id;
         if (!$canDelete && $note->project_id) {
             $canDelete = $this->permissionService->userHasProjectPermission($user, $note->project, 'notes.delete');
         }
@@ -666,7 +782,14 @@ class NoteController extends Controller
             abort(403, 'Unauthorized to delete this comment.');
         }
 
-        $comment->delete();
+        // Tombstone if comment has replies to preserve thread hierarchy
+        if ($comment->replies()->exists()) {
+            $comment->update([
+                'content' => '[Komentar ini telah dihapus oleh penulis atau moderator]',
+            ]);
+        } else {
+            $comment->delete();
+        }
 
         return response()->json([
             'success' => true,
@@ -686,21 +809,33 @@ class NoteController extends Controller
         }
 
         $request->validate([
-            'file' => 'required|file|max:10240', // 10MB max
+            'file' => [
+                'required',
+                'file',
+                'max:10240', // 10MB max
+                'mimes:jpg,jpeg,png,gif,webp,svg,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,md,zip',
+            ],
         ]);
 
         $file = $request->file('file');
-        $fileName = $file->getClientOriginalName();
+        $originalName = $file->getClientOriginalName();
         $fileSize = $file->getSize();
-        $fileType = $file->getClientMimeType();
+        $fileType = $file->getClientMimeType() ?: $file->getMimeType();
+        $extension = strtolower($file->getClientOriginalExtension());
 
-        $path = $file->store("note_attachments/{$note->id}", 'public');
+        // Sanitize original filename (keep alphanumeric, dots, dashes, underscores)
+        $cleanBase = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', pathinfo($originalName, PATHINFO_FILENAME));
+        $sanitizedFileName = Str::limit($cleanBase, 80, '') . ($extension ? ".{$extension}" : '');
+
+        // Store securely on local disk using unique uuid
+        $storedName = (string) Str::uuid() . ($extension ? ".{$extension}" : '');
+        $path = $file->storeAs("note_attachments/{$note->id}", $storedName, 'local');
 
         $attachment = NoteAttachment::create([
             'note_id' => $note->id,
             'user_id' => $user->id,
-            'file_name' => $fileName,
-            'file_path' => Storage::url($path),
+            'file_name' => $sanitizedFileName,
+            'file_path' => $path,
             'file_size' => $fileSize,
             'file_type' => $fileType,
         ]);
@@ -713,13 +848,42 @@ class NoteController extends Controller
     }
 
     /**
+     * Download a protected attachment from a note.
+     */
+    public function downloadAttachment(Request $request, Note $note, NoteAttachment $attachment)
+    {
+        $user = $request->user();
+
+        if ((int)$attachment->note_id !== (int)$note->id) {
+            abort(404, 'Lampiran tidak ditemukan pada catatan ini.');
+        }
+
+        if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.view')) {
+            abort(403, 'Unauthorized to view or download this attachment.');
+        }
+
+        // Check local disk first (secure storage)
+        if (Storage::disk('local')->exists($attachment->file_path)) {
+            return Storage::disk('local')->download($attachment->file_path, $attachment->file_name);
+        }
+
+        // Fallback for legacy public disk files
+        $relativePublic = str_replace('/storage/', '', $attachment->file_path);
+        if (Storage::disk('public')->exists($relativePublic)) {
+            return Storage::disk('public')->download($relativePublic, $attachment->file_name);
+        }
+
+        abort(404, 'File lampiran tidak ditemukan di penyimpanan server.');
+    }
+
+    /**
      * Delete an attachment from a note.
      */
     public function deleteAttachment(Request $request, Note $note, NoteAttachment $attachment)
     {
         $user = $request->user();
 
-        if ($attachment->note_id !== $note->id) {
+        if ((int)$attachment->note_id !== (int)$note->id) {
             abort(404, 'Lampiran tidak ditemukan.');
         }
 
@@ -727,9 +891,16 @@ class NoteController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        // Delete physical file if exists
-        $relativePath = str_replace('/storage/', '', $attachment->file_path);
-        Storage::disk('public')->delete($relativePath);
+        // Delete physical file from local disk
+        if (Storage::disk('local')->exists($attachment->file_path)) {
+            Storage::disk('local')->delete($attachment->file_path);
+        }
+
+        // Also clean up from public disk if legacy
+        $relativePublic = str_replace('/storage/', '', $attachment->file_path);
+        if (Storage::disk('public')->exists($relativePublic)) {
+            Storage::disk('public')->delete($relativePublic);
+        }
 
         $attachment->delete();
 
@@ -737,6 +908,86 @@ class NoteController extends Controller
             'success' => true,
             'message' => 'Lampiran berhasil dihapus.',
         ]);
+    }
+
+    /**
+     * Build base query for notes accessible to user respecting permissions and visibility.
+     */
+    private function getBaseAccessibleNotesQuery(User $user)
+    {
+        $userId = $user->id;
+        $accessibleProjectIds = $this->permissionService->getUserProjectsWithPermission($user, 'notes.view');
+
+        $teammateUserIds = DB::table('project_members')
+            ->whereIn('project_id', function ($query) use ($userId) {
+                $query->select('project_id')
+                    ->from('project_members')
+                    ->where('user_id', $userId);
+            })
+            ->pluck('user_id')
+            ->unique()
+            ->all();
+
+        $ownerTeammates = DB::table('projects')
+            ->whereIn('id', function ($query) use ($userId) {
+                $query->select('project_id')
+                    ->from('project_members')
+                    ->where('user_id', $userId);
+            })
+            ->pluck('user_id')
+            ->all();
+
+        $myProjectMembers = DB::table('project_members')
+            ->whereIn('project_id', function ($query) use ($userId) {
+                $query->select('id')
+                    ->from('projects')
+                    ->where('user_id', $userId);
+            })
+            ->pluck('user_id')
+            ->all();
+
+        $allTeammates = array_unique(array_merge($teammateUserIds, $ownerTeammates, $myProjectMembers, [$userId]));
+
+        return Note::where(function ($q) use ($userId, $accessibleProjectIds, $allTeammates) {
+            // 1. Notes authored by current user
+            $q->where(function ($authored) use ($userId, $accessibleProjectIds) {
+                $authored->where('user_id', $userId)
+                    ->where(function ($sub) use ($accessibleProjectIds) {
+                        $sub->whereNull('project_id')
+                            ->orWhereIn('project_id', $accessibleProjectIds);
+                    });
+            })
+            // 2. Project notes authored by other users
+            ->orWhere(function ($projNotes) use ($userId, $accessibleProjectIds) {
+                $projNotes->where('user_id', '!=', $userId)
+                    ->whereNotNull('project_id')
+                    ->whereIn('project_id', $accessibleProjectIds)
+                    ->whereIn('visibility', [Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC]);
+            })
+            // 3. Task notes on personal tasks authored by other users where user is assignee
+            ->orWhere(function ($taskNotes) use ($userId) {
+                $taskNotes->where('user_id', '!=', $userId)
+                    ->whereNull('project_id')
+                    ->whereNotNull('task_id')
+                    ->whereHas('task', function ($tq) use ($userId) {
+                        $tq->where('assigned_to', $userId);
+                    })
+                    ->whereIn('visibility', [Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC]);
+            })
+            // 4. Workspace notes authored by other users
+            ->orWhere(function ($wsNotes) use ($userId, $allTeammates) {
+                $wsNotes->where('user_id', '!=', $userId)
+                    ->whereNull('project_id')
+                    ->whereNull('task_id')
+                    ->where(function ($v) use ($allTeammates) {
+                        $v->where('visibility', Note::VISIBILITY_PUBLIC)
+                          ->orWhere(function ($team) use ($allTeammates) {
+                              $team->where('visibility', Note::VISIBILITY_TEAM)
+                                   ->whereIn('user_id', $allTeammates);
+                          });
+                    });
+            });
+        });
     }
 
     /**

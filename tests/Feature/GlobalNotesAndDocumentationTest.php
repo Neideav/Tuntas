@@ -282,11 +282,21 @@ class GlobalNotesAndDocumentationTest extends TestCase
         $replyRes->assertStatus(201)
             ->assertJsonPath('data.parent_id', $commentId);
 
-        // 3. Delete top-level comment cascades to replies
+        // 3. Delete top-level comment (has replies) -> tombstoned to preserve thread hierarchy
         $delRes = $this->actingAs($this->userA)->deleteJson("/api/v1/notes/{$note->id}/comments/{$commentId}");
         $delRes->assertStatus(200);
 
-        $this->assertDatabaseMissing('note_comments', ['id' => $commentId]);
+        $this->assertDatabaseHas('note_comments', [
+            'id' => $commentId,
+            'content' => '[Komentar ini telah dihapus oleh penulis atau moderator]',
+        ]);
+
+        // 4. Delete reply (no replies) -> permanently deleted
+        $replyId = $replyRes->json('data.id');
+        $delReplyRes = $this->actingAs($this->userA)->deleteJson("/api/v1/notes/{$note->id}/comments/{$replyId}");
+        $delReplyRes->assertStatus(200);
+
+        $this->assertDatabaseMissing('note_comments', ['id' => $replyId]);
     }
 
     public function test_pin_and_soft_delete_lifecycle()

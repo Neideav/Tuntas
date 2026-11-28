@@ -76,6 +76,8 @@ export function NoteCommentsModal({
   };
 
   const renderCommentThread = (item: CommentItem, isReply = false) => {
+    const isDeletedTombstone = item.content === '[Komentar ini telah dihapus oleh penulis atau moderator]';
+
     return (
       <div
         key={item.id}
@@ -85,39 +87,47 @@ export function NoteCommentsModal({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[11px] flex items-center justify-center">
+            <div className={`h-7 w-7 rounded-full font-bold text-[11px] flex items-center justify-center ${
+              isDeletedTombstone ? 'bg-slate-100 text-slate-400' : 'bg-indigo-100 text-indigo-700'
+            }`}>
               {item.user?.name ? item.user.name.substring(0, 2).toUpperCase() : 'U'}
             </div>
             <div>
-              <h5 className="font-bold text-xs text-slate-900">{item.user?.name || 'Pengguna'}</h5>
+              <h5 className={`font-bold text-xs ${isDeletedTombstone ? 'text-slate-400' : 'text-slate-900'}`}>
+                {item.user?.name || 'Pengguna'}
+              </h5>
               <p className="text-[10px] text-slate-400">
                 {new Date(item.created_at).toLocaleString()}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            {!isReply && (
+          {!isDeletedTombstone && (
+            <div className="flex items-center gap-1">
+              {!isReply && (
+                <button
+                  type="button"
+                  onClick={() => setReplyParentId(item.id)}
+                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-0.5 rounded-md hover:bg-indigo-50 transition cursor-pointer"
+                >
+                  Balas
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setReplyParentId(item.id)}
-                className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-0.5 rounded-md hover:bg-indigo-50 transition cursor-pointer"
+                onClick={() => handleDeleteComment(item.id)}
+                className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                title="Hapus Komentar"
               >
-                Balas
+                <Trash2 className="h-3 w-3" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => handleDeleteComment(item.id)}
-              className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-              title="Hapus Komentar"
-            >
-              <Trash2 className="h-3 w-3" />
-            </button>
-          </div>
+            </div>
+          )}
         </div>
 
-        <p className="text-xs text-slate-800 leading-relaxed font-sans pl-1 whitespace-pre-wrap">
+        <p className={`text-xs leading-relaxed font-sans pl-1 whitespace-pre-wrap ${
+          isDeletedTombstone ? 'text-slate-400 italic' : 'text-slate-800'
+        }`}>
           {item.content}
         </p>
 
