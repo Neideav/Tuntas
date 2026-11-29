@@ -18,34 +18,34 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   subtitle = 'Please enter your details',
 }) => {
   return (
-    <div className="w-full min-h-dvh flex flex-col lg:flex-row bg-background text-foreground selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black overflow-x-hidden theme-transition">
-      {/* ================= LEFT PANEL: MASCOT ILLUSTRATION (~50-55%) ================= */}
+    <div className="w-full h-full min-h-screen lg:h-screen flex flex-col lg:flex-row bg-background text-foreground selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black overflow-x-hidden lg:overflow-hidden theme-transition">
+      {/* ================= LEFT PANEL: MASCOT ILLUSTRATION (50%) ================= */}
       {/* 
         On mobile: compact height (200px-260px) so the form stays above the fold and is visible when keyboard pops up.
-        On desktop: full height (100% height) anchored smoothly to the left side.
+        On desktop: full height (100% of screen height) anchored to the floor baseline.
         pointer-events-none ensures mascots can NEVER trap or capture touch/clicks intended for the form!
       */}
-      <div className="w-full lg:w-[50%] xl:w-[55%] h-[200px] sm:h-[260px] lg:h-full bg-neutral-100 dark:bg-[#121212] relative overflow-hidden flex flex-col justify-end p-4 sm:p-8 lg:p-12 shrink-0 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 select-none">
-        <div className="w-full flex-1 flex items-end justify-center z-10 min-h-0 pt-2 pb-0 pointer-events-none">
+      <div className="w-full lg:w-1/2 h-[220px] sm:h-[260px] lg:h-full bg-neutral-100 dark:bg-[#121212] relative overflow-hidden flex flex-col justify-end px-4 pt-4 pb-0 sm:px-6 sm:pt-6 sm:pb-0 lg:px-8 lg:pt-8 lg:pb-0 2xl:px-12 2xl:pt-12 2xl:pb-0 shrink-0 border-b lg:border-b-0 lg:border-r border-border select-none">
+        <div className="w-full h-full flex-1 flex items-end justify-center z-10 min-h-0 pointer-events-none">
           <AuthCharacters
             state={interactionState}
-            className="w-full h-full max-w-[800px] 2xl:max-w-[960px] max-h-[640px] 2xl:max-h-[760px] pointer-events-none"
+            className="w-full h-full max-w-[640px] 2xl:max-w-[800px] max-h-[85%] 2xl:max-h-[90%] pointer-events-none"
           />
         </div>
 
-        {/* Subtle floor baseline divider */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-neutral-200 dark:bg-neutral-800" />
+        {/* Floor baseline divider */}
+        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-border" />
       </div>
 
-      {/* ================= RIGHT PANEL: AUTHENTICATION FORM (~45-50%) ================= */}
-      <div className="w-full lg:w-[50%] xl:w-[45%] flex-1 min-h-[480px] lg:h-full bg-white dark:bg-[#0a0a0a] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-y-auto">
+      {/* ================= RIGHT PANEL: AUTHENTICATION FORM (50%) ================= */}
+      <div className="w-full lg:w-1/2 h-full flex-1 min-h-[480px] lg:min-h-0 bg-background flex flex-col justify-between p-6 sm:p-8 lg:p-10 xl:p-14 overflow-y-auto">
         {/* Top: Geometric Brand Logo */}
         <div className="flex justify-center pt-2 shrink-0">
-          <TuntasLogo className="h-9 w-9 text-foreground" />
+          <TuntasLogo className="h-8 w-8 sm:h-9 sm:w-9 text-foreground" />
         </div>
 
-        {/* Middle: Centered Form Container (Max 420px for ideal form ergonomics) */}
-        <div className="w-full max-w-[420px] mx-auto my-auto py-6 sm:py-8 space-y-6">
+        {/* Middle: Centered Form Container (Max 390px for ideal form ergonomics) */}
+        <div className="w-full max-w-[390px] mx-auto my-auto py-4 sm:py-6 space-y-5">
           <div className="text-center space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
               {title}
@@ -62,7 +62,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         </div>
 
         {/* Bottom: Monochrome Footer */}
-        <div className="text-center text-[11px] text-neutral-400 dark:text-neutral-500 pt-4 shrink-0">
+        <div className="text-center text-[11px] text-neutral-400 dark:text-neutral-500 pt-3 pb-1 shrink-0">
           © {new Date().getFullYear()} Tuntas. Educational Productivity & Examination Platform.
         </div>
       </div>
