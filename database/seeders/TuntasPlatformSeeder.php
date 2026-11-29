@@ -40,7 +40,7 @@ class TuntasPlatformSeeder extends Seeder
         UserSetting::updateOrCreate(
             ['user_id' => $user->id],
             [
-                'theme' => 'cyberpunk',
+                'theme' => 'light',
                 'email_notifications' => true,
                 'in_app_notifications' => true,
                 'daily_digest' => true,

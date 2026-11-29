@@ -20,17 +20,22 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var theme = localStorage.getItem('tuntas_theme') || 'system';
+                  var stored = localStorage.getItem('tuntas_theme');
+                  // Default is strictly 'light' (putih)
+                  var theme = 'light';
+                  if (stored === 'dark' || stored === 'system') {
+                    theme = stored;
+                  }
                   var resolved = theme;
                   if (theme === 'system') {
-                    resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                   }
                   var root = document.documentElement;
                   root.classList.remove('light', 'dark', 'cyber');
                   root.classList.add(resolved);
                   root.setAttribute('data-theme', resolved);
                   root.setAttribute('data-theme-preference', theme);
-                  root.style.colorScheme = (resolved === 'dark' || resolved === 'cyber') ? 'dark' : 'light';
+                  root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
                 } catch (e) {}
               })();
             `,

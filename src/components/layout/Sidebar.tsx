@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Home,
-  Bell,
   CheckSquare,
   Calendar,
   FolderKanban,
@@ -42,7 +41,6 @@ interface NavigationItem {
   name: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  badgeKey?: string;
 }
 
 interface NavigationGroup {
@@ -110,7 +108,6 @@ export function Sidebar() {
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
@@ -129,7 +126,7 @@ export function Sidebar() {
   const workspaceRef = useRef<HTMLDivElement>(null);
   const categoryMenuRef = useRef<HTMLDivElement>(null);
 
-  // Sync user data and fetch categories + notifications
+  // Sync user data and fetch categories
   const loadInitialData = useCallback(async () => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('tuntas_user');
@@ -148,10 +145,9 @@ export function Sidebar() {
     }
 
     try {
-      const [userRes, catRes, notifRes] = await Promise.allSettled([
+      const [userRes, catRes] = await Promise.allSettled([
         api.get('/auth/me'),
         api.get('/categories'),
-        api.get('/notifications'),
       ]);
 
       if (userRes.status === 'fulfilled' && userRes.value.data?.success) {
@@ -164,13 +160,6 @@ export function Sidebar() {
 
       if (catRes.status === 'fulfilled' && catRes.value.data?.success) {
         setCategories(catRes.value.data.data || []);
-      }
-
-      if (notifRes.status === 'fulfilled' && notifRes.value.data?.success) {
-        const data = notifRes.value.data.data;
-        if (Array.isArray(data)) {
-          setUnreadCount(data.filter((n: any) => !n.is_read).length);
-        }
       }
     } catch {
       // ignore
@@ -192,6 +181,13 @@ export function Sidebar() {
       window.removeEventListener('tuntas:profile-updated', handleProfileUpdated);
     };
   }, [loadInitialData]);
+
+  // Close mobile sidebar drawer automatically when route/query changes
+  useEffect(() => {
+    if (isMobileOpen) {
+      closeMobile();
+    }
+  }, [pathname, searchParams, isMobileOpen, closeMobile]);
 
   // Click outside listener for popups
   useEffect(() => {
@@ -509,17 +505,6 @@ export function Sidebar() {
                             )}
                           </AnimatePresence>
                         </div>
-
-                        {/* Unread Notifications Badge */}
-                        {item.badgeKey === 'notifications' && unreadCount > 0 && (
-                          <span
-                            className={`relative z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-2xs ${
-                              isCollapsed ? 'absolute -top-1 -right-1' : ''
-                            }`}
-                          >
-                            {unreadCount}
-                          </span>
-                        )}
                       </Link>
                     </motion.div>
 

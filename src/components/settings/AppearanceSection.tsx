@@ -83,14 +83,14 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-          {/* Light Theme */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          {/* Light Theme (Putih) */}
           <button
             type="button"
             onClick={() => setTheme('light')}
             className={`group relative flex flex-col p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
               theme === 'light'
-                ? 'border-sky-500 bg-sky-50/30 dark:bg-sky-950/20 shadow-xs'
+                ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 shadow-xs'
                 : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
@@ -100,12 +100,12 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
               </span>
             )}
             {/* Visual Miniature Light Mode */}
-            <div className="w-full h-24 rounded-xl bg-slate-100 border border-slate-200 p-2.5 flex flex-col justify-between mb-3 shadow-inner">
+            <div className="w-full h-24 rounded-xl bg-slate-50 border border-slate-200 p-2.5 flex flex-col justify-between mb-3 shadow-inner">
               <div className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-rose-400" />
                 <span className="h-2 w-2 rounded-full bg-amber-400" />
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <div className="ml-auto h-2 w-12 bg-slate-300 rounded" />
+                <div className="ml-auto h-2 w-12 bg-slate-200 rounded" />
               </div>
               <div className="space-y-1.5">
                 <div className="h-2.5 w-3/4 bg-white rounded shadow-xs" />
@@ -116,15 +116,18 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             <div className="flex items-center gap-2">
               <Sun className="h-4 w-4 text-amber-500" />
               <span className="text-sm font-bold text-slate-900 dark:text-white">
-                Light
+                Light (Putih)
+              </span>
+              <span className="text-[10px] font-bold text-sky-700 bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300 px-1.5 py-0.5 rounded-md">
+                Bawaan
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Tampilan cerah, kontras tinggi, dan bersih untuk siang hari.
+              Tampilan cerah, kontras tinggi, dan putih bersih untuk produktivitas siang hari.
             </p>
           </button>
 
-          {/* Dark Theme */}
+          {/* Dark Theme (Gelap) */}
           <button
             type="button"
             onClick={() => setTheme('dark')}
@@ -156,11 +159,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             <div className="flex items-center gap-2">
               <Moon className="h-4 w-4 text-indigo-400" />
               <span className="text-sm font-bold text-slate-900 dark:text-white">
-                Dark
+                Dark (Gelap)
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Warna gelap elegan untuk mengurangi kelelahan mata.
+              Warna gelap elegan untuk mengurangi kelelahan mata di malam hari.
             </p>
           </button>
 
@@ -205,53 +208,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             <div className="flex items-center gap-2">
               <Monitor className="h-4 w-4 text-sky-500" />
               <span className="text-sm font-bold text-slate-900 dark:text-white">
-                System
-              </span>
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
-                Auto
+                Sistem (Auto)
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Mengikuti tema sistem ({resolvedTheme === 'dark' ? 'Aktif: Dark' : 'Aktif: Light'}).
-            </p>
-          </button>
-
-          {/* Cyber Theme */}
-          <button
-            type="button"
-            onClick={() => setTheme('cyber')}
-            className={`group relative flex flex-col p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-              theme === 'cyber'
-                ? 'border-cyan-500 bg-slate-950/80 shadow-xs'
-                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
-            }`}
-          >
-            {theme === 'cyber' && (
-              <span className="absolute top-3 right-3 h-5 w-5 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center font-bold">
-                <Check className="h-3 w-3 stroke-[3]" />
-              </span>
-            )}
-            {/* Visual Miniature Cyber Mode */}
-            <div className="w-full h-24 rounded-xl bg-slate-950 border border-cyan-900/60 p-2.5 flex flex-col justify-between mb-3 shadow-inner">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-xs shadow-cyan-400" />
-                <span className="h-2 w-2 rounded-full bg-fuchsia-400 shadow-xs shadow-fuchsia-400" />
-                <div className="ml-auto h-2 w-12 bg-cyan-950 rounded border border-cyan-800/60" />
-              </div>
-              <div className="space-y-1.5">
-                <div className="h-2.5 w-3/4 bg-slate-900 border border-cyan-800/40 rounded" />
-                <div className="h-2 w-1/2 bg-cyan-950/80 rounded" />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Monitor className="h-4 w-4 text-cyan-400" />
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
-                Cyber
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Nuansa futuristik neon berenergi tinggi untuk fokus intens.
+              Menyesuaikan otomatis dengan preferensi OS ({resolvedTheme === 'dark' ? 'Aktif: Gelap' : 'Aktif: Terang'}).
             </p>
           </button>
         </div>

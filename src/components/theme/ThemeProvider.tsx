@@ -15,7 +15,7 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'system',
+  theme: 'light',
   resolvedTheme: 'light',
   setTheme: () => {},
   toggleTheme: () => {},
@@ -43,22 +43,26 @@ function applyThemeToDOM(resolved: ResolvedTheme, preference: Theme) {
   root.classList.add(resolved);
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-theme-preference', preference);
-  root.style.colorScheme = resolved === 'dark' || resolved === 'cyber' ? 'dark' : 'light';
+  root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('system');
+  const [theme, setThemeState] = useState<Theme>('light');
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
   const [mounted, setMounted] = useState(false);
 
-  // Initialize theme from storage or DOM attribute set by anti-FOIT inline script
+  // Initialize theme from storage or DOM attribute set by anti-FOIT inline script (default is strictly 'light')
   useEffect(() => {
     setMounted(true);
 
-    let initialTheme: Theme = 'system';
+    let initialTheme: Theme = 'light';
     const stored = localStorage.getItem('tuntas_theme') as Theme | null;
-    if (stored && ['light', 'dark', 'cyber', 'system'].includes(stored)) {
+    if (stored === 'dark' || stored === 'system') {
       initialTheme = stored;
+    } else {
+      // Default to light (putih) if none or legacy cyber
+      initialTheme = 'light';
+      localStorage.setItem('tuntas_theme', 'light');
     }
 
     const systemChoice = getSystemPreference();
@@ -74,18 +78,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (token) {
       api.get('/settings')
         .then((res) => {
-          const backendTheme = res.data?.data?.theme as Theme | undefined;
-          if (backendTheme && ['light', 'dark', 'cyber', 'system'].includes(backendTheme)) {
+          let backendTheme = res.data?.data?.theme as Theme | undefined;
+          if (!backendTheme || backendTheme === 'cyber' || (backendTheme as string) === 'cyberpunk') {
+            backendTheme = 'light';
+          }
+          if (['light', 'dark', 'system'].includes(backendTheme)) {
             setThemeState(backendTheme);
             localStorage.setItem('tuntas_theme', backendTheme);
             const resolved =
-              backendTheme === 'system' ? getSystemPreference() : backendTheme;
+              backendTheme === 'system' ? getSystemPreference() : (backendTheme as ResolvedTheme);
             setResolvedTheme(resolved);
             applyThemeToDOM(resolved, backendTheme);
           }
         })
         .catch(() => {
-          // Gracefully continue with local/system preference
+          // Gracefully continue with local preference
         });
     }
   }, []);
@@ -158,15 +165,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Simple toggle between light and dark modes
+  // Simple toggle between light (putih) and dark (gelap) modes
   const toggleTheme = useCallback(() => {
-    if (theme === 'light') {
-      setTheme('dark');
-    } else if (theme === 'dark') {
+    if (theme === 'dark' || resolvedTheme === 'dark') {
       setTheme('light');
     } else {
-      // If system or cyber, toggle to the opposite of currently resolved
-      setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+      setTheme('dark');
     }
   }, [theme, resolvedTheme, setTheme]);
 

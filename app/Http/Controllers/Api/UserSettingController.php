@@ -13,7 +13,7 @@ class UserSettingController extends Controller
         $settings = UserSetting::firstOrCreate([
             'user_id' => $request->user()->id,
         ], [
-            'theme' => 'dark',
+            'theme' => 'light',
             'email_notifications' => true,
             'in_app_notifications' => true,
             'timezone' => 'UTC',

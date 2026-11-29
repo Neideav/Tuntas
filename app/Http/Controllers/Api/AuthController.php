@@ -45,7 +45,7 @@ class AuthController extends Controller
         // Initialize default user settings
         UserSetting::create([
             'user_id' => $user->id,
-            'theme' => 'dark',
+            'theme' => 'light',
             'email_notifications' => true,
             'in_app_notifications' => true,
             'timezone' => 'UTC',

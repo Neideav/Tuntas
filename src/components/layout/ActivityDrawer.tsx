@@ -33,7 +33,7 @@ export function ActivityDrawer({ isOpen, onClose, projectId }: ActivityDrawerPro
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
           />
 
           {/* Drawer Panel */}
@@ -42,24 +42,26 @@ export function ActivityDrawer({ isOpen, onClose, projectId }: ActivityDrawerPro
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className="relative w-full max-w-lg h-full bg-white shadow-2xl z-10 border-l border-slate-200 flex flex-col overflow-hidden"
+            className="relative w-full max-w-lg h-full bg-white dark:bg-slate-900 shadow-2xl z-10 border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden theme-transition"
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-white">
+            <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400">
                   <History className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">Activity & Audit Trail</h3>
-                  <p className="text-[11px] text-slate-400">
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">Activity & Audit Trail</h3>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
                     {projectId ? 'Project-isolated activities' : 'Workspace-wide system events'}
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
+                title="Tutup"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -71,7 +73,7 @@ export function ActivityDrawer({ isOpen, onClose, projectId }: ActivityDrawerPro
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t border-slate-100 bg-slate-50/50 text-[11px] text-slate-400 text-center">
+            <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 text-[11px] text-slate-400 dark:text-slate-500 text-center">
               Secured Audit Log Engine • Protected & Immutably Recorded
             </div>
           </motion.div>
@@ -80,5 +82,3 @@ export function ActivityDrawer({ isOpen, onClose, projectId }: ActivityDrawerPro
     </AnimatePresence>
   );
 }
-
-

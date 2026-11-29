@@ -87,15 +87,19 @@ function timeAgo(dateStr: string): string {
 interface NotificationBellProps {
   onClick: () => void;
   unreadCount: number;
+  ariaExpanded?: boolean;
 }
 
-export function NotificationBell({ onClick, unreadCount }: NotificationBellProps) {
+export function NotificationBell({ onClick, unreadCount, ariaExpanded }: NotificationBellProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      title="Notifikasi"
-      className="relative inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs cursor-pointer"
+      title="Pusat Notifikasi"
+      aria-label="Notifikasi"
+      aria-haspopup="true"
+      aria-expanded={ariaExpanded}
+      className="relative inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition shadow-2xs cursor-pointer select-none"
     >
       <Bell className="h-4 w-4" />
       <AnimatePresence>
@@ -156,10 +160,10 @@ export function NotificationDropdown({
     if (isOpen) fetchRecent();
   }, [isOpen, fetchRecent]);
 
-  // Close on outside click
+  // Close on outside click or Escape key
   useEffect(() => {
     if (!isOpen) return;
-    const handler = (e: MouseEvent) => {
+    const handleClick = (e: MouseEvent) => {
       if (
         dropRef.current &&
         !dropRef.current.contains(e.target as Node) &&
@@ -169,8 +173,17 @@ export function NotificationDropdown({
         onClose();
       }
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose, anchorRef]);
 
   const markRead = async (id: number) => {
@@ -204,15 +217,15 @@ export function NotificationDropdown({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.97 }}
           transition={{ duration: 0.13 }}
-          className="absolute right-0 top-full mt-2 w-80 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden"
+          className="absolute right-0 top-full mt-2 w-80 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-slate-600" />
-              <span className="text-sm font-bold text-slate-800">Notifikasi</span>
+              <Bell className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Notifikasi</span>
               {unread > 0 && (
-                <span className="rounded-full bg-rose-100 text-rose-600 text-[10px] font-bold px-1.5 py-0.5">
+                <span className="rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-[10px] font-bold px-1.5 py-0.5">
                   {unread}
                 </span>
               )}
@@ -223,7 +236,7 @@ export function NotificationDropdown({
                   type="button"
                   onClick={markAllRead}
                   title="Tandai semua dibaca"
-                  className="text-[10px] text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-indigo-50 transition"
+                  className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition"
                 >
                   <CheckCheck className="h-3.5 w-3.5" /> Semua
                 </button>
@@ -232,15 +245,15 @@ export function NotificationDropdown({
           </div>
 
           {/* List */}
-          <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
+          <div className="max-h-72 overflow-y-auto divide-y divide-slate-50 dark:divide-slate-800">
             {loading && (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-5 w-5 text-slate-400 animate-spin" />
               </div>
             )}
             {!loading && items.length === 0 && (
-              <div className="py-8 text-center text-sm text-slate-400">
-                <BellOff className="h-8 w-8 mx-auto mb-2 text-slate-300" />
+              <div className="py-8 text-center text-sm text-slate-400 dark:text-slate-500">
+                <BellOff className="h-8 w-8 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
                 Belum ada notifikasi
               </div>
             )}
@@ -250,8 +263,8 @@ export function NotificationDropdown({
                 return (
                   <div
                     key={n.id}
-                    className={`group flex gap-2.5 px-4 py-3 hover:bg-slate-50 transition cursor-pointer ${
-                      !n.is_read ? 'bg-indigo-50/40' : ''
+                    className={`group flex gap-2.5 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer ${
+                      !n.is_read ? 'bg-indigo-50/40 dark:bg-indigo-950/30' : ''
                     }`}
                     onClick={() => !n.is_read && markRead(n.id)}
                   >
@@ -261,11 +274,11 @@ export function NotificationDropdown({
                       {meta.icon}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-800 truncate">{n.title}</p>
-                      <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{n.title}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
                         {n.message}
                       </p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">{timeAgo(n.created_at)}</p>
+                      <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">{timeAgo(n.created_at)}</p>
                     </div>
                     {!n.is_read && (
                       <div className="mt-1.5 h-2 w-2 rounded-full bg-indigo-500 shrink-0" />
@@ -276,11 +289,11 @@ export function NotificationDropdown({
           </div>
 
           {/* Footer */}
-          <div className="border-t border-slate-100 p-2">
+          <div className="border-t border-slate-100 dark:border-slate-800 p-2">
             <button
               type="button"
               onClick={() => { onClose(); onOpenCenter(); }}
-              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 py-2 rounded-xl transition"
+              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 py-2 rounded-xl transition"
             >
               Lihat Semua Notifikasi
               <ExternalLink className="h-3 w-3" />
