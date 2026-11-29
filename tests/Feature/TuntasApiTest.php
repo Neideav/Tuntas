@@ -164,5 +164,62 @@ class TuntasApiTest extends TestCase
                      ],
                  ]);
     }
+
+    public function test_work_report_pdf_export_and_authorization(): void
+    {
+        $report = \App\Models\WorkReport::create([
+            'user_id' => $this->user->id,
+            'title' => 'Laporan Akhir Sprint 1',
+            'summary' => 'Ringkasan pencapaian fitur baru dan perbaikan bug.',
+            'content' => '<p>Seluruh tugas prioritas telah diselesaikan dengan sukses.</p>',
+            'status' => \App\Models\WorkReport::STATUS_SUBMITTED,
+            'context_type' => \App\Models\WorkReport::CONTEXT_WORKSPACE,
+            'version' => 1,
+            'metrics' => [
+                'tugas_selesai' => 12,
+                'jam_fokus' => 38,
+            ],
+        ]);
+
+        // 1. Author can export PDF
+        $response = $this->actingAs($this->user)->get('/api/v1/reports/' . $report->id . '/export-pdf');
+        $response->assertStatus(200);
+        $this->assertEquals('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('Laporan-laporan-akhir-sprint-1', $response->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF-1.4', $response->getContent());
+
+        // 2. Unauthorized user cannot export (IDOR Protection)
+        $otherUser = User::factory()->create();
+        $forbiddenResponse = $this->actingAs($otherUser)->get('/api/v1/reports/' . $report->id . '/export-pdf');
+        $forbiddenResponse->assertStatus(403);
+
+        // 3. Empty report cannot be exported (Validation)
+        $emptyReport = \App\Models\WorkReport::create([
+            'user_id' => $this->user->id,
+            'title' => '',
+            'summary' => '',
+            'content' => '',
+            'status' => \App\Models\WorkReport::STATUS_DRAFT,
+            'context_type' => \App\Models\WorkReport::CONTEXT_WORKSPACE,
+            'version' => 1,
+        ]);
+        $emptyResponse = $this->actingAs($this->user)->get('/api/v1/reports/' . $emptyReport->id . '/export-pdf');
+        $emptyResponse->assertStatus(422);
+    }
+
+    public function test_analytics_csv_export(): void
+    {
+        Task::factory()->create([
+            'user_id' => $this->user->id,
+            'title' => 'Tugas Tabular CSV',
+            'status' => 'completed',
+        ]);
+
+        $response = $this->actingAs($this->user)->get('/api/v1/analytics/export?type=tasks');
+        $response->assertStatus(200);
+        $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('tuntas-tasks-report-', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Tugas Tabular CSV', $response->getContent());
+    }
 }
 

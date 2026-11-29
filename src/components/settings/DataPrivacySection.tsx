@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   Database,
   Download,
@@ -13,10 +14,13 @@ import {
   GraduationCap,
   Award,
   Sparkles,
+  FileText,
+  ArrowRight,
 } from 'lucide-react';
 import api, { clearApiCache, extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
+import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 
 type ExportType = 'tasks' | 'projects' | 'productivity' | 'learning' | 'exams';
 
@@ -32,20 +36,13 @@ export function DataPrivacySection() {
         responseType: 'blob',
       });
 
-      // Create browser blob download
-      const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `tuntas-${type}-report-${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      const defaultFilename = `tuntas-${type}-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      const filename = await downloadBlobResponse(res, defaultFilename);
 
-      showToast(`Ekspor CSV ${type.toUpperCase()} berhasil diunduh.`, 'success');
+      showToast(`Ekspor CSV "${filename}" berhasil diunduh.`, 'success');
     } catch (err) {
-      showToast(extractApiErrorMessage(err, `Gagal mengunduh data ekspor ${type}.`), 'error');
+      const msg = await parseBlobErrorMessage(err, `Gagal mengunduh data ekspor ${type}.`);
+      showToast(msg, 'error');
     } finally {
       setDownloadingType(null);
     }
@@ -143,6 +140,30 @@ export function DataPrivacySection() {
             );
           })}
         </div>
+      </div>
+
+      {/* Narrative PDF Report Callout */}
+      <div className="bg-card rounded-2xl border border-border p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground shrink-0 mt-0.5">
+            <FileText className="h-5 w-5" />
+          </div>
+          <div>
+            <h4 className="text-xs font-bold text-foreground">
+              Ekspor Dokumen Laporan Naratif & Hasil Kerja (Format PDF)
+            </h4>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 max-w-xl">
+              Laporan kerja, narasi sprint, ringkasan aktivitas, dan pengesahan review diekspor dalam format dokumen resmi PDF A4 berstandar profesional.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/reports"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 transition shrink-0 self-start sm:self-auto cursor-pointer"
+        >
+          <span>Buka Menu Laporan</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
 
       {/* Local Storage & Cache Management */}

@@ -13,17 +13,20 @@ use App\Models\User;
 use App\Models\WorkReport;
 use App\Services\ContentSanitizerService;
 use App\Services\NotificationService;
+use App\Services\PdfReportService;
 use App\Services\PermissionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class WorkReportController extends Controller
 {
     public function __construct(
         protected PermissionService $permissionService,
         protected ContentSanitizerService $sanitizer,
-        protected NotificationService $notificationService
+        protected NotificationService $notificationService,
+        protected PdfReportService $pdfService
     ) {}
 
     /**
@@ -906,6 +909,62 @@ class WorkReportController extends Controller
             'success' => true,
             'message' => 'Laporan telah ditolak.',
             'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
+        ]);
+    }
+
+    /**
+     * Authoritative PDF Export for Work Report.
+     * Enforces strict authorization (owner, reviewer, or project member with reports.view).
+     * Validates that the report contains meaningful content before export.
+     */
+    public function exportPdf(Request $request, WorkReport $report)
+    {
+        $user = $request->user();
+
+        // 1. Authorization & IDOR Check
+        if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.view')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki otorisasi untuk mengekspor laporan ini.',
+            ], 403);
+        }
+
+        // 2. Non-empty Content Validation
+        $title = trim($report->title ?? '');
+        $content = trim(strip_tags($report->content ?? ''));
+        $summary = trim(strip_tags($report->summary ?? ''));
+
+        if ($title === '' && $content === '' && $summary === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Laporan tidak memiliki konten yang valid untuk diekspor ke PDF.',
+            ], 422);
+        }
+
+        // 3. Format dynamic clean filename
+        $cleanTitle = Str::slug($report->title) ?: 'laporan';
+        $reportDate = $report->submitted_at ? Carbon::parse($report->submitted_at)->format('Y-m-d') : ($report->created_at ? Carbon::parse($report->created_at)->format('Y-m-d') : date('Y-m-d'));
+        $filename = "Laporan-{$cleanTitle}-{$reportDate}.pdf";
+
+        // 4. Generate A4 PDF Binary
+        $pdfContent = $this->pdfService->generate($report);
+
+        // 5. Audit Log
+        AuditLog::log(
+            $user->id,
+            'report.exported_pdf',
+            "Pengguna {$user->name} mengekspor laporan '{$report->title}' (v{$report->version}) ke format PDF.",
+            $report->project_id,
+            ['report_id' => $report->id, 'version' => $report->version]
+        );
+
+        return response($pdfContent, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Content-Length' => strlen($pdfContent),
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
         ]);
     }
 

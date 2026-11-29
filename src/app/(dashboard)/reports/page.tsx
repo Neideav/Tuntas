@@ -20,9 +20,12 @@ import {
   Eye,
   Edit2,
   Sparkles,
+  Download,
+  Loader2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
+import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { ReportDetailModal } from '@/components/reports/ReportDetailModal';
 
@@ -53,6 +56,7 @@ export default function ReportsPage() {
   const [editingReport, setEditingReport] = useState<any>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const [exportingPdfId, setExportingPdfId] = useState<number | null>(null);
 
   // Fetch current user
   useEffect(() => {
@@ -137,6 +141,36 @@ export default function ReportsPage() {
   const openDetailModal = (reportId: number) => {
     setSelectedReportId(reportId);
     setDetailModalOpen(true);
+  };
+
+  const handleDirectPdfExport = async (report: any) => {
+    const title = (report.title || '').trim();
+    const content = (report.content || '').replace(/<[^>]*>/g, '').trim();
+    const summary = (report.summary || '').replace(/<[^>]*>/g, '').trim();
+
+    if (!title && !content && !summary) {
+      showToast('Laporan tidak memiliki konten yang valid untuk diekspor ke PDF.', 'error');
+      return;
+    }
+
+    try {
+      setExportingPdfId(report.id);
+      const res = await api.get(`/reports/${report.id}/export-pdf`, {
+        responseType: 'blob',
+      });
+
+      const cleanTitle = (report.title || 'laporan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const dateStr = (report.submitted_at || report.created_at || new Date().toISOString()).slice(0, 10);
+      const defaultFilename = `Laporan-${cleanTitle}-${dateStr}.pdf`;
+
+      const filename = await downloadBlobResponse(res, defaultFilename);
+      showToast(`Dokumen PDF "${filename}" berhasil diunduh.`, 'success');
+    } catch (err) {
+      const msg = await parseBlobErrorMessage(err, 'Gagal mengekspor dokumen PDF laporan.');
+      showToast(msg, 'error');
+    } finally {
+      setExportingPdfId(null);
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -446,6 +480,19 @@ export default function ReportsPage() {
                     </span>
 
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => handleDirectPdfExport(report)}
+                        disabled={exportingPdfId === report.id}
+                        className="p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer disabled:opacity-50"
+                        title="Unduh Laporan PDF"
+                      >
+                        {exportingPdfId === report.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                      </button>
                       {isOwner && report.status === 'draft' && (
                         <button
                           onClick={() => openEditModal(report)}

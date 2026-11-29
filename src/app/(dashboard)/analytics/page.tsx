@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { showToast } from '@/components/ui/Toast';
+import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { AnimatedNumber, StaggerContainer, StaggerItem, FadeIn } from '@/components/animations';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -88,17 +90,12 @@ export default function AnalyticsPage() {
         responseType: 'blob',
       });
 
-      const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `tuntas-${type}-report-${new Date().toISOString().split('T')[0]}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      const defaultFilename = `tuntas-${type}-report-${new Date().toISOString().split('T')[0]}.csv`;
+      const filename = await downloadBlobResponse(response, defaultFilename);
+      showToast(`Ekspor CSV "${filename}" berhasil diunduh.`, 'success');
     } catch (err) {
-      alert('Gagal mengekspor laporan. Silakan coba beberapa saat lagi.');
+      const msg = await parseBlobErrorMessage(err, 'Gagal mengekspor data CSV analitik.');
+      showToast(msg, 'error');
     } finally {
       setExporting(false);
     }

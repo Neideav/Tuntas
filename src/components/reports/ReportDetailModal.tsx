@@ -17,9 +17,12 @@ import {
   FileText,
   ChevronDown,
   ChevronUp,
+  Download,
+  Loader2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
+import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReviewActionModal } from './ReviewActionModal';
 
 interface ReportDetailModalProps {
@@ -44,6 +47,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
     action: 'approve' | 'request_revision' | 'reject' | 'resubmit';
   }>({ isOpen: false, action: 'approve' });
   const [expandedSnapshots, setExpandedSnapshots] = useState<Record<number, boolean>>({});
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   // Lock body scroll & handle Escape key
   useEffect(() => {
@@ -121,6 +125,38 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
     }
   };
 
+  const handleExportPdf = async () => {
+    if (!report) return;
+
+    const title = (report.title || '').trim();
+    const content = (report.content || '').replace(/<[^>]*>/g, '').trim();
+    const summary = (report.summary || '').replace(/<[^>]*>/g, '').trim();
+
+    if (!title && !content && !summary) {
+      showToast('Laporan tidak memiliki konten yang valid untuk diekspor ke PDF.', 'error');
+      return;
+    }
+
+    try {
+      setExportingPdf(true);
+      const res = await api.get(`/reports/${report.id}/export-pdf`, {
+        responseType: 'blob',
+      });
+
+      const cleanTitle = (report.title || 'laporan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const dateStr = (report.submitted_at || report.created_at || new Date().toISOString()).slice(0, 10);
+      const defaultFilename = `Laporan-${cleanTitle}-${dateStr}.pdf`;
+
+      const filename = await downloadBlobResponse(res, defaultFilename);
+      showToast(`Dokumen PDF "${filename}" berhasil diunduh.`, 'success');
+    } catch (err) {
+      const msg = await parseBlobErrorMessage(err, 'Gagal mengekspor dokumen PDF laporan.');
+      showToast(msg, 'error');
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
@@ -195,12 +231,30 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               </h2>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {report && (
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                disabled={exportingPdf}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-surface-elevated hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-border shadow-2xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                title="Ekspor dokumen resmi ke format PDF"
+              >
+                {exportingPdf ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Download className="h-3.5 w-3.5" />
+                )}
+                <span className="hidden sm:inline">{exportingPdf ? 'Mengekspor...' : 'Ekspor PDF'}</span>
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Content Body */}
@@ -395,14 +449,32 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         </div>
 
         {/* Footer Actions Bar */}
-        <div className="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/70 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:bg-neutral-800 rounded-xl transition cursor-pointer"
-          >
-            Tutup
-          </button>
+        <div className="p-4 border-t border-border bg-surface flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer"
+            >
+              Tutup
+            </button>
+            {report && (
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                disabled={exportingPdf}
+                className="px-3.5 py-2 text-xs font-semibold text-foreground bg-surface hover:bg-surface-elevated border border-border rounded-xl shadow-2xs transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                title="Ekspor dokumen laporan ke format PDF A4"
+              >
+                {exportingPdf ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Download className="h-3.5 w-3.5" />
+                )}
+                <span>{exportingPdf ? 'Mengekspor PDF...' : 'Ekspor PDF'}</span>
+              </button>
+            )}
+          </div>
 
           <div className="flex items-center gap-2">
             {/* Author actions */}
