@@ -116,7 +116,7 @@ class FoundationAuditAndHardeningTest extends TestCase
         $res = $this->actingAs($this->user, 'sanctum')->putJson('/api/v1/auth/profile', [
             'name' => 'Auditor Renamed',
             'timezone' => 'Asia/Makassar',
-            'theme' => 'cyber',
+            'theme' => 'dark',
             'email_notifications' => false,
             'in_app_notifications' => true,
         ]);
@@ -130,7 +130,7 @@ class FoundationAuditAndHardeningTest extends TestCase
         // UserSetting table updated atomically
         $setting = UserSetting::where('user_id', $this->user->id)->first();
         $this->assertNotNull($setting);
-        $this->assertEquals('cyber', $setting->theme);
+        $this->assertEquals('dark', $setting->theme);
         $this->assertFalse((bool) $setting->email_notifications);
         $this->assertTrue((bool) $setting->in_app_notifications);
     }

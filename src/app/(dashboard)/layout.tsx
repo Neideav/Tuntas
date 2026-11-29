@@ -71,8 +71,8 @@ export default function DashboardLayout({
 
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-foreground border-t-transparent" />
       </div>
     );
   }
@@ -82,7 +82,7 @@ export default function DashboardLayout({
       <SidebarProvider>
         <ToastProvider>
           <RouteProgressBar />
-          <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 theme-transition">
+          <div className="min-h-screen bg-background text-foreground theme-transition">
             <Sidebar />
             <DashboardContent>{children}</DashboardContent>
           </div>

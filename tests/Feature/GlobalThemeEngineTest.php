@@ -25,38 +25,38 @@ class GlobalThemeEngineTest extends TestCase
     }
 
     /**
-     * Test 1: User can set theme to 'system' via PUT /api/v1/settings.
+     * Test 1: User can set theme to 'dark' via PUT /api/v1/settings.
      */
-    public function test_user_can_set_theme_to_system_via_settings_endpoint(): void
+    public function test_user_can_set_theme_to_dark_via_settings_endpoint(): void
     {
         Sanctum::actingAs($this->user);
 
         $response = $this->putJson('/api/v1/settings', [
-            'theme' => 'system',
+            'theme' => 'dark',
         ]);
 
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
                 'data' => [
-                    'theme' => 'system',
+                    'theme' => 'dark',
                 ],
             ]);
 
         $this->assertDatabaseHas('user_settings', [
             'user_id' => $this->user->id,
-            'theme' => 'system',
+            'theme' => 'dark',
         ]);
     }
 
     /**
-     * Test 2: User can switch between all valid theme modes (light, dark, cyber, system).
+     * Test 2: User can switch between all valid theme modes (light, dark).
      */
     public function test_user_can_switch_between_all_valid_themes(): void
     {
         Sanctum::actingAs($this->user);
 
-        $validThemes = ['light', 'dark', 'cyber', 'system'];
+        $validThemes = ['light', 'dark'];
 
         foreach ($validThemes as $theme) {
             $response = $this->putJson('/api/v1/settings', [
@@ -79,13 +79,13 @@ class GlobalThemeEngineTest extends TestCase
     }
 
     /**
-     * Test 3: Invalid theme choice is rejected with a 422 validation error.
+     * Test 3: Invalid or legacy theme choice (cyber, system, neon) is rejected with a 422 validation error.
      */
     public function test_invalid_theme_is_rejected_with_validation_error(): void
     {
         Sanctum::actingAs($this->user);
 
-        $invalidThemes = ['neon', 'matrix', 'solarized', 'black_and_white'];
+        $invalidThemes = ['cyber', 'system', 'neon', 'matrix', 'solarized', 'black_and_white'];
 
         foreach ($invalidThemes as $invalidTheme) {
             $response = $this->putJson('/api/v1/settings', [
@@ -98,22 +98,22 @@ class GlobalThemeEngineTest extends TestCase
     }
 
     /**
-     * Test 4: User can update theme to 'system' via PUT /api/v1/auth/profile.
+     * Test 4: User can update theme to 'dark' via PUT /api/v1/auth/profile.
      */
-    public function test_user_can_update_theme_to_system_via_profile_endpoint(): void
+    public function test_user_can_update_theme_via_profile_endpoint(): void
     {
         Sanctum::actingAs($this->user);
 
         $response = $this->putJson('/api/v1/auth/profile', [
             'name' => 'Updated Tester',
-            'theme' => 'system',
+            'theme' => 'dark',
         ]);
 
         $response->assertStatus(200);
 
         $this->assertDatabaseHas('user_settings', [
             'user_id' => $this->user->id,
-            'theme' => 'system',
+            'theme' => 'dark',
         ]);
     }
 
@@ -124,7 +124,7 @@ class GlobalThemeEngineTest extends TestCase
     {
         UserSetting::updateOrCreate(
             ['user_id' => $this->user->id],
-            ['theme' => 'system']
+            ['theme' => 'dark']
         );
 
         Sanctum::actingAs($this->user);
@@ -135,7 +135,7 @@ class GlobalThemeEngineTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'data' => [
-                    'theme' => 'system',
+                    'theme' => 'dark',
                 ],
             ]);
     }
@@ -147,7 +147,7 @@ class GlobalThemeEngineTest extends TestCase
     {
         $this->getJson('/api/v1/settings')->assertStatus(401);
 
-        $this->putJson('/api/v1/settings', ['theme' => 'system'])->assertStatus(401);
+        $this->putJson('/api/v1/settings', ['theme' => 'dark'])->assertStatus(401);
     }
 
     /**
@@ -167,20 +167,20 @@ class GlobalThemeEngineTest extends TestCase
         Sanctum::actingAs($freshUser);
 
         $response = $this->putJson('/api/v1/settings', [
-            'theme' => 'system',
+            'theme' => 'dark',
         ]);
 
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
                 'data' => [
-                    'theme' => 'system',
+                    'theme' => 'dark',
                 ],
             ]);
 
         $this->assertDatabaseHas('user_settings', [
             'user_id' => $freshUser->id,
-            'theme' => 'system',
+            'theme' => 'dark',
         ]);
     }
 }

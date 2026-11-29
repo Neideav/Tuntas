@@ -33,7 +33,7 @@ class UserSettingController extends Controller
 
         $validated = $request->validate([
             'name' => 'nullable|string|max:100',
-            'theme' => 'nullable|string|in:dark,light,cyber,system',
+            'theme' => 'nullable|string|in:light,dark',
             'email_notifications' => 'nullable|boolean',
             'in_app_notifications' => 'nullable|boolean',
             'daily_digest' => 'nullable|boolean',

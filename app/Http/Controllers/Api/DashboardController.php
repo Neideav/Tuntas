@@ -32,11 +32,12 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $userId = $request->user()->id;
-        $now = Carbon::now();
+        $userTimezone = $request->user()->timezone ?? 'UTC';
+        $now = Carbon::now($userTimezone);
         $todayStart = $now->copy()->startOfDay();
         $todayEnd = $now->copy()->endOfDay();
         $nextWeek = $now->copy()->addDays(7)->endOfDay();
-        $todayStr = Carbon::today()->toDateString();
+        $todayStr = $now->toDateString();
 
         // 1. Task Metrics
         $totalTasks = Task::where('user_id', $userId)->count();
@@ -179,8 +180,8 @@ class DashboardController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $day = $now->copy()->subDays($i);
             $dateStr = $day->format('Y-m-d');
-            $completedCount = $recentCompletedTasks->filter(function ($t) use ($dateStr) {
-                return $t->completed_at && Carbon::parse($t->completed_at)->format('Y-m-d') === $dateStr;
+            $completedCount = $recentCompletedTasks->filter(function ($t) use ($dateStr, $userTimezone) {
+                return $t->completed_at && Carbon::parse($t->completed_at)->setTimezone($userTimezone)->format('Y-m-d') === $dateStr;
             })->count();
 
             $weeklyProductivity[] = [
@@ -217,7 +218,9 @@ class DashboardController extends Controller
                     'completion_rate_percentage' => $taskCompletionRate,
                     'active_projects_count' => $activeProjects->count(),
                     'average_project_progress' => $avgProjectProgress,
-                    'active_habit_streaks' => $habits->max('current_streak') ?? 0,
+                    'active_habit_streaks' => (int) ($habits->max('current_streak') ?? 0),
+                    'habits_active_streak_sum' => (int) ($habits->max('current_streak') ?? 0),
+                    'habits_completed_today_count' => count($todayLogs),
                     'goals_active_count' => $activeGoals->count(),
                     'average_goal_progress' => $avgGoalProgress,
                     'total_study_hours' => $totalStudyHours,

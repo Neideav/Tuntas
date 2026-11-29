@@ -328,19 +328,16 @@ interface NotificationBellProps {
 
 export function NotificationBell({ onClick, unreadCount, ariaExpanded }: NotificationBellProps) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      transition={SPRING_TRANSITIONS.tight}
       title={unreadCount > 0 ? `${unreadCount} notifikasi baru` : 'Pusat Notifikasi'}
       aria-label={`Pusat Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
       aria-haspopup="menu"
       aria-expanded={ariaExpanded}
-      className="relative inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition shadow-2xs cursor-pointer select-none"
+      className="relative p-2 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-lg cursor-pointer select-none"
     >
-      <Bell className={`h-4 w-4 ${unreadCount > 0 ? 'text-sky-600 dark:text-sky-400' : ''}`} />
+      <Bell className="h-5 w-5 stroke-[1.75]" />
       <AnimatePresence>
         {unreadCount > 0 && (
           <motion.span
@@ -349,14 +346,14 @@ export function NotificationBell({ onClick, unreadCount, ariaExpanded }: Notific
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={SPRING_TRANSITIONS.tight}
-            className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow-xs"
+            className="absolute top-1 right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-black text-white dark:bg-white dark:text-black text-[9px] font-bold"
             aria-live="polite"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </motion.span>
         )}
       </AnimatePresence>
-    </motion.button>
+    </button>
   );
 }
 
@@ -512,14 +509,14 @@ export function NotificationDropdown({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-hidden theme-transition"
+          className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-2xl border border-border bg-card shadow-2xl z-50 overflow-hidden theme-transition"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900 dark:text-white">Notifikasi</span>
+              <span className="text-xs font-bold text-foreground">Notifikasi</span>
               {unread > 0 && (
-                <span className="rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-[10px] font-bold px-2 py-0.5 border border-rose-200/60 dark:border-rose-800">
+                <span className="rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[10px] font-bold px-2 py-0.5">
                   {unread} baru
                 </span>
               )}
@@ -531,7 +528,7 @@ export function NotificationDropdown({
                   type="button"
                   onClick={markAllRead}
                   title="Tandai semua telah dibaca"
-                  className="inline-flex items-center gap-1 text-[11px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-semibold px-2 py-1 rounded-lg hover:bg-sky-50 dark:hover:bg-sky-950/40 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] text-foreground font-semibold px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                   <span>Semua Dibaca</span>
@@ -542,7 +539,7 @@ export function NotificationDropdown({
                 href="/settings?tab=notifications"
                 onClick={onClose}
                 title="Pengaturan Notifikasi"
-                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 text-neutral-400 hover:text-foreground rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
               >
                 <Settings className="h-3.5 w-3.5" />
               </Link>
@@ -624,7 +621,7 @@ export function NotificationDropdown({
                       {/* Quick Hover Actions & Unread Indicator */}
                       <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
                         {!n.is_read && (
-                          <span className="h-2 w-2 rounded-full bg-sky-500 shadow-xs" title="Belum dibaca" />
+                          <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white shadow-xs" title="Belum dibaca" />
                         )}
 
                         <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
@@ -665,11 +662,11 @@ export function NotificationDropdown({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 p-2 bg-slate-50/50 dark:bg-slate-900/50">
+          <div className="flex items-center justify-between border-t border-border p-2 bg-card">
             <Link
               href="/notifications"
               onClick={onClose}
-              className="flex-1 flex items-center justify-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 py-1.5 rounded-xl transition"
+              className="flex-1 flex items-center justify-center gap-1 text-xs font-semibold text-foreground hover:underline py-1.5 rounded-xl transition"
             >
               <span>Buka Kotak Masuk Notifikasi Penuh</span>
               <ExternalLink className="h-3 w-3" />
@@ -678,7 +675,7 @@ export function NotificationDropdown({
             <button
               type="button"
               onClick={onClose}
-              className="px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 rounded-lg transition"
+              className="px-2.5 py-1 text-[11px] font-semibold text-neutral-500 hover:text-foreground rounded-lg transition"
             >
               Tutup
             </button>

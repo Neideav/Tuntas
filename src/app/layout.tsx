@@ -21,28 +21,26 @@ export default function RootLayout({
               (function() {
                 try {
                   var stored = localStorage.getItem('tuntas_theme');
-                  // Default is strictly 'light' (putih)
+                  // Only 'light' and 'dark' are supported; default is strictly 'light' (putih)
                   var theme = 'light';
-                  if (stored === 'dark' || stored === 'system') {
-                    theme = stored;
-                  }
-                  var resolved = theme;
-                  if (theme === 'system') {
-                    resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                  if (stored === 'dark') {
+                    theme = 'dark';
+                  } else if (stored === 'system') {
+                    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                   }
                   var root = document.documentElement;
-                  root.classList.remove('light', 'dark', 'cyber');
-                  root.classList.add(resolved);
-                  root.setAttribute('data-theme', resolved);
-                  root.setAttribute('data-theme-preference', theme);
-                  root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
+                  root.classList.remove('light', 'dark');
+                  root.classList.add(theme);
+                  root.setAttribute('data-theme', theme);
+                  root.setAttribute('data-theme-preference', stored === 'dark' ? 'dark' : 'light');
+                  root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
                 } catch (e) {}
               })();
             `,
           }}
         />
       </head>
-      <body className="antialiased selection:bg-cyan-500 selection:text-black">
+      <body className="antialiased selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black">
         <ThemeProvider>
           {children}
         </ThemeProvider>

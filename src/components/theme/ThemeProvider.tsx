@@ -3,8 +3,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 
-export type Theme = 'light' | 'dark' | 'cyber' | 'system';
-export type ResolvedTheme = 'light' | 'dark' | 'cyber';
+export type Theme = 'light' | 'dark';
+export type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {
   theme: Theme;
@@ -23,72 +23,54 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 /**
- * Determine the system's preferred color scheme.
- */
-function getSystemPreference(): 'dark' | 'light' {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
-}
-
-/**
  * Apply theme classes and attributes cleanly to <html> element.
  */
-function applyThemeToDOM(resolved: ResolvedTheme, preference: Theme) {
+function applyThemeToDOM(theme: Theme) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
 
-  root.classList.remove('light', 'dark', 'cyber');
-  root.classList.add(resolved);
-  root.setAttribute('data-theme', resolved);
-  root.setAttribute('data-theme-preference', preference);
-  root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
+  root.classList.remove('light', 'dark');
+  root.classList.add(theme);
+  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-theme-preference', theme);
+  root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
   const [mounted, setMounted] = useState(false);
 
-  // Initialize theme from storage or DOM attribute set by anti-FOIT inline script (default is strictly 'light')
+  // Initialize theme from storage (strictly 'light' or 'dark', default is 'light')
   useEffect(() => {
     setMounted(true);
 
     let initialTheme: Theme = 'light';
-    const stored = localStorage.getItem('tuntas_theme') as Theme | null;
-    if (stored === 'dark' || stored === 'system') {
-      initialTheme = stored;
+    const stored = localStorage.getItem('tuntas_theme');
+    if (stored === 'dark') {
+      initialTheme = 'dark';
     } else {
-      // Default to light (putih) if none or legacy cyber
+      // Normalize 'cyber', 'system', null, or any legacy value to 'light' (putih)
       initialTheme = 'light';
       localStorage.setItem('tuntas_theme', 'light');
     }
 
-    const systemChoice = getSystemPreference();
-    const initialResolved: ResolvedTheme =
-      initialTheme === 'system' ? systemChoice : initialTheme;
-
     setThemeState(initialTheme);
-    setResolvedTheme(initialResolved);
-    applyThemeToDOM(initialResolved, initialTheme);
+    applyThemeToDOM(initialTheme);
 
     // Initial sync from backend if authenticated
     const token = localStorage.getItem('tuntas_token');
     if (token) {
       api.get('/settings')
         .then((res) => {
-          let backendTheme = res.data?.data?.theme as Theme | undefined;
-          if (!backendTheme || backendTheme === 'cyber' || (backendTheme as string) === 'cyberpunk') {
-            backendTheme = 'light';
-          }
-          if (['light', 'dark', 'system'].includes(backendTheme)) {
-            setThemeState(backendTheme);
-            localStorage.setItem('tuntas_theme', backendTheme);
-            const resolved =
-              backendTheme === 'system' ? getSystemPreference() : (backendTheme as ResolvedTheme);
-            setResolvedTheme(resolved);
-            applyThemeToDOM(resolved, backendTheme);
+          const backendTheme = res.data?.data?.theme;
+          if (backendTheme === 'dark') {
+            setThemeState('dark');
+            localStorage.setItem('tuntas_theme', 'dark');
+            applyThemeToDOM('dark');
+          } else {
+            setThemeState('light');
+            localStorage.setItem('tuntas_theme', 'light');
+            applyThemeToDOM('light');
           }
         })
         .catch(() => {
@@ -97,37 +79,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Listen to OS system preference changes dynamically
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const handleSystemChange = (e: MediaQueryListEvent) => {
-      if (theme === 'system') {
-        const nextResolved: ResolvedTheme = e.matches ? 'dark' : 'light';
-        setResolvedTheme(nextResolved);
-        applyThemeToDOM(nextResolved, 'system');
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleSystemChange);
-    return () => mediaQuery.removeEventListener('change', handleSystemChange);
-  }, [theme]);
-
   // Multi-tab synchronization via storage event
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'tuntas_theme' && e.newValue) {
-        const nextTheme = e.newValue as Theme;
-        if (['light', 'dark', 'cyber', 'system'].includes(nextTheme)) {
-          setThemeState(nextTheme);
-          const nextResolved =
-            nextTheme === 'system' ? getSystemPreference() : nextTheme;
-          setResolvedTheme(nextResolved);
-          applyThemeToDOM(nextResolved, nextTheme);
-        }
+        const nextTheme: Theme = e.newValue === 'dark' ? 'dark' : 'light';
+        setThemeState(nextTheme);
+        applyThemeToDOM(nextTheme);
       }
     };
 
@@ -137,52 +97,44 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // Set theme function with persistence and backend sync
   const setTheme = useCallback((newTheme: Theme) => {
-    if (!['light', 'dark', 'cyber', 'system'].includes(newTheme)) return;
+    const validTheme: Theme = newTheme === 'dark' ? 'dark' : 'light';
 
-    const nextResolved: ResolvedTheme =
-      newTheme === 'system' ? getSystemPreference() : newTheme;
-
-    setThemeState(newTheme);
-    setResolvedTheme(nextResolved);
+    setThemeState(validTheme);
 
     if (typeof window !== 'undefined') {
-      localStorage.setItem('tuntas_theme', newTheme);
-      applyThemeToDOM(nextResolved, newTheme);
+      localStorage.setItem('tuntas_theme', validTheme);
+      applyThemeToDOM(validTheme);
 
       window.dispatchEvent(
         new CustomEvent('tuntas:theme-changed', {
-          detail: { theme: newTheme, resolvedTheme: nextResolved },
+          detail: { theme: validTheme, resolvedTheme: validTheme },
         })
       );
 
       // Asynchronously sync to backend if user is logged in
       const token = localStorage.getItem('tuntas_token');
       if (token) {
-        api.put('/settings', { theme: newTheme }).catch(() => {
+        api.put('/settings', { theme: validTheme }).catch(() => {
           // Graceful fallback: local preference remains valid
         });
       }
     }
   }, []);
 
-  // Simple toggle between light (putih) and dark (gelap) modes
+  // Simple, direct toggle between light (putih) and dark (gelap) modes
   const toggleTheme = useCallback(() => {
-    if (theme === 'dark' || resolvedTheme === 'dark') {
-      setTheme('light');
-    } else {
-      setTheme('dark');
-    }
-  }, [theme, resolvedTheme, setTheme]);
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme, setTheme]);
 
   const contextValue = useMemo(
     () => ({
       theme,
-      resolvedTheme,
+      resolvedTheme: theme,
       setTheme,
       toggleTheme,
       mounted,
     }),
-    [theme, resolvedTheme, setTheme, toggleTheme, mounted]
+    [theme, setTheme, toggleTheme, mounted]
   );
 
   return (

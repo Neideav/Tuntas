@@ -301,7 +301,7 @@ export function Sidebar() {
 
   // Content of the sidebar
   const sidebarContent = (
-    <div className="flex flex-col h-full overflow-hidden bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 select-none theme-transition">
+    <div className="flex flex-col h-full overflow-hidden bg-surface text-foreground select-none theme-transition">
       {/* Top Header: Workspace Title & Collapse/Close Toggle */}
       <div
         className={`flex items-center pt-5 pb-3 transition-all ${
@@ -316,7 +316,7 @@ export function Sidebar() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -8 }}
               transition={{ duration: 0.15 }}
-              className="text-base font-bold text-slate-900 dark:text-white tracking-tight"
+              className="text-base font-bold text-foreground tracking-tight"
             >
               Workspace
             </motion.span>
@@ -327,7 +327,7 @@ export function Sidebar() {
         <div className="flex items-center gap-1">
           <button
             onClick={closeMobile}
-            className="md:hidden rounded-lg p-1.5 text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="md:hidden rounded-lg p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
             title="Close menu"
           >
             <X className="h-5 w-5" />
@@ -336,7 +336,7 @@ export function Sidebar() {
           <button
             onClick={toggleSidebar}
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden md:inline-flex rounded-lg p-1.5 text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="hidden md:inline-flex rounded-lg p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
           >
             {isCollapsed ? (
               <PanelLeftOpen className="h-4 w-4" />
@@ -354,13 +354,13 @@ export function Sidebar() {
           whileTap={{ scale: 0.98 }}
           transition={SPRING_TRANSITIONS.tight}
           onClick={() => setIsWorkspaceMenuOpen((prev) => !prev)}
-          className={`flex items-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 cursor-pointer hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs transition-colors ${
+          className={`flex items-center rounded-2xl bg-card border border-border p-2.5 cursor-pointer hover:border-neutral-400 dark:hover:border-neutral-600 shadow-2xs transition-colors ${
             isCollapsed ? 'justify-center' : 'justify-between'
           }`}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-950 dark:bg-slate-800 text-white font-bold text-sm shadow-xs">
-              <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-sm shadow-xs">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M4 6h3.5l3 8 2.5-6h2l2.5 6 3-8H20l-4.5 12h-2L11 12l-2.5 6h-2L4 6z" />
               </svg>
             </div>
@@ -373,8 +373,8 @@ export function Sidebar() {
                   transition={{ duration: 0.15 }}
                   className="truncate text-xs text-left"
                 >
-                  <p className="font-bold text-slate-900 dark:text-white truncate">Personal Workspace</p>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">{userEmail || 'Active Workspace'}</p>
+                  <p className="font-bold text-foreground truncate">Personal Workspace</p>
+                  <p className="text-[11px] text-neutral-400 dark:text-neutral-500 truncate">{userEmail || 'Active Workspace'}</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -473,14 +473,14 @@ export function Sidebar() {
                           isCollapsed ? 'justify-center' : 'justify-between'
                         } ${
                           isActive
-                            ? 'text-white font-bold'
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80'
+                            ? 'text-white dark:text-neutral-950 font-bold'
+                            : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800/80'
                         }`}
                       >
                         {isActive && (
                           <motion.span
                             layoutId="active-sidebar-pill"
-                            className="absolute inset-0 bg-slate-900 dark:bg-slate-800 rounded-xl shadow-xs -z-0"
+                            className="absolute inset-0 bg-neutral-900 dark:bg-white rounded-xl shadow-xs -z-0"
                             transition={SPRING_TRANSITIONS.tight}
                           />
                         )}
@@ -488,7 +488,7 @@ export function Sidebar() {
                         <div className="relative z-10 flex items-center gap-2.5 truncate">
                           <Icon
                             className={`h-4 w-4 shrink-0 transition-colors ${
-                              isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                              isActive ? 'text-white dark:text-neutral-950' : 'text-neutral-400 group-hover:text-foreground'
                             }`}
                           />
                           <AnimatePresence initial={false}>
@@ -713,20 +713,20 @@ export function Sidebar() {
                   isCollapsed ? 'justify-center' : ''
                 } ${
                   pathname === '/settings'
-                    ? 'text-white font-bold'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-white dark:text-neutral-950 font-bold'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 hover:text-foreground'
                 }`}
               >
                 {pathname === '/settings' && (
                   <motion.span
                     layoutId="active-sidebar-pill"
-                    className="absolute inset-0 bg-slate-900 dark:bg-slate-800 rounded-xl shadow-xs -z-0"
+                    className="absolute inset-0 bg-neutral-900 dark:bg-white rounded-xl shadow-xs -z-0"
                     transition={SPRING_TRANSITIONS.tight}
                   />
                 )}
                 <Settings
                   className={`relative z-10 h-4 w-4 shrink-0 transition-colors ${
-                    pathname === '/settings' ? 'text-white' : 'text-slate-400'
+                    pathname === '/settings' ? 'text-white dark:text-neutral-950' : 'text-neutral-400'
                   }`}
                 />
                 <AnimatePresence initial={false}>
@@ -748,9 +748,9 @@ export function Sidebar() {
       </div>
 
       {/* ACCOUNT Section (Anchored at the bottom) */}
-      <div className="border-t border-slate-100 dark:border-slate-800 p-3 bg-white dark:bg-slate-900 mt-auto">
+      <div className="border-t border-border p-3 bg-surface mt-auto">
         <div
-          className={`flex items-center rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-2 ${
+          className={`flex items-center rounded-xl bg-card border border-border p-2 ${
             isCollapsed ? 'justify-center flex-col gap-2' : 'justify-between'
           }`}
         >
@@ -760,11 +760,11 @@ export function Sidebar() {
               <img
                 src={userAvatar}
                 alt={userName}
-                className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-slate-100 dark:ring-slate-700 shadow-2xs"
+                className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-border shadow-2xs"
                 onError={() => setUserAvatar(null)}
               />
             ) : (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold text-xs shadow-2xs">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 font-bold text-xs shadow-2xs">
                 {userName
                   ? userName
                       .split(' ')
@@ -778,8 +778,8 @@ export function Sidebar() {
             <AnimatePresence initial={false}>
               {!isCollapsed && (
                 <div className="truncate text-xs text-left">
-                  <p className="font-semibold text-slate-900 dark:text-white truncate">{userName}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">{userEmail || 'Authenticated'}</p>
+                  <p className="font-semibold text-foreground truncate">{userName}</p>
+                  <p className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate">{userEmail || 'Authenticated'}</p>
                 </div>
               )}
             </AnimatePresence>
@@ -788,7 +788,7 @@ export function Sidebar() {
           <button
             onClick={handleLogout}
             title="Log Out"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -894,7 +894,7 @@ export function Sidebar() {
         initial={false}
         animate={{ width: isCollapsed ? 80 : 256 }}
         transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-        className="hidden md:flex fixed inset-y-0 left-0 z-40 flex-col border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden select-none theme-transition"
+        className="hidden md:flex fixed inset-y-0 left-0 z-40 flex-col border-r border-border bg-surface shadow-xs overflow-hidden select-none theme-transition"
       >
         {sidebarContent}
       </motion.aside>
@@ -909,7 +909,7 @@ export function Sidebar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeMobile}
-              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             />
 
             {/* Sliding Drawer */}
@@ -918,7 +918,7 @@ export function Sidebar() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-              className="relative w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 shadow-2xl z-10 border-r border-slate-200 dark:border-slate-800 overflow-hidden theme-transition"
+              className="relative w-72 max-w-[85vw] h-full bg-surface shadow-2xl z-10 border-r border-border overflow-hidden theme-transition"
             >
               {sidebarContent}
             </motion.div>

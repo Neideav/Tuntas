@@ -138,7 +138,7 @@ class AuthController extends Controller
             'email' => 'nullable|email|max:255|unique:users,email,' . $user->id,
             'timezone' => ['nullable', 'string', 'max:50', 'timezone:all'],
             'avatar' => 'nullable|url|max:500',
-            'theme' => 'nullable|string|in:dark,light,cyber,system',
+            'theme' => 'nullable|string|in:light,dark',
             'email_notifications' => 'nullable|boolean',
             'in_app_notifications' => 'nullable|boolean',
             'daily_digest' => 'nullable|boolean',

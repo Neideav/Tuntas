@@ -1,108 +1,73 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
-@custom-variant cyber (&:where(.cyber, .cyber *));
 
 :root {
   color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --surface: #ffffff;
-  --surface-elevated: #ffffff;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --card-elevated: #ffffff;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #19191D;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #0284c7;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --danger: #ef4444;
-  --danger-foreground: #ffffff;
-  --success: #10b981;
-  --success-foreground: #ffffff;
-  --warning: #f59e0b;
-  --warning-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #0284c7;
+  --background: #FFFFFF;
+  --foreground: #111111;
+  --text-primary: #111111;
+  --text-secondary: #666666;
+  --surface: #FAFAFA;
+  --surface-elevated: #FFFFFF;
+  --card: #F3F3F3;
+  --card-foreground: #111111;
+  --card-elevated: #FFFFFF;
+  --popover: #FFFFFF;
+  --popover-foreground: #111111;
+  --primary: #000000;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3F3F3;
+  --secondary-foreground: #111111;
+  --muted: #FAFAFA;
+  --muted-foreground: #666666;
+  --accent: #111111;
+  --accent-foreground: #FFFFFF;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --danger: #DC2626;
+  --danger-foreground: #FFFFFF;
+  --success: #16A34A;
+  --success-foreground: #FFFFFF;
+  --warning: #D97706;
+  --warning-foreground: #FFFFFF;
+  --border: #E5E5E5;
+  --input: #E5E5E5;
+  --ring: #111111;
 }
 
 .dark, [data-theme='dark'] {
   color-scheme: dark;
-  --background: #090d16;
-  --foreground: #f8fafc;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --surface: #0f172a;
-  --surface-elevated: #1e293b;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --card-elevated: #1e293b;
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
-  --primary: #38bdf8;
-  --primary-foreground: #0f172a;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #38bdf8;
-  --accent-foreground: #0f172a;
-  --destructive: #f43f5e;
-  --destructive-foreground: #ffffff;
-  --danger: #f43f5e;
-  --danger-foreground: #ffffff;
-  --success: #10b981;
-  --success-foreground: #ffffff;
-  --warning: #f59e0b;
-  --warning-foreground: #ffffff;
-  --border: #334155;
-  --input: #334155;
-  --ring: #38bdf8;
-}
-
-.cyber, [data-theme='cyber'] {
-  color-scheme: dark;
-  --background: #030712;
-  --foreground: #22d3ee;
-  --text-primary: #22d3ee;
-  --text-secondary: #0891b2;
-  --surface: #0b0f19;
-  --surface-elevated: #111827;
-  --card: #0b0f19;
-  --card-foreground: #a5f3fc;
-  --card-elevated: #111827;
-  --popover: #0b0f19;
-  --popover-foreground: #a5f3fc;
-  --primary: #06b6d4;
-  --primary-foreground: #030712;
-  --secondary: #164e63;
-  --secondary-foreground: #cffafe;
-  --muted: #111827;
-  --muted-foreground: #0891b2;
-  --accent: #f43f5e;
-  --accent-foreground: #ffffff;
-  --destructive: #f43f5e;
-  --destructive-foreground: #ffffff;
-  --danger: #f43f5e;
-  --danger-foreground: #ffffff;
-  --success: #10b981;
-  --success-foreground: #ffffff;
-  --warning: #f59e0b;
-  --warning-foreground: #ffffff;
-  --border: #155e75;
-  --input: #155e75;
-  --ring: #22d3ee;
+  --background: #000000;
+  --foreground: #FFFFFF;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A3A3A3;
+  --surface: #0A0A0A;
+  --surface-elevated: #202020;
+  --card: #171717;
+  --card-foreground: #FFFFFF;
+  --card-elevated: #202020;
+  --popover: #171717;
+  --popover-foreground: #FFFFFF;
+  --primary: #FFFFFF;
+  --primary-foreground: #000000;
+  --secondary: #171717;
+  --secondary-foreground: #FFFFFF;
+  --muted: #0A0A0A;
+  --muted-foreground: #A3A3A3;
+  --accent: #FFFFFF;
+  --accent-foreground: #000000;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --danger: #EF4444;
+  --danger-foreground: #FFFFFF;
+  --success: #22C55E;
+  --success-foreground: #000000;
+  --warning: #F59E0B;
+  --warning-foreground: #000000;
+  --border: #292929;
+  --input: #292929;
+  --ring: #FFFFFF;
 }
 
 body {
@@ -117,11 +82,11 @@ body {
 /* Subtle, performance-friendly surface and background transitions */
 @media (prefers-reduced-motion: no-preference) {
   body, header, aside, .theme-transition {
-    transition: background-color 0.18s ease-out, border-color 0.18s ease-out, color 0.15s ease-out;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.12s ease-out;
   }
 }
 
-/* Custom scrollbars adapted to active theme */
+/* Custom scrollbars adapted to active monochrome theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
