@@ -18,6 +18,8 @@ if command -v docker &> /dev/null && [ -f docker-compose.yml ]; then
   fi
 
   echo "📦 [2/5] Building Docker containers with optimized production cache..."
+  export DOCKER_BUILDKIT=1
+  export COMPOSE_DOCKER_CLI_BUILD=1
   docker compose build
 
   echo "🔄 [3/5] Starting application and Nginx reverse proxy containers..."

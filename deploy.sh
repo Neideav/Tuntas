@@ -61,7 +61,9 @@ fi
 echo "✅ Docker Compose syntax valid."
 
 # 4. Build Production Docker Images
-echo "📦 [4/7] Building production Docker images..."
+echo "📦 [4/7] Building production Docker images (BuildKit enabled)..."
+export DOCKER_BUILDKIT=1
+export COMPOSE_DOCKER_CLI_BUILD=1
 if ! docker compose build; then
   echo "❌ FATAL: Docker build failed! Aborting deployment." >&2
   exit 1
