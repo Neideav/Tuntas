@@ -176,7 +176,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {/* Top Banner / Workspace Summary */}
       <FadeIn direction="down">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-4 sm:p-6 rounded-2xl border border-border shadow-xs">
           <div>
             <h2 className="text-xl font-bold text-foreground tracking-tight">
               Welcome back to your workspace!
@@ -198,7 +198,7 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <Link href="/tasks" prefetch={true}>
               <Button size="sm" leftIcon={<Plus className="h-3.5 w-3.5" />}>
                 New Task
@@ -551,12 +551,12 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-2 pt-2">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2 pt-2">
               {weekly_productivity.map((day: any, i: number) => {
                 const count = day.completed || 0;
                 const hasActivity = count > 0;
                 return (
-                  <div key={day.date} className="flex flex-col items-center gap-1.5 text-center">
+                  <div key={day.date} className="flex flex-col items-center gap-1.5 text-center min-w-0">
                     <div className="h-24 w-full flex items-end justify-center bg-transparent rounded-xl p-1 border-b border-border overflow-hidden">
                       <motion.div
                         initial={{ height: "0%" }}
@@ -575,7 +575,9 @@ export default function DashboardPage() {
                     <span className="text-[11px] font-bold text-foreground">
                       <AnimatedNumber value={count} />
                     </span>
-                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400">{day.day}</span>
+                    <span className="text-[10px] sm:text-xs text-neutral-500 dark:text-neutral-400 truncate max-w-full">
+                      {typeof day.day === 'string' ? day.day.slice(0, 3) : day.day}
+                    </span>
                   </div>
                 );
               })}

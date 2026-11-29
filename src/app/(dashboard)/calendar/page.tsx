@@ -149,20 +149,22 @@ export default function CalendarPage() {
       </div>
 
       {/* Monthly Grid */}
-      <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden p-6 space-y-4">
-        {/* Days of Week Header */}
-        <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-          <div>Sun</div>
-          <div>Mon</div>
-          <div>Tue</div>
-          <div>Wed</div>
-          <div>Thu</div>
-          <div>Fri</div>
-          <div>Sat</div>
-        </div>
+      <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden p-3 sm:p-6 space-y-4">
+        <div className="overflow-x-auto w-full">
+          <div className="min-w-[560px] space-y-4">
+            {/* Days of Week Header */}
+            <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
 
-        {/* Days Grid */}
-        <div className="grid grid-cols-7 gap-2">
+            {/* Days Grid */}
+            <div className="grid grid-cols-7 gap-2">
           {calendarDays.map((day, idx) => {
             if (!day) {
               return (
@@ -237,6 +239,8 @@ export default function CalendarPage() {
               </div>
             );
           })}
+            </div>
+          </div>
         </div>
       </div>
 

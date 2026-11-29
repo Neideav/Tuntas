@@ -401,9 +401,9 @@ export default function ExamTakingPage({
       )}
 
       {/* Main Examination Workspace */}
-      <div className="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      <div className="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 items-start min-w-0">
         {/* Left Column: Question Viewer */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-6 shadow-sm space-y-6 overflow-hidden">
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-4 sm:p-6 shadow-xs space-y-6 overflow-hidden min-w-0">
           {/* Question Header & Points */}
           <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-4">
             <div className="flex items-center gap-2">

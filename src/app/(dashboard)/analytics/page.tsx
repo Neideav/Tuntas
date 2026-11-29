@@ -296,7 +296,7 @@ export default function AnalyticsPage() {
       )}
 
       {/* Top 5 High-Level KPI Cards */}
-      <StaggerContainer className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
         {/* Total Tasks */}
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">

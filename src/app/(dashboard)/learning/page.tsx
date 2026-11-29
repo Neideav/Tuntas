@@ -607,8 +607,9 @@ export default function LearningPage() {
             onAction={() => setIsSessionModalOpen(true)}
           />
         ) : (
-          <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+            <div className="overflow-x-auto w-full">
+              <table className="w-full text-left text-xs min-w-[500px]">
               <thead className="bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020] border-b border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                 <tr>
                   <th className="px-6 py-3.5">Study Topic</th>
@@ -632,6 +633,7 @@ export default function LearningPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )
       ) : (
@@ -727,7 +729,8 @@ export default function LearningPage() {
 
             {analytics?.recent_exam_results && analytics.recent_exam_results.length > 0 ? (
               <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
-                <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto w-full">
+                  <table className="w-full text-left text-xs min-w-[500px]">
                   <thead className="bg-neutral-50 dark:bg-neutral-800/30 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                     <tr>
                       <th className="px-4 py-3">Examination</th>
@@ -759,6 +762,7 @@ export default function LearningPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             ) : (
               <p className="text-xs text-neutral-400 dark:text-neutral-500 italic py-3">No examination results recorded yet.</p>

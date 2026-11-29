@@ -739,7 +739,7 @@ export default function TasksPage() {
                   const tId = Number(taskIdStr);
                   if (tId) handleDropStatus(tId, column.id);
                 }}
-                className={`flex flex-col gap-3 min-w-[260px] rounded-2xl p-1 transition-colors ${
+                className={`flex flex-col gap-3 min-w-0 w-full rounded-2xl p-1 transition-colors ${
                   isColumnOver ? 'bg-neutral-100 dark:bg-neutral-800 ring-2 ring-neutral-400 ring-dashed' : ''
                 }`}
               >

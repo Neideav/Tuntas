@@ -509,7 +509,7 @@ export function NotificationDropdown({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] shadow-2xl z-50 overflow-hidden theme-transition"
+          className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] shadow-2xl z-50 overflow-hidden theme-transition"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717]">

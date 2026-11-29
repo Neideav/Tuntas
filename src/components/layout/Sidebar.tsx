@@ -323,28 +323,18 @@ export function Sidebar() {
           )}
         </AnimatePresence>
 
-        {/* Desktop Collapse / Mobile Close Button */}
-        <div className="flex items-center gap-1">
-          <button
-            onClick={closeMobile}
-            className="md:hidden rounded-lg p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-            title="Close menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-
-          <button
-            onClick={toggleSidebar}
-            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden md:inline-flex rounded-lg p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-          >
-            {isCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" />
-            )}
-          </button>
-        </div>
+        {/* Desktop Collapse Toggle Button */}
+        <button
+          onClick={toggleSidebar}
+          title={isCollapsed ? 'Perluas bilah samping' : 'Ciutkan bilah samping'}
+          className="inline-flex rounded-lg p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+        >
+          {isCollapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </button>
       </div>
 
       {/* Workspace Selector Card with Functional Dropdown */}
@@ -888,43 +878,13 @@ export function Sidebar() {
   );
 
   return (
-    <>
-      {/* 1. Desktop Fixed Sidebar */}
-      <motion.aside
-        initial={false}
-        animate={{ width: isCollapsed ? 80 : 256 }}
-        transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-        className="hidden md:flex fixed inset-y-0 left-0 z-40 flex-col border-r border-border bg-surface shadow-xs overflow-hidden select-none theme-transition"
-      >
-        {sidebarContent}
-      </motion.aside>
-
-      {/* 2. Mobile Drawer & Backdrop */}
-      <AnimatePresence>
-        {isMobileOpen && (
-          <div className="md:hidden fixed inset-0 z-50 flex">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeMobile}
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-            />
-
-            {/* Sliding Drawer */}
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-              className="relative w-72 max-w-[85vw] h-full bg-surface shadow-2xl z-10 border-r border-border overflow-hidden theme-transition"
-            >
-              {sidebarContent}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </>
+    <motion.aside
+      initial={false}
+      animate={{ width: isCollapsed ? 80 : 256 }}
+      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+      className="hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col border-r border-border bg-surface shadow-xs overflow-hidden select-none theme-transition"
+    >
+      {sidebarContent}
+    </motion.aside>
   );
 }

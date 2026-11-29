@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import api from '@/lib/api';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { MobileDrawer } from '@/components/layout/MobileDrawer';
 import { Navbar } from '@/components/layout/Navbar';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { MotionProvider, PageTransition } from '@/components/animations';
@@ -17,11 +18,11 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={`min-h-screen transition-[padding] duration-200 ease-out pl-0 ${
-        isCollapsed ? 'md:pl-20' : 'md:pl-64'
+        isCollapsed ? 'lg:pl-20' : 'lg:pl-64'
       }`}
     >
       <Navbar />
-      <main className="px-4 py-4 sm:px-6 sm:py-6 md:px-8 w-full">
+      <main className="px-3 py-3 sm:px-5 sm:py-5 md:px-8 w-full max-w-full min-w-0">
         <PageTransition key={pathname}>{children}</PageTransition>
       </main>
     </div>
@@ -61,11 +62,14 @@ export default function DashboardLayout({
           router.replace('/login');
         }
       })
-      .catch(() => {
-        localStorage.removeItem('tuntas_token');
-        localStorage.removeItem('tuntas_user');
-        setIsAuthenticated(false);
-        router.replace('/login');
+      .catch((err) => {
+        // Only force redirect on definitive 401 unauthenticated response
+        if (err?.response?.status === 401) {
+          localStorage.removeItem('tuntas_token');
+          localStorage.removeItem('tuntas_user');
+          setIsAuthenticated(false);
+          router.replace('/login');
+        }
       });
   }, [router]);
 
@@ -84,6 +88,7 @@ export default function DashboardLayout({
           <RouteProgressBar />
           <div className="min-h-screen bg-background text-foreground theme-transition">
             <Sidebar />
+            <MobileDrawer />
             <DashboardContent>{children}</DashboardContent>
           </div>
         </ToastProvider>

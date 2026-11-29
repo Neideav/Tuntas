@@ -42,13 +42,16 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     if (typeof document !== 'undefined') {
       if (isMobileOpen) {
         document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
       } else {
         document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
       }
     }
     return () => {
       if (typeof document !== 'undefined') {
         document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
       }
     };
   }, [isMobileOpen]);

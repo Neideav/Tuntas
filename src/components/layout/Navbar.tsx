@@ -194,10 +194,10 @@ export function Navbar() {
               type="button"
               onClick={toggleMobile}
               aria-label="Buka Menu Navigasi"
-              className="md:hidden inline-flex items-center justify-center h-8 w-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-foreground hover:opacity-80 transition cursor-pointer shrink-0"
+              className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
               title="Buka Navigasi"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4.5 w-4.5" />
             </button>
 
             <div className="min-w-0">
@@ -319,7 +319,7 @@ export function Navbar() {
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className="absolute right-0 top-full mt-2 w-60 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1"
+                    className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1"
                   >
                     <div className="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 mb-1">
                       <p className="font-bold text-foreground truncate">{userName}</p>
