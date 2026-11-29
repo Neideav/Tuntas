@@ -469,16 +469,16 @@ export default function NotificationsPage() {
 
       {/* 2. Quiet Hours Live Notification Banner */}
       {quietHoursActive && (
-        <div className="flex items-center justify-between p-4 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl text-xs text-indigo-900 dark:text-indigo-200 shadow-2xs theme-transition">
+        <div className="flex items-center justify-between p-4 bg-card border border-border rounded-2xl text-xs text-foreground shadow-2xs theme-transition">
           <div className="flex items-center gap-2.5">
-            <Moon className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <Moon className="h-4 w-4 text-foreground shrink-0" />
             <span>
               <strong>Jam Hening Sedang Berlangsung:</strong> Notifikasi baru tidak akan memicu suara atau popup hingga pukul {quietHoursEnd}.
             </span>
           </div>
           <Link
             href="/settings?tab=notifications"
-            className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline shrink-0"
+            className="text-xs font-semibold text-foreground hover:underline shrink-0"
           >
             Ubah Pengaturan
           </Link>

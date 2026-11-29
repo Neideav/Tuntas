@@ -284,7 +284,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 <h3 className="text-sm font-bold text-foreground">Tugas Proyek ({tasks.length})</h3>
                 <Link
                   href={`/tasks?project_id=${project.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-white hover:underline"
                 >
                   Kelola di Halaman Tasks <ExternalLink className="h-3 w-3" />
                 </Link>
@@ -378,7 +378,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                         <button
                           type="button"
                           onClick={() => { setEditingRole(r); setIsRoleModalOpen(true); }}
-                          className="text-indigo-600 hover:text-indigo-800 font-semibold"
+                          className="text-foreground hover:opacity-80 font-semibold cursor-pointer"
                         >
                           Ubah
                         </button>
@@ -412,7 +412,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 <h3 className="text-sm font-bold text-foreground">Catatan & Dokumentasi Proyek ({notes.length})</h3>
                 <Link
                   href={`/notes?project_id=${project.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-white hover:underline"
                 >
                   Buka Modul Catatan <ExternalLink className="h-3 w-3" />
                 </Link>
@@ -445,7 +445,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 <h3 className="text-sm font-bold text-foreground">Laporan Proyek ({reports.length})</h3>
                 <Link
                   href={`/reports?project_id=${project.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-white hover:underline"
                 >
                   Buka Modul Laporan <ExternalLink className="h-3 w-3" />
                 </Link>

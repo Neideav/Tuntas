@@ -127,7 +127,7 @@ export default function NotesPage() {
     }
     if (note.project_id) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 truncate max-w-[120px]">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground border border-border truncate max-w-[120px]">
           <FolderKanban className="h-3 w-3 shrink-0" />
           <span className="truncate">{note.project?.title || 'Proyek'}</span>
         </span>
@@ -286,7 +286,7 @@ export default function NotesPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari catatan berdasarkan judul, isi konten, atau tag..."
-            className="w-full h-9 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/50 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white dark:focus:border-indigo-400 placeholder:text-neutral-400 dark:text-neutral-500 dark:placeholder:text-neutral-500 dark:text-neutral-400"
+            className="w-full h-9 pl-9 pr-3 rounded-xl border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
           />
         </div>
 
@@ -348,7 +348,7 @@ export default function NotesPage() {
       {/* Content Rendering */}
       {loading && notes.length === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent" />
           <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Memuat catatan...</p>
         </div>
       ) : notes.length === 0 ? (

@@ -434,9 +434,9 @@ export function NoteEditorModal({
           style={{ backgroundColor: color !== '#ffffff' ? color : '#ffffff' }}
         >
           {/* Header Bar */}
-          <div className="flex items-center justify-between px-6 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/80 backdrop-blur-xs shrink-0">
+          <div className="flex items-center justify-between px-6 py-3.5 border-b border-border bg-surface shrink-0">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-foreground shadow-xs">
                 <FileText className="h-5 w-5" />
               </div>
               <div>
@@ -469,7 +469,7 @@ export function NoteEditorModal({
                   <button
                     type="button"
                     onClick={handleConvertToTask}
-                    className="h-8 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-xl border border-border bg-card hover:bg-neutral-200 dark:hover:bg-neutral-800 text-foreground text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                     title="Konversi catatan ini menjadi tugas kolaboratif"
                   >
                     <CheckSquare className="h-3.5 w-3.5" />
@@ -493,7 +493,7 @@ export function NoteEditorModal({
                   >
                     <MessageSquare className="h-4 w-4" />
                     {commentsList.length > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-indigo-600 text-white text-[9px] font-bold flex items-center justify-center">
+                      <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[9px] font-bold flex items-center justify-center">
                         {commentsList.length}
                       </span>
                     )}
@@ -672,14 +672,14 @@ export function NoteEditorModal({
 
             {/* Attachments Section */}
             {currentNoteId && (
-              <div className="p-4 rounded-2xl bg-white/80 border border-neutral-200 dark:border-neutral-800/80 space-y-3">
+              <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
-                    <Paperclip className="h-3.5 w-3.5 text-indigo-600" />
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                    <Paperclip className="h-3.5 w-3.5 text-foreground" />
                     <span>Lampiran & Berkas Pendukung ({attachmentsList.length})</span>
                   </span>
 
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer transition">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-neutral-200 dark:hover:bg-neutral-800 text-foreground text-xs font-semibold cursor-pointer transition">
                     <Upload className="h-3 w-3" />
                     <span>{uploadingAttachment ? 'Mengunggah...' : 'Unggah Berkas'}</span>
                     <input
@@ -697,12 +697,12 @@ export function NoteEditorModal({
                     {attachmentsList.map((att) => (
                       <div
                         key={att.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 text-xs"
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-card border border-border text-xs"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <Paperclip className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 shrink-0" />
                           <div className="min-w-0">
-                            <p className="font-semibold text-neutral-800 dark:text-neutral-200 truncate" title={att.file_name}>
+                            <p className="font-semibold text-foreground truncate" title={att.file_name}>
                               {att.file_name}
                             </p>
                             <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
@@ -715,7 +715,7 @@ export function NoteEditorModal({
                           <button
                             type="button"
                             onClick={() => handleDownloadAttachment(att)}
-                            className="p-1.5 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                             title="Unduh Lampiran"
                           >
                             <Download className="h-3.5 w-3.5" />

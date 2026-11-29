@@ -843,7 +843,7 @@ export default function TasksPage() {
                           {/* Badges: Goal, Dependencies, Recurrence */}
                           <div className="flex flex-wrap gap-1.5 pt-0.5">
                             {task.goal && (
-                              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100">
+                              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border">
                                 <Target className="h-3 w-3" />
                                 {task.goal.title}
                               </span>
@@ -1034,7 +1034,7 @@ export default function TasksPage() {
                           </span>
                         )}
                         {task.goal?.title && (
-                          <span className="block text-[11px] font-semibold text-indigo-700 truncate max-w-[120px]">
+                          <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 truncate max-w-[120px]">
                             🎯 {task.goal.title}
                           </span>
                         )}
@@ -1108,7 +1108,7 @@ export default function TasksPage() {
                         </span>
                       )}
                       {task.goal && (
-                        <span className="shrink-0 text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md">
+                        <span className="shrink-0 text-[10px] font-semibold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border px-2 py-0.5 rounded-md">
                           🎯 {task.goal.title}
                         </span>
                       )}
@@ -1604,7 +1604,7 @@ export default function TasksPage() {
                 </label>
                 <Link
                   href={`/notes?task_id=${selectedTask.id}`}
-                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-0.5"
+                  className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline inline-flex items-center gap-0.5"
                 >
                   Buka Catatan <ExternalLink className="h-2.5 w-2.5" />
                 </Link>
@@ -1628,7 +1628,7 @@ export default function TasksPage() {
                 </label>
                 <Link
                   href={`/reports?task_id=${selectedTask.id}`}
-                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-0.5"
+                  className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline inline-flex items-center gap-0.5"
                 >
                   Buka Laporan <ExternalLink className="h-2.5 w-2.5" />
                 </Link>

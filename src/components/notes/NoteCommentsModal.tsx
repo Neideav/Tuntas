@@ -88,7 +88,7 @@ export function NoteCommentsModal({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className={`h-7 w-7 rounded-full font-bold text-[11px] flex items-center justify-center ${
-              isDeletedTombstone ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500' : 'bg-indigo-100 text-indigo-700'
+              isDeletedTombstone ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500' : 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
             }`}>
               {item.user?.name ? item.user.name.substring(0, 2).toUpperCase() : 'U'}
             </div>
@@ -108,7 +108,7 @@ export function NoteCommentsModal({
                 <button
                   type="button"
                   onClick={() => setReplyParentId(item.id)}
-                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-0.5 rounded-md hover:bg-indigo-50 transition cursor-pointer"
+                  className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline px-2 py-0.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   Balas
                 </button>
@@ -162,9 +162,9 @@ export function NoteCommentsModal({
           className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface shrink-0">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-foreground shadow-xs">
                 <MessageSquare className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -180,14 +180,14 @@ export function NoteCommentsModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
+              className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Comments List */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-neutral-50 dark:bg-neutral-800/30/30">
+          <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-surface">
             {comments.length === 0 ? (
               <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500 italic">
                 Belum ada komentar pada catatan ini. Mulai diskusi di bawah!
@@ -199,15 +199,15 @@ export function NoteCommentsModal({
 
           {/* Reply Target Indicator */}
           {replyParentId && (
-            <div className="px-5 py-2 bg-indigo-50 border-t border-indigo-100 flex items-center justify-between text-xs text-indigo-900">
+            <div className="px-5 py-2 bg-neutral-100 dark:bg-neutral-800 border-t border-border flex items-center justify-between text-xs text-foreground">
               <span className="flex items-center gap-1 font-semibold">
-                <CornerDownRight className="h-3.5 w-3.5 text-indigo-600" />
+                <CornerDownRight className="h-3.5 w-3.5 text-foreground" />
                 <span>Membalas komentar...</span>
               </span>
               <button
                 type="button"
                 onClick={() => setReplyParentId(null)}
-                className="text-indigo-600 hover:text-indigo-800 text-[11px] font-bold cursor-pointer"
+                className="text-neutral-900 dark:text-white hover:underline text-[11px] font-bold cursor-pointer"
               >
                 Batal Balas
               </button>
@@ -217,22 +217,22 @@ export function NoteCommentsModal({
           {/* New Comment Input Form */}
           <form
             onSubmit={handleSubmitComment}
-            className="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-white flex items-center gap-2 shrink-0"
+            className="p-4 border-t border-border bg-card flex items-center gap-2 shrink-0"
           >
             <input
               type="text"
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder={replyParentId ? 'Tuliskan balasan...' : 'Tulis komentar atau sebut @anggota...'}
-              className="flex-1 h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white"
+              className="flex-1 h-11 px-3.5 rounded-xl border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-foreground"
             />
             <button
               type="submit"
               disabled={submitting || !newComment.trim()}
-              className="h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+              className="h-11 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
             >
               {submitting ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (
                 <>
                   <Send className="h-3.5 w-3.5" />

@@ -164,15 +164,15 @@ export default function ReportsPage() {
         );
       case 'in_review':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
-            <Clock className="h-3 w-3 text-blue-600" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
+            <Clock className="h-3 w-3" />
             In Review
           </span>
         );
       case 'submitted':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">
-            <Send className="h-3 w-3 text-purple-600" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
+            <Send className="h-3 w-3" />
             Submitted
           </span>
         );
@@ -191,7 +191,7 @@ export default function ReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-            <FileText className="h-6 w-6 text-indigo-600" />
+            <FileText className="h-6 w-6 text-foreground" />
             <span>Work Reports & Review Workflow</span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
@@ -209,7 +209,7 @@ export default function ReportsPage() {
           </button>
           <button
             onClick={openCreateModal}
-            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Buat Laporan</span>
@@ -219,7 +219,7 @@ export default function ReportsPage() {
 
       {/* Metrics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+        <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 block uppercase tracking-wider">
             Total Laporan
           </span>
@@ -231,14 +231,14 @@ export default function ReportsPage() {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-card border border-purple-100/80 dark:border-purple-900/40 shadow-2xs">
-          <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 block uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
+          <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
             <Clock className="h-3 w-3" /> Antrean Review
           </span>
-          <span className="text-2xl font-extrabold text-purple-900 dark:text-purple-300 mt-1 block">
+          <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.submitted + metrics.in_review}
           </span>
-          <span className="text-[11px] text-purple-500 dark:text-purple-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
             Menunggu verifikasi reviewer
           </span>
         </div>
@@ -289,7 +289,7 @@ export default function ReportsPage() {
           >
             <span>{tab.label}</span>
             {tab.highlight && activeTab !== tab.id && (
-              <span className="h-2 w-2 rounded-full bg-purple-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
             )}
           </button>
         ))}
@@ -364,23 +364,23 @@ export default function ReportsPage() {
       {/* Reports Grid */}
       {loading ? (
         <div className="py-20 flex flex-col items-center justify-center text-neutral-400 dark:text-neutral-500 gap-2">
-          <RefreshCw className="h-6 w-6 animate-spin text-indigo-500" />
+          <RefreshCw className="h-6 w-6 animate-spin text-foreground" />
           <span className="text-xs">Memuat laporan...</span>
         </div>
       ) : reports.length === 0 ? (
-        <div className="py-20 flex flex-col items-center justify-center text-center p-6 bg-white rounded-2xl border border-dashed border-neutral-200 dark:border-neutral-800">
-          <div className="p-4 rounded-full bg-neutral-50 dark:bg-neutral-800/30 text-neutral-400 dark:text-neutral-500 mb-3">
+        <div className="py-20 flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border">
+          <div className="p-4 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 mb-3">
             <FileText className="h-8 w-8" />
           </div>
-          <h3 className="text-sm font-bold text-neutral-800 dark:text-neutral-200">Tidak ada laporan ditemukan</h3>
-          <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-1 max-w-sm">
+          <h3 className="text-sm font-bold text-foreground">Tidak ada laporan ditemukan</h3>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm">
             {activeTab === 'queue'
               ? 'Antrean review Anda kosong saat ini.'
               : 'Belum ada laporan yang sesuai dengan filter atau kata kunci ini.'}
           </p>
           <button
             onClick={openCreateModal}
-            className="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+            className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition shadow-xs cursor-pointer"
           >
             Buat Laporan Baru
           </button>
@@ -393,16 +393,16 @@ export default function ReportsPage() {
               <div
                 key={report.id}
                 onClick={() => openDetailModal(report.id)}
-                className="group p-5 rounded-2xl bg-card border border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+                className="group p-5 rounded-2xl bg-card border border-border hover:border-neutral-400 dark:hover:border-neutral-600 shadow-2xs hover:shadow-xs transition cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                         {report.type?.replace('_', ' ') || 'Report'}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-[10px] font-mono font-bold text-neutral-500 dark:text-neutral-400">
+                      <span className="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono font-bold text-neutral-500 dark:text-neutral-400">
                         v{report.version || 1}
                       </span>
                     </div>
@@ -410,7 +410,7 @@ export default function ReportsPage() {
                   </div>
 
                   {/* Title & Summary */}
-                  <h3 className="text-sm font-bold text-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-1 mb-1">
+                  <h3 className="text-sm font-bold text-foreground group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition line-clamp-1 mb-1">
                     {report.title}
                   </h3>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed mb-3">
@@ -422,12 +422,12 @@ export default function ReportsPage() {
                   {/* Context Tag */}
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border text-[11px] text-neutral-500 dark:text-neutral-400">
                     {report.project ? (
-                      <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold truncate max-w-[150px]">
+                      <span className="inline-flex items-center gap-1 text-foreground font-semibold truncate max-w-[150px]">
                         <FolderKanban className="h-3 w-3 shrink-0" />
                         {report.project.title}
                       </span>
                     ) : report.task ? (
-                      <span className="inline-flex items-center gap-1 text-teal-600 dark:text-teal-400 font-semibold truncate max-w-[150px]">
+                      <span className="inline-flex items-center gap-1 text-foreground font-semibold truncate max-w-[150px]">
                         <CheckSquare className="h-3 w-3 shrink-0" />
                         {report.task.title}
                       </span>
@@ -437,7 +437,7 @@ export default function ReportsPage() {
                   </div>
 
                   {/* Author & Actions row */}
-                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-neutral-100 dark:border-neutral-800 dark:border-neutral-800 text-[11px] text-neutral-400 dark:text-neutral-500">
+                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-border text-[11px] text-neutral-400 dark:text-neutral-500">
                     <span className="flex items-center gap-1">
                       <User className="h-3 w-3" />
                       <strong className="text-neutral-700 dark:text-neutral-300 font-medium">
@@ -449,7 +449,7 @@ export default function ReportsPage() {
                       {isOwner && report.status === 'draft' && (
                         <button
                           onClick={() => openEditModal(report)}
-                          className="p-1 rounded-lg hover:bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 transition"
+                          className="p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
                           title="Edit Draft"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
@@ -457,7 +457,7 @@ export default function ReportsPage() {
                       )}
                       <button
                         onClick={() => openDetailModal(report.id)}
-                        className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-indigo-50 hover:text-indigo-600 text-neutral-700 dark:text-neutral-300 font-bold transition text-[10px]"
+                        className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 font-bold transition text-[10px] cursor-pointer"
                       >
                         Detail
                       </button>

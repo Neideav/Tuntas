@@ -146,7 +146,7 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
                 type="button"
                 onMouseDown={() => selectItem({ kind: 'user', data: u })}
                 className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl text-xs text-left transition ${
-                  idx === activeIdx ? 'bg-indigo-50 text-indigo-700' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30'
+                  idx === activeIdx ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
                 }`}
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-white font-bold text-[10px] shrink-0">
@@ -176,7 +176,7 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
                 type="button"
                 onMouseDown={() => selectItem({ kind: 'role', data: r })}
                 className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl text-xs text-left transition ${
-                  idx === activeIdx ? 'bg-indigo-50 text-indigo-700' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30'
+                  idx === activeIdx ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
                 }`}
               >
                 <div
@@ -315,7 +315,7 @@ export const MentionEditor = forwardRef<MentionEditorRef, MentionEditorProps>(
           rows={minRows}
           className={
             className ??
-            'w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-sm text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:text-neutral-500 resize-y focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/40 focus:border-indigo-400 transition'
+            'w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 resize-y focus:outline-none focus:ring-1 focus:ring-ring focus:border-foreground transition'
           }
         />
 
@@ -388,7 +388,7 @@ export function MentionDisplay({ content, className }: MentionDisplayProps) {
           return (
             <span
               key={i}
-              className="inline-flex items-center gap-0.5 rounded-full bg-purple-100 text-purple-700 px-1.5 text-xs font-semibold"
+              className="inline-flex items-center gap-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-foreground border border-border px-1.5 text-xs font-semibold"
             >
               @{roleName}
             </span>
@@ -398,7 +398,7 @@ export function MentionDisplay({ content, className }: MentionDisplayProps) {
           return (
             <span
               key={i}
-              className="inline-flex items-center gap-0.5 rounded-full bg-indigo-100 text-indigo-700 px-1.5 text-xs font-semibold"
+              className="inline-flex items-center gap-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-foreground border border-border px-1.5 text-xs font-semibold"
             >
               {part.trim()}
             </span>

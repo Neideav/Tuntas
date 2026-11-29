@@ -461,7 +461,7 @@ export default function HabitsPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-100 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-100 dark:bg-neutral-800 text-foreground">
                         <Shield className="h-4 w-4" />
                       </div>
                       <div>
@@ -481,9 +481,9 @@ export default function HabitsPage() {
                   <button
                     onClick={() => setIsFreezeModalOpen(habit)}
                     disabled={habit.freeze_tokens <= 0}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-cyan-700 dark:hover:text-cyan-400 disabled:opacity-40 transition cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-foreground disabled:opacity-40 transition cursor-pointer"
                   >
-                    <Snowflake className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                    <Snowflake className="h-3.5 w-3.5 text-foreground" />
                     <span>Freeze Token</span>
                   </button>
 
@@ -817,7 +817,7 @@ export default function HabitsPage() {
                           log.is_completed
                             ? 'bg-emerald-500 text-white'
                             : log.used_freeze
-                            ? 'bg-cyan-500 text-white'
+                            ? 'bg-neutral-600 dark:bg-neutral-400 text-white dark:text-black'
                             : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400'
                         }`}
                       >

@@ -121,8 +121,8 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         );
       case 'in_review':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
-            <Clock className="h-3.5 w-3.5 text-blue-600" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
+            <Clock className="h-3.5 w-3.5" />
             In Review
           </span>
         );
@@ -410,7 +410,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={handleStartReview}
-                    className="px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+                    className="px-3.5 py-2 text-xs font-semibold text-foreground bg-surface hover:bg-surface-elevated border border-border rounded-xl transition cursor-pointer flex items-center gap-1.5"
                   >
                     <Clock className="h-3.5 w-3.5" />
                     <span>Mulai Review</span>

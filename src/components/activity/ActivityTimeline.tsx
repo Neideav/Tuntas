@@ -171,9 +171,9 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
     }
     if (act.includes('exam')) {
       return {
-        icon: <GraduationCap className="h-3.5 w-3.5 text-violet-500" />,
-        bg: 'bg-violet-50 border-violet-100',
-        text: 'text-violet-700',
+        icon: <GraduationCap className="h-3.5 w-3.5 text-foreground" />,
+        bg: 'bg-neutral-100 dark:bg-neutral-800 border-border',
+        text: 'text-foreground',
         label: 'Exam',
       };
     }
@@ -414,7 +414,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                     {resourceLink && (
                       <Link
                         href={resourceLink}
-                        className="ml-auto inline-flex items-center gap-0.5 text-indigo-600 hover:text-indigo-800 transition"
+                        className="ml-auto inline-flex items-center gap-0.5 text-foreground hover:opacity-80 transition font-semibold"
                       >
                         Buka <ExternalLink className="h-2.5 w-2.5" />
                       </Link>

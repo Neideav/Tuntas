@@ -176,21 +176,21 @@ export function RichTextEditor({
       .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
       .replace(/~~(.*?)~~/gim, '<s class="line-through text-neutral-400 dark:text-neutral-500">$1</s>')
       // Checklists
-      .replace(/^- \[ \] (.*$)/gim, '<div class="flex items-center gap-2 py-0.5"><input type="checkbox" disabled class="rounded border-neutral-300 dark:border-neutral-700" /><span>$1</span></div>')
-      .replace(/^- \[x\] (.*$)/gim, '<div class="flex items-center gap-2 py-0.5"><input type="checkbox" checked disabled class="rounded border-neutral-300 dark:border-neutral-700 text-indigo-600" /><span class="line-through text-neutral-400 dark:text-neutral-500">$1</span></div>')
+      .replace(/^- \[ \] (.*$)/gim, '<div class="flex items-center gap-2 py-0.5"><input type="checkbox" disabled class="rounded border-border" /><span>$1</span></div>')
+      .replace(/^- \[x\] (.*$)/gim, '<div class="flex items-center gap-2 py-0.5"><input type="checkbox" checked disabled class="rounded border-border text-foreground" /><span class="line-through text-neutral-400 dark:text-neutral-500">$1</span></div>')
       // Bullet lists
       .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-neutral-700 dark:text-neutral-300">$1</li>')
       // Code blocks
-      .replace(/```([\s\S]*?)```/gim, '<pre class="p-3 my-2 rounded-xl bg-neutral-900 text-white text-neutral-100 font-mono text-xs overflow-x-auto"><code>$1</code></pre>')
+      .replace(/```([\s\S]*?)```/gim, '<pre class="p-3 my-2 rounded-xl bg-neutral-900 text-neutral-100 font-mono text-xs overflow-x-auto"><code>$1</code></pre>')
       // Inline code
-      .replace(/`([^`]+)`/gim, '<code class="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 font-mono text-xs text-indigo-600">$1</code>')
+      .replace(/`([^`]+)`/gim, '<code class="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 font-mono text-xs text-foreground">$1</code>')
       // Mentions styling
-      .replace(/@role:([a-zA-Z0-9_-]+)/gim, '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">@$1</span>')
-      .replace(/@([a-zA-Z0-9_\.-]+)/gim, '<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700">@$1</span>')
+      .replace(/@role:([a-zA-Z0-9_-]+)/gim, '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-neutral-200 dark:bg-neutral-800 text-foreground border border-border">@$1</span>')
+      .replace(/@([a-zA-Z0-9_\.-]+)/gim, '<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-bold bg-neutral-200 dark:bg-neutral-800 text-foreground border border-border">@$1</span>')
       // Blockquotes
-      .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-indigo-500 pl-3 py-1 my-2 text-neutral-600 dark:text-neutral-400 italic bg-neutral-50 dark:bg-neutral-800/40 rounded-r-lg">$1</blockquote>')
+      .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-foreground pl-3 py-1 my-2 text-neutral-600 dark:text-neutral-400 italic bg-surface rounded-r-lg">$1</blockquote>')
       // Links
-      .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold underline hover:text-indigo-800">$1</a>')
+      .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-foreground font-semibold underline hover:opacity-80">$1</a>')
       // Line breaks
       .replace(/\n/gim, '<br />');
 
@@ -322,7 +322,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => setMentionMenuOpen((prev) => !prev)}
-              className="p-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition cursor-pointer text-indigo-600 font-bold"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 transition cursor-pointer text-foreground font-bold"
               title="Sebut Anggota atau Peran (@mention)"
             >
               <AtSign className="h-4 w-4" />
@@ -419,7 +419,7 @@ export function RichTextEditor({
                   type="button"
                   onClick={() => setMentionType('user')}
                   className={`px-1.5 py-0.5 rounded cursor-pointer ${
-                    mentionType === 'user' ? 'bg-indigo-100 text-indigo-700' : 'text-neutral-500 dark:text-neutral-400'
+                    mentionType === 'user' ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold' : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
                   Anggota

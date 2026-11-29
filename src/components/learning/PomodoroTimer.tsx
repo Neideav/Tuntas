@@ -274,8 +274,8 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       icon: Coffee,
     },
     long_break: {
-      bg: 'bg-purple-50 text-purple-700 border-purple-200',
-      stroke: '#8b5cf6',
+      bg: 'bg-neutral-100 dark:bg-neutral-800 text-foreground border-neutral-300 dark:border-neutral-700',
+      stroke: 'currentColor',
       label: 'Long Rest',
       icon: Sparkles,
     },

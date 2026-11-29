@@ -10,7 +10,7 @@ export interface ModalProps {
   onClose: () => void;
   title?: string;
   description?: string;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
   children: React.ReactNode;
   footer?: React.ReactNode;
 }
@@ -30,64 +30,83 @@ export function Modal({
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
-  const maxWidthClasses = {
+  const maxWidthClasses: Record<string, string> = {
     sm: 'max-w-sm',
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-xl',
     '2xl': 'max-w-2xl',
+    '3xl': 'max-w-3xl',
+    '4xl': 'max-w-4xl',
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          {/* Backdrop with fade-in and fade-out */}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          {/* Backdrop */}
           <motion.div
             variants={modalBackdrop}
             initial="initial"
             animate="animate"
             exit="exit"
-            className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer select-none"
             onClick={onClose}
           />
 
-          {/* Dialog Window with scale & subtle translation */}
+          {/* Dialog Window: Crisp Elevated Surface, Zero double-borders */}
           <motion.div
             variants={modalDialog}
             initial="initial"
             animate="animate"
             exit="exit"
-            className={`relative w-full ${maxWidthClasses[maxWidth]} bg-card text-foreground rounded-2xl border border-border shadow-2xl overflow-hidden z-10 my-8`}
+            className={`relative w-full ${maxWidthClasses[maxWidth] || maxWidthClasses.lg} bg-surface-elevated text-foreground rounded-2xl sm:rounded-3xl border border-border shadow-2xl overflow-hidden z-10 my-6`}
           >
             {/* Header */}
             {(title || description) && (
-              <div className="flex items-start justify-between border-b border-border px-6 py-4">
-                <div>
-                  {title && <h3 className="text-base font-semibold text-foreground">{title}</h3>}
+              <div className="flex items-start justify-between border-b border-border px-5 sm:px-6 py-4">
+                <div className="min-w-0 pr-4">
+                  {title && (
+                    <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
+                      {title}
+                    </h3>
+                  )}
                   {description && (
-                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{description}</p>
+                    <p className="mt-0.5 text-xs text-text-secondary leading-relaxed">
+                      {description}
+                    </p>
                   )}
                 </div>
+                {/* Frameless icon button with standard hover/focus */}
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="rounded-lg p-1 text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
+                  aria-label="Tutup Dialog"
+                  className="rounded-lg p-1 text-text-secondary hover:text-foreground hover:bg-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-ring transition cursor-pointer shrink-0"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
             )}
 
             {/* Content Body */}
-            <div className="px-6 py-5 max-h-[75vh] overflow-y-auto">{children}</div>
+            <div className="px-5 sm:px-6 py-5 max-h-[75vh] overflow-y-auto">
+              {children}
+            </div>
 
             {/* Footer */}
             {footer && (
-              <div className="flex items-center justify-end gap-3 border-t border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/40 px-6 py-3.5">
+              <div className="flex items-center justify-end gap-2.5 border-t border-border bg-surface px-5 sm:px-6 py-3.5">
                 {footer}
               </div>
             )}

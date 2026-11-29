@@ -449,7 +449,7 @@ export default function ProjectsPage() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => setMembersModalProject(project)}
-                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-indigo-600 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
                         title="Kelola Tim & Peran"
                       >
                         <Users className="h-3.5 w-3.5" />
@@ -483,7 +483,7 @@ export default function ProjectsPage() {
                     className="mt-3 cursor-pointer"
                     onClick={() => setDetailModalProject(project)}
                   >
-                    <h3 className="text-base font-bold text-foreground group-hover:text-indigo-600 transition flex items-center justify-between">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition flex items-center justify-between">
                       <span>{project.title}</span>
                       <ChevronRight className="h-4 w-4 text-neutral-400 dark:text-neutral-500 opacity-0 group-hover:opacity-100 transition" />
                     </h3>
@@ -497,7 +497,7 @@ export default function ProjectsPage() {
                   {/* Goal Badge */}
                   {project.goal && (
                     <div className="mt-2.5">
-                      <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100">
+                      <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border">
                         <Target className="h-3 w-3" />
                         {project.goal.title}
                       </span>
@@ -599,7 +599,7 @@ export default function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => setMembersModalProject(project)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-indigo-600 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
                     >
                       <Users className="h-3 w-3" />
                       <span>{project.members_count || 1} anggota</span>

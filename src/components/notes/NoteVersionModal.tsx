@@ -81,9 +81,9 @@ export function NoteVersionModal({
           className="relative w-full max-w-4xl max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface shrink-0">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-foreground shadow-xs">
                 <History className="h-5 w-5" />
               </div>
               <div>
@@ -121,8 +121,8 @@ export function NoteVersionModal({
                       onClick={() => setSelectedVersion(v)}
                       className={`w-full text-left p-3.5 transition flex flex-col gap-1 cursor-pointer ${
                         isSelected
-                          ? 'bg-indigo-50/70 border-l-3 border-indigo-600 text-indigo-900'
-                          : 'hover:bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300'
+                          ? 'bg-neutral-200 dark:bg-neutral-800 border-l-2 border-neutral-900 dark:border-white text-foreground'
+                          : 'hover:bg-neutral-100 dark:hover:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -173,7 +173,7 @@ export function NoteVersionModal({
                         type="button"
                         disabled={restoring}
                         onClick={() => handleRestore(selectedVersion)}
-                        className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60"
+                        className="px-3.5 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>{restoring ? 'Memulihkan...' : 'Pulihkan Versi Ini'}</span>
