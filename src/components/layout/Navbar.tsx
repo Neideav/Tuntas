@@ -65,7 +65,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { toggleMobile } = useSidebar();
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
 
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
@@ -240,41 +240,47 @@ export function Navbar() {
               />
             </div>
 
-            {/* 2. Theme Toggle (Animated Switcher: Light, Dark, System) */}
-            <div className="relative" ref={themeAnchorRef}>
-              <button
-                type="button"
-                onClick={() => setActiveDropdown((prev) => (prev === 'theme' ? null : 'theme'))}
-                title={`Ubah Tema (Saat ini: ${
-                  theme === 'system'
-                    ? 'Sistem'
-                    : resolvedTheme === 'dark'
-                    ? 'Gelap'
-                    : 'Terang'
-                })`}
-                aria-label="Pilihan Tema Aplikasi"
-                aria-haspopup="menu"
-                aria-expanded={activeDropdown === 'theme'}
-                className="relative inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition shadow-2xs cursor-pointer select-none"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={theme === 'system' ? 'system' : resolvedTheme}
-                    initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    {theme === 'system' ? (
-                      <Monitor className="h-4 w-4 text-sky-500" />
-                    ) : resolvedTheme === 'dark' ? (
-                      <Moon className="h-4 w-4 text-indigo-400" />
-                    ) : (
-                      <Sun className="h-4 w-4 text-amber-500" />
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </button>
+            {/* 2. Theme Toggle (Direct 1-Click Toggle between Light & Dark + Menu Dropdown) */}
+            <div className="relative flex items-center" ref={themeAnchorRef}>
+              <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  title={`Klik untuk ganti ke mode ${resolvedTheme === 'dark' ? 'Terang (Putih)' : 'Gelap'}`}
+                  aria-label="Ganti Mode Tema Terang/Gelap"
+                  className="relative inline-flex items-center justify-center h-9 w-9 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white rounded-l-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition cursor-pointer select-none"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={theme === 'system' ? 'system' : resolvedTheme}
+                      initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      {theme === 'system' ? (
+                        <Monitor className="h-4 w-4 text-sky-500" />
+                      ) : resolvedTheme === 'dark' ? (
+                        <Moon className="h-4 w-4 text-indigo-400" />
+                      ) : (
+                        <Sun className="h-4 w-4 text-amber-500" />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveDropdown((prev) => (prev === 'theme' ? null : 'theme'))}
+                  title="Pilihan Tema (Terang, Gelap, Sistem)"
+                  aria-label="Buka Menu Tema"
+                  aria-haspopup="menu"
+                  aria-expanded={activeDropdown === 'theme'}
+                  className="h-9 px-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-r-xl border-l border-slate-200 dark:border-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition cursor-pointer"
+                >
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+              </div>
 
               {/* Theme Dropdown Menu */}
               <AnimatePresence>

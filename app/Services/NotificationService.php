@@ -27,7 +27,7 @@ class NotificationService
         $settings = UserSetting::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'theme' => 'dark',
+                'theme' => 'light',
                 'email_notifications' => true,
                 'in_app_notifications' => true,
                 'daily_digest' => false,

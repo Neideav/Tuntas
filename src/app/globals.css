@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant cyber (&:where(.cyber, .cyber *));
+
 :root {
   color-scheme: light;
   --background: #f8fafc;
