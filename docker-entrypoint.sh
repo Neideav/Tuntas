@@ -159,9 +159,10 @@ else
 fi
 echo "✅ Database migrations up-to-date."
 
-# 7. Warm up Laravel configuration and route caches in production
+# 7. Warm up Laravel package discovery, configuration and route caches in production
 if [ "$APP_ENV" = "production" ]; then
   echo "=== [4/5] Caching Laravel Configuration & Routes ==="
+  php artisan package:discover --ansi 2>/dev/null || true
   php artisan config:cache
   php artisan route:cache
   php artisan view:cache 2>/dev/null || true

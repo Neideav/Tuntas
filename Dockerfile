@@ -16,14 +16,16 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 
-# Copy application source for optimized autoloader dump
+# Copy application source files needed for classmap autoloader
+COPY artisan ./
 COPY app/ app/
 COPY bootstrap/ bootstrap/
 COPY config/ config/
 COPY database/ database/
 COPY routes/ routes/
 
-RUN composer dump-autoload --optimize --no-dev --no-interaction
+# Optimize autoloader with --no-scripts to avoid executing artisan commands before database/environment are ready
+RUN composer dump-autoload --optimize --no-dev --no-scripts --no-interaction
 
 
 # ------------------------------------------------------------------------------
@@ -33,8 +35,8 @@ FROM node:20-alpine AS frontend-builder
 
 WORKDIR /app
 
-# Enable pnpm via corepack
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Install pnpm reliably
+RUN npm install -g pnpm
 
 # Cache dependency layer: only install packages when pnpm lockfile changes
 COPY package.json pnpm-lock.yaml ./
@@ -84,7 +86,7 @@ RUN apk add --no-cache \
     && update-ca-certificates \
     && curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /etc/ssl/certs/global-bundle.pem \
     && chmod 644 /etc/ssl/certs/global-bundle.pem \
-    && corepack enable && corepack prepare pnpm@latest --activate \
+    && npm install -g pnpm \
     && rm -rf /var/cache/apk/*
 
 WORKDIR /var/www/html
