@@ -221,5 +221,55 @@ class TuntasApiTest extends TestCase
         $this->assertStringContainsString('tuntas-tasks-report-', $response->headers->get('Content-Disposition'));
         $this->assertStringContainsString('Tugas Tabular CSV', $response->getContent());
     }
+
+    public function test_calendar_events_aggregation_and_timezone_integrity(): void
+    {
+        $this->user->update(['timezone' => 'Asia/Jakarta']);
+
+        Task::factory()->create([
+            'user_id' => $this->user->id,
+            'title' => 'Deadline Tugas Akhir',
+            'due_date' => '2026-11-20 14:00:00',
+        ]);
+
+        Project::create([
+            'user_id' => $this->user->id,
+            'title' => 'Rilis Aplikasi V2',
+            'deadline' => '2026-11-25',
+            'status' => 'in_progress',
+        ]);
+
+        Examination::create([
+            'user_id' => $this->user->id,
+            'title' => 'Ujian Algoritma Lanjut',
+            'subject' => 'Teknik Informatika',
+            'examination_date' => '2026-11-28',
+            'start_time' => '09:00:00',
+            'duration_minutes' => 90,
+            'status' => 'upcoming',
+        ]);
+
+        $response = $this->actingAs($this->user)->getJson('/api/v1/calendar?start=2026-11-01&end=2026-11-30');
+        $response->assertStatus(200)
+                 ->assertJsonPath('success', true);
+
+        $events = $response->json('data');
+        $this->assertNotEmpty($events);
+
+        // Find Project event
+        $projectEvent = collect($events)->firstWhere('type', 'project');
+        $this->assertNotNull($projectEvent);
+        $this->assertEquals('2026-11-25', $projectEvent['start']);
+
+        // Find Exam event
+        $examEvent = collect($events)->firstWhere('type', 'examination');
+        $this->assertNotNull($examEvent);
+        $this->assertStringContainsString('2026-11-28', $examEvent['start']);
+
+        // Find Task event
+        $taskEvent = collect($events)->firstWhere('type', 'task');
+        $this->assertNotNull($taskEvent);
+        $this->assertStringContainsString('2026-11-20', $taskEvent['start']);
+    }
 }
 

@@ -31,14 +31,30 @@ export default function CalendarPage() {
     fetchEvents();
   }, [currentDate]);
 
+  const formatLocalDate = (d: Date): string => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
   const fetchEvents = async () => {
     setLoading(true);
     try {
-      const start = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).toISOString();
-      const end = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).toISOString();
+      const firstOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+      const lastOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+
+      // Pad 7 days before and after so grid leading/trailing days are covered
+      const startPadded = new Date(firstOfMonth);
+      startPadded.setDate(startPadded.getDate() - 7);
+      const endPadded = new Date(lastOfMonth);
+      endPadded.setDate(endPadded.getDate() + 7);
 
       const response = await api.get('/calendar/events', {
-        params: { start, end },
+        params: {
+          start: formatLocalDate(startPadded),
+          end: formatLocalDate(endPadded),
+        },
       });
 
       if (response.data?.success) {
@@ -76,10 +92,23 @@ export default function CalendarPage() {
   }
 
   const getDayEvents = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const targetDateStr = formatLocalDate(date);
+
     return events.filter((e) => {
-      const eventDate = (e.start || e.date || '').split('T')[0];
-      return eventDate === dateStr;
+      const raw = e.start || e.date;
+      if (!raw) return false;
+
+      // If raw contains T (ISO 8601 timestamp), parse with Date to evaluate in user's local timezone
+      if (typeof raw === 'string' && raw.includes('T')) {
+        const parsed = new Date(raw);
+        if (!isNaN(parsed.getTime())) {
+          return formatLocalDate(parsed) === targetDateStr;
+        }
+      }
+
+      // If raw is a plain YYYY-MM-DD or date-first string
+      const dateOnly = String(raw).split(' ')[0].split('T')[0];
+      return dateOnly === targetDateStr;
     });
   };
 
@@ -180,7 +209,7 @@ export default function CalendarPage() {
 
                 return (
                   <div
-                    key={day.toISOString()}
+                    key={formatLocalDate(day)}
                     onClick={() => {
                       setSelectedDay(day);
                       setIsDetailOpen(true);
@@ -342,10 +371,20 @@ export default function CalendarPage() {
                         <div className="flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500 font-medium">
                           <Clock className="h-3 w-3" />
                           <span>
-                            {new Date(ev.start || ev.date).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                            {(() => {
+                              const raw = ev.start || ev.date;
+                              if (typeof raw === 'string' && !raw.includes('T') && !raw.includes(':')) {
+                                return 'All Day';
+                              }
+                              const d = new Date(raw);
+                              if (isNaN(d.getTime()) || (d.getHours() === 0 && d.getMinutes() === 0)) {
+                                return 'All Day';
+                              }
+                              return d.toLocaleTimeString([], {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              });
+                            })()}
                           </span>
                         </div>
                       )}

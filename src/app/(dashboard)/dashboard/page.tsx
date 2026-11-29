@@ -557,7 +557,7 @@ export default function DashboardPage() {
                 const hasActivity = count > 0;
                 return (
                   <div key={day.date} className="flex flex-col items-center gap-1.5 text-center min-w-0">
-                    <div className="h-24 w-full flex items-end justify-center bg-transparent rounded-xl p-1 border-b border-border overflow-hidden">
+                    <div className="h-24 w-full flex items-end justify-center bg-transparent rounded-xl p-1 overflow-hidden">
                       <motion.div
                         initial={{ height: "0%" }}
                         animate={{
@@ -572,6 +572,7 @@ export default function DashboardPage() {
                         }`}
                       />
                     </div>
+                    <div className="w-full border-t border-border" />
                     <span className="text-[11px] font-bold text-foreground">
                       <AnimatedNumber value={count} />
                     </span>
