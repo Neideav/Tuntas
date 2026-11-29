@@ -2,7 +2,7 @@
 # Tuntas — High-Performance Multi-Stage Production Dockerfile
 # Stage 1: composer-builder (Cached PHP dependencies)
 # Stage 2: frontend-builder (Cached & Memory-Optimized Next.js build)
-# Stage 3: runner (Lean PHP 8.3 FPM + Supervisord Runtime)
+# Stage 3: runner (Lean PHP 8.3 FPM + Node runtime + Supervisord)
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
@@ -35,7 +35,7 @@ FROM node:20-alpine AS frontend-builder
 
 WORKDIR /app
 
-# Install pnpm reliably
+# Install pnpm for build stage
 RUN npm install -g pnpm
 
 # Cache dependency layer: only install packages when pnpm lockfile changes
@@ -51,8 +51,8 @@ COPY public/ public/
 ARG NEXT_PUBLIC_API_URL=/api/v1
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
-# Memory optimization: cap V8 heap to 1024MB so low-RAM VPS does not thrash SWAP
-ENV NODE_OPTIONS="--max-old-space-size=1024"
+# Memory optimization: cap V8 heap to 512MB so 1GB VPS does not hit OOM
+ENV NODE_OPTIONS="--max-old-space-size=512"
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Compile Next.js production build
@@ -71,13 +71,12 @@ FROM php:8.3-fpm-alpine AS runner
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions pdo_mysql opcache bcmath mbstring pcntl
 
-# Install lightweight runtime packages only (no heavy compiler toolchains)
+# Install lightweight runtime packages only (nodejs runtime only, no heavy python3, no npm)
 RUN apk add --no-cache \
     curl \
     bash \
     ca-certificates \
     nodejs \
-    npm \
     mysql-client \
     mariadb-connector-c \
     supervisor \
@@ -86,7 +85,6 @@ RUN apk add --no-cache \
     && update-ca-certificates \
     && curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /etc/ssl/certs/global-bundle.pem \
     && chmod 644 /etc/ssl/certs/global-bundle.pem \
-    && npm install -g pnpm \
     && rm -rf /var/cache/apk/*
 
 WORKDIR /var/www/html

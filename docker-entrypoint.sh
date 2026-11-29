@@ -9,13 +9,13 @@ echo "=== [1/5] Initializing Tuntas Production Environment ==="
 
 # 1. Dependency Preflight Validation
 echo "🔍 Running preflight dependency checks..."
-for cmd in php flock curl pnpm supervisord php-fpm; do
+for cmd in php flock curl node supervisord php-fpm; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "❌ FATAL ERROR: Required system dependency '$cmd' is not available in PATH!" >&2
     exit 1
   fi
 done
-echo "✅ Core dependencies verified (php, flock, curl, pnpm, supervisord, php-fpm)."
+echo "✅ Core dependencies verified (php, flock, curl, node, supervisord, php-fpm)."
 
 # 2. Apply Timezone from Environment
 export TZ="${APP_TIMEZONE:-Asia/Jakarta}"
