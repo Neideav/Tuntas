@@ -18,7 +18,7 @@ class NotificationController extends Controller
     }
 
     /**
-     * List user notifications with filtering by type, read status, archive status, and category counts.
+     * List user notifications with filtering by type, read status, archive status, search, and category counts.
      */
     public function index(Request $request)
     {
@@ -29,25 +29,50 @@ class NotificationController extends Controller
         if ($request->has('is_archived') && $request->is_archived !== 'all') {
             $isArchived = filter_var($request->is_archived, FILTER_VALIDATE_BOOLEAN);
             $query->where('is_archived', $isArchived);
-        } else {
+        } elseif (!$request->has('is_archived')) {
             $query->where('is_archived', false);
         }
 
+        // Filter by specific notification type or comma-separated types
         if ($request->filled('type') && $request->type !== 'all') {
-            $query->where('type', $request->type);
+            $types = array_filter(array_map('trim', explode(',', $request->type)));
+            if (count($types) === 1) {
+                $query->where('type', reset($types));
+            } elseif (count($types) > 1) {
+                $query->whereIn('type', $types);
+            }
         }
 
-        if ($request->has('is_read')) {
+        // Filter by read status
+        if ($request->has('is_read') && $request->is_read !== 'all') {
             $isRead = filter_var($request->is_read, FILTER_VALIDATE_BOOLEAN);
             $query->where('is_read', $isRead);
         }
 
-        $perPage = min(100, max(10, (int) $request->input('per_page', 25)));
+        // Search in title and message
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('message', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = min(100, max(5, (int) $request->input('per_page', 25)));
         $notifications = $query->latest('id')->paginate($perPage);
 
         $unreadCount = Notification::where('user_id', $userId)
             ->where('is_archived', false)
             ->where('is_read', false)
+            ->count();
+
+        $readCount = Notification::where('user_id', $userId)
+            ->where('is_archived', false)
+            ->where('is_read', true)
+            ->count();
+
+        $archivedCount = Notification::where('user_id', $userId)
+            ->where('is_archived', true)
             ->count();
 
         $categoryCounts = Notification::where('user_id', $userId)
@@ -62,6 +87,8 @@ class NotificationController extends Controller
             'success' => true,
             'data' => $notifications->items(),
             'unread_count' => $unreadCount,
+            'read_count' => $readCount,
+            'archived_count' => $archivedCount,
             'category_counts' => $categoryCounts,
             'meta' => [
                 'current_page' => $notifications->currentPage(),
@@ -80,7 +107,7 @@ class NotificationController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'message' => 'required|string',
-            'type' => 'nullable|in:system,deadline,exam,habit,achievement,goal,learning',
+            'type' => 'nullable|string|max:50',
             'action_url' => 'nullable|string|max:255',
         ]);
 
@@ -134,9 +161,41 @@ class NotificationController extends Controller
             'read_at' => Carbon::now(),
         ]);
 
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
         return response()->json([
             'success' => true,
             'data' => $notification,
+            'unread_count' => $unreadCount,
+        ]);
+    }
+
+    /**
+     * Mark a specific notification as unread.
+     */
+    public function markAsUnread(Request $request, Notification $notification)
+    {
+        if ($notification->user_id !== $request->user()->id) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $notification->update([
+            'is_read' => false,
+            'read_at' => null,
+        ]);
+
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => $notification,
+            'unread_count' => $unreadCount,
         ]);
     }
 
@@ -155,6 +214,37 @@ class NotificationController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'All notifications marked as read',
+            'unread_count' => 0,
+        ]);
+    }
+
+    /**
+     * Bulk mark notifications as read.
+     */
+    public function bulkRead(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $count = Notification::where('user_id', $request->user()->id)
+            ->whereIn('id', $validated['ids'])
+            ->update([
+                'is_read' => true,
+                'read_at' => Carbon::now(),
+            ]);
+
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$count} notifications marked as read",
+            'affected' => $count,
+            'unread_count' => $unreadCount,
         ]);
     }
 
@@ -172,10 +262,46 @@ class NotificationController extends Controller
             'archived_at' => Carbon::now(),
         ]);
 
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
         return response()->json([
             'success' => true,
             'message' => 'Notification archived',
             'data' => $notification,
+            'unread_count' => $unreadCount,
+        ]);
+    }
+
+    /**
+     * Bulk archive notifications.
+     */
+    public function bulkArchive(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $count = Notification::where('user_id', $request->user()->id)
+            ->whereIn('id', $validated['ids'])
+            ->update([
+                'is_archived' => true,
+                'archived_at' => Carbon::now(),
+            ]);
+
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$count} notifications archived",
+            'affected' => $count,
+            'unread_count' => $unreadCount,
         ]);
     }
 
@@ -193,15 +319,21 @@ class NotificationController extends Controller
             'archived_at' => null,
         ]);
 
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
         return response()->json([
             'success' => true,
             'message' => 'Notification unarchived',
             'data' => $notification,
+            'unread_count' => $unreadCount,
         ]);
     }
 
     /**
-     * Delete a notification.
+     * Delete a single notification.
      */
     public function destroy(Request $request, Notification $notification)
     {
@@ -211,9 +343,42 @@ class NotificationController extends Controller
 
         $notification->delete();
 
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
         return response()->json([
             'success' => true,
             'message' => 'Notification deleted successfully',
+            'unread_count' => $unreadCount,
+        ]);
+    }
+
+    /**
+     * Bulk delete notifications.
+     */
+    public function bulkDelete(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $count = Notification::where('user_id', $request->user()->id)
+            ->whereIn('id', $validated['ids'])
+            ->delete();
+
+        $unreadCount = Notification::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$count} notifications deleted",
+            'affected' => $count,
+            'unread_count' => $unreadCount,
         ]);
     }
 

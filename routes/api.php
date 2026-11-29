@@ -225,9 +225,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/notifications', [NotificationController::class, 'store']);
         Route::post('/notifications/check-reminders', [NotificationController::class, 'generateDeadlineReminders']);
         Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
+        Route::patch('/notifications/{notification}/unread', [NotificationController::class, 'markAsUnread']);
         Route::patch('/notifications/{notification}/archive', [NotificationController::class, 'archive']);
         Route::patch('/notifications/{notification}/unarchive', [NotificationController::class, 'unarchive']);
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+        Route::post('/notifications/bulk-read', [NotificationController::class, 'bulkRead']);
+        Route::post('/notifications/bulk-archive', [NotificationController::class, 'bulkArchive']);
+        Route::post('/notifications/bulk-delete', [NotificationController::class, 'bulkDelete']);
         Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
 
         // Analytics Engine
