@@ -214,10 +214,10 @@ export function SecuritySection() {
   return (
     <div className="space-y-6">
       {/* Change Password Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <KeyRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-5">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <KeyRound className="h-4 w-4 text-foreground" />
+          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
             Ganti Kata Sandi Akun
           </h3>
         </div>
@@ -251,7 +251,7 @@ export function SecuritySection() {
         <form onSubmit={handleUpdatePassword} className="space-y-4">
           {/* Current Password */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Kata Sandi Saat Ini
             </label>
             <div className="relative">
@@ -261,12 +261,12 @@ export function SecuritySection() {
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Masukkan kata sandi lama Anda"
                 required
-                className="w-full h-10 px-3.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/10"
+                className="w-full h-10 px-3.5 pr-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
               />
               <button
                 type="button"
                 onClick={() => setShowCurrent(!showCurrent)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
               >
                 {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -279,7 +279,7 @@ export function SecuritySection() {
           {/* New Password & Confirm */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Kata Sandi Baru
               </label>
               <div className="relative">
@@ -289,12 +289,12 @@ export function SecuritySection() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimal 8 karakter"
                   required
-                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/10"
+                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew(!showNew)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
                 >
                   {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -305,7 +305,7 @@ export function SecuritySection() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Konfirmasi Kata Sandi Baru
               </label>
               <div className="relative">
@@ -315,12 +315,12 @@ export function SecuritySection() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi baru"
                   required
-                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/10"
+                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
                 >
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -336,10 +336,10 @@ export function SecuritySection() {
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
-              className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-2 overflow-hidden"
+              className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 dark:bg-neutral-800/40 border border-border space-y-2 overflow-hidden"
             >
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-slate-600 dark:text-slate-300">Kekuatan Kata Sandi:</span>
+                <span className="text-neutral-600 dark:text-neutral-300">Kekuatan Kata Sandi:</span>
                 <span
                   className={
                     strengthScore >= 4
@@ -354,7 +354,7 @@ export function SecuritySection() {
               </div>
 
               {/* Strength Bar */}
-              <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex gap-1">
+              <div className="h-1.5 w-full bg-neutral-200 dark:bg-neutral-700 dark:bg-neutral-700 rounded-full overflow-hidden flex gap-1">
                 <div
                   className={`h-full transition-all duration-300 ${
                     strengthScore >= 1 ? (strengthScore >= 3 ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-rose-500'
@@ -364,16 +364,16 @@ export function SecuritySection() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
-                <span className={hasMinLength ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-400'}>
+                <span className={hasMinLength ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
                   ✓ Min. 8 karakter
                 </span>
-                <span className={hasNumber ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-400'}>
+                <span className={hasNumber ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
                   ✓ Ada angka
                 </span>
-                <span className={hasMixedCase ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-400'}>
+                <span className={hasMixedCase ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
                   ✓ Huruf besar & kecil
                 </span>
-                <span className={passwordsMatch ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-400'}>
+                <span className={passwordsMatch ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
                   {passwordsMatch ? '✓ Cocok' : '✗ Belum cocok'}
                 </span>
               </div>
@@ -387,9 +387,9 @@ export function SecuritySection() {
                 type="checkbox"
                 checked={logoutOtherDevices}
                 onChange={(e) => setLogoutOtherDevices(e.target.checked)}
-                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
+                className="h-4 w-4 text-neutral-900 dark:text-white rounded focus:ring-neutral-400 cursor-pointer"
               />
-              <span className="text-xs text-slate-700 dark:text-slate-300">
+              <span className="text-xs text-neutral-700 dark:text-neutral-300">
                 Keluarkan semua sesi perangkat lain setelah kata sandi berhasil diubah
               </span>
             </label>
@@ -408,15 +408,15 @@ export function SecuritySection() {
       </div>
 
       {/* Active Sessions & Devices Management */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <Shield className="h-4 w-4 text-foreground" />
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                 Sesi & Perangkat Aktif
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                 Daftar token sesi Sanctum yang terotentikasi ke akun Anda di berbagai perangkat.
               </p>
             </div>
@@ -449,11 +449,11 @@ export function SecuritySection() {
         </div>
 
         {loadingTokens ? (
-          <div className="p-8 text-center text-xs text-slate-400 animate-pulse">
+          <div className="p-8 text-center text-xs text-neutral-400 dark:text-neutral-500 animate-pulse">
             Memuat daftar sesi aktif...
           </div>
         ) : tokens.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+          <div className="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/30 dark:bg-neutral-800/40 rounded-xl">
             Tidak ada data sesi aktif ditemukan.
           </div>
         ) : (
@@ -468,7 +468,7 @@ export function SecuritySection() {
                 className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                   token.is_current
                     ? 'border-sky-300 dark:border-sky-800/80 bg-sky-50/40 dark:bg-sky-950/20'
-                    : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20'
+                    : 'border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/20'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -476,7 +476,7 @@ export function SecuritySection() {
                     className={`p-2.5 rounded-lg shrink-0 ${
                       token.is_current
                         ? 'bg-sky-500 text-white shadow-xs shadow-sky-500/20'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                        : 'bg-neutral-200 dark:bg-neutral-700 dark:bg-[#202020] text-neutral-600 dark:text-neutral-400'
                     }`}
                   >
                     {getDeviceIcon(token.name)}
@@ -484,16 +484,16 @@ export function SecuritySection() {
 
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      <span className="text-xs font-bold text-foreground">
                         {token.name}
                       </span>
                       {token.is_current && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300/60 dark:border-sky-800">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-foreground border border-sky-300/60 dark:border-sky-800">
                           Perangkat Ini
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
+                    <div className="flex items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400 flex-wrap">
                       <span>Dibuat: {formatDate(token.created_at)}</span>
                       {token.last_used_at && (
                         <span>• Terakhir aktif: {formatDate(token.last_used_at)}</span>
@@ -510,7 +510,7 @@ export function SecuritySection() {
                     leftIcon={<Trash2 className="h-3.5 w-3.5 text-rose-500" />}
                     className={`text-xs h-8 ${
                       token.is_current
-                        ? 'text-slate-700 dark:text-slate-300'
+                        ? 'text-neutral-700 dark:text-neutral-300'
                         : 'text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
                     }`}
                   >
@@ -549,7 +549,7 @@ export function SecuritySection() {
           </div>
         }
       >
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
           {selectedTokenToRevoke?.is_current
             ? 'Anda akan dikeluarkan dari sesi di peramban ini dan diarahkan kembali ke halaman login.'
             : `Perangkat "${selectedTokenToRevoke?.name}" akan segera kehilangan akses ke akun Anda.`}
@@ -582,7 +582,7 @@ export function SecuritySection() {
           </div>
         }
       >
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
           Semua sesi perangkat lain yang terhubung akan segera dicabut. Hanya sesi di peramban saat ini yang akan tetap aktif.
         </p>
       </Modal>

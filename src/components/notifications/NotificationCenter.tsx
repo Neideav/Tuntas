@@ -138,7 +138,7 @@ export function getNotificationMeta(type: string): TypeMeta {
     task_assigned: {
       icon: <UserCheck className="h-4 w-4" />,
       label: 'Tugas Ditetapkan',
-      color: 'text-sky-600 dark:text-sky-400',
+      color: 'text-foreground',
       bg: 'bg-sky-50',
       darkBg: 'dark:bg-sky-950/50',
     },
@@ -276,9 +276,9 @@ export function getNotificationMeta(type: string): TypeMeta {
     system: {
       icon: <Bell className="h-4 w-4" />,
       label: 'Sistem Tuntas',
-      color: 'text-slate-600 dark:text-slate-400',
-      bg: 'bg-slate-100',
-      darkBg: 'dark:bg-slate-800',
+      color: 'text-neutral-600 dark:text-neutral-400',
+      bg: 'bg-neutral-100 dark:bg-neutral-800',
+      darkBg: 'dark:bg-[#202020]',
     },
   };
 
@@ -286,9 +286,9 @@ export function getNotificationMeta(type: string): TypeMeta {
     map[type] ?? {
       icon: <Bell className="h-4 w-4" />,
       label: 'Notifikasi',
-      color: 'text-slate-600 dark:text-slate-400',
-      bg: 'bg-slate-100',
-      darkBg: 'dark:bg-slate-800',
+      color: 'text-neutral-600 dark:text-neutral-400',
+      bg: 'bg-neutral-100 dark:bg-neutral-800',
+      darkBg: 'dark:bg-[#202020]',
     }
   );
 }
@@ -509,10 +509,10 @@ export function NotificationDropdown({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-2xl border border-border bg-card shadow-2xl z-50 overflow-hidden theme-transition"
+          className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] shadow-2xl z-50 overflow-hidden theme-transition"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717]">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-foreground">Notifikasi</span>
               {unread > 0 && (
@@ -547,21 +547,21 @@ export function NotificationDropdown({
           </div>
 
           {/* Notification List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 no-scrollbar">
+          <div className="max-h-80 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800 dark:divide-neutral-800/80 no-scrollbar">
             {loading && (
               <div className="flex flex-col items-center justify-center py-10 space-y-2">
-                <Loader2 className="h-5 w-5 text-sky-500 animate-spin" />
-                <span className="text-xs text-slate-400">Memuat notifikasi...</span>
+                <Loader2 className="h-5 w-5 text-neutral-500 animate-spin" />
+                <span className="text-xs text-neutral-400 dark:text-neutral-500">Memuat notifikasi...</span>
               </div>
             )}
 
             {!loading && items.length === 0 && (
               <div className="py-10 px-4 text-center">
-                <div className="h-10 w-10 mx-auto mb-2 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500">
+                <div className="h-10 w-10 mx-auto mb-2 rounded-2xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] flex items-center justify-center text-neutral-400 dark:text-neutral-500">
                   <BellOff className="h-5 w-5" />
                 </div>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Belum ada notifikasi baru</p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Belum ada notifikasi baru</p>
+                <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">
                   Peringatan tugas dan aktivitas tim akan muncul di sini.
                 </p>
               </div>
@@ -584,7 +584,7 @@ export function NotificationDropdown({
                       className={`group relative flex items-start gap-3 p-3.5 transition cursor-pointer ${
                         !n.is_read
                           ? 'bg-sky-50/40 dark:bg-sky-950/20 hover:bg-sky-50/70 dark:hover:bg-sky-950/40'
-                          : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                          : 'bg-card hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800/60'
                       }`}
                     >
                       {/* Category Icon */}
@@ -597,21 +597,21 @@ export function NotificationDropdown({
                       {/* Content */}
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <p className="text-xs font-bold text-foreground truncate">
                             {n.title}
                           </p>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-medium">
+                          <span className="text-[10px] text-neutral-400 dark:text-neutral-500 shrink-0 font-medium">
                             {timeAgo(n.created_at)}
                           </span>
                         </div>
 
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                        <p className="text-[11px] text-neutral-600 dark:text-neutral-300 leading-relaxed line-clamp-2">
                           {n.message}
                         </p>
 
                         {safeUrl && (
                           <div className="pt-0.5">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-600 dark:text-sky-400 group-hover:underline">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground group-hover:underline">
                               Lihat Detail <ExternalLink className="h-2.5 w-2.5" />
                             </span>
                           </div>
@@ -630,7 +630,7 @@ export function NotificationDropdown({
                               type="button"
                               onClick={(e) => markUnread(n.id, e)}
                               title="Tandai belum dibaca"
-                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                              className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
                             >
                               <RotateCcw className="h-3 w-3" />
                             </button>
@@ -639,7 +639,7 @@ export function NotificationDropdown({
                               type="button"
                               onClick={(e) => markRead(n.id, e)}
                               title="Tandai dibaca"
-                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                              className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
                             >
                               <Check className="h-3 w-3" />
                             </button>
@@ -649,7 +649,7 @@ export function NotificationDropdown({
                             type="button"
                             onClick={(e) => archiveItem(n.id, e)}
                             title="Arsipkan"
-                            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                            className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
                           >
                             <Archive className="h-3 w-3" />
                           </button>
@@ -752,7 +752,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs"
           onClick={onClose}
         />
 
@@ -765,20 +765,20 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 16 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden z-10 theme-transition"
+          className="relative bg-card rounded-3xl shadow-2xl border border-border w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden z-10 theme-transition"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 dark:bg-sky-950/50 text-foreground">
                 <Bell className="h-5 w-5" />
               </div>
               <div>
-                <h2 id="notification-center-title" className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 id="notification-center-title" className="text-base font-bold text-foreground">
                   Pusat Notifikasi
                 </h2>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
+                <p className="text-xs text-neutral-400 dark:text-neutral-500">
                   {unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua notifikasi terkelola'}
                 </p>
               </div>
@@ -788,7 +788,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
               <Link
                 href="/notifications"
                 onClick={onClose}
-                className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-sky-50 dark:hover:bg-sky-950/40 transition"
+                className="text-xs font-semibold text-foreground hover:underline flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
               >
                 <span>Halaman Penuh</span>
                 <ExternalLink className="h-3 w-3" />
@@ -796,7 +796,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 text-neutral-400 dark:text-neutral-500 hover:text-foreground rounded-xl hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -804,7 +804,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
           </div>
 
           {/* Quick Filter Tabs */}
-          <div className="flex items-center gap-2 px-6 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+          <div className="flex items-center gap-2 px-6 py-2.5 border-b border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-black/60">
             {(['all', 'unread', 'archived'] as const).map((tab) => (
               <button
                 key={tab}
@@ -812,8 +812,8 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
                 onClick={() => setFilter(tab)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                   filter === tab
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-neutral-900 text-white dark:bg-white text-white dark:text-foreground shadow-xs'
+                    : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800'
                 }`}
               >
                 {tab === 'all' ? 'Semua' : tab === 'unread' ? 'Belum Dibaca' : 'Diarsipkan'}
@@ -822,13 +822,13 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
           </div>
 
           {/* Items Content */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 p-2">
+          <div className="flex-1 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800 dark:divide-neutral-800 p-2">
             {loading ? (
               <div className="py-12 flex justify-center">
-                <Loader2 className="h-6 w-6 text-sky-500 animate-spin" />
+                <Loader2 className="h-6 w-6 text-neutral-500 animate-spin" />
               </div>
             ) : items.length === 0 ? (
-              <div className="py-12 text-center text-slate-400">
+              <div className="py-12 text-center text-neutral-400 dark:text-neutral-500">
                 <BellOff className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-xs">Tidak ada notifikasi dalam kategori ini.</p>
               </div>
@@ -849,7 +849,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
                     className={`flex items-start gap-3 p-3.5 rounded-2xl transition cursor-pointer ${
                       !n.is_read
                         ? 'bg-sky-50/40 dark:bg-sky-950/20'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                        : 'hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800/40'
                     }`}
                   >
                     <div
@@ -859,14 +859,14 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <h4 className="text-xs font-bold text-foreground truncate">
                           {n.title}
                         </h4>
-                        <span className="text-[10px] text-slate-400 shrink-0">
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 shrink-0">
                           {timeAgo(n.created_at)}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
+                      <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed mt-0.5">
                         {n.message}
                       </p>
                     </div>

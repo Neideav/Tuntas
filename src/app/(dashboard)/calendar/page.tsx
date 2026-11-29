@@ -86,10 +86,10 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Calendar & Schedule</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Calendar & Schedule</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Unified schedule synchronizing task deadlines, project deliveries, and scheduled examinations.
           </p>
         </div>
@@ -107,17 +107,17 @@ export default function CalendarPage() {
           <button
             onClick={prevMonth}
             aria-label="Previous Month"
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs cursor-pointer"
+            className="rounded-xl border border-border bg-white dark:bg-[#202020] p-2 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 transition shadow-xs cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-36 text-center text-xs font-bold text-slate-800 dark:text-slate-200">
+          <span className="min-w-36 text-center text-xs font-bold text-foreground">
             {monthName}
           </span>
           <button
             onClick={nextMonth}
             aria-label="Next Month"
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs cursor-pointer"
+            className="rounded-xl border border-border bg-white dark:bg-[#202020] p-2 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 transition shadow-xs cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -125,33 +125,33 @@ export default function CalendarPage() {
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-5 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-semibold shadow-xs">
+      <div className="flex flex-wrap items-center gap-5 p-4 rounded-2xl bg-card border border-border text-xs font-semibold shadow-xs">
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-sky-500" />
-          <span className="text-slate-700 dark:text-slate-300">Task Deadline</span>
+          <span className="text-neutral-700 dark:text-neutral-300">Task Deadline</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-purple-500" />
-          <span className="text-slate-700 dark:text-slate-300">Project Delivery</span>
+          <span className="text-neutral-700 dark:text-neutral-300">Project Delivery</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-amber-500" />
-          <span className="text-slate-700 dark:text-slate-300">Examination Date</span>
+          <span className="text-neutral-700 dark:text-neutral-300">Examination Date</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-violet-500" />
-          <span className="text-slate-700 dark:text-slate-300">Study Session</span>
+          <span className="text-neutral-700 dark:text-neutral-300">Study Session</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-emerald-500" />
-          <span className="text-slate-700 dark:text-slate-300">Habit Logged</span>
+          <span className="text-neutral-700 dark:text-neutral-300">Habit Logged</span>
         </div>
       </div>
 
       {/* Monthly Grid */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden p-6 space-y-4">
+      <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden p-6 space-y-4">
         {/* Days of Week Header */}
-        <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+        <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
           <div>Sun</div>
           <div>Mon</div>
           <div>Tue</div>
@@ -168,7 +168,7 @@ export default function CalendarPage() {
               return (
                 <div
                   key={`empty-${idx}`}
-                  className="h-28 rounded-xl bg-slate-50/40 dark:bg-slate-800/20 border border-slate-100/40 dark:border-slate-800/40 p-2"
+                  className="h-28 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/20 border border-neutral-200 dark:border-neutral-800/40 dark:border-neutral-800/40 p-2"
                 />
               );
             }
@@ -186,19 +186,19 @@ export default function CalendarPage() {
                 className={`h-28 rounded-xl p-2 border transition overflow-y-auto space-y-1 cursor-pointer select-none ${
                   isToday
                     ? 'border-sky-300 dark:border-sky-600 bg-sky-50/40 dark:bg-sky-950/40 ring-1 ring-sky-200 dark:ring-sky-800'
-                    : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-850 hover:border-sky-200 dark:hover:border-sky-800 hover:bg-slate-50/50 dark:hover:bg-slate-800'
+                    : 'border-border bg-white dark:bg-[#171717] hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:bg-neutral-800/40 dark:hover:bg-neutral-800'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span
                     className={`h-5 w-5 rounded-full flex items-center justify-center text-[10px] ${
-                      isToday ? 'bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300'
+                      isToday ? 'bg-sky-600 text-white' : 'text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
                     {day.getDate()}
                   </span>
                   {dayEvents.length > 0 && (
-                    <span className="text-[10px] text-slate-400 font-semibold">
+                    <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-semibold">
                       {dayEvents.length} items
                     </span>
                   )}
@@ -229,7 +229,7 @@ export default function CalendarPage() {
                     );
                   })}
                   {dayEvents.length > 2 && (
-                    <span className="text-[9px] font-bold text-slate-400 pl-1 block">
+                    <span className="text-[9px] font-bold text-neutral-400 dark:text-neutral-500 pl-1 block">
                       +{dayEvents.length - 2} more
                     </span>
                   )}
@@ -263,9 +263,9 @@ export default function CalendarPage() {
             if (dayEvents.length === 0) {
               return (
                 <div className="py-8 text-center space-y-2">
-                  <CalendarIcon className="h-8 w-8 text-slate-300 mx-auto" />
-                  <p className="text-sm font-semibold text-slate-700">No events scheduled for this day</p>
-                  <p className="text-xs text-slate-400">Tasks with due dates or scheduled examinations will automatically populate here.</p>
+                  <CalendarIcon className="h-8 w-8 text-neutral-300 dark:text-neutral-600 mx-auto" />
+                  <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">No events scheduled for this day</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Tasks with due dates or scheduled examinations will automatically populate here.</p>
                 </div>
               );
             }
@@ -303,39 +303,39 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-850 hover:bg-slate-50/60 dark:hover:bg-slate-800 transition space-y-2"
+                      className="p-3.5 rounded-xl border border-border bg-white dark:bg-[#171717] hover:bg-neutral-50 dark:bg-neutral-800/30/60 dark:hover:bg-neutral-800 transition space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <Badge variant={badgeVariant}>{typeLabel}</Badge>
                             {ev.status && (
-                              <span className="text-[10px] font-semibold uppercase text-slate-400">
+                              <span className="text-[10px] font-semibold uppercase text-neutral-400 dark:text-neutral-500">
                                 {ev.status}
                               </span>
                             )}
                           </div>
-                          <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                          <h4 className="text-sm font-bold text-foreground leading-snug">
                             {ev.title}
                           </h4>
                         </div>
 
                         <Link
                           href={targetHref}
-                          className="shrink-0 text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1 hover:underline"
+                          className="shrink-0 text-xs font-semibold text-neutral-900 dark:text-white hover:text-sky-700 flex items-center gap-1 hover:underline"
                         >
                           View <ExternalLink className="h-3 w-3" />
                         </Link>
                       </div>
 
                       {ev.description && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
                           {ev.description}
                         </p>
                       )}
 
                       {(ev.start || ev.date) && (
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+                        <div className="flex items-center gap-1.5 text-[11px] text-neutral-400 dark:text-neutral-500 font-medium">
                           <Clock className="h-3 w-3" />
                           <span>
                             {new Date(ev.start || ev.date).toLocaleTimeString([], {

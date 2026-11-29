@@ -123,7 +123,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
     }
     if (act.startsWith('task')) {
       return {
-        icon: <CheckCircle2 className="h-3.5 w-3.5 text-sky-500" />,
+        icon: <CheckCircle2 className="h-3.5 w-3.5 text-neutral-500" />,
         bg: 'bg-sky-50 border-sky-100',
         text: 'text-sky-700',
         label: 'Task',
@@ -178,9 +178,9 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
       };
     }
     return {
-      icon: <Activity className="h-3.5 w-3.5 text-slate-500" />,
-      bg: 'bg-slate-50 border-slate-100',
-      text: 'text-slate-700',
+      icon: <Activity className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />,
+      bg: 'bg-neutral-50 dark:bg-neutral-800/30 border-neutral-200 dark:border-neutral-800',
+      text: 'text-neutral-700 dark:text-neutral-300',
       label: 'Activity',
     };
   };
@@ -265,7 +265,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
   return (
     <div className={`flex flex-col h-full bg-white ${className || ''}`}>
       {/* Top Filter Bar */}
-      <div className="p-3 border-b border-slate-100 flex flex-col gap-2.5 bg-slate-50/50">
+      <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5 bg-neutral-50 dark:bg-neutral-800/40">
         <div className="flex items-center justify-between gap-2">
           {/* Category Tabs */}
           <div className="flex items-center gap-1 overflow-x-auto text-xs py-0.5">
@@ -283,8 +283,8 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'text-slate-600 hover:bg-slate-200/60'
+                    ? 'bg-neutral-900 text-white shadow-2xs'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700/60'
                 }`}
               >
                 {cat.label}
@@ -298,8 +298,8 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
               onClick={() => setShowFilters(!showFilters)}
               className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition cursor-pointer ${
                 showFilters
-                  ? 'bg-slate-200/70 border-slate-300 text-slate-800'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-neutral-200 dark:bg-neutral-700/70 border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200'
+                  : 'bg-white border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30'
               }`}
               title="Filter tambahan"
             >
@@ -308,10 +308,10 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
             <button
               type="button"
               onClick={() => fetchActivities(1, false)}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+              className="p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
               title="Refresh"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-slate-900' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-foreground' : ''}`} />
             </button>
           </div>
         </div>
@@ -320,13 +320,13 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         {showFilters && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <Search className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 absolute left-2.5 top-2.5" />
               <input
                 type="text"
                 placeholder="Cari aktivitas..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-400"
+                className="w-full pl-8 pr-2.5 py-1.5 bg-white border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
               />
             </div>
             <div>
@@ -334,7 +334,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-600"
+                className="w-full px-2.5 py-1.5 bg-white border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400 text-neutral-600 dark:text-neutral-400"
               />
             </div>
             <div>
@@ -342,7 +342,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-600"
+                className="w-full px-2.5 py-1.5 bg-white border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400 text-neutral-600 dark:text-neutral-400"
               />
             </div>
           </div>
@@ -353,13 +353,13 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {loading && activities.length === 0 ? (
           <div className="flex h-36 items-center justify-center">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent" />
           </div>
         ) : activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-center p-4">
-            <Clock className="h-8 w-8 text-slate-300 mb-2" />
-            <p className="text-xs font-semibold text-slate-600">Tidak ada riwayat aktivitas</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Aktivitas yang tercatat akan ditampilkan di sini.</p>
+            <Clock className="h-8 w-8 text-neutral-300 dark:text-neutral-600 mb-2" />
+            <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Tidak ada riwayat aktivitas</p>
+            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Aktivitas yang tercatat akan ditampilkan di sini.</p>
           </div>
         ) : (
           activities.map((item) => {
@@ -370,7 +370,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
             return (
               <div
                 key={item.id}
-                className="flex items-start gap-3 p-3 rounded-xl border border-slate-100 bg-white hover:border-slate-200 hover:shadow-2xs transition group"
+                className="flex items-start gap-3 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white hover:border-neutral-200 dark:border-neutral-800 hover:shadow-2xs transition group"
               >
                 {/* Badge Icon */}
                 <div className={`p-2 rounded-xl border shrink-0 mt-0.5 ${badge.bg}`}>
@@ -381,25 +381,25 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-bold text-xs text-slate-900">
+                      <span className="font-bold text-xs text-foreground">
                         {actorName}
                       </span>
-                      <span className="text-xs text-slate-600 font-normal">
+                      <span className="text-xs text-neutral-600 dark:text-neutral-400 font-normal">
                         {formatDescription(item)}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-medium shrink-0">
+                    <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium shrink-0">
                       {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
 
                   {/* Context and date */}
-                  <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-400 font-medium">
+                  <div className="flex items-center gap-2 mt-1.5 text-[10px] text-neutral-400 dark:text-neutral-500 font-medium">
                     <span className={`px-1.5 py-0.5 rounded-md font-semibold text-[9px] ${badge.bg} ${badge.text}`}>
                       {badge.label}
                     </span>
                     {item.project?.title && !projectId && (
-                      <span className="truncate max-w-[140px] text-slate-500">
+                      <span className="truncate max-w-[140px] text-neutral-500 dark:text-neutral-400">
                         📁 {item.project.title}
                       </span>
                     )}
@@ -433,7 +433,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
               type="button"
               onClick={() => fetchActivities(page + 1, true)}
               disabled={loading}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white hover:bg-neutral-50 dark:bg-neutral-800/30 text-xs font-semibold text-neutral-700 dark:text-neutral-300 transition cursor-pointer"
             >
               {loading ? 'Memuat...' : 'Muat Lebih Banyak'}
             </button>

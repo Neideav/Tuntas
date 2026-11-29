@@ -22,11 +22,9 @@ export default function RootLayout({
                 try {
                   var stored = localStorage.getItem('tuntas_theme');
                   // Only 'light' and 'dark' are supported; default is strictly 'light' (putih)
-                  var theme = 'light';
-                  if (stored === 'dark') {
-                    theme = 'dark';
-                  } else if (stored === 'system') {
-                    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                  var theme = stored === 'dark' ? 'dark' : 'light';
+                  if (stored !== 'light' && stored !== 'dark') {
+                    try { localStorage.setItem('tuntas_theme', 'light'); } catch(e) {}
                   }
                   var root = document.documentElement;
                   root.classList.remove('light', 'dark');

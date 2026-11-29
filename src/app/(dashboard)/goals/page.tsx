@@ -266,27 +266,27 @@ export default function GoalsPage() {
       case 'low':
         return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Confidence: Low</span>;
       default:
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">Confidence: Medium</span>;
+        return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">Confidence: Medium</span>;
     }
   };
 
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Goals & OKRs</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Goals & OKRs</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Define objectives, measure quantifiable Key Results (KRs), and auto-calculate progress from linked tasks and milestones.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* Active vs Archived Filter Tabs */}
-          <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+          <div className="flex rounded-xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] p-1 border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
             <button
               onClick={() => setShowArchived(false)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                !showArchived ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                !showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
               Active
@@ -294,7 +294,7 @@ export default function GoalsPage() {
             <button
               onClick={() => setShowArchived(true)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                showArchived ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
               Archived
@@ -304,7 +304,7 @@ export default function GoalsPage() {
           <Button
             onClick={() => setIsCreateOpen(true)}
             leftIcon={<Plus className="h-4 w-4" />}
-            className="bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
+            className="bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
           >
             New Objective
           </Button>
@@ -331,7 +331,7 @@ export default function GoalsPage() {
             return (
               <div
                 key={goal.id}
-                className="group relative flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-2xs hover:shadow-md transition-shadow space-y-5"
+                className="group relative flex flex-col justify-between bg-card rounded-2xl border border-border p-6 shadow-2xs hover:shadow-md transition-shadow space-y-5"
               >
                 <div>
                   {/* Top: Status, OKR Tag, Confidence & Actions */}
@@ -351,21 +351,21 @@ export default function GoalsPage() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => openEditGoalModal(goal)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground transition cursor-pointer"
                         title="Edit Objective"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleToggleArchive(goal)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
                         title={goal.is_archived ? 'Restore' : 'Archive'}
                       >
                         {goal.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
                       <button
                         onClick={() => handleDeleteGoal(goal.id)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                         title="Delete Objective"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -375,11 +375,11 @@ export default function GoalsPage() {
 
                   {/* Title & Description */}
                   <div className="mt-3">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-black dark:group-hover:text-sky-300 transition">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-black dark:group-hover:text-sky-300 transition">
                       {goal.title}
                     </h3>
                     {goal.description && (
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
                         {goal.description}
                       </p>
                     )}
@@ -387,41 +387,41 @@ export default function GoalsPage() {
 
                   {/* Objective Overall Progress */}
                   <div className="mt-4 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    <div className="flex items-center justify-between text-xs font-semibold text-neutral-600 dark:text-neutral-400">
                       <span>Progress Achieved</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{goal.progress}%</span>
+                      <span className="font-bold text-foreground">{goal.progress}%</span>
                     </div>
-                    <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-2.5 w-full bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-slate-900 dark:bg-sky-500 rounded-full transition-all duration-300"
+                        className="h-full bg-neutral-900 text-white dark:bg-sky-500 rounded-full transition-all duration-300"
                         style={{ width: `${goal.progress}%` }}
                       />
                     </div>
                   </div>
 
                   {/* Linked Tasks and Projects Summary */}
-                  <div className="mt-3 flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400 font-semibold">
+                  <div className="mt-3 flex items-center gap-3 text-[11px] text-neutral-600 dark:text-neutral-400 font-semibold">
                     <span className="flex items-center gap-1">
-                      <CheckSquare className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                      <CheckSquare className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                       {goal.completed_tasks_count || 0}/{goal.tasks_count || goal.tasks?.length || 0} Linked Tasks
                     </span>
                     {goal.projects && goal.projects.length > 0 && (
                       <span className="flex items-center gap-1">
-                        <Folder className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                        <Folder className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                         {goal.projects.length} Linked Projects
                       </span>
                     )}
                   </div>
 
                   {/* Key Results / Milestones Section */}
-                  <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                  <div className="mt-5 pt-3 border-t border-border space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <span className="text-xs font-bold text-foreground">
                         Key Results & Milestones ({milestones.length})
                       </span>
                       <button
                         onClick={() => setSelectedGoalForMilestone(goal)}
-                        className="text-xs font-bold text-slate-800 dark:text-slate-200 hover:text-black dark:hover:text-white flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-foreground hover:text-black dark:hover:text-white flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="h-3 w-3" /> Add Key Result
                       </button>
@@ -429,27 +429,27 @@ export default function GoalsPage() {
 
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {milestones.length === 0 ? (
-                        <p className="text-xs text-slate-400 dark:text-slate-500 italic py-1">No Key Results added yet.</p>
+                        <p className="text-xs text-neutral-400 dark:text-neutral-500 italic py-1">No Key Results added yet.</p>
                       ) : (
                         milestones.map((m) => {
                           const ratio = m.target_value > 0 ? Math.min(100, Math.round((m.current_value / m.target_value) * 100)) : 0;
                           return (
                             <div
                               key={m.id}
-                              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2"
+                              className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020]/60 border border-neutral-200 dark:border-neutral-800/70 dark:border-neutral-700 space-y-2"
                             >
                               <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[200px]">
+                                <span className="font-bold text-foreground truncate max-w-[200px]">
                                   {m.title}
                                 </span>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-semibold text-slate-600 dark:text-slate-400">
+                                  <span className="font-semibold text-neutral-600 dark:text-neutral-400">
                                     {m.current_value} / {m.target_value} {m.unit} ({ratio}%)
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteMilestone(m.id)}
-                                    className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                                    className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                                     title="Delete Key Result"
                                   >
                                     <Trash2 className="h-3 w-3" />
@@ -465,10 +465,10 @@ export default function GoalsPage() {
                                   step={m.target_value > 10 ? 1 : 0.1}
                                   value={m.current_value}
                                   onChange={(e) => handleUpdateMilestoneProgress(m, parseFloat(e.target.value))}
-                                  className="flex-1 accent-slate-900 dark:accent-sky-500 cursor-pointer h-1.5"
+                                  className="flex-1 accent-neutral-900 dark:accent-white dark:accent-neutral-900 dark:accent-white cursor-pointer h-1.5"
                                 />
                                 {m.weight && m.weight !== 1 && (
-                                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold shrink-0">
+                                  <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-bold shrink-0">
                                     w:{m.weight}
                                   </span>
                                 )}
@@ -482,9 +482,9 @@ export default function GoalsPage() {
                 </div>
 
                 {/* Footer Horizon */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="pt-3 border-t border-border flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                    <Calendar className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     <span>
                       Target: {new Date(goal.target_date).toLocaleDateString()}
                     </span>
@@ -492,7 +492,7 @@ export default function GoalsPage() {
 
                   <Link
                     href={`/tasks?goal_id=${goal.id}`}
-                    className="font-bold text-slate-800 dark:text-slate-200 hover:text-black dark:hover:text-white transition"
+                    className="font-bold text-foreground hover:text-black dark:hover:text-white transition"
                   >
                     View Tasks →
                   </Link>
@@ -520,7 +520,7 @@ export default function GoalsPage() {
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Description
             </label>
             <textarea
@@ -528,19 +528,19 @@ export default function GoalsPage() {
               placeholder="Strategic rationale and desired impact..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Goal Framework
               </label>
               <select
                 value={goalType}
                 onChange={(e) => setGoalType(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="okr">OKR (Objectives & Key Results)</option>
                 <option value="standard">Standard Milestone Goal</option>
@@ -548,13 +548,13 @@ export default function GoalsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Confidence Level
               </label>
               <select
                 value={confidenceLevel}
                 onChange={(e) => setConfidenceLevel(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="high">🟢 High (Committed)</option>
                 <option value="medium">🟡 Medium (Target)</option>
@@ -578,11 +578,11 @@ export default function GoalsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsCreateOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={savingGoal} className="bg-slate-900 text-white hover:bg-black">
+            <Button type="submit" loading={savingGoal} className="bg-neutral-900 text-white hover:bg-black">
               Create Objective
             </Button>
           </div>
@@ -629,11 +629,11 @@ export default function GoalsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setSelectedGoalForMilestone(null)}>
               Cancel
             </Button>
-            <Button type="submit" loading={savingMilestone} className="bg-slate-900 text-white hover:bg-black">
+            <Button type="submit" loading={savingMilestone} className="bg-neutral-900 text-white hover:bg-black">
               Add Key Result
             </Button>
           </div>
@@ -657,26 +657,26 @@ export default function GoalsPage() {
             />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Description
               </label>
               <textarea
                 rows={3}
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Framework
                 </label>
                 <select
                   value={editType}
                   onChange={(e) => setEditType(e.target.value as any)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="okr">OKR</option>
                   <option value="standard">Standard</option>
@@ -684,13 +684,13 @@ export default function GoalsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Confidence
                 </label>
                 <select
                   value={editConfidence}
                   onChange={(e) => setEditConfidence(e.target.value as any)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="high">🟢 High</option>
                   <option value="medium">🟡 Medium</option>
@@ -714,11 +714,11 @@ export default function GoalsPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setEditGoal(null)}>
                 Cancel
               </Button>
-              <Button type="submit" loading={savingEditGoal} className="bg-slate-900 text-white hover:bg-black">
+              <Button type="submit" loading={savingEditGoal} className="bg-neutral-900 text-white hover:bg-black">
                 Save Changes
               </Button>
             </div>

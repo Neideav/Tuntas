@@ -97,12 +97,12 @@ export function PermissionMatrix({
     <div className="space-y-6">
       {/* Global Toolbar */}
       {!readOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-          <div className="flex items-center gap-2 text-slate-600 font-medium">
-            <Shield className="h-4 w-4 text-indigo-600" />
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 rounded-xl text-xs">
+          <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 font-medium">
+            <Shield className="h-4 w-4 text-neutral-800 dark:text-neutral-200" />
             <span>
               Izin Terpilih:{' '}
-              <strong className="text-slate-900 font-bold">
+              <strong className="text-foreground font-bold">
                 {isWildcard ? 'Semua Akses (*)' : `${selectedPermissions.length} dari ${allSelectableKeys.length}`}
               </strong>
             </span>
@@ -112,15 +112,15 @@ export function PermissionMatrix({
             <button
               type="button"
               onClick={handleSelectAllGlobal}
-              className="px-2.5 py-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition cursor-pointer"
+              className="px-2.5 py-1 text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline rounded-lg transition cursor-pointer"
             >
               Pilih Semua
             </button>
-            <span className="text-slate-300">|</span>
+            <span className="text-neutral-300 dark:text-neutral-600">|</span>
             <button
               type="button"
               onClick={handleClearAllGlobal}
-              className="px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 rounded-lg transition cursor-pointer"
+              className="px-2.5 py-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:bg-neutral-700/60 rounded-lg transition cursor-pointer"
             >
               Hapus Semua
             </button>
@@ -141,15 +141,15 @@ export function PermissionMatrix({
           return (
             <div
               key={groupKey}
-              className="flex flex-col border border-slate-200 rounded-2xl bg-white shadow-xs overflow-hidden"
+              className="flex flex-col border border-neutral-200 dark:border-neutral-800 rounded-2xl bg-white shadow-xs overflow-hidden"
             >
               {/* Group Header */}
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-50/70 border-b border-slate-100">
+              <div className="flex items-center justify-between px-4 py-3 bg-neutral-50 dark:bg-neutral-800/30/70 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-xs text-slate-900 uppercase tracking-wider">
+                  <h4 className="font-bold text-xs text-foreground uppercase tracking-wider">
                     {group.title}
                   </h4>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/70 text-slate-700">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 dark:bg-neutral-700/70 text-neutral-700 dark:text-neutral-300">
                     {selectedInGroup.length}/{groupKeys.length}
                   </span>
                 </div>
@@ -163,7 +163,7 @@ export function PermissionMatrix({
                           ? handleClearGroup(groupKeys)
                           : handleSelectAllGroup(groupKeys)
                       }
-                      className="text-indigo-600 hover:text-indigo-800 font-semibold px-2 py-0.5 rounded-md hover:bg-indigo-50 transition cursor-pointer"
+                      className="text-neutral-900 dark:text-white hover:underline font-semibold px-2 py-0.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                     >
                       {isAllGroupSelected ? 'Batal' : 'Pilih Semua'}
                     </button>
@@ -172,7 +172,7 @@ export function PermissionMatrix({
               </div>
 
               {/* Permission Items */}
-              <div className="p-3 divide-y divide-slate-100 space-y-1">
+              <div className="p-3 divide-y divide-neutral-100 dark:divide-neutral-800 space-y-1">
                 {Object.entries(group.permissions).map(([permKey, perm]) => {
                   const isChecked = isWildcard || selectedPermissions.includes(permKey);
                   const isProtected = perm.protected;
@@ -187,8 +187,8 @@ export function PermissionMatrix({
                       }}
                       className={`flex items-start gap-3 p-2 rounded-xl transition ${
                         isProtected || readOnly
-                          ? 'opacity-70 cursor-not-allowed bg-slate-50/40'
-                          : 'hover:bg-slate-50 cursor-pointer'
+                          ? 'opacity-70 cursor-not-allowed bg-neutral-50 dark:bg-neutral-800/40'
+                          : 'hover:bg-neutral-50 dark:bg-neutral-800/30 cursor-pointer'
                       }`}
                     >
                       <div className="pt-0.5">
@@ -197,16 +197,16 @@ export function PermissionMatrix({
                           checked={isChecked}
                           disabled={readOnly || isProtected}
                           onChange={() => handleToggle(permKey, isProtected)}
-                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer disabled:cursor-not-allowed"
+                          className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white focus:ring-1 focus:ring-neutral-400 accent-neutral-900 dark:accent-neutral-100 cursor-pointer disabled:cursor-not-allowed"
                         />
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-semibold text-xs text-slate-800">
+                          <span className="font-semibold text-xs text-neutral-800 dark:text-neutral-200">
                             {perm.label}
                           </span>
-                          <span className="font-mono text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
+                          <span className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.2 rounded">
                             {permKey}
                           </span>
                           {isProtected && (
@@ -216,7 +216,7 @@ export function PermissionMatrix({
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 leading-relaxed mt-0.5">
+                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed mt-0.5">
                           {perm.description}
                         </p>
                       </div>

@@ -311,20 +311,20 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Project Management</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Project Management</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Track multi-stage initiatives, monitor milestones & tasks, and align collaborative workflows.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* Active vs Archived Filter Tabs */}
-          <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <div className="flex rounded-xl bg-neutral-100 dark:bg-neutral-800 p-1 border border-neutral-200 dark:border-neutral-800">
             <button
               onClick={() => setShowArchived(false)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                !showArchived ? 'bg-slate-900 text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                !showArchived ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
               Active
@@ -332,14 +332,14 @@ export default function ProjectsPage() {
             <button
               onClick={() => setShowArchived(true)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                showArchived ? 'bg-slate-900 text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                showArchived ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
               Archived ({summary?.archived || 0})
             </button>
           </div>
 
-          <Button onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />} className="bg-slate-900 text-white hover:bg-black">
+          <Button onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />} className="bg-neutral-900 text-white hover:bg-black">
             New Project
           </Button>
         </div>
@@ -348,21 +348,21 @@ export default function ProjectsPage() {
       {/* Summary KPI Cards */}
       {summary && !showArchived && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-            <span className="text-xs font-semibold text-slate-500">Active Projects</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">{summary.total}</p>
+          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Active Projects</span>
+            <p className="text-2xl font-black text-foreground mt-1">{summary.total}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
             <span className="text-xs font-semibold text-emerald-600">Completed</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">{summary.completed}</p>
+            <p className="text-2xl font-black text-foreground mt-1">{summary.completed}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-            <span className="text-xs font-semibold text-slate-700">On Track</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">{summary.on_track}</p>
+          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+            <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">On Track</span>
+            <p className="text-2xl font-black text-foreground mt-1">{summary.on_track}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
             <span className="text-xs font-semibold text-amber-600">At Risk / Attention</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">{summary.at_risk + summary.off_track}</p>
+            <p className="text-2xl font-black text-foreground mt-1">{summary.at_risk + summary.off_track}</p>
           </div>
         </div>
       )}
@@ -370,13 +370,13 @@ export default function ProjectsPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
             placeholder="Search projects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 shadow-sm"
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white shadow-sm"
           />
         </div>
 
@@ -384,7 +384,7 @@ export default function ProjectsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none shadow-sm cursor-pointer"
+            className="h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 focus:outline-none shadow-sm cursor-pointer"
           >
             <option value="all">All Statuses</option>
             <option value="planning">Planning</option>
@@ -396,7 +396,7 @@ export default function ProjectsPage() {
           <select
             value={healthFilter}
             onChange={(e) => setHealthFilter(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none shadow-sm cursor-pointer"
+            className="h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 focus:outline-none shadow-sm cursor-pointer"
           >
             <option value="all">All Health</option>
             <option value="on_track">🟢 On Track</option>
@@ -426,7 +426,7 @@ export default function ProjectsPage() {
             return (
               <div
                 key={project.id}
-                className="group relative flex flex-col justify-between bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
+                className="group relative flex flex-col justify-between bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
               >
                 <div>
                   {/* Top Bar: Status, Health & Priority Badges */}
@@ -449,28 +449,28 @@ export default function ProjectsPage() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => setMembersModalProject(project)}
-                        className="p-1 text-slate-400 hover:text-indigo-600 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-indigo-600 transition cursor-pointer"
                         title="Kelola Tim & Peran"
                       >
                         <Users className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => openEditModal(project)}
-                        className="p-1 text-slate-400 hover:text-slate-800 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 transition cursor-pointer"
                         title="Edit Project"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleToggleArchive(project)}
-                        className="p-1 text-slate-400 hover:text-amber-600 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-amber-600 transition cursor-pointer"
                         title={project.is_archived ? 'Restore Project' : 'Archive Project'}
                       >
                         {project.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
                       <button
                         onClick={() => handleDelete(project.id)}
-                        className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
                         title="Delete Project"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -483,12 +483,12 @@ export default function ProjectsPage() {
                     className="mt-3 cursor-pointer"
                     onClick={() => setDetailModalProject(project)}
                   >
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition flex items-center justify-between">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-indigo-600 transition flex items-center justify-between">
                       <span>{project.title}</span>
-                      <ChevronRight className="h-4 w-4 text-slate-400 opacity-0 group-hover:opacity-100 transition" />
+                      <ChevronRight className="h-4 w-4 text-neutral-400 dark:text-neutral-500 opacity-0 group-hover:opacity-100 transition" />
                     </h3>
                     {project.description && (
-                      <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
                         {project.description}
                       </p>
                     )}
@@ -506,23 +506,23 @@ export default function ProjectsPage() {
 
                   {/* Progress Bar */}
                   <div className="mt-4 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                    <div className="flex items-center justify-between text-xs font-semibold text-neutral-600 dark:text-neutral-400">
                       <span>Unified Progress</span>
-                      <span className="font-bold text-slate-900">{project.progress}%</span>
+                      <span className="font-bold text-foreground">{project.progress}%</span>
                     </div>
-                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-slate-900 rounded-full transition-all duration-300"
+                        className="h-full bg-neutral-900 text-white rounded-full transition-all duration-300"
                         style={{ width: `${project.progress}%` }}
                       />
                     </div>
                   </div>
 
                   {/* Milestones Checklist Accordion */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <div className="mt-4 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-neutral-700 dark:text-neutral-300">
                       <span className="flex items-center gap-1">
-                        <Flag className="h-3.5 w-3.5 text-slate-500" /> Milestones ({completedMilestones}/{milestones.length})
+                        <Flag className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" /> Milestones ({completedMilestones}/{milestones.length})
                       </span>
                     </div>
 
@@ -531,23 +531,23 @@ export default function ProjectsPage() {
                         {milestones.map((m) => (
                           <div
                             key={m.id}
-                            className="group flex items-center justify-between p-1.5 rounded-lg hover:bg-slate-50 transition text-xs"
+                            className="group flex items-center justify-between p-1.5 rounded-lg hover:bg-neutral-50 dark:bg-neutral-800/30 transition text-xs"
                           >
                             <label className="flex items-center gap-2 cursor-pointer truncate flex-1">
                               <input
                                 type="checkbox"
                                 checked={m.is_completed}
                                 onChange={() => handleToggleMilestone(project.id, m.id)}
-                                className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                                className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                               />
-                              <span className={`truncate ${m.is_completed ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}`}>
+                              <span className={`truncate ${m.is_completed ? 'line-through text-neutral-400 dark:text-neutral-500' : 'text-neutral-700 dark:text-neutral-300 font-medium'}`}>
                                 {m.title}
                               </span>
                             </label>
                             <button
                               type="button"
                               onClick={() => handleDeleteMilestone(project.id, m.id)}
-                              className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-600 transition"
+                              className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition"
                               title="Delete milestone"
                             >
                               <Trash2 className="h-3 w-3" />
@@ -571,12 +571,12 @@ export default function ProjectsPage() {
                             handleAddMilestone(project.id);
                           }
                         }}
-                        className="flex-1 h-7 px-2 text-[11px] rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-slate-900"
+                        className="flex-1 h-7 px-2 text-[11px] rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white focus:outline-none focus:border-neutral-900 dark:border-white"
                       />
                       <button
                         type="button"
                         onClick={() => handleAddMilestone(project.id)}
-                        className="h-7 px-2 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-black transition cursor-pointer"
+                        className="h-7 px-2 rounded-lg bg-neutral-900 text-white text-[11px] font-semibold hover:bg-black transition cursor-pointer"
                       >
                         Add
                       </button>
@@ -585,10 +585,10 @@ export default function ProjectsPage() {
                 </div>
 
                 {/* Footer Metadata */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                      <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                       <span>
                         {project.deadline
                           ? `Due ${new Date(project.deadline).toLocaleDateString()}`
@@ -599,7 +599,7 @@ export default function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => setMembersModalProject(project)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-indigo-600 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-indigo-600 transition cursor-pointer"
                     >
                       <Users className="h-3 w-3" />
                       <span>{project.members_count || 1} anggota</span>
@@ -608,7 +608,7 @@ export default function ProjectsPage() {
 
                   <Link
                     href={`/tasks?project=${project.id}`}
-                    className="font-bold text-slate-800 hover:text-black transition"
+                    className="font-bold text-neutral-800 dark:text-neutral-200 hover:text-black transition"
                   >
                     View {project.tasks_count || 0} Tasks →
                   </Link>
@@ -636,7 +636,7 @@ export default function ProjectsPage() {
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Description
             </label>
             <textarea
@@ -644,19 +644,19 @@ export default function ProjectsPage() {
               placeholder="Outline project deliverables and success criteria..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-100"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="planning">Planning</option>
                 <option value="in_progress">In Progress</option>
@@ -666,13 +666,13 @@ export default function ProjectsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Health Status
               </label>
               <select
                 value={health}
                 onChange={(e) => setHealth(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="on_track">🟢 On Track</option>
                 <option value="at_risk">🟡 At Risk</option>
@@ -683,13 +683,13 @@ export default function ProjectsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Priority
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -699,13 +699,13 @@ export default function ProjectsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Link to Goal / OKR
               </label>
               <select
                 value={goalId}
                 onChange={(e) => setGoalId(e.target.value)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="">No Linked Goal</option>
                 {goalsList.map((g) => (
@@ -732,11 +732,11 @@ export default function ProjectsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={saving} className="bg-slate-900 text-white hover:bg-black">
+            <Button type="submit" loading={saving} className="bg-neutral-900 text-white hover:bg-black">
               {editingProject ? 'Save Changes' : 'Create Project'}
             </Button>
           </div>

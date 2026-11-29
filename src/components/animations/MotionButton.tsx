@@ -18,13 +18,13 @@ const variantStyles: Record<string, string> = {
   primary:
     "bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white shadow-sm shadow-sky-600/20",
   secondary:
-    "bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100",
+    "bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 dark:bg-[#202020] dark:hover:bg-neutral-700 dark:text-neutral-100",
   outline:
-    "border border-slate-300 hover:bg-slate-50 text-slate-700 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200",
+    "border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:bg-neutral-800/30 text-neutral-700 dark:text-neutral-300 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:text-neutral-200",
   danger:
     "bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-sm shadow-rose-600/20",
   ghost:
-    "hover:bg-slate-100 text-slate-600 hover:text-slate-900 dark:hover:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-100",
+    "hover:bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-foreground dark:hover:bg-neutral-800 dark:text-neutral-400 dark:text-neutral-500 dark:hover:text-neutral-100",
 };
 
 const sizeStyles: Record<string, string> = {
@@ -57,7 +57,7 @@ export function MotionButton({
       whileTap={isDisabled ? undefined : { scale: 0.98 }}
       transition={{ type: "spring", stiffness: 450, damping: 25 }}
       disabled={isDisabled}
-      className={`inline-flex items-center justify-center font-medium transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
+      className={`inline-flex items-center justify-center font-medium transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 ${
         variantStyles[variant]
       } ${sizeStyles[size]} ${
         isDisabled ? "opacity-60 cursor-not-allowed pointer-events-none" : ""

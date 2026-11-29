@@ -221,7 +221,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-500 animate-pulse">
+      <div className="bg-card rounded-2xl border border-border p-8 text-center text-xs text-neutral-500 animate-pulse">
         Memuat preferensi notifikasi...
       </div>
     );
@@ -294,13 +294,13 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Main Delivery Channels */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
+        <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                 Saluran Pengiriman Notifikasi
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                 Pilih media yang Anda izinkan untuk menerima pemberitahuan dari Tuntas.
               </p>
             </div>
@@ -310,23 +310,23 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               size="sm"
               onClick={() => setIsResetModalOpen(true)}
               leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
-              className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+              className="text-xs text-neutral-500 hover:text-foreground"
             >
               Atur Ulang ke Default
             </Button>
           </div>
 
           <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
+                <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white">
                   <Mail className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="text-xs font-bold text-foreground">
                     Email Notifications
                   </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     Kirim ringkasan tugas penting, undangan proyek, dan laporan ke alamat email terdaftar.
                   </p>
                 </div>
@@ -338,17 +338,17 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               />
             </div>
 
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white">
                   <Smartphone className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="text-xs font-bold text-foreground">
                     In-App Notification Center & Alerts
                   </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Tampilkan badge merah di Navbar, banner peringatan, dan popup notifikasi aplikasi secara real-time.
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Tampilkan badge di Navbar, banner peringatan, dan popup notifikasi aplikasi secara real-time.
                   </p>
                 </div>
               </div>
@@ -359,16 +359,16 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               />
             </div>
 
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white">
                   <Calendar className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="text-xs font-bold text-foreground">
                     Daily Digest Report
                   </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     Kompilasi ringkasan harian produktivitas, jadwal tugas, dan agenda yang dikirim setiap pagi.
                   </p>
                 </div>
@@ -383,12 +383,12 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
         </div>
 
         {/* Granular Notification Categories (All 9 Modules) */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
+        <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
               Kategori & Pemicu Notifikasi Modul
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
               Atur modul dan peristiwa spesifik yang diizinkan untuk menghasilkan notifikasi.
             </p>
           </div>
@@ -443,13 +443,13 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             ].map((item) => (
               <div
                 key={item.key}
-                className="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                className="flex items-start justify-between p-3.5 rounded-xl border border-border bg-surface hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors"
               >
                 <div className="pr-3">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-bold text-foreground">
                     {item.label}
                   </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
                     {item.desc}
                   </p>
                 </div>
@@ -465,25 +465,25 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
         </div>
 
         {/* Quiet Hours & Timing */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-5">
+        <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+              <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white">
                 <Moon className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                   Jam Hening & Pengingat Terjadwal
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Redam suara notifikasi pop-up otomatis selama waktu istirahat atau fokus Anda.
                 </p>
               </div>
             </div>
 
             {/* Quiet Hours Master Toggle */}
-            <div className="inline-flex items-center gap-2 self-start sm:self-auto bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <div className="inline-flex items-center gap-2 self-start sm:self-auto bg-neutral-100 dark:bg-neutral-800 px-3 py-1.5 rounded-xl border border-border">
+              <span className="text-xs font-semibold text-foreground">
                 {prefs.quiet_hours_enabled ? 'Jam Hening Aktif' : 'Jam Hening Nonaktif'}
               </span>
               <AnimatedToggle
@@ -501,7 +501,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             }`}
           >
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1.5">
                 Mulai Jam Hening
               </label>
               <div className="relative">
@@ -512,15 +512,15 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   disabled={!prefs.quiet_hours_enabled}
                   value={prefs.quiet_hours_start || ''}
                   onChange={(e) => handleTimeChange('quiet_hours_start', e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/50"
+                  className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none disabled:bg-neutral-100 dark:disabled:bg-neutral-800/50"
                 />
-                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">Format 24 jam (misal 22:00)</p>
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Format 24 jam (misal 22:00)</p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1.5">
                 Selesai Jam Hening
               </label>
               <div className="relative">
@@ -531,15 +531,15 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   disabled={!prefs.quiet_hours_enabled}
                   value={prefs.quiet_hours_end || ''}
                   onChange={(e) => handleTimeChange('quiet_hours_end', e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/50"
+                  className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none disabled:bg-neutral-100 dark:disabled:bg-neutral-800/50"
                 />
-                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">Format 24 jam (misal 07:00)</p>
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Format 24 jam (misal 07:00)</p>
             </div>
 
             <div className="opacity-100 pointer-events-auto">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1.5">
                 Waktu Pengingat Utama
               </label>
               <div className="relative">
@@ -549,11 +549,11 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   maxLength={5}
                   value={prefs.preferred_reminder_time || ''}
                   onChange={(e) => handleTimeChange('preferred_reminder_time', e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none"
                 />
-                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">Waktu rekap pagi (misal 09:00)</p>
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Waktu rekap pagi (misal 09:00)</p>
             </div>
           </div>
 
@@ -561,7 +561,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           {prefs.quiet_hours_enabled && (
             <div className="space-y-2">
               {isOvernight && (
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/60">
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground bg-neutral-100 dark:bg-neutral-800 px-3 py-1.5 rounded-xl border border-border">
                   <Moon className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     <strong>Rentang Melewati Tengah Malam:</strong> Jam hening berlangsung mulai{' '}
@@ -581,11 +581,11 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             </div>
           )}
 
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-sky-500 shrink-0" />
+          <div className="p-3 bg-neutral-100 dark:bg-neutral-800/50 border border-border rounded-xl text-xs text-neutral-600 dark:text-neutral-400 flex items-center gap-2">
+            <Info className="h-4 w-4 text-neutral-500 shrink-0" />
             <span>
               Jadwal di atas dikonfigurasi mengikuti zona waktu akun Anda:{' '}
-              <strong className="text-slate-700 dark:text-slate-200">
+              <strong className="text-foreground">
                 {userTimezone || prefs.timezone || 'Asia/Jakarta'}
               </strong>
               .
@@ -600,7 +600,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             variant="ghost"
             onClick={() => setIsResetModalOpen(true)}
             leftIcon={<RotateCcw className="h-4 w-4" />}
-            className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
+            className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-foreground"
           >
             Atur Ulang ke Default
           </Button>
@@ -644,9 +644,9 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           </div>
         }
       >
-        <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2 py-2">
+        <div className="text-xs text-neutral-600 dark:text-neutral-300 space-y-2 py-2">
           <p>Konfigurasi default:</p>
-          <ul className="list-disc list-inside space-y-1 text-slate-500 dark:text-slate-400">
+          <ul className="list-disc list-inside space-y-1 text-neutral-500 dark:text-neutral-400">
             <li>Saluran: Email & In-App aktif, Daily Digest nonaktif</li>
             <li>Pengingat: Seluruh 9 modul aktif</li>
             <li>Jam Hening: Nonaktif (jadwal default 22:00 - 07:00)</li>

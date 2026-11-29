@@ -390,10 +390,10 @@ export default function ExaminationsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-3xl border border-border shadow-xs">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Examination Platform</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Examination Platform</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Author multi-type question banks, configure proctored exam blueprints, and evaluate student essay submissions.
           </p>
         </div>
@@ -457,10 +457,10 @@ export default function ExaminationsPage() {
             {examinations.map((exam) => (
               <div
                 key={exam.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3"
+                className="bg-card rounded-2xl border border-border p-5 shadow-xs space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                     {exam.subject}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -470,26 +470,26 @@ export default function ExaminationsPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteSchedule(exam.id)}
-                      className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                      className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
                       title="Delete Schedule"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 leading-tight">{exam.title}</h3>
-                <div className="space-y-1.5 text-xs text-slate-500 pt-2 border-t border-slate-100">
+                <h3 className="text-base font-bold text-foreground leading-tight">{exam.title}</h3>
+                <div className="space-y-1.5 text-xs text-neutral-500 dark:text-neutral-400 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                    <Calendar className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     <span>{exam.examination_date}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     <span>{exam.start_time} ({exam.duration_minutes} mins)</span>
                   </div>
                   {exam.location_platform && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                      <MapPin className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                       <span>{exam.location_platform}</span>
                     </div>
                   )}
@@ -513,11 +513,11 @@ export default function ExaminationsPage() {
             {blueprints.map((bp) => (
               <div
                 key={bp.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition space-y-4 flex flex-col justify-between"
+                className="bg-card rounded-2xl border border-border p-5 shadow-xs hover:shadow-md transition space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-foreground">
                       {bp.subject}
                     </span>
                     <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md">
@@ -525,24 +525,24 @@ export default function ExaminationsPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">{bp.title}</h3>
+                  <h3 className="text-base font-bold text-foreground leading-tight">{bp.title}</h3>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-700">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-neutral-600 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020] p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Duration</p>
-                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.duration_minutes} Mins</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Duration</p>
+                      <p className="font-bold text-foreground">{bp.duration_minutes} Mins</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Passing Score</p>
-                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.passing_score}%</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Passing Score</p>
+                      <p className="font-bold text-foreground">{bp.passing_score}%</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Questions</p>
-                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.questions_count || 1} Items</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Questions</p>
+                      <p className="font-bold text-foreground">{bp.questions_count || 1} Items</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Attempts</p>
-                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.attempts_count || 0} Taken</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Attempts</p>
+                      <p className="font-bold text-foreground">{bp.attempts_count || 0} Taken</p>
                     </div>
                   </div>
                 </div>
@@ -561,7 +561,7 @@ export default function ExaminationsPage() {
                     title="Delete Blueprint"
                     className="px-3"
                   >
-                    <Trash2 className="h-4 w-4 text-slate-400 hover:text-rose-600" />
+                    <Trash2 className="h-4 w-4 text-neutral-400 dark:text-neutral-500 hover:text-rose-600" />
                   </Button>
                 </div>
               </div>
@@ -588,18 +588,18 @@ export default function ExaminationsPage() {
             {banks.map((bank) => (
               <div
                 key={bank.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4"
+                className="bg-card rounded-2xl border border-border p-5 shadow-xs space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                       {bank.subject}
                     </span>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">{bank.title}</h3>
+                    <h3 className="text-base font-bold text-foreground">{bank.title}</h3>
                     {bank.description && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{bank.description}</p>
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{bank.description}</p>
                     )}
-                    <p className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 mt-1">
+                    <p className="text-[11px] font-semibold text-foreground mt-1">
                       {bank.questions_count || bank.questions?.length || 0} Questions in Repository
                     </p>
                   </div>
@@ -637,31 +637,31 @@ export default function ExaminationsPage() {
                 </div>
 
                 {bank.questions && bank.questions.length > 0 && (
-                  <div className="space-y-2 pt-1 border-t border-slate-100 max-h-60 overflow-y-auto">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="space-y-2 pt-1 border-t border-neutral-200 dark:border-neutral-800 max-h-60 overflow-y-auto">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                       Questions ({bank.questions.length})
                     </p>
                     {bank.questions.map((q: any, idx: number) => (
                       <div
                         key={q.id}
-                        className="group flex items-start justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs"
+                        className="group flex items-start justify-between gap-3 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 text-xs"
                       >
                         <div className="space-y-1 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-slate-500">#{idx + 1}</span>
+                            <span className="font-bold text-neutral-500 dark:text-neutral-400">#{idx + 1}</span>
                             <Badge variant="outline" className="text-[10px] uppercase">
                               {q.type}
                             </Badge>
-                            <span className="text-[11px] text-slate-500 font-medium">
+                            <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
                               {q.points || 1} pt(s)
                             </span>
                           </div>
-                          <p className="text-slate-800 font-medium line-clamp-2">{q.prompt}</p>
+                          <p className="text-neutral-800 dark:text-neutral-200 font-medium line-clamp-2">{q.prompt}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDeleteQuestion(q.id)}
-                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                          className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
                           title="Delete Question"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -694,7 +694,7 @@ export default function ExaminationsPage() {
               {gradingQueue.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4 flex flex-col justify-between"
+                  className="bg-card rounded-2xl border border-border p-5 shadow-xs space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -706,18 +706,18 @@ export default function ExaminationsPage() {
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.blueprint?.title}</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Student: <span className="font-semibold text-slate-800 dark:text-slate-100">{item.student?.name}</span> ({item.student?.email})
+                    <h3 className="text-base font-bold text-foreground">{item.blueprint?.title}</h3>
+                    <p className="text-xs text-neutral-600 dark:text-neutral-300">
+                      Student: <span className="font-semibold text-foreground">{item.student?.name}</span> ({item.student?.email})
                     </p>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020] p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block font-semibold">Submitted</span>
-                        <span className="font-bold text-slate-700 dark:text-slate-200">{item.submitted_at?.slice(0, 16)}</span>
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 block font-semibold">Submitted</span>
+                        <span className="font-bold text-neutral-700 dark:text-neutral-300">{item.submitted_at?.slice(0, 16)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block font-semibold">Pending Questions</span>
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 block font-semibold">Pending Questions</span>
                         <span className="font-bold text-amber-600 dark:text-amber-400">{item.pending_questions_count} Items</span>
                       </div>
                     </div>
@@ -746,26 +746,26 @@ export default function ExaminationsPage() {
             onAction={() => setActiveTab('blueprints')}
           />
         ) : (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+            <div className="p-4 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Examination History</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Authoritative attempt records and evaluation scorecards.</p>
+                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Examination History</h3>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">Authoritative attempt records and evaluation scorecards.</p>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-neutral-100 dark:divide-neutral-800 dark:divide-neutral-800">
               {attempts.map((att) => (
-                <div key={att.id} className="p-4 flex items-center justify-between hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition">
+                <div key={att.id} className="p-4 flex items-center justify-between hover:bg-neutral-50 dark:bg-neutral-800/40 dark:hover:bg-neutral-800/50 transition">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{att.blueprint?.title}</h4>
+                      <h4 className="text-sm font-bold text-foreground">{att.blueprint?.title}</h4>
                       <Badge variant={att.status === 'completed' ? (att.is_passed ? 'success' : 'danger') : 'warning'}>
                         {att.status === 'grading' ? 'Under Review' : att.is_passed ? 'Passed' : 'Not Passed'}
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-500">
-                      Score: <span className="font-bold text-slate-800">{att.score_percentage}%</span> ({att.total_points_earned} / {att.total_points_possible} Pts) • {att.started_at?.slice(0, 10)}
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      Score: <span className="font-bold text-neutral-800 dark:text-neutral-200">{att.score_percentage}%</span> ({att.total_points_earned} / {att.total_points_possible} Pts) • {att.started_at?.slice(0, 10)}
                     </p>
                   </div>
 
@@ -880,13 +880,13 @@ export default function ExaminationsPage() {
             required
           />
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Associated Learning Subject (Optional)
             </label>
             <select
               value={bpCourseId || ''}
               onChange={(e) => setBpCourseId(e.target.value ? parseInt(e.target.value, 10) : undefined)}
-              className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs focus:border-sky-500 focus:outline-hidden"
+              className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
             >
               <option value="">None / Standalone Certification</option>
               {courses.map((c) => (
@@ -960,7 +960,7 @@ export default function ExaminationsPage() {
             required
           />
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Description (Optional)
             </label>
             <textarea
@@ -968,7 +968,7 @@ export default function ExaminationsPage() {
               placeholder="Overview of questions in this bank..."
               value={bankDescription}
               onChange={(e) => setBankDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-3 text-xs focus:border-sky-500 focus:outline-hidden"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
             />
           </div>
         </form>
@@ -995,13 +995,13 @@ export default function ExaminationsPage() {
           <form onSubmit={handleAddQuestion} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Question Type
                 </label>
                 <select
                   value={qType}
                   onChange={(e) => setQType(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs focus:border-sky-500 focus:outline-hidden"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                 >
                   <option value="multiple_choice_single">Single Choice MCQ</option>
                   <option value="multiple_choice_multiple">Multiple Choice (Multiple Key)</option>
@@ -1013,7 +1013,7 @@ export default function ExaminationsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Points Possible
                 </label>
                 <input
@@ -1022,14 +1022,14 @@ export default function ExaminationsPage() {
                   min="0.5"
                   value={qPoints}
                   onChange={(e) => setQPoints(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs focus:border-sky-500 focus:outline-hidden"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Question Prompt
               </label>
               <textarea
@@ -1037,7 +1037,7 @@ export default function ExaminationsPage() {
                 placeholder="What is the prompt for this question?"
                 value={qPrompt}
                 onChange={(e) => setQPrompt(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 p-3 text-xs focus:border-sky-500 focus:outline-hidden"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                 required
               />
             </div>
@@ -1045,7 +1045,7 @@ export default function ExaminationsPage() {
             {/* Code Snippet for code analysis */}
             {qType === 'code_analysis' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Code Snippet to Analyze
                 </label>
                 <textarea
@@ -1053,7 +1053,7 @@ export default function ExaminationsPage() {
                   placeholder="Paste snippet (e.g., Python, TypeScript, SQL, etc.)..."
                   value={qCodeSnippet}
                   onChange={(e) => setQCodeSnippet(e.target.value)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-900 p-3 font-mono text-xs text-emerald-400 focus:border-sky-500 focus:outline-hidden"
+                  className="w-full rounded-xl border border-neutral-800 bg-neutral-900 text-white p-3 font-mono text-xs text-emerald-400 focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                 />
               </div>
             )}
@@ -1061,7 +1061,7 @@ export default function ExaminationsPage() {
             {/* Multiple Choice / Options Configuration */}
             {['multiple_choice_single', 'multiple_choice_multiple', 'true_false', 'short_answer'].includes(qType) && (
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
                   Options (Mark the authoritative correct key)
                 </label>
                 {qOptions.map((opt, idx) => (
@@ -1083,7 +1083,7 @@ export default function ExaminationsPage() {
                           setQOptions(updated);
                         }
                       }}
-                      className="h-4 w-4 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                      className="h-4 w-4 text-neutral-900 dark:text-white focus:ring-neutral-400 cursor-pointer"
                     />
                     <Input
                       placeholder={`Option ${idx + 1}`}
@@ -1110,7 +1110,7 @@ export default function ExaminationsPage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Explanation (Shown during post-exam review)
               </label>
               <textarea
@@ -1118,7 +1118,7 @@ export default function ExaminationsPage() {
                 placeholder="Authoritative explanation and scoring guide..."
                 value={qExplanation}
                 onChange={(e) => setQExplanation(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 p-3 text-xs focus:border-sky-500 focus:outline-hidden"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
               />
             </div>
           </form>
@@ -1148,9 +1148,9 @@ export default function ExaminationsPage() {
               const currentGrade = gradesInput[q.question_id] || { awarded_points: 0, feedback: '' };
 
               return (
-                <div key={q.question_id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                    <span className="text-xs font-bold text-slate-800">
+                <div key={q.question_id} className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30 space-y-3">
+                  <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
+                    <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
                       Question {idx + 1} ({q.type.replace('_', ' ').toUpperCase()})
                     </span>
                     <span className="text-xs font-bold text-sky-700">
@@ -1159,20 +1159,20 @@ export default function ExaminationsPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-slate-900">{q.prompt}</p>
+                    <p className="text-xs font-semibold text-foreground">{q.prompt}</p>
                     {q.code_snippet && (
-                      <div className="mt-2 p-3 bg-slate-900 rounded-xl font-mono text-xs text-emerald-400 overflow-x-auto">
+                      <div className="mt-2 p-3 bg-neutral-900 text-white rounded-xl font-mono text-xs text-emerald-400 overflow-x-auto">
                         <pre>{q.code_snippet}</pre>
                       </div>
                     )}
                   </div>
 
                   {/* Student response */}
-                  <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-3 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800 text-xs space-y-1">
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
                       Student Submitted Response:
                     </span>
-                    <p className="text-slate-800 leading-relaxed font-medium">
+                    <p className="text-neutral-800 dark:text-neutral-200 leading-relaxed font-medium">
                       {q.text_response || 'No response submitted.'}
                     </p>
                   </div>
@@ -1180,7 +1180,7 @@ export default function ExaminationsPage() {
                   {/* Instructor evaluation inputs */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <div>
-                      <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                      <label className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
                         Awarded Points (0 - {q.points_possible})
                       </label>
                       <input
@@ -1199,13 +1199,13 @@ export default function ExaminationsPage() {
                             },
                           });
                         }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-hidden"
+                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs font-bold text-foreground focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                      <label className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
                         Evaluator Feedback
                       </label>
                       <input
@@ -1221,7 +1221,7 @@ export default function ExaminationsPage() {
                             },
                           });
                         }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-sky-500 focus:outline-hidden"
+                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                       />
                     </div>
                   </div>

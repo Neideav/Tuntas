@@ -7,7 +7,7 @@ interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Skeleton({ className = '', ...props }: SkeletonProps) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-slate-200/80 ${className}`}
+      className={`animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-700/80 ${className}`}
       {...props}
     />
   );
@@ -21,7 +21,7 @@ export function DashboardSkeleton() {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Top Banner Skeleton */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs">
         <div className="space-y-2">
           <Skeleton className="h-6 w-64" />
           <Skeleton className="h-4 w-96 max-w-full" />
@@ -38,7 +38,7 @@ export function DashboardSkeleton() {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3"
+            className="p-5 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-xs space-y-3"
           >
             <div className="flex items-center justify-between">
               <Skeleton className="h-3.5 w-24" />
@@ -70,7 +70,7 @@ export function DashboardSkeleton() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs"
+                  className="flex items-center justify-between p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-xs"
                 >
                   <div className="flex items-center gap-3">
                     <Skeleton className="h-6 w-6 rounded-lg shrink-0" />
@@ -99,7 +99,7 @@ export function DashboardSkeleton() {
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3"
+                  className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-xs space-y-3"
                 >
                   <Skeleton className="h-4 w-40" />
                   <div className="space-y-1.5">
@@ -119,7 +119,7 @@ export function DashboardSkeleton() {
           </div>
 
           {/* Weekly Productivity Trend */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <div className="bg-white p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs space-y-4">
             <div className="space-y-1.5">
               <Skeleton className="h-4 w-44" />
               <Skeleton className="h-3 w-56" />
@@ -127,7 +127,7 @@ export function DashboardSkeleton() {
             <div className="grid grid-cols-7 gap-2 pt-2">
               {[40, 65, 30, 85, 50, 95, 70].map((h, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
-                  <div className="h-24 w-full flex items-end justify-center bg-slate-50 rounded-xl p-1.5">
+                  <div className="h-24 w-full flex items-end justify-center bg-neutral-50 dark:bg-neutral-800/30 rounded-xl p-1.5">
                     <Skeleton
                       className="w-full rounded-lg"
                       style={{ height: `${h}%` }}
@@ -144,7 +144,7 @@ export function DashboardSkeleton() {
         {/* Right Column (1 Col): Habits, Goals, Exams */}
         <div className="space-y-6">
           {/* Habit Streaks */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <div className="bg-white p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-4 w-4 rounded-md" />
@@ -157,7 +157,7 @@ export function DashboardSkeleton() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50"
+                  className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40"
                 >
                   <div className="flex items-center gap-2.5">
                     <Skeleton className="h-7 w-7 rounded-lg shrink-0" />
@@ -170,7 +170,7 @@ export function DashboardSkeleton() {
           </div>
 
           {/* Goals Snapshot */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <div className="bg-white p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-4 w-4 rounded-md" />
@@ -193,7 +193,7 @@ export function DashboardSkeleton() {
           </div>
 
           {/* Upcoming Exams */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <div className="bg-white p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-4 w-4 rounded-md" />
@@ -241,7 +241,7 @@ export function TaskBoardSkeleton() {
         {[1, 2, 3, 4].map((col) => (
           <div
             key={col}
-            className="flex flex-col rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-3"
+            className="flex flex-col rounded-2xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/80 p-3.5 space-y-3"
           >
             <div className="flex items-center justify-between px-1">
               <Skeleton className="h-4 w-24" />
@@ -250,7 +250,7 @@ export function TaskBoardSkeleton() {
             {[1, 2].map((card) => (
               <div
                 key={card}
-                className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 shadow-xs"
+                className="bg-white rounded-xl border border-neutral-200 dark:border-neutral-800 p-4 space-y-2.5 shadow-xs"
               >
                 <div className="flex justify-between">
                   <Skeleton className="h-4 w-32" />
@@ -279,7 +279,7 @@ export function ProjectsSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-20 rounded-md" />
@@ -313,7 +313,7 @@ export function ExaminationsSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3"
+          className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-3"
         >
           <div className="flex items-center justify-between">
             <Skeleton className="h-3 w-20" />
@@ -330,7 +330,7 @@ export function ExaminationsSkeleton() {
               <Skeleton className="h-3.5 w-28" />
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-8 w-20 rounded-xl" />
           </div>
@@ -349,7 +349,7 @@ export function HabitsSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-36" />
@@ -377,7 +377,7 @@ export function GoalsSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-20 rounded-md" />
@@ -406,7 +406,7 @@ export function CoursesSkeleton() {
       {[1, 2, 3].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
             <div className="space-y-1.5">

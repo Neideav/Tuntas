@@ -82,25 +82,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               transition={SPRING_TRANSITIONS.tight}
               className={`pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-xl shadow-lg border text-xs font-semibold select-none backdrop-blur-md ${
                 t.type === 'success'
-                  ? 'bg-slate-900/95 text-white border-slate-800'
+                  ? 'bg-neutral-900/95 text-white border-neutral-800'
                   : t.type === 'error'
                   ? 'bg-rose-900/95 text-white border-rose-800'
                   : t.type === 'warning'
                   ? 'bg-amber-900/95 text-white border-amber-800'
-                  : 'bg-white/95 text-slate-900 border-slate-200'
+                  : 'bg-white/95 text-foreground border-neutral-200 dark:border-neutral-800'
               }`}
             >
               <div className="flex items-center gap-2.5 truncate">
                 {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />}
                 {t.type === 'error' && <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />}
                 {t.type === 'warning' && <AlertCircle className="h-4 w-4 text-amber-400 shrink-0" />}
-                {t.type === 'info' && <Info className="h-4 w-4 text-sky-500 shrink-0" />}
+                {t.type === 'info' && <Info className="h-4 w-4 text-neutral-500 shrink-0" />}
                 <span className="truncate">{t.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(t.id)}
-                className="p-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer shrink-0"
+                className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-white transition cursor-pointer shrink-0"
                 aria-label="Tutup notifikasi"
               >
                 <X className="h-3.5 w-3.5" />

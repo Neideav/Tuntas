@@ -287,20 +287,20 @@ export default function HabitsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Habit Tracker</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Habit Tracker</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Build consistency, protect streaks with freeze shields, and measure daily routines with targets.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* Active vs Archived Filter Tabs */}
-          <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+          <div className="flex rounded-xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] p-1 border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
             <button
               onClick={() => setShowArchived(false)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                !showArchived ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                !showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
               Active
@@ -308,7 +308,7 @@ export default function HabitsPage() {
             <button
               onClick={() => setShowArchived(true)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                showArchived ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
               Archived
@@ -318,7 +318,7 @@ export default function HabitsPage() {
           <Button
             onClick={() => setIsCreateOpen(true)}
             leftIcon={<Plus className="h-4 w-4" />}
-            className="bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
+            className="bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
           >
             New Habit
           </Button>
@@ -347,13 +347,13 @@ export default function HabitsPage() {
             return (
               <div
                 key={habit.id}
-                className="group relative flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
+                className="group relative flex flex-col justify-between bg-card rounded-2xl border border-border p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
               >
                 <div>
                   {/* Top Bar */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 uppercase tracking-wider px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] uppercase tracking-wider px-2 py-0.5 rounded-md">
                         {habit.frequency}
                       </span>
                       {isNumeric && (
@@ -366,28 +366,28 @@ export default function HabitsPage() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => openHistoryModal(habit)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
                         title="View Consistency History"
                       >
                         <History className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => openEditModal(habit)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
                         title="Edit Habit"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleToggleArchive(habit)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
                         title={habit.is_archived ? 'Restore' : 'Archive'}
                       >
                         {habit.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
                       <button
                         onClick={() => handleDelete(habit.id)}
-                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                        className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                         title="Delete Habit"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -397,11 +397,11 @@ export default function HabitsPage() {
 
                   {/* Title & Description */}
                   <div className="mt-3">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-black dark:group-hover:text-sky-300 transition">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-black dark:group-hover:text-sky-300 transition">
                       {habit.title}
                     </h3>
                     {habit.description && (
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
                         {habit.description}
                       </p>
                     )}
@@ -416,7 +416,7 @@ export default function HabitsPage() {
                           <span
                             key={d.id}
                             className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
-                              isScheduled ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
+                              isScheduled ? 'bg-neutral-900 text-white dark:bg-white text-white dark:text-foreground' : 'bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-400 dark:text-neutral-500'
                             }`}
                           >
                             {d.label}
@@ -428,16 +428,16 @@ export default function HabitsPage() {
 
                   {/* Numeric Target Progress Bar */}
                   {isNumeric && (
-                    <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020]/60 border border-border">
+                      <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                         <span>Today&apos;s Progress</span>
-                        <span className="font-bold text-slate-900 dark:text-white">
+                        <span className="font-bold text-foreground">
                           {currentVal} / {targetVal} {habit.unit} ({progressPct}%)
                         </span>
                       </div>
-                      <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-neutral-200 dark:bg-neutral-700 dark:bg-neutral-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-slate-900 dark:bg-sky-500 rounded-full transition-all duration-300"
+                          className="h-full bg-neutral-900 text-white dark:bg-sky-500 rounded-full transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -445,16 +445,16 @@ export default function HabitsPage() {
                   )}
 
                   {/* Streak & Freeze Status Counters */}
-                  <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                  <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30/80 dark:bg-neutral-800/50 border border-border">
                     <div className="flex items-center gap-2">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400">
                         <Flame className="h-4 w-4 fill-orange-500" />
                       </div>
                       <div>
-                        <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                        <span className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
                           Streak
                         </span>
-                        <span className="text-sm font-black text-slate-900 dark:text-white">
+                        <span className="text-sm font-black text-foreground">
                           {habit.current_streak} days
                         </span>
                       </div>
@@ -465,10 +465,10 @@ export default function HabitsPage() {
                         <Shield className="h-4 w-4" />
                       </div>
                       <div>
-                        <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                        <span className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
                           Shields
                         </span>
-                        <span className="text-sm font-black text-slate-900 dark:text-white">
+                        <span className="text-sm font-black text-foreground">
                           {habit.freeze_tokens} left
                         </span>
                       </div>
@@ -477,11 +477,11 @@ export default function HabitsPage() {
                 </div>
 
                 {/* Bottom Actions: Log Measurement / Complete Button */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
                   <button
                     onClick={() => setIsFreezeModalOpen(habit)}
                     disabled={habit.freeze_tokens <= 0}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-400 disabled:opacity-40 transition cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-cyan-700 dark:hover:text-cyan-400 disabled:opacity-40 transition cursor-pointer"
                   >
                     <Snowflake className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
                     <span>Freeze Token</span>
@@ -499,14 +499,14 @@ export default function HabitsPage() {
                             handleToggle(habit.id, val);
                           }
                         }}
-                        className="w-20 h-9 px-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center focus:outline-none focus:border-slate-900 dark:focus:border-sky-500"
+                        className="w-20 h-9 px-2 text-xs font-semibold rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground text-center focus:outline-none focus:border-neutral-900 dark:border-white dark:focus:border-neutral-900 dark:focus:border-white"
                       />
                       <button
                         onClick={() => handleToggle(habit.id, habit.is_completed_today ? 0 : targetVal)}
                         className={`h-9 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
                           habit.is_completed_today
                             ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
+                            : 'bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
                         }`}
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -519,7 +519,7 @@ export default function HabitsPage() {
                       className={`h-9 px-4 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         habit.is_completed_today
                           ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
+                          : 'bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -550,7 +550,7 @@ export default function HabitsPage() {
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Description
             </label>
             <textarea
@@ -558,19 +558,19 @@ export default function HabitsPage() {
               placeholder="Why is this routine important?"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-100"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Habit Type
               </label>
               <select
                 value={habitType}
                 onChange={(e) => setHabitType(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="boolean">Checkmark (Yes / No)</option>
                 <option value="numeric">Numeric Measurement Target</option>
@@ -578,13 +578,13 @@ export default function HabitsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Frequency
               </label>
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="daily">Daily (Every Day)</option>
                 <option value="weekdays">Weekdays (Mon-Fri)</option>
@@ -594,7 +594,7 @@ export default function HabitsPage() {
           </div>
 
           {habitType === 'numeric' && (
-            <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800">
               <Input
                 label="Target Value"
                 type="number"
@@ -615,7 +615,7 @@ export default function HabitsPage() {
 
           {/* Custom Scheduled Days */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Scheduled Days (Optional Custom Schedule)
             </label>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -632,8 +632,8 @@ export default function HabitsPage() {
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       isSelected
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-neutral-900 text-white shadow-xs'
+                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700'
                     }`}
                   >
                     {d.label}
@@ -644,7 +644,7 @@ export default function HabitsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Initial Streak Freeze Shields
             </label>
             <Input
@@ -656,11 +656,11 @@ export default function HabitsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsCreateOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={saving} className="bg-slate-900 text-white hover:bg-black">
+            <Button type="submit" loading={saving} className="bg-neutral-900 text-white hover:bg-black">
               Create Habit
             </Button>
           </div>
@@ -684,26 +684,26 @@ export default function HabitsPage() {
             />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Description
               </label>
               <textarea
                 rows={2}
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Habit Type
                 </label>
                 <select
                   value={editHabitType}
                   onChange={(e) => setEditHabitType(e.target.value as any)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="boolean">Checkmark</option>
                   <option value="numeric">Numeric Target</option>
@@ -711,13 +711,13 @@ export default function HabitsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Frequency
                 </label>
                 <select
                   value={editFrequency}
                   onChange={(e) => setEditFrequency(e.target.value as any)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="daily">Daily</option>
                   <option value="weekdays">Weekdays</option>
@@ -726,11 +726,11 @@ export default function HabitsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setEditHabit(null)}>
                 Cancel
               </Button>
-              <Button type="submit" loading={savingEdit} className="bg-slate-900 text-white hover:bg-black">
+              <Button type="submit" loading={savingEdit} className="bg-neutral-900 text-white hover:bg-black">
                 Save Changes
               </Button>
             </div>
@@ -747,7 +747,7 @@ export default function HabitsPage() {
           maxWidth="sm"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
               Protect your streak for a missed date. Freeze shields bridge gaps without breaking your momentum.
             </p>
 
@@ -766,11 +766,11 @@ export default function HabitsPage() {
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setIsFreezeModalOpen(null)}>
                 Cancel
               </Button>
-              <Button onClick={handleApplyFreeze} className="bg-slate-900 text-white hover:bg-black">
+              <Button onClick={handleApplyFreeze} className="bg-neutral-900 text-white hover:bg-black">
                 Apply Freeze Shield
               </Button>
             </div>
@@ -788,27 +788,27 @@ export default function HabitsPage() {
         >
           <div className="space-y-4">
             {loadingHistory ? (
-              <p className="text-xs text-slate-500 py-6 text-center">Loading analytics...</p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 py-6 text-center">Loading analytics...</p>
             ) : historyData ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Current Streak</span>
-                    <p className="text-xl font-black text-slate-900 mt-0.5">{historyData.statistics?.current_streak} days</p>
+                  <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-center">
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">Current Streak</span>
+                    <p className="text-xl font-black text-foreground mt-0.5">{historyData.statistics?.current_streak} days</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Best Record</span>
-                    <p className="text-xl font-black text-slate-900 mt-0.5">{historyData.statistics?.best_streak} days</p>
+                  <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-center">
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">Best Record</span>
+                    <p className="text-xl font-black text-foreground mt-0.5">{historyData.statistics?.best_streak} days</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Consistency Rate</span>
-                    <p className="text-xl font-black text-slate-900 mt-0.5">{historyData.statistics?.consistency_rate}%</p>
+                  <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-center">
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">Consistency Rate</span>
+                    <p className="text-xl font-black text-foreground mt-0.5">{historyData.statistics?.consistency_rate}%</p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800 mb-2">Completion Log Heatmap (Last 60 Days)</h4>
-                  <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">Completion Log Heatmap (Last 60 Days)</h4>
+                  <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800">
                     {historyData.logs?.map((log: any) => (
                       <div
                         key={log.id}
@@ -818,7 +818,7 @@ export default function HabitsPage() {
                             ? 'bg-emerald-500 text-white'
                             : log.used_freeze
                             ? 'bg-cyan-500 text-white'
-                            : 'bg-slate-200 text-slate-600'
+                            : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400'
                         }`}
                       >
                         {new Date(log.log_date).getDate()}
@@ -829,7 +829,7 @@ export default function HabitsPage() {
               </div>
             ) : null}
 
-            <div className="flex justify-end pt-3 border-t border-slate-100">
+            <div className="flex justify-end pt-3 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setHistoryHabit(null)}>
                 Close
               </Button>

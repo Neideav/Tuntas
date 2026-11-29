@@ -27,7 +27,7 @@ export function Tabs({
   layoutId = 'active-tab-indicator',
 }: TabsProps) {
   return (
-    <div className={`flex items-center gap-1 border-b border-slate-200 ${className}`}>
+    <div className={`flex items-center gap-1 border-b border-neutral-200 dark:border-neutral-800 ${className}`}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
@@ -36,14 +36,14 @@ export function Tabs({
             onClick={() => onChange(tab.id)}
             className={`group relative flex items-center gap-2 px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer select-none ${
               isActive
-                ? 'text-slate-900 font-bold'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'text-foreground font-bold'
+                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200'
             }`}
           >
             {tab.icon && (
               <span
                 className={`transition-colors ${
-                  isActive ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600'
+                  isActive ? 'text-foreground' : 'text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:text-neutral-400'
                 }`}
               >
                 {tab.icon}
@@ -54,8 +54,8 @@ export function Tabs({
               <span
                 className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
                   isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'
+                    ? 'bg-neutral-900 text-white'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 group-hover:bg-neutral-200 dark:bg-neutral-700'
                 }`}
               >
                 {tab.badge}
@@ -66,7 +66,7 @@ export function Tabs({
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_TRANSITIONS.tight}
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-900 rounded-full"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-neutral-900 text-white rounded-full"
               />
             )}
           </button>

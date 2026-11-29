@@ -12,10 +12,10 @@ export default function HomePage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50">
+    <div className="flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-800/30">
       <div className="flex flex-col items-center gap-3">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-600 border-t-transparent" />
-        <p className="text-xs font-semibold text-slate-500">Mengarahkan ke halaman login...</p>
+        <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Mengarahkan ke halaman login...</p>
       </div>
     </div>
   );

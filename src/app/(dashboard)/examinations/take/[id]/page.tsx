@@ -294,10 +294,10 @@ export default function ExamTakingPage({
 
   if (loading || !attempt) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-50">
+      <div className="flex h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-800/30">
         <div className="text-center space-y-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-600 border-t-transparent mx-auto" />
-          <p className="text-xs font-semibold text-slate-500">Preparing examination session...</p>
+          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Preparing examination session...</p>
         </div>
       </div>
     );
@@ -306,16 +306,16 @@ export default function ExamTakingPage({
   const answeredCount = Object.keys(answers).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-800/30 flex flex-col">
       {/* Top Authoritative Exam Header Bar */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 px-6 py-3 flex items-center justify-between shadow-xs">
+      <header className="sticky top-0 z-40 bg-white border-b border-neutral-200 dark:border-neutral-800/80 px-6 py-3 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white font-bold text-xs">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-xs">
             EX
           </div>
           <div>
-            <h1 className="text-sm font-bold text-slate-900">{attempt.blueprint?.title || 'Examination'}</h1>
-            <p className="text-[11px] text-slate-500 font-medium">
+            <h1 className="text-sm font-bold text-foreground">{attempt.blueprint?.title || 'Examination'}</h1>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
               Subject: {attempt.blueprint?.subject || 'Assessment'} • Total Points: {attempt.total_points_possible}
             </p>
           </div>
@@ -326,8 +326,8 @@ export default function ExamTakingPage({
           <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium">
             {syncStatus === 'saving' && (
               <>
-                <Save className="h-3.5 w-3.5 animate-spin text-sky-600" />
-                <span className="text-sky-600 font-semibold">Menyimpan...</span>
+                <Save className="h-3.5 w-3.5 animate-spin text-neutral-900 dark:text-white" />
+                <span className="text-neutral-900 dark:text-white font-semibold">Menyimpan...</span>
               </>
             )}
             {syncStatus === 'synced' && (
@@ -365,7 +365,7 @@ export default function ExamTakingPage({
               className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs shadow-xs ${
                 remainingSeconds < 300
                   ? 'bg-rose-50 text-rose-600 border border-rose-200 animate-pulse'
-                  : 'bg-slate-900 text-white'
+                  : 'bg-neutral-900 text-white'
               }`}
             >
               <Clock className="h-4 w-4" />
@@ -403,14 +403,14 @@ export default function ExamTakingPage({
       {/* Main Examination Workspace */}
       <div className="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Left Column: Question Viewer */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-6 overflow-hidden">
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-6 shadow-sm space-y-6 overflow-hidden">
           {/* Question Header & Points */}
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-4">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-xs uppercase tracking-wider">
+              <span className="px-2.5 py-1 rounded-lg bg-neutral-900 text-white font-bold text-xs uppercase tracking-wider">
                 Question {currentIndex + 1} of {questions.length}
               </span>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-neutral-400 dark:text-neutral-500 font-medium">
                 Type: {currentQuestion?.type?.replace(/_/g, ' ')}
               </span>
             </div>
@@ -421,21 +421,21 @@ export default function ExamTakingPage({
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                   flaggedIds.includes(currentQuestion.id)
                     ? 'border-amber-400 bg-amber-50 text-amber-800 font-bold shadow-xs'
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30'
                 }`}
               >
                 <Flag
                   className={`h-3.5 w-3.5 ${
                     flaggedIds.includes(currentQuestion.id)
                       ? 'fill-amber-500 text-amber-500'
-                      : 'text-slate-400'
+                      : 'text-neutral-400 dark:text-neutral-500'
                   }`}
                 />
                 <span>
                   {flaggedIds.includes(currentQuestion.id) ? 'Ditandai Ragu' : 'Tandai Ragu-ragu'}
                 </span>
               </button>
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
                 {currentQuestion?.points || 1} Points
               </span>
             </div>
@@ -452,13 +452,13 @@ export default function ExamTakingPage({
             >
               {/* Question Prompt */}
               <div className="space-y-4">
-                <p className="text-base font-semibold text-slate-900 leading-relaxed">
+                <p className="text-base font-semibold text-foreground leading-relaxed">
                   {currentQuestion?.prompt}
                 </p>
 
                 {/* Code Snippet block if present */}
                 {currentQuestion?.code_snippet && (
-                  <div className="rounded-xl bg-slate-900 p-4 text-xs font-mono text-emerald-400 overflow-x-auto border border-slate-800">
+                  <div className="rounded-xl bg-neutral-900 text-white p-4 text-xs font-mono text-emerald-400 overflow-x-auto border border-neutral-800">
                     <pre>{currentQuestion.code_snippet}</pre>
                   </div>
                 )}
@@ -482,7 +482,7 @@ export default function ExamTakingPage({
                           className={`flex items-center gap-3 p-4 rounded-xl border text-sm font-medium transition cursor-pointer ${
                             isSelected
                               ? 'border-sky-500 bg-sky-50/70 text-sky-900 shadow-xs'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                              : 'border-neutral-200 dark:border-neutral-800 bg-white text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30'
                           }`}
                         >
                           <input
@@ -490,7 +490,7 @@ export default function ExamTakingPage({
                             name={`question_${currentQuestion.id}`}
                             checked={isSelected}
                             onChange={() => {}}
-                            className="h-4 w-4 text-sky-600 focus:ring-sky-500"
+                            className="h-4 w-4 text-neutral-900 dark:text-white focus:ring-neutral-400"
                           />
                           <span>{opt.option_text}</span>
                         </motion.label>
@@ -499,7 +499,7 @@ export default function ExamTakingPage({
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                       Your Answer
                     </label>
                     <textarea
@@ -507,7 +507,7 @@ export default function ExamTakingPage({
                       placeholder="Type your response here..."
                       value={answers[currentQuestion?.id]?.text_response || ''}
                       onChange={(e) => handleTextAnswerChange(currentQuestion.id, e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-sky-100"
                     />
                   </div>
                 )}
@@ -516,7 +516,7 @@ export default function ExamTakingPage({
           </AnimatePresence>
 
           {/* Navigation Controls */}
-          <div className="flex items-center justify-between pt-6 border-t border-slate-100">
+          <div className="flex items-center justify-between pt-6 border-t border-neutral-200 dark:border-neutral-800">
             <Button
               variant="outline"
               size="sm"
@@ -527,7 +527,7 @@ export default function ExamTakingPage({
               Previous
             </Button>
 
-            <span className="text-xs text-slate-400 font-semibold">
+            <span className="text-xs text-neutral-400 dark:text-neutral-500 font-semibold">
               {currentIndex + 1} / {questions.length}
             </span>
 
@@ -544,12 +544,12 @@ export default function ExamTakingPage({
         </div>
 
         {/* Right Column: Question Palette Navigation Grid */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+        <div className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
               Question Palette
             </h4>
-            <span className="text-[11px] font-bold text-slate-500">
+            <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
               {answeredCount}/{questions.length} answered
             </span>
           </div>
@@ -563,9 +563,9 @@ export default function ExamTakingPage({
               const isCurrent = idx === currentIndex;
               const isFlagged = flaggedIds.includes(q.id);
 
-              let buttonClass = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+              let buttonClass = 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700';
               if (isCurrent) {
-                buttonClass = 'bg-slate-900 text-white font-bold ring-2 ring-slate-900 ring-offset-1 shadow-sm';
+                buttonClass = 'bg-neutral-900 text-white font-bold ring-2 ring-neutral-900 dark:ring-white ring-offset-1 shadow-sm';
               } else if (isFlagged) {
                 buttonClass = 'border-2 border-amber-400 bg-amber-50 text-amber-900 font-bold';
               } else if (isAnswered) {
@@ -590,10 +590,10 @@ export default function ExamTakingPage({
           </div>
 
           {/* Palette Legend */}
-          <div className="pt-3 border-t border-slate-100 space-y-2 text-[11px] text-slate-500 font-medium">
+          <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-md bg-slate-900" />
-              <span className="font-semibold text-slate-800">Sedang Dikerjakan</span>
+              <span className="h-3 w-3 rounded-md bg-neutral-900 text-white" />
+              <span className="font-semibold text-neutral-800 dark:text-neutral-200">Sedang Dikerjakan</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-emerald-50 border border-emerald-300" />
@@ -604,7 +604,7 @@ export default function ExamTakingPage({
               <span>Ragu-ragu ({flaggedIds.length})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-md bg-slate-100 border border-slate-300" />
+              <span className="h-3 w-3 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700" />
               <span>Belum Dijawab ({questions.length - answeredCount})</span>
             </div>
           </div>
@@ -628,10 +628,10 @@ export default function ExamTakingPage({
           </>
         }
       >
-        <div className="space-y-3 text-xs text-slate-600">
+        <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
           <p>
-            You have answered <span className="font-bold text-slate-900">{answeredCount}</span> out of{' '}
-            <span className="font-bold text-slate-900">{questions.length}</span> questions.
+            You have answered <span className="font-bold text-foreground">{answeredCount}</span> out of{' '}
+            <span className="font-bold text-foreground">{questions.length}</span> questions.
           </p>
           {answeredCount < questions.length && (
             <p className="text-amber-600 font-semibold flex items-center gap-1.5">

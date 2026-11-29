@@ -93,8 +93,8 @@ const COLUMNS: {
   icon: any;
   iconColor: string;
 }[] = [
-  { id: 'todo', label: 'To-Do', badgeBg: 'bg-slate-900', badgeText: 'text-white', icon: FileText, iconColor: 'text-slate-600' },
-  { id: 'in_progress', label: 'On Progress', badgeBg: 'bg-sky-500', badgeText: 'text-white', icon: Hourglass, iconColor: 'text-sky-500' },
+  { id: 'todo', label: 'To-Do', badgeBg: 'bg-neutral-900 text-white', badgeText: 'text-white', icon: FileText, iconColor: 'text-neutral-600 dark:text-neutral-400' },
+  { id: 'in_progress', label: 'On Progress', badgeBg: 'bg-sky-500', badgeText: 'text-white', icon: Hourglass, iconColor: 'text-neutral-500' },
   { id: 'in_review', label: 'In Review', badgeBg: 'bg-amber-500', badgeText: 'text-white', icon: FileSearch, iconColor: 'text-amber-500' },
   { id: 'completed', label: 'Completed', badgeBg: 'bg-emerald-500', badgeText: 'text-white', icon: CheckCircle2, iconColor: 'text-emerald-500' },
 ];
@@ -555,10 +555,10 @@ export default function TasksPage() {
 
     return [
       { id: 'overdue', label: 'Overdue', color: 'bg-rose-500', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200', tasks: overdue },
-      { id: 'today', label: "Today's Schedule", color: 'bg-slate-900', badgeBg: 'bg-slate-100 text-slate-800 border-slate-300', tasks: today },
+      { id: 'today', label: "Today's Schedule", color: 'bg-neutral-900 text-white', badgeBg: 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700', tasks: today },
       { id: 'thisWeek', label: 'Coming Up Next (7 Days)', color: 'bg-amber-500', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200', tasks: thisWeek },
       { id: 'later', label: 'Later Horizons', color: 'bg-emerald-500', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', tasks: later },
-      { id: 'noDate', label: 'No Due Date Assigned', color: 'bg-slate-400', badgeBg: 'bg-slate-50 text-slate-600 border-slate-200', tasks: noDate },
+      { id: 'noDate', label: 'No Due Date Assigned', color: 'bg-neutral-400', badgeBg: 'bg-neutral-50 dark:bg-neutral-800/30 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800', tasks: noDate },
     ].filter((b) => b.tasks.length > 0);
   }, [filteredTasks]);
 
@@ -575,13 +575,13 @@ export default function TasksPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Full-width Search Input */}
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
             placeholder="Search here..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-100 shadow-2xs transition"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-sm text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800 shadow-2xs transition"
           />
         </div>
 
@@ -591,16 +591,16 @@ export default function TasksPage() {
             <button
               type="button"
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className={`h-11 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs flex items-center gap-2 cursor-pointer transition ${
+              className={`h-11 px-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 shadow-2xs flex items-center gap-2 cursor-pointer transition ${
                 priorityFilter !== 'all' || selectedTagFilter !== 'all'
-                  ? 'border-slate-900 text-slate-900 bg-slate-100 font-bold'
+                  ? 'border-neutral-900 dark:border-white text-foreground bg-neutral-100 dark:bg-neutral-800 font-bold'
                   : ''
               }`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
               <span>Filter</span>
               {(priorityFilter !== 'all' || selectedTagFilter !== 'all') && (
-                <span className="h-2 w-2 rounded-full bg-slate-900" />
+                <span className="h-2 w-2 rounded-full bg-neutral-900 text-white" />
               )}
             </button>
 
@@ -612,17 +612,17 @@ export default function TasksPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl z-50 space-y-4"
+                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white p-4 shadow-xl z-50 space-y-4"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <span className="text-xs font-bold text-slate-900">Filter Tasks</span>
+                  <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
+                    <span className="text-xs font-bold text-foreground">Filter Tasks</span>
                     {(priorityFilter !== 'all' || selectedTagFilter !== 'all') && (
                       <button
                         onClick={() => {
                           setPriorityFilter('all');
                           setSelectedTagFilter('all');
                         }}
-                        className="text-[11px] font-semibold text-slate-700 hover:text-black cursor-pointer"
+                        className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-300 hover:text-black cursor-pointer"
                       >
                         Reset
                       </button>
@@ -630,7 +630,7 @@ export default function TasksPage() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                    <label className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1.5">
                       Priority
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -640,8 +640,8 @@ export default function TasksPage() {
                           onClick={() => setPriorityFilter(p)}
                           className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold capitalize text-left transition cursor-pointer ${
                             priorityFilter === p
-                              ? 'bg-slate-900 text-white font-bold shadow-xs'
-                              : 'text-slate-600 hover:bg-slate-100'
+                              ? 'bg-neutral-900 text-white font-bold shadow-xs'
+                              : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800'
                           }`}
                         >
                           {p}
@@ -652,7 +652,7 @@ export default function TasksPage() {
 
                   {availableTags.length > 0 && (
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                      <label className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1.5">
                         Tags
                       </label>
                       <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
@@ -660,8 +660,8 @@ export default function TasksPage() {
                           onClick={() => setSelectedTagFilter('all')}
                           className={`px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
                             selectedTagFilter === 'all'
-                              ? 'bg-slate-900 text-white font-bold'
-                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                              ? 'bg-neutral-900 text-white font-bold'
+                              : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700'
                           }`}
                         >
                           All Tags
@@ -672,8 +672,8 @@ export default function TasksPage() {
                             onClick={() => setSelectedTagFilter(t.id)}
                             className={`px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
                               selectedTagFilter === t.id
-                                ? 'bg-slate-900 text-white font-bold'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                ? 'bg-neutral-900 text-white font-bold'
+                                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700'
                             }`}
                           >
                             #{t.name}
@@ -740,21 +740,21 @@ export default function TasksPage() {
                   if (tId) handleDropStatus(tId, column.id);
                 }}
                 className={`flex flex-col gap-3 min-w-[260px] rounded-2xl p-1 transition-colors ${
-                  isColumnOver ? 'bg-slate-100 ring-2 ring-slate-400 ring-dashed' : ''
+                  isColumnOver ? 'bg-neutral-100 dark:bg-neutral-800 ring-2 ring-neutral-400 ring-dashed' : ''
                 }`}
               >
                 {/* Column Header */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
                   <div className="flex items-center gap-2">
                     <column.icon className={`h-4 w-4 ${column.iconColor}`} />
-                    <span className="text-xs font-bold text-slate-800">{column.label}</span>
+                    <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{column.label}</span>
                     <span
                       className={`flex h-4 min-w-4 items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${column.badgeBg} ${column.badgeText}`}
                     >
                       {colTasks.length}
                     </span>
                   </div>
-                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronDown className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                 </div>
 
                 {/* Cards in Column */}
@@ -786,8 +786,8 @@ export default function TasksPage() {
                           onClick={() => openTaskDetail(task)}
                           className={`group bg-white rounded-2xl border p-4 shadow-2xs hover:shadow-md transition cursor-grab active:cursor-grabbing space-y-3 ${
                             selectedTaskIds.includes(task.id)
-                              ? 'border-slate-900 ring-2 ring-slate-900/10'
-                              : 'border-slate-200/80'
+                              ? 'border-neutral-900 dark:border-white ring-2 ring-neutral-900 dark:ring-white/10'
+                              : 'border-neutral-200 dark:border-neutral-800/80'
                           }`}
                         >
                           {/* Top: Selection Checkbox, Priority Pill & More options */}
@@ -800,7 +800,7 @@ export default function TasksPage() {
                                   e.stopPropagation();
                                   toggleSelectTask(task.id);
                                 }}
-                                className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                                className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                               />
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
@@ -808,7 +808,7 @@ export default function TasksPage() {
                                     ? 'bg-rose-50 text-rose-600'
                                     : task.priority === 'medium'
                                     ? 'bg-amber-50 text-amber-600'
-                                    : 'bg-slate-100 text-slate-700'
+                                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
                                 }`}
                               >
                                 {task.priority.toUpperCase()}
@@ -822,7 +822,7 @@ export default function TasksPage() {
                                 openTaskDetail(task);
                               }}
                               title="Edit Task Details"
-                              className="text-slate-300 group-hover:text-slate-600 hover:text-black transition p-1 cursor-pointer"
+                              className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-600 dark:text-neutral-400 hover:text-black transition p-1 cursor-pointer"
                             >
                               <MoreVertical className="h-3.5 w-3.5" />
                             </button>
@@ -830,11 +830,11 @@ export default function TasksPage() {
 
                           {/* Title & Description */}
                           <div>
-                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-black transition leading-snug">
+                            <h4 className="text-sm font-bold text-foreground group-hover:text-black transition leading-snug">
                               {task.title}
                             </h4>
                             {task.description && (
-                              <p className="mt-1 text-xs text-slate-400 line-clamp-1 leading-relaxed">
+                              <p className="mt-1 text-xs text-neutral-400 dark:text-neutral-500 line-clamp-1 leading-relaxed">
                                 {task.description}
                               </p>
                             )}
@@ -874,7 +874,7 @@ export default function TasksPage() {
                               {task.tags.map((t) => (
                                 <span
                                   key={t.id}
-                                  className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-700 bg-slate-100 border border-slate-200"
+                                  className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800"
                                 >
                                   #{t.name}
                                 </span>
@@ -884,31 +884,31 @@ export default function TasksPage() {
 
                           {/* Subtasks Progress Box */}
                           {totalSubs > 0 && (
-                            <div className="rounded-xl border border-slate-200/60 bg-slate-50/50 p-2.5 space-y-1.5">
-                              <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                            <div className="rounded-xl border border-neutral-200 dark:border-neutral-800/60 bg-neutral-50 dark:bg-neutral-800/40 p-2.5 space-y-1.5">
+                              <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                                 <div className="flex items-center gap-1.5">
-                                  <ListChecks className="h-3.5 w-3.5 text-slate-500" />
+                                  <ListChecks className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                                   <span>Sub Task</span>
                                 </div>
-                                <span className="text-slate-600 font-bold">
+                                <span className="text-neutral-600 dark:text-neutral-400 font-bold">
                                   {completedSubs}/{totalSubs}
                                 </span>
                               </div>
-                              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                              <div className="h-1.5 w-full bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden">
                                 <motion.div
                                   initial={{ width: 0 }}
                                   animate={{ width: `${progressPercent}%` }}
                                   transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                                  className="h-full bg-slate-900 rounded-full"
+                                  className="h-full bg-neutral-900 text-white rounded-full"
                                 />
                               </div>
                             </div>
                           )}
 
                           {/* Due Date */}
-                          <div className="text-[11px] font-normal text-slate-400">
+                          <div className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500">
                             Due Date :{' '}
-                            <span className="font-medium text-slate-600">
+                            <span className="font-medium text-neutral-600 dark:text-neutral-400">
                               {task.due_date
                                 ? new Date(task.due_date).toLocaleDateString('en-GB', {
                                     day: '2-digit',
@@ -922,18 +922,18 @@ export default function TasksPage() {
                           </div>
 
                           {/* Bottom Row */}
-                          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                          <div className="pt-2.5 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
                             {task.project?.title ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
                                 <Folder className="h-3 w-3" />
                                 {task.project.title}
                               </span>
                             ) : task.category?.name ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
                                 {task.category.name}
                               </span>
                             ) : (
-                              <span className="text-[10px] font-semibold text-slate-400">General</span>
+                              <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500">General</span>
                             )}
 
                             <div className="flex items-center gap-2">
@@ -947,7 +947,7 @@ export default function TasksPage() {
                                 className={`flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold shadow-2xs transition ${
                                   task.status === 'completed'
                                     ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                                    : 'border-neutral-200 dark:border-neutral-800 bg-white text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:border-neutral-600'
                                 }`}
                               >
                                 <Check className="h-3.5 w-3.5" />
@@ -965,17 +965,17 @@ export default function TasksPage() {
         </div>
       ) : viewMode === 'table' ? (
         /* TABLE VIEW */
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <thead className="bg-neutral-50 dark:bg-neutral-800/30/80 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                 <tr>
                   <th className="w-10 px-4 py-3.5">
                     <input
                       type="checkbox"
                       checked={selectedTaskIds.length === filteredTasks.length && filteredTasks.length > 0}
                       onChange={toggleSelectAll}
-                      className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                     />
                   </th>
                   <th className="px-4 py-3.5">Task Title</th>
@@ -987,7 +987,7 @@ export default function TasksPage() {
                   <th className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
                 {filteredTasks.map((task) => {
                   const totalSubs = task.subtasks?.length || 0;
                   const completedSubs =
@@ -997,20 +997,20 @@ export default function TasksPage() {
                     <tr
                       key={task.id}
                       onClick={() => openTaskDetail(task)}
-                      className="hover:bg-slate-50/70 transition cursor-pointer"
+                      className="hover:bg-neutral-50 dark:bg-neutral-800/30/70 transition cursor-pointer"
                     >
                       <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={selectedTaskIds.includes(task.id)}
                           onChange={() => toggleSelectTask(task.id)}
-                          className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                          className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                         />
                       </td>
                       <td className="px-4 py-4">
-                        <p className="font-bold text-slate-900 text-sm">{task.title}</p>
+                        <p className="font-bold text-foreground text-sm">{task.title}</p>
                         {task.description && (
-                          <p className="text-slate-500 text-xs truncate max-w-xs">{task.description}</p>
+                          <p className="text-neutral-500 dark:text-neutral-400 text-xs truncate max-w-xs">{task.description}</p>
                         )}
                         {task.dependencies && task.dependencies.length > 0 && (
                           <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
@@ -1024,12 +1024,12 @@ export default function TasksPage() {
                       <td className="px-4 py-4">
                         <Badge variant={task.priority}>{task.priority}</Badge>
                       </td>
-                      <td className="px-4 py-4 font-semibold text-slate-700">
+                      <td className="px-4 py-4 font-semibold text-neutral-700 dark:text-neutral-300">
                         {completedSubs}/{totalSubs}
                       </td>
                       <td className="px-4 py-4">
                         {task.project?.title && (
-                          <span className="block text-[11px] font-semibold text-slate-700 truncate max-w-[120px]">
+                          <span className="block text-[11px] font-semibold text-neutral-700 dark:text-neutral-300 truncate max-w-[120px]">
                             📁 {task.project.title}
                           </span>
                         )}
@@ -1039,13 +1039,13 @@ export default function TasksPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-slate-600 font-medium">
+                      <td className="px-4 py-4 text-neutral-600 dark:text-neutral-400 font-medium">
                         {task.due_date ? new Date(task.due_date).toLocaleDateString() : '-'}
                       </td>
                       <td className="px-4 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => handleDeleteTask(task.id)}
-                          className="text-slate-400 hover:text-red-600 transition p-1 cursor-pointer"
+                          className="text-neutral-400 dark:text-neutral-500 hover:text-red-600 transition p-1 cursor-pointer"
                           title="Hapus Tugas"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -1070,7 +1070,7 @@ export default function TasksPage() {
               <div
                 key={task.id}
                 onClick={() => openTaskDetail(task)}
-                className="group flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-sm transition cursor-pointer"
+                className="group flex items-center justify-between p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs hover:shadow-sm transition cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 flex-1 min-w-0">
                   <div onClick={(e) => e.stopPropagation()} className="shrink-0 flex items-center gap-2">
@@ -1078,7 +1078,7 @@ export default function TasksPage() {
                       type="checkbox"
                       checked={selectedTaskIds.includes(task.id)}
                       onChange={() => toggleSelectTask(task.id)}
-                      className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                     />
                     <button
                       type="button"
@@ -1086,7 +1086,7 @@ export default function TasksPage() {
                       className={`h-5 w-5 rounded-full border flex items-center justify-center transition cursor-pointer ${
                         task.status === 'completed'
                           ? 'border-emerald-500 bg-emerald-500 text-white'
-                          : 'border-slate-300 hover:border-slate-400 bg-white'
+                          : 'border-neutral-300 dark:border-neutral-700 hover:border-neutral-400 dark:border-neutral-600 bg-white'
                       }`}
                     >
                       {task.status === 'completed' && <Check className="h-3 w-3 stroke-[3]" />}
@@ -1097,13 +1097,13 @@ export default function TasksPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`text-sm font-bold truncate ${
-                          task.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-900'
+                          task.status === 'completed' ? 'line-through text-neutral-400 dark:text-neutral-500' : 'text-foreground'
                         }`}
                       >
                         {task.title}
                       </span>
                       {task.project && (
-                        <span className="shrink-0 text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                        <span className="shrink-0 text-[10px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
                           {task.project.title}
                         </span>
                       )}
@@ -1114,15 +1114,15 @@ export default function TasksPage() {
                       )}
                     </div>
                     {task.description && (
-                      <p className="text-xs text-slate-500 truncate mt-0.5">{task.description}</p>
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">{task.description}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0 ml-4">
                   {totalSubs > 0 && (
-                    <span className="text-[11px] font-medium text-slate-500 hidden sm:flex items-center gap-1">
-                      <ListChecks className="h-3.5 w-3.5 text-slate-400" />
+                    <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 hidden sm:flex items-center gap-1">
+                      <ListChecks className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                       {completedSubs}/{totalSubs}
                     </span>
                   )}
@@ -1131,8 +1131,8 @@ export default function TasksPage() {
                   <Badge variant={task.status}>{task.status.replace('_', ' ')}</Badge>
 
                   {task.due_date && (
-                    <span className="text-xs text-slate-500 hidden sm:flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400 hidden sm:flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                       {new Date(task.due_date).toLocaleDateString()}
                     </span>
                   )}
@@ -1142,7 +1142,7 @@ export default function TasksPage() {
                       e.stopPropagation();
                       handleDeleteTask(task.id);
                     }}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
                     title="Delete task"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -1154,14 +1154,14 @@ export default function TasksPage() {
         </div>
       ) : (
         /* DEDICATED TIMELINES VIEW */
-        <div className="space-y-8 relative pl-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
+        <div className="space-y-8 relative pl-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-neutral-200 dark:bg-neutral-700">
           {timelineBuckets.map((bucket) => (
             <div key={bucket.id} className="relative space-y-3">
               <div className="flex items-center gap-3">
                 <div
-                  className={`absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white ${bucket.color} ring-4 ring-slate-100`}
+                  className={`absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white ${bucket.color} ring-4 ring-neutral-100 dark:ring-neutral-800`}
                 />
-                <h3 className="text-sm font-bold text-slate-900 tracking-tight">{bucket.label}</h3>
+                <h3 className="text-sm font-bold text-foreground tracking-tight">{bucket.label}</h3>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${bucket.badgeBg}`}>
                   {bucket.tasks.length}
                 </span>
@@ -1172,16 +1172,16 @@ export default function TasksPage() {
                   <div
                     key={task.id}
                     onClick={() => openTaskDetail(task)}
-                    className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer space-y-2"
+                    className="p-4 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs hover:shadow-xs transition cursor-pointer space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <Badge variant={task.priority}>{task.priority}</Badge>
                       <Badge variant={task.status}>{task.status.replace('_', ' ')}</Badge>
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 line-clamp-1">{task.title}</h4>
+                    <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 line-clamp-1">{task.title}</h4>
                     {task.due_date && (
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-slate-400" />
+                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-neutral-400 dark:text-neutral-500" />
                         {new Date(task.due_date).toLocaleDateString()}
                       </p>
                     )}
@@ -1200,12 +1200,12 @@ export default function TasksPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-xs font-semibold"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-neutral-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-neutral-700 text-xs font-semibold"
           >
-            <span className="font-bold text-slate-300">
+            <span className="font-bold text-neutral-300 dark:text-neutral-600">
               {selectedTaskIds.length} tasks selected
             </span>
-            <div className="h-4 w-px bg-slate-700" />
+            <div className="h-4 w-px bg-neutral-700" />
             <button
               onClick={() => handleBulkAction('status', 'completed')}
               disabled={isBulkLoading}
@@ -1224,7 +1224,7 @@ export default function TasksPage() {
             </button>
             <button
               onClick={() => setSelectedTaskIds([])}
-              className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+              className="px-2 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 dark:text-neutral-500 hover:text-white transition cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -1249,7 +1249,7 @@ export default function TasksPage() {
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Description
             </label>
             <textarea
@@ -1257,19 +1257,19 @@ export default function TasksPage() {
               placeholder="Provide context or instructions for this task..."
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-100"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Priority
               </label>
               <select
                 value={formPriority}
                 onChange={(e) => setFormPriority(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -1279,13 +1279,13 @@ export default function TasksPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Status
               </label>
               <select
                 value={formStatus}
                 onChange={(e) => setFormStatus(e.target.value as any)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="todo">To-Do</option>
                 <option value="in_progress">On Progress</option>
@@ -1297,13 +1297,13 @@ export default function TasksPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Project Link
               </label>
               <select
                 value={formProjectId}
                 onChange={(e) => setFormProjectId(e.target.value)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="">No Project</option>
                 {projectsList.map((p) => (
@@ -1315,13 +1315,13 @@ export default function TasksPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Goal / OKR Link
               </label>
               <select
                 value={formGoalId}
                 onChange={(e) => setFormGoalId(e.target.value)}
-                className="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm focus:border-slate-900 focus:outline-none"
+                className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="">No Goal</option>
                 {goalsList.map((g) => (
@@ -1341,25 +1341,25 @@ export default function TasksPage() {
           />
 
           {/* Recurrence Toggle */}
-          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+          <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <RefreshCw className="h-3.5 w-3.5 text-slate-500" /> Recurring Task Engine
+              <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
+                <RefreshCw className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" /> Recurring Task Engine
               </span>
               <input
                 type="checkbox"
                 checked={formIsRecurring}
                 onChange={(e) => setFormIsRecurring(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
               />
             </div>
             {formIsRecurring && (
               <div className="flex items-center gap-2 pt-1">
-                <label className="text-xs text-slate-600 font-medium">Repeat Pattern:</label>
+                <label className="text-xs text-neutral-600 dark:text-neutral-400 font-medium">Repeat Pattern:</label>
                 <select
                   value={formRecurrencePattern}
                   onChange={(e) => setFormRecurrencePattern(e.target.value as any)}
-                  className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold"
+                  className="h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-2 text-xs font-semibold"
                 >
                   <option value="daily">Daily</option>
                   <option value="weekly">Weekly</option>
@@ -1370,32 +1370,32 @@ export default function TasksPage() {
           </div>
 
           {/* Completion Requirement Gatekeeping */}
-          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-            <span className="text-xs font-bold text-slate-800 block">Kriteria Penyelesaian</span>
+          <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 space-y-2">
+            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 block">Kriteria Penyelesaian</span>
             <div className="space-y-2 pt-1">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formRequiresReport}
                   onChange={(e) => setFormRequiresReport(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                  className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
-                <span className="text-xs text-slate-700">Wajib Laporan Kerja Disetujui (Approved Report)</span>
+                <span className="text-xs text-neutral-700 dark:text-neutral-300">Wajib Laporan Kerja Disetujui (Approved Report)</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formRequiresReview}
                   onChange={(e) => setFormRequiresReview(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                  className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
-                <span className="text-xs text-slate-700">Wajib Proses Review (Requires Review)</span>
+                <span className="text-xs text-neutral-700 dark:text-neutral-300">Wajib Proses Review (Requires Review)</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Tags (comma-separated)
             </label>
             <Input
@@ -1408,13 +1408,13 @@ export default function TasksPage() {
           {/* Subtasks Builder */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
                 Subtasks Checklist
               </label>
               <button
                 type="button"
                 onClick={() => setFormSubtasks([...formSubtasks, ''])}
-                className="text-xs font-bold text-slate-800 hover:text-black flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-neutral-800 dark:text-neutral-200 hover:text-black flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="h-3 w-3" /> Add Item
               </button>
@@ -1435,7 +1435,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => setFormSubtasks(formSubtasks.filter((_, i) => i !== idx))}
-                      className="text-slate-400 hover:text-rose-500 p-1"
+                      className="text-neutral-400 dark:text-neutral-500 hover:text-rose-500 p-1"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1445,11 +1445,11 @@ export default function TasksPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsCreateOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={saving} className="bg-slate-900 text-white hover:bg-black">
+            <Button type="submit" loading={saving} className="bg-neutral-900 text-white hover:bg-black">
               Create Task
             </Button>
           </div>
@@ -1466,7 +1466,7 @@ export default function TasksPage() {
         >
           <div className="space-y-5">
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
                 Title
               </label>
               <Input
@@ -1477,27 +1477,27 @@ export default function TasksPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
                 Description
               </label>
               <textarea
                 rows={3}
                 value={taskEditDescription}
                 onChange={(e) => setTaskEditDescription(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-100"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
                 placeholder="Description"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
                   Status
                 </label>
                 <select
                   value={taskEditStatus}
                   onChange={(e) => setTaskEditStatus(e.target.value as any)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs font-semibold focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="todo">To-Do</option>
                   <option value="in_progress">On Progress</option>
@@ -1507,13 +1507,13 @@ export default function TasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
                   Priority
                 </label>
                 <select
                   value={taskEditPriority}
                   onChange={(e) => setTaskEditPriority(e.target.value as any)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs font-semibold focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -1525,13 +1525,13 @@ export default function TasksPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
                   Project
                 </label>
                 <select
                   value={taskEditProjectId}
                   onChange={(e) => setTaskEditProjectId(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs font-semibold focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="">No Project</option>
                   {projectsList.map((p) => (
@@ -1543,13 +1543,13 @@ export default function TasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
                   Goal / OKR
                 </label>
                 <select
                   value={taskEditGoalId}
                   onChange={(e) => setTaskEditGoalId(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs font-semibold focus:border-slate-900 focus:outline-none"
+                  className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="">No Goal</option>
                   {goalsList.map((g) => (
@@ -1569,17 +1569,17 @@ export default function TasksPage() {
             />
 
             {/* Report Gatekeeping / Approval Requirements Toggle */}
-            <div className="pt-2 border-t border-slate-100 space-y-2">
+            <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={taskEditRequiresReport}
                   onChange={(e) => setTaskEditRequiresReport(e.target.checked)}
-                  className="h-4 w-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
+                  className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-slate-800">Perlu Laporan & Persetujuan (Gatekeeping)</span>
-                  <p className="text-[11px] text-slate-500">Tugas tidak dapat diselesaikan sebelum laporan penyelesaian disetujui reviewer.</p>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Perlu Laporan & Persetujuan (Gatekeeping)</span>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Tugas tidak dapat diselesaikan sebelum laporan penyelesaian disetujui reviewer.</p>
                 </div>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
@@ -1587,19 +1587,19 @@ export default function TasksPage() {
                   type="checkbox"
                   checked={taskEditRequiresReview}
                   onChange={(e) => setTaskEditRequiresReview(e.target.checked)}
-                  className="h-4 w-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
+                  className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-slate-800">Perlu Proses Review (Requires Review)</span>
-                  <p className="text-[11px] text-slate-500">Tugas tidak dapat diselesaikan sebelum proses review disetujui.</p>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Perlu Proses Review (Requires Review)</span>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Tugas tidak dapat diselesaikan sebelum proses review disetujui.</p>
                 </div>
               </label>
             </div>
 
             {/* Related Notes & Reports Section */}
-            <div className="pt-2 border-t border-slate-100 space-y-3">
+            <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
                   Catatan Terkait ({taskRelatedNotes.length})
                 </label>
                 <Link
@@ -1612,18 +1612,18 @@ export default function TasksPage() {
               {taskRelatedNotes.length > 0 ? (
                 <div className="space-y-1.5 max-h-32 overflow-y-auto">
                   {taskRelatedNotes.map((n) => (
-                    <div key={n.id} className="p-2 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-800 truncate">{n.title}</span>
-                      <span className="text-[10px] text-slate-400 capitalize">{n.status}</span>
+                    <div key={n.id} className="p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">{n.title}</span>
+                      <span className="text-[10px] text-neutral-400 dark:text-neutral-500 capitalize">{n.status}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 italic">Belum ada catatan tertaut ke tugas ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">Belum ada catatan tertaut ke tugas ini.</p>
               )}
 
               <div className="flex items-center justify-between pt-2">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
                   Laporan Kerja & Approval ({taskRelatedReports.length})
                 </label>
                 <Link
@@ -1636,23 +1636,23 @@ export default function TasksPage() {
               {taskRelatedReports.length > 0 ? (
                 <div className="space-y-1.5 max-h-32 overflow-y-auto">
                   {taskRelatedReports.map((r) => (
-                    <div key={r.id} className="p-2 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between text-xs">
+                    <div key={r.id} className="p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 flex items-center justify-between text-xs">
                       <div>
-                        <p className="font-semibold text-slate-800 truncate">{r.title}</p>
-                        <p className="text-[10px] text-slate-400">Versi {r.version || 1}</p>
+                        <p className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">{r.title}</p>
+                        <p className="text-[10px] text-neutral-400 dark:text-neutral-500">Versi {r.version || 1}</p>
                       </div>
                       <Badge variant={r.status}>{r.status}</Badge>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 italic">Belum ada laporan penyelesaian yang dikirimkan.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">Belum ada laporan penyelesaian yang dikirimkan.</p>
               )}
             </div>
 
             {/* Subtasks Section */}
-            <div className="pt-2 border-t border-slate-100">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800">
+              <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
                 Subtasks ({selectedTask.subtasks?.filter((s) => s.is_completed).length || 0}/
                 {selectedTask.subtasks?.length || 0})
               </label>
@@ -1662,29 +1662,29 @@ export default function TasksPage() {
                   selectedTask.subtasks.map((sub) => (
                     <div
                       key={sub.id}
-                      className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200/60"
+                      className="flex items-center justify-between p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60"
                     >
-                      <label className="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={sub.is_completed}
                           onChange={() => handleToggleSubtask(sub, selectedTask)}
-                          className="h-4 w-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
+                          className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                         />
-                        <span className={sub.is_completed ? 'line-through text-slate-400' : ''}>
+                        <span className={sub.is_completed ? 'line-through text-neutral-400 dark:text-neutral-500' : ''}>
                           {sub.title}
                         </span>
                       </label>
                       <button
                         onClick={() => handleDeleteSubtask(sub.id)}
-                        className="text-slate-400 hover:text-red-500 p-0.5"
+                        className="text-neutral-400 dark:text-neutral-500 hover:text-red-500 p-0.5"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-slate-400 italic">No subtasks added yet.</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No subtasks added yet.</p>
                 )}
               </div>
 
@@ -1694,15 +1694,15 @@ export default function TasksPage() {
                   placeholder="Add a new subtask item..."
                   value={newSubtaskTitle}
                   onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                  className="flex-1 h-9 px-3 rounded-xl border border-slate-200 text-xs focus:border-slate-900 focus:outline-none"
+                  className="flex-1 h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs focus:border-neutral-900 dark:border-white focus:outline-none"
                 />
-                <Button size="sm" type="submit" className="bg-slate-900 text-white hover:bg-black">
+                <Button size="sm" type="submit" className="bg-neutral-900 text-white hover:bg-black">
                   Add
                 </Button>
               </form>
             </div>
 
-            <div className="flex justify-between items-center pt-4 border-t border-slate-100">
+            <div className="flex justify-between items-center pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <Button
                 variant="outline"
                 onClick={() => handleDeleteTask(selectedTask.id)}
@@ -1717,7 +1717,7 @@ export default function TasksPage() {
                 <Button
                   onClick={handleSaveTaskEdits}
                   loading={savingEditTask}
-                  className="bg-slate-900 text-white hover:bg-black"
+                  className="bg-neutral-900 text-white hover:bg-black"
                 >
                   Save Changes
                 </Button>

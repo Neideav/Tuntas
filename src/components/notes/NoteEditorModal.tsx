@@ -421,7 +421,7 @@ export function NoteEditorModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs"
         />
 
         {/* Modal Dialog */}
@@ -430,20 +430,20 @@ export function NoteEditorModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 z-10 overflow-hidden"
+          className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
           style={{ backgroundColor: color !== '#ffffff' ? color : '#ffffff' }}
         >
           {/* Header Bar */}
-          <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-100 bg-white/80 backdrop-blur-xs shrink-0">
+          <div className="flex items-center justify-between px-6 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white/80 backdrop-blur-xs shrink-0">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
                 <FileText className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">
+                <h3 className="font-bold text-sm text-foreground">
                   {isEditing ? 'Sunting Catatan & Dokumentasi' : 'Buat Catatan Baru'}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                   {currentNoteId ? `Versi ${currentVersion} • Tersimpan di Tuntas Cloud` : 'Draf baru'}
                 </p>
               </div>
@@ -459,7 +459,7 @@ export function NoteEditorModal({
                     className={`p-2 rounded-xl transition cursor-pointer ${
                       isPinned
                         ? 'bg-amber-100 text-amber-700 shadow-xs'
-                        : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                        : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800'
                     }`}
                     title={isPinned ? 'Lepas Sematan' : 'Sematkan di Atas'}
                   >
@@ -479,7 +479,7 @@ export function NoteEditorModal({
                   <button
                     type="button"
                     onClick={() => setVersionModalOpen(true)}
-                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    className="p-2 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
                     title="Riwayat Versi"
                   >
                     <History className="h-4 w-4" />
@@ -488,7 +488,7 @@ export function NoteEditorModal({
                   <button
                     type="button"
                     onClick={() => setCommentsModalOpen(true)}
-                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer relative"
+                    className="p-2 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer relative"
                     title="Komentar & Diskusi"
                   >
                     <MessageSquare className="h-4 w-4" />
@@ -502,7 +502,7 @@ export function NoteEditorModal({
                   <button
                     type="button"
                     onClick={handleDelete}
-                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                    className="p-2 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                     title="Hapus Catatan"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -513,7 +513,7 @@ export function NoteEditorModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -529,39 +529,39 @@ export function NoteEditorModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Judul Catatan..."
-                className="flex-1 text-base sm:text-lg font-bold text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none"
+                className="flex-1 text-base sm:text-lg font-bold text-foreground placeholder:text-neutral-400 dark:text-neutral-500 bg-transparent focus:outline-none"
               />
 
               {/* Color Palette Selector */}
-              <div className="flex items-center gap-1.5 shrink-0 bg-white/70 p-1 rounded-xl border border-slate-200/60">
+              <div className="flex items-center gap-1.5 shrink-0 bg-white/70 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800/60">
                 {NOTE_COLORS.map((c) => (
                   <button
                     key={c.hex}
                     type="button"
                     onClick={() => setColor(c.hex)}
-                    className={`h-6 w-6 rounded-full border border-slate-300 transition cursor-pointer flex items-center justify-center ${
-                      color === c.hex ? 'scale-110 ring-2 ring-slate-800 ring-offset-1' : 'hover:scale-105'
+                    className={`h-6 w-6 rounded-full border border-neutral-300 dark:border-neutral-700 transition cursor-pointer flex items-center justify-center ${
+                      color === c.hex ? 'scale-110 ring-2 ring-neutral-800 dark:ring-neutral-200 ring-offset-1' : 'hover:scale-105'
                     }`}
                     style={{ backgroundColor: c.hex }}
                     title={c.label}
                   >
-                    {color === c.hex && <Check className="h-3 w-3 text-slate-800" />}
+                    {color === c.hex && <Check className="h-3 w-3 text-neutral-800 dark:text-neutral-200" />}
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Context & Metadata Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-white/80 border border-slate-200/80 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-white/80 border border-neutral-200 dark:border-neutral-800/80 text-xs">
               {/* Context Type */}
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
                   Konteks Catatan
                 </label>
                 <select
                   value={contextType}
                   onChange={(e) => setContextType(e.target.value as any)}
-                  className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none"
                 >
                   <option value="workspace">Workspace Pribadi</option>
                   <option value="project">Proyek Tim</option>
@@ -572,13 +572,13 @@ export function NoteEditorModal({
               {/* Project selector if project context */}
               {contextType === 'project' && (
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
                     Pilih Proyek
                   </label>
                   <select
                     value={projectId || ''}
                     onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
-                    className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none truncate"
+                    className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none truncate"
                   >
                     <option value="">-- Pilih Proyek --</option>
                     {projectsList.map((p) => (
@@ -592,13 +592,13 @@ export function NoteEditorModal({
 
               {/* Status Selector */}
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
                   Status Publikasi
                 </label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
-                  className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none"
                 >
                   <option value="published">Diterbitkan (Published)</option>
                   <option value="draft">Draf (Draft)</option>
@@ -608,13 +608,13 @@ export function NoteEditorModal({
 
               {/* Visibility */}
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
                   Visibilitas Akses
                 </label>
                 <select
                   value={visibility}
                   onChange={(e) => setVisibility(e.target.value as any)}
-                  className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none"
                 >
                   <option value="team">Tim (Sesuai Izin Proyek)</option>
                   <option value="private">Pribadi (Hanya Saya)</option>
@@ -625,7 +625,7 @@ export function NoteEditorModal({
 
             {/* Tags Row */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1">
                 <Tag className="h-3 w-3" />
                 <span>Tag:</span>
               </span>
@@ -633,13 +633,13 @@ export function NoteEditorModal({
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 shadow-2xs"
                 >
                   #{t}
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(t)}
-                    className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                    className="text-neutral-400 dark:text-neutral-500 hover:text-rose-600 cursor-pointer"
                   >
                     ×
                   </button>
@@ -657,7 +657,7 @@ export function NoteEditorModal({
                   }
                 }}
                 placeholder="+ Tambah tag..."
-                className="h-7 px-2 text-xs rounded-lg border border-slate-200/80 bg-white/70 focus:outline-none focus:bg-white"
+                className="h-7 px-2 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800/80 bg-white/70 focus:outline-none focus:bg-white"
               />
             </div>
 
@@ -672,9 +672,9 @@ export function NoteEditorModal({
 
             {/* Attachments Section */}
             {currentNoteId && (
-              <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 space-y-3">
+              <div className="p-4 rounded-2xl bg-white/80 border border-neutral-200 dark:border-neutral-800/80 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
                     <Paperclip className="h-3.5 w-3.5 text-indigo-600" />
                     <span>Lampiran & Berkas Pendukung ({attachmentsList.length})</span>
                   </span>
@@ -697,15 +697,15 @@ export function NoteEditorModal({
                     {attachmentsList.map((att) => (
                       <div
                         key={att.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs"
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 text-xs"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <Paperclip className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                          <Paperclip className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 shrink-0" />
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-800 truncate" title={att.file_name}>
+                            <p className="font-semibold text-neutral-800 dark:text-neutral-200 truncate" title={att.file_name}>
                               {att.file_name}
                             </p>
-                            <p className="text-[10px] text-slate-400">
+                            <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
                               {(att.file_size / 1024).toFixed(1)} KB
                             </p>
                           </div>
@@ -715,7 +715,7 @@ export function NoteEditorModal({
                           <button
                             type="button"
                             onClick={() => handleDownloadAttachment(att)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
                             title="Unduh Lampiran"
                           >
                             <Download className="h-3.5 w-3.5" />
@@ -723,7 +723,7 @@ export function NoteEditorModal({
                           <button
                             type="button"
                             onClick={() => handleDeleteAttachment(att.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                             title="Hapus Lampiran"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -733,7 +733,7 @@ export function NoteEditorModal({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-slate-400 italic">
+                  <p className="text-[11px] text-neutral-400 dark:text-neutral-500 italic">
                     Belum ada lampiran. Dokumen pendukung dapat diunggah maksimal 10MB.
                   </p>
                 )}
@@ -742,8 +742,8 @@ export function NoteEditorModal({
           </div>
 
           {/* Footer Save & Close */}
-          <div className="px-6 py-3.5 border-t border-slate-100 bg-white/80 backdrop-blur-xs flex items-center justify-between shrink-0">
-            <span className="text-xs text-slate-500 font-medium">
+          <div className="px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-white/80 backdrop-blur-xs flex items-center justify-between shrink-0">
+            <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
               {currentNoteId ? `ID: #${currentNoteId}` : 'Catatan baru'}
             </span>
 
@@ -751,7 +751,7 @@ export function NoteEditorModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
               >
                 Tutup
               </button>
@@ -759,7 +759,7 @@ export function NoteEditorModal({
                 type="button"
                 disabled={saving}
                 onClick={handleManualSave}
-                className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded-xl bg-neutral-900 text-white hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {saving ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

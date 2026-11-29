@@ -178,7 +178,7 @@ export default function ReportsPage() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
             Draft
           </span>
         );
@@ -190,11 +190,11 @@ export default function ReportsPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
             <FileText className="h-6 w-6 text-indigo-600" />
             <span>Work Reports & Review Workflow</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Manajemen laporan tugas, kemajuan proyek, antrean review, dan verifikasi persetujuan.
           </p>
         </div>
@@ -202,7 +202,7 @@ export default function ReportsPage() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => fetchReports()}
-            className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-2xs cursor-pointer"
+            className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white hover:bg-neutral-50 dark:bg-neutral-800/30 text-neutral-600 dark:text-neutral-400 transition shadow-2xs cursor-pointer"
             title="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -219,19 +219,19 @@ export default function ReportsPage() {
 
       {/* Metrics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl bg-white border border-slate-100 shadow-2xs">
-          <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider">
+        <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+          <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 block uppercase tracking-wider">
             Total Laporan
           </span>
-          <span className="text-2xl font-extrabold text-slate-900 mt-1 block">
+          <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.total}
           </span>
-          <span className="text-[11px] text-slate-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5 block">
             {metrics.draft} draft tersimpan
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-purple-100/80 dark:border-purple-900/40 shadow-2xs">
+        <div className="p-4 rounded-2xl bg-card border border-purple-100/80 dark:border-purple-900/40 shadow-2xs">
           <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 block uppercase tracking-wider flex items-center gap-1">
             <Clock className="h-3 w-3" /> Antrean Review
           </span>
@@ -243,7 +243,7 @@ export default function ReportsPage() {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-100/80 dark:border-amber-900/40 shadow-2xs">
+        <div className="p-4 rounded-2xl bg-card border border-amber-100/80 dark:border-amber-900/40 shadow-2xs">
           <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block uppercase tracking-wider flex items-center gap-1">
             <AlertTriangle className="h-3 w-3" /> Perlu Revisi
           </span>
@@ -255,7 +255,7 @@ export default function ReportsPage() {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-100/80 dark:border-emerald-900/40 shadow-2xs">
+        <div className="p-4 rounded-2xl bg-card border border-emerald-100/80 dark:border-emerald-900/40 shadow-2xs">
           <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block uppercase tracking-wider flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3" /> Disetujui
           </span>
@@ -269,7 +269,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border">
         {[
           { id: 'all', label: 'Semua Laporan' },
           { id: 'queue', label: 'Antrean Review (Queue)', highlight: metrics.submitted + metrics.in_review > 0 },
@@ -283,8 +283,8 @@ export default function ReportsPage() {
             onClick={() => setActiveTab(tab.id as any)}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
               activeTab === tab.id
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-2xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800'
             }`}
           >
             <span>{tab.label}</span>
@@ -296,16 +296,16 @@ export default function ReportsPage() {
       </div>
 
       {/* Search & Filters Bar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari judul, ringkasan, atau konten..."
-            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:border-indigo-500 transition"
+            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground placeholder:text-neutral-400 dark:text-neutral-500 dark:placeholder:text-neutral-500 dark:text-neutral-400 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
           />
         </div>
 
@@ -314,7 +314,7 @@ export default function ReportsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500 transition"
+            className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
           >
             <option value="all">Semua Status</option>
             <option value="draft">Draft</option>
@@ -328,7 +328,7 @@ export default function ReportsPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500 transition"
+            className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
           >
             <option value="all">Semua Tipe</option>
             <option value="progress_report">Progress Report</option>
@@ -340,7 +340,7 @@ export default function ReportsPage() {
             <select
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500 transition max-w-[160px] truncate"
+              className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition max-w-[160px] truncate"
             >
               <option value="all">Semua Proyek</option>
               {projects.map((p) => (
@@ -353,7 +353,7 @@ export default function ReportsPage() {
 
           <button
             onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+            className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition cursor-pointer"
             title={`Urutan: ${sortDir === 'desc' ? 'Terbaru' : 'Terlama'}`}
           >
             <ArrowUpDown className="h-4 w-4" />
@@ -363,17 +363,17 @@ export default function ReportsPage() {
 
       {/* Reports Grid */}
       {loading ? (
-        <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-2">
+        <div className="py-20 flex flex-col items-center justify-center text-neutral-400 dark:text-neutral-500 gap-2">
           <RefreshCw className="h-6 w-6 animate-spin text-indigo-500" />
           <span className="text-xs">Memuat laporan...</span>
         </div>
       ) : reports.length === 0 ? (
-        <div className="py-20 flex flex-col items-center justify-center text-center p-6 bg-white rounded-2xl border border-dashed border-slate-200">
-          <div className="p-4 rounded-full bg-slate-50 text-slate-400 mb-3">
+        <div className="py-20 flex flex-col items-center justify-center text-center p-6 bg-white rounded-2xl border border-dashed border-neutral-200 dark:border-neutral-800">
+          <div className="p-4 rounded-full bg-neutral-50 dark:bg-neutral-800/30 text-neutral-400 dark:text-neutral-500 mb-3">
             <FileText className="h-8 w-8" />
           </div>
-          <h3 className="text-sm font-bold text-slate-800">Tidak ada laporan ditemukan</h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm">
+          <h3 className="text-sm font-bold text-neutral-800 dark:text-neutral-200">Tidak ada laporan ditemukan</h3>
+          <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-1 max-w-sm">
             {activeTab === 'queue'
               ? 'Antrean review Anda kosong saat ini.'
               : 'Belum ada laporan yang sesuai dengan filter atau kata kunci ini.'}
@@ -393,16 +393,16 @@ export default function ReportsPage() {
               <div
                 key={report.id}
                 onClick={() => openDetailModal(report.id)}
-                className="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+                className="group p-5 rounded-2xl bg-card border border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                         {report.type?.replace('_', ' ') || 'Report'}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                      <span className="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-[10px] font-mono font-bold text-neutral-500 dark:text-neutral-400">
                         v{report.version || 1}
                       </span>
                     </div>
@@ -410,17 +410,17 @@ export default function ReportsPage() {
                   </div>
 
                   {/* Title & Summary */}
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-1 mb-1">
+                  <h3 className="text-sm font-bold text-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-1 mb-1">
                     {report.title}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-3">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed mb-3">
                     {report.summary || report.content}
                   </p>
                 </div>
 
                 <div>
                   {/* Context Tag */}
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border text-[11px] text-neutral-500 dark:text-neutral-400">
                     {report.project ? (
                       <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold truncate max-w-[150px]">
                         <FolderKanban className="h-3 w-3 shrink-0" />
@@ -432,15 +432,15 @@ export default function ReportsPage() {
                         {report.task.title}
                       </span>
                     ) : (
-                      <span className="text-slate-400 dark:text-slate-500">Workspace</span>
+                      <span className="text-neutral-400 dark:text-neutral-500">Workspace</span>
                     )}
                   </div>
 
                   {/* Author & Actions row */}
-                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-50 dark:border-slate-800/80 text-[11px] text-slate-400 dark:text-slate-500">
+                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-neutral-100 dark:border-neutral-800 dark:border-neutral-800 text-[11px] text-neutral-400 dark:text-neutral-500">
                     <span className="flex items-center gap-1">
                       <User className="h-3 w-3" />
-                      <strong className="text-slate-700 dark:text-slate-300 font-medium">
+                      <strong className="text-neutral-700 dark:text-neutral-300 font-medium">
                         {isOwner ? 'Saya' : report.user?.name || 'User'}
                       </strong>
                     </span>
@@ -449,7 +449,7 @@ export default function ReportsPage() {
                       {isOwner && report.status === 'draft' && (
                         <button
                           onClick={() => openEditModal(report)}
-                          className="p-1 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition"
+                          className="p-1 rounded-lg hover:bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 transition"
                           title="Edit Draft"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
@@ -457,7 +457,7 @@ export default function ReportsPage() {
                       )}
                       <button
                         onClick={() => openDetailModal(report.id)}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 font-bold transition text-[10px]"
+                        className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-indigo-50 hover:text-indigo-600 text-neutral-700 dark:text-neutral-300 font-bold transition text-[10px]"
                       >
                         Detail
                       </button>

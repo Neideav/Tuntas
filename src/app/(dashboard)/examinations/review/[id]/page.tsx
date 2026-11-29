@@ -97,28 +97,28 @@ export default function ExamReviewPage({
               >
                 {isPassed ? 'Passed' : 'Not Passed'}
               </span>
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
                 Submitted: {new Date(attempt.submitted_at || attempt.updated_at).toLocaleString()}
               </span>
             </div>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl font-black text-foreground tracking-tight">
               {blueprint?.title || 'Examination Results'}
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
               Subject: <span className="font-semibold">{blueprint?.subject}</span> • Passing Score:{' '}
               <span className="font-semibold">{blueprint?.passing_score}%</span>
             </p>
           </div>
 
           {/* Score Metric Circular/Box */}
-          <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 sm:border-l border-slate-200/80 pt-4 sm:pt-0 sm:pl-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 sm:border-l border-neutral-200 dark:border-neutral-800/80 pt-4 sm:pt-0 sm:pl-8">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
               Final Score
             </span>
-            <div className="text-3xl sm:text-4xl font-black text-slate-900">
+            <div className="text-3xl sm:text-4xl font-black text-foreground">
               <AnimatedNumber value={attempt.score_percentage || 0} />%
             </div>
-            <p className="text-xs font-semibold text-slate-500">
+            <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
               <AnimatedNumber value={attempt.total_points_earned || 0} /> / {attempt.total_points_possible} Points
             </p>
           </div>
@@ -126,7 +126,7 @@ export default function ExamReviewPage({
       </FadeIn>
 
       {/* Proctoring Integrity Summary Box */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+      <div className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {totalIntegrityEvents === 0 ? (
@@ -134,7 +134,7 @@ export default function ExamReviewPage({
             ) : (
               <ShieldAlert className="h-4 w-4 text-amber-600" />
             )}
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
               Proctoring Integrity Verification
             </h4>
           </div>
@@ -156,14 +156,14 @@ export default function ExamReviewPage({
             {Object.entries(integrity_summary || {}).map(([event, count]: any) => (
               <span
                 key={event}
-                className="text-xs bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg text-slate-700 font-medium"
+                className="text-xs bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 px-2.5 py-1 rounded-lg text-neutral-700 dark:text-neutral-300 font-medium"
               >
-                {event.replace('_', ' ')}: <strong className="text-slate-900">{count}</strong>
+                {event.replace('_', ' ')}: <strong className="text-foreground">{count}</strong>
               </span>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
             No tab switches, window blurs, or suspicious events were recorded during this session.
           </p>
         )}
@@ -171,7 +171,7 @@ export default function ExamReviewPage({
 
       {/* Detailed Question Review List */}
       <StaggerContainer className="space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+        <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
           Detailed Question Analysis ({questions.length} Items)
         </h3>
 
@@ -181,10 +181,10 @@ export default function ExamReviewPage({
           return (
             <StaggerItem
               key={q.id}
-              className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4"
+              className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4"
             >
               {/* Question Header */}
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
                 <div className="flex items-center gap-2">
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
@@ -195,19 +195,19 @@ export default function ExamReviewPage({
                   >
                     {isCorrect ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
                   </span>
-                  <span className="text-xs font-bold text-slate-800">Question {idx + 1}</span>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Question {idx + 1}</span>
                 </div>
 
-                <span className="text-xs font-bold text-slate-600">
+                <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400">
                   {q.points_awarded} / {q.points_possible} Pts
                 </span>
               </div>
 
               {/* Prompt */}
               <div>
-                <p className="text-sm font-semibold text-slate-900">{q.prompt}</p>
+                <p className="text-sm font-semibold text-foreground">{q.prompt}</p>
                 {q.code_snippet && (
-                  <div className="mt-2 rounded-xl bg-slate-900 p-3 text-xs font-mono text-emerald-400 overflow-x-auto">
+                  <div className="mt-2 rounded-xl bg-neutral-900 text-white p-3 text-xs font-mono text-emerald-400 overflow-x-auto">
                     <pre>{q.code_snippet}</pre>
                   </div>
                 )}
@@ -220,7 +220,7 @@ export default function ExamReviewPage({
                     const isSelected = q.selected_option_ids?.includes(opt.id);
                     const isOptionCorrect = opt.is_correct;
 
-                    let optionStyle = 'border-slate-200 bg-white text-slate-700';
+                    let optionStyle = 'border-neutral-200 dark:border-neutral-800 bg-white text-neutral-700 dark:text-neutral-300';
                     if (isOptionCorrect && isSelected) {
                       optionStyle = 'border-emerald-500 bg-emerald-50/80 text-emerald-950 font-semibold';
                     } else if (isOptionCorrect && !isSelected) {
@@ -241,7 +241,7 @@ export default function ExamReviewPage({
                                 ? isOptionCorrect
                                   ? 'bg-emerald-600 text-white border-emerald-600'
                                   : 'bg-rose-600 text-white border-rose-600'
-                                : 'border-slate-300'
+                                : 'border-neutral-300 dark:border-neutral-700'
                             }`}
                           >
                             {isSelected && <span className="h-1.5 w-1.5 bg-white rounded-full" />}
@@ -265,19 +265,19 @@ export default function ExamReviewPage({
                 </div>
               ) : (
                 /* Text response */
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
-                  <span className="font-bold text-slate-700 block mb-1">Your Response:</span>
-                  <p className="text-slate-800">{q.text_response || 'No response provided.'}</p>
+                <div className="p-3 bg-neutral-50 dark:bg-neutral-800/30 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs">
+                  <span className="font-bold text-neutral-700 dark:text-neutral-300 block mb-1">Your Response:</span>
+                  <p className="text-neutral-800 dark:text-neutral-200">{q.text_response || 'No response provided.'}</p>
                 </div>
               )}
 
               {/* Authoritative Explanation */}
               {q.explanation && (
-                <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs space-y-1">
-                  <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                    <HelpCircle className="h-3.5 w-3.5 text-sky-600" /> Explanation
+                <div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 p-3 text-xs space-y-1">
+                  <span className="font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
+                    <HelpCircle className="h-3.5 w-3.5 text-neutral-900 dark:text-white" /> Explanation
                   </span>
-                  <p className="text-slate-600 leading-relaxed pl-5">{q.explanation}</p>
+                  <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed pl-5">{q.explanation}</p>
                 </div>
               )}
 

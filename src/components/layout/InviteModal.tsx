@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, UserPlus, Copy, Check, Mail, FolderKanban } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
@@ -17,6 +18,7 @@ interface ProjectOption {
 }
 
 export function InviteModal({ isOpen, onClose }: InviteModalProps) {
+  const router = useRouter();
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<number | string>('');
   const [email, setEmail] = useState('');
@@ -110,7 +112,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs"
         />
 
         {/* Modal Dialog */}
@@ -119,48 +121,71 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 z-10 space-y-5 theme-transition"
+          className="relative w-full max-w-md rounded-3xl bg-white dark:bg-[#171717] p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 space-y-5 text-foreground theme-transition"
         >
           {/* Header */}
-          <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="flex items-start justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 shadow-xs">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs">
                 <UserPlus className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">Kolaborasi Proyek & Tim</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Undang anggota ke proyek Anda</p>
+                <h3 className="font-bold text-sm text-foreground">Kolaborasi Proyek & Tim</h3>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Undang anggota ke proyek Anda</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="rounded-xl p-1.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Invitation Form */}
-          <form onSubmit={handleSendInvite} className="space-y-3.5">
-            {/* Select Project */}
-            <div>
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Pilih Proyek
-              </label>
-              {loadingProjects ? (
-                <div className="h-10 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
-              ) : projects.length === 0 ? (
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                  Belum ada proyek aktif. Silakan buat proyek terlebih dahulu di menu Proyek.
-                </div>
-              ) : (
+          {loadingProjects ? (
+            <div className="py-8 space-y-3 text-center">
+              <div className="h-4 w-32 bg-neutral-200 dark:bg-neutral-800 rounded mx-auto animate-pulse" />
+              <div className="h-10 w-full bg-neutral-100 dark:bg-neutral-800/60 rounded-xl animate-pulse" />
+            </div>
+          ) : projects.length === 0 ? (
+            /* Clear helpful state when user has no projects yet */
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-800 space-y-3.5 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-200 dark:bg-neutral-700 text-foreground mx-auto">
+                <FolderKanban className="h-5 w-5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-foreground">Belum Ada Proyek Aktif</h4>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
+                  Undangan kolaborator memerlukan proyek tujuan. Silakan buat proyek terlebih dahulu untuk mulai bekerja bersama rekan tim.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  router.push('/projects');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-bold hover:opacity-90 transition cursor-pointer shadow-xs"
+              >
+                <FolderKanban className="h-3.5 w-3.5" />
+                <span>+ Buat Proyek Pertama</span>
+              </button>
+            </div>
+          ) : (
+            /* Active Invitation Form */
+            <form onSubmit={handleSendInvite} className="space-y-3.5">
+              {/* Select Project */}
+              <div>
+                <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider mb-1">
+                  Pilih Proyek
+                </label>
                 <div className="relative">
-                  <FolderKanban className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <FolderKanban className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
                   <select
                     value={selectedProjectId}
                     onChange={(e) => setSelectedProjectId(e.target.value)}
-                    className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 cursor-pointer"
+                    className="w-full h-10 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white cursor-pointer"
                   >
                     {projects.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -169,68 +194,67 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     ))}
                   </select>
                 </div>
-              )}
-            </div>
+              </div>
 
-            {/* Email and Role Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="sm:col-span-2 relative">
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Email Anggota
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@email.com"
-                    disabled={projects.length === 0}
-                    className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:bg-slate-100 dark:disabled:bg-slate-800/40"
-                    required
-                  />
+              {/* Email and Role Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="sm:col-span-2 relative">
+                  <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider mb-1">
+                    Email Anggota
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="nama@email.com"
+                      autoFocus
+                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider mb-1">
+                    Peran
+                  </label>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white cursor-pointer"
+                  >
+                    <option value="member">Member</option>
+                    <option value="admin">Admin</option>
+                    <option value="viewer">Viewer</option>
+                  </select>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Peran
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  disabled={projects.length === 0}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 cursor-pointer disabled:bg-slate-100 dark:disabled:bg-slate-800/40"
-                >
-                  <option value="member">Member</option>
-                  <option value="admin">Admin</option>
-                  <option value="viewer">Viewer</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={inviting || projects.length === 0}
-              className="w-full h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {inviting ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              ) : (
-                <>
-                  <UserPlus className="h-4 w-4" />
-                  <span>Kirim Undangan Proyek</span>
-                </>
-              )}
-            </button>
-          </form>
+              {/* Submit Button (Monochrome: Black in Light, White in Dark) */}
+              <button
+                type="submit"
+                disabled={inviting}
+                className="w-full h-10 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {inviting ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  <>
+                    <UserPlus className="h-4 w-4" />
+                    <span>Kirim Undangan Proyek</span>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
 
           {/* Generated Invite Link Banner */}
           {generatedInviteUrl && (
-            <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <Check className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span>Tautan Undangan Siap Dibagikan:</span>
               </div>
               <div className="flex items-center gap-2">
@@ -238,12 +262,12 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   type="text"
                   readOnly
                   value={generatedInviteUrl}
-                  className="flex-1 h-8 px-2.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-800 text-[11px] font-mono text-emerald-900 dark:text-emerald-200 select-all focus:outline-none"
+                  className="flex-1 h-8 px-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#171717] text-[11px] font-mono text-foreground select-all focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleCopyInviteLink}
-                  className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                  className="h-8 px-3 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[11px] font-bold flex items-center gap-1 hover:opacity-90 transition cursor-pointer shrink-0"
                 >
                   {copiedInvite ? (
                     <>
@@ -262,8 +286,8 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           )}
 
           {/* Workspace Link Fallback */}
-          <div className="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+          <div className="space-y-1.5 pt-1 border-t border-neutral-200 dark:border-neutral-800">
+            <label className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
               Tautan Web Workspace
             </label>
             <div className="flex items-center gap-2">
@@ -271,21 +295,21 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 type="text"
                 readOnly
                 value={typeof window !== 'undefined' ? window.location.origin : 'https://tuntas.app'}
-                className="flex-1 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300 select-all focus:outline-none"
+                className="flex-1 h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 text-xs font-mono text-neutral-600 dark:text-neutral-300 select-all focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleCopyWorkspace}
-                className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                className="h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold text-foreground flex items-center gap-1.5 transition cursor-pointer shrink-0"
               >
                 {copiedWorkspace ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">Tersalin</span>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="font-bold">Tersalin</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-slate-500" />
+                    <Copy className="h-3.5 w-3.5 text-neutral-400" />
                     <span>Salin</span>
                   </>
                 )}

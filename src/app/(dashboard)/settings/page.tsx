@@ -138,24 +138,24 @@ function SettingsContent() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
       {/* Top Header Card */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="bg-card p-6 rounded-2xl border border-border shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-100 dark:border-sky-800">
+            <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white border border-border">
               <Settings className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-xl font-bold text-foreground tracking-tight">
                 Pusat Pengaturan (Settings Center)
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                 Kelola profil, keamanan, notifikasi, tema antarmuka, dan preferensi ruang kerja Tuntas.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-border">
               Zona Waktu: {user.timezone || 'Asia/Jakarta'}
             </span>
           </div>
@@ -172,13 +172,13 @@ function SettingsContent() {
         {/* Tab Content Panel */}
         <main className="md:col-span-8 lg:col-span-9 min-w-0">
           {loading ? (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xs space-y-4 animate-pulse">
-              <div className="h-6 w-1/3 bg-slate-200 dark:bg-slate-800 rounded-lg" />
-              <div className="h-4 w-1/2 bg-slate-100 dark:bg-slate-800/60 rounded-lg" />
+            <div className="bg-card rounded-2xl border border-border p-8 shadow-xs space-y-4 animate-pulse">
+              <div className="h-6 w-1/3 bg-neutral-200 dark:bg-neutral-800 rounded-lg" />
+              <div className="h-4 w-1/2 bg-neutral-100 dark:bg-neutral-800/60 rounded-lg" />
               <div className="pt-4 space-y-3">
-                <div className="h-10 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl" />
-                <div className="h-10 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl" />
-                <div className="h-10 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl" />
+                <div className="h-10 w-full bg-neutral-100 dark:bg-neutral-800/40 rounded-xl" />
+                <div className="h-10 w-full bg-neutral-100 dark:bg-neutral-800/40 rounded-xl" />
+                <div className="h-10 w-full bg-neutral-100 dark:bg-neutral-800/40 rounded-xl" />
               </div>
             </div>
           ) : (
@@ -234,7 +234,7 @@ export default function SettingsPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-6xl mx-auto p-8 text-center text-xs text-slate-500 animate-pulse">
+        <div className="max-w-6xl mx-auto p-8 text-center text-xs text-neutral-500 dark:text-neutral-400 animate-pulse">
           Memuat Pusat Pengaturan...
         </div>
       }

@@ -17,20 +17,20 @@ export function Badge({
   const variantMap: Record<string, string> = {
     high: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-bold uppercase tracking-wider',
     medium: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider',
-    low: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 font-bold uppercase tracking-wider',
+    low: 'bg-sky-50 dark:bg-sky-950/60 text-foreground font-bold uppercase tracking-wider',
     urgent: 'bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold uppercase tracking-wider',
-    todo: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium',
-    in_progress: 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-medium',
+    todo: 'bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 font-medium',
+    in_progress: 'bg-sky-50 dark:bg-sky-950/60 text-foreground font-medium',
     in_review: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-medium',
     completed: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium',
     cancelled: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-medium',
     planning: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium',
-    on_hold: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium',
+    on_hold: 'bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-600 dark:text-neutral-400 font-medium',
     success: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium',
     danger: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-medium',
     warning: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-medium',
-    default: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium',
-    outline: 'border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-transparent',
+    default: 'bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 font-medium',
+    outline: 'border border-border text-neutral-600 dark:text-neutral-300 bg-transparent',
   };
 
   const style = variantMap[variant] || variantMap.default;

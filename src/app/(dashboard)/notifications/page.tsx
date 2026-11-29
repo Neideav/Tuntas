@@ -417,10 +417,10 @@ export default function NotificationsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
       {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm theme-transition">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-3xl border border-border shadow-sm theme-transition">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
               Pusat Notifikasi
             </h2>
             {unreadCount > 0 && (
@@ -429,7 +429,7 @@ export default function NotificationsPage() {
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Kelola seluruh pembaruan tugas, laporan, sebutan, jadwal ujian, dan peringatan batas waktu kerja Anda.
           </p>
         </div>
@@ -489,7 +489,7 @@ export default function NotificationsPage() {
       <div className="space-y-3.5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Status Tabs */}
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl w-fit">
+          <div className="flex items-center gap-1.5 p-1 bg-neutral-100 dark:bg-neutral-800 dark:bg-neutral-800 rounded-2xl w-fit">
             {(
               [
                 { id: 'all', label: 'Semua', count: undefined },
@@ -507,8 +507,8 @@ export default function NotificationsPage() {
                 }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer select-none ${
                   statusTab === tab.id
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-card text-foreground shadow-2xs font-bold'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -517,7 +517,7 @@ export default function NotificationsPage() {
                     className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                       tab.id === 'unread'
                         ? 'bg-rose-500 text-white'
-                        : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                        : 'bg-neutral-200 dark:bg-neutral-700 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
                     {tab.count}
@@ -529,19 +529,19 @@ export default function NotificationsPage() {
 
           {/* Search Box */}
           <div className="relative w-full md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
             <input
               type="text"
               placeholder="Cari judul atau isi notifikasi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition shadow-2xs"
+              className="w-full h-9 pl-9 pr-8 rounded-xl border border-border bg-card text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white transition shadow-2xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-neutral-400 dark:text-neutral-500 hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -551,7 +551,7 @@ export default function NotificationsPage() {
 
         {/* Category Horizontal Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-          <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0 ml-1 mr-0.5" />
+          <Filter className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 shrink-0 ml-1 mr-0.5" />
           {CATEGORY_OPTIONS.map((cat) => {
             const isSelected = categoryFilter === cat.id;
             return (
@@ -564,8 +564,8 @@ export default function NotificationsPage() {
                 }}
                 className={`whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer select-none shrink-0 ${
                   isSelected
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-bold'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-neutral-900 text-white dark:bg-white text-white dark:text-foreground shadow-xs font-bold'
+                    : 'bg-card border border-border text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800 hover:text-foreground'
                 }`}
               >
                 {cat.label}
@@ -583,7 +583,7 @@ export default function NotificationsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.15 }}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white shadow-xl border border-slate-700/60"
+            className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-900 text-white dark:bg-[#202020] text-white shadow-xl border border-neutral-700/60"
           >
             <div className="flex items-center gap-2.5 text-xs font-semibold pl-2">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 text-[11px] font-bold text-white">
@@ -597,7 +597,7 @@ export default function NotificationsPage() {
                 type="button"
                 disabled={bulkActionLoading}
                 onClick={handleBulkRead}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="h-3.5 w-3.5 text-sky-400" />
                 <span>Tandai Dibaca</span>
@@ -607,7 +607,7 @@ export default function NotificationsPage() {
                 type="button"
                 disabled={bulkActionLoading}
                 onClick={handleBulkArchive}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
                 <Archive className="h-3.5 w-3.5 text-amber-400" />
                 <span>Arsipkan</span>
@@ -632,7 +632,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
-                className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-neutral-800 text-neutral-400 dark:text-neutral-500 hover:text-white transition cursor-pointer"
                 title="Batal pilihan"
               >
                 <X className="h-4 w-4" />
@@ -643,21 +643,21 @@ export default function NotificationsPage() {
       </AnimatePresence>
 
       {/* 5. Main Notification Items List */}
-      <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs theme-transition">
+      <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-2xs theme-transition">
         {/* Table/List Subheader with Select All */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-neutral-50 dark:bg-neutral-800/30/60 dark:bg-card text-xs font-semibold text-neutral-500 dark:text-neutral-400">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={toggleSelectAll}
               disabled={loading || notifications.length === 0}
-              className="text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer disabled:opacity-40"
+              className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground transition cursor-pointer disabled:opacity-40"
               title={isAllSelected ? 'Batalkan pilihan semua' : 'Pilih semua'}
             >
               {isAllSelected ? (
-                <CheckSquare className="h-4 w-4 text-sky-500" />
+                <CheckSquare className="h-4 w-4 text-neutral-500" />
               ) : isPartiallySelected ? (
-                <MinusSquare className="h-4 w-4 text-sky-500" />
+                <MinusSquare className="h-4 w-4 text-neutral-500" />
               ) : (
                 <Square className="h-4 w-4" />
               )}
@@ -677,11 +677,11 @@ export default function NotificationsPage() {
           <div className="p-6 space-y-4">
             {[1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="flex items-start gap-4 animate-pulse">
-                <div className="h-4 w-4 rounded bg-slate-200 dark:bg-slate-800 mt-2" />
-                <div className="h-9 w-9 rounded-xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                <div className="h-4 w-4 rounded bg-neutral-200 dark:bg-neutral-700 dark:bg-[#202020] mt-2" />
+                <div className="h-9 w-9 rounded-xl bg-neutral-200 dark:bg-neutral-700 dark:bg-[#202020] shrink-0" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/3" />
-                  <div className="h-3 bg-slate-100 dark:bg-slate-800/60 rounded w-3/4" />
+                  <div className="h-4 bg-neutral-200 dark:bg-neutral-700 dark:bg-[#202020] rounded w-1/3" />
+                  <div className="h-3 bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020]/60 rounded w-3/4" />
                 </div>
               </div>
             ))}
@@ -705,7 +705,7 @@ export default function NotificationsPage() {
             />
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="divide-y divide-neutral-100 dark:divide-neutral-800 dark:divide-neutral-800/80">
             <AnimatePresence initial={false}>
               {notifications.map((notif) => {
                 const meta = getNotificationMeta(notif.type);
@@ -725,17 +725,17 @@ export default function NotificationsPage() {
                         ? 'bg-sky-50/70 dark:bg-sky-950/40'
                         : !notif.is_read
                         ? 'bg-sky-50/20 dark:bg-sky-950/10 hover:bg-sky-50/40 dark:hover:bg-sky-950/20'
-                        : 'bg-white dark:bg-slate-900 hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
+                        : 'bg-card hover:bg-neutral-50 dark:bg-neutral-800/30/80 dark:hover:bg-neutral-800/50'
                     }`}
                   >
                     {/* Checkbox for Bulk Actions */}
                     <button
                       type="button"
                       onClick={() => toggleSelectOne(notif.id)}
-                      className="mt-1 text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer shrink-0"
+                      className="mt-1 text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground transition cursor-pointer shrink-0"
                     >
                       {isSelected ? (
-                        <CheckSquare className="h-4 w-4 text-sky-500" />
+                        <CheckSquare className="h-4 w-4 text-neutral-500" />
                       ) : (
                         <Square className="h-4 w-4" />
                       )}
@@ -757,8 +757,8 @@ export default function NotificationsPage() {
                         <h4
                           className={`text-xs sm:text-sm tracking-tight truncate ${
                             notif.is_read
-                              ? 'font-semibold text-slate-700 dark:text-slate-300'
-                              : 'font-bold text-slate-900 dark:text-white'
+                              ? 'font-semibold text-neutral-700 dark:text-neutral-300'
+                              : 'font-bold text-foreground'
                           }`}
                         >
                           {notif.title}
@@ -768,24 +768,24 @@ export default function NotificationsPage() {
                           <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" />
                         )}
 
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium ml-auto shrink-0">
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium ml-auto shrink-0">
                           {timeAgo(notif.created_at)}
                         </span>
                       </div>
 
                       {/* Notification message (safe text-only rendering, prevents XSS) */}
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-words">
+                      <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed break-words">
                         {notif.message}
                       </p>
 
                       {/* Safe Action Link & Meta Tag */}
                       <div className="flex items-center gap-3 pt-1">
-                        <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                        <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
                           {meta.label}
                         </span>
 
                         {safeUrl && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 group-hover:underline">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground group-hover:underline">
                             <span>Buka Halaman Terkait</span>
                             <ExternalLink className="h-2.5 w-2.5" />
                           </span>
@@ -800,12 +800,12 @@ export default function NotificationsPage() {
                         type="button"
                         onClick={() => handleToggleRead(notif.id, notif.is_read)}
                         title={notif.is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca'}
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                        className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                       >
                         {notif.is_read ? (
                           <RotateCcw className="h-4 w-4" />
                         ) : (
-                          <Check className="h-4 w-4 text-sky-500" />
+                          <Check className="h-4 w-4 text-neutral-500" />
                         )}
                       </button>
 
@@ -815,7 +815,7 @@ export default function NotificationsPage() {
                           type="button"
                           onClick={() => handleUnarchive(notif.id)}
                           title="Kembalikan dari arsip"
-                          className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <RotateCcw className="h-4 w-4 text-emerald-500" />
                         </button>
@@ -824,7 +824,7 @@ export default function NotificationsPage() {
                           type="button"
                           onClick={() => handleArchive(notif.id)}
                           title="Arsipkan notifikasi"
-                          className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <Archive className="h-4 w-4" />
                         </button>
@@ -841,7 +841,7 @@ export default function NotificationsPage() {
                           })
                         }
                         title="Hapus notifikasi"
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                        className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -855,7 +855,7 @@ export default function NotificationsPage() {
 
         {/* 6. Pagination Footer Bar */}
         {!loading && totalItems > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-t border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-black/60 text-xs text-neutral-500 dark:text-neutral-400">
             <div className="flex items-center gap-2">
               <span>Baris per halaman:</span>
               <select
@@ -864,7 +864,7 @@ export default function NotificationsPage() {
                   setPerPage(Number(e.target.value));
                   setPage(1);
                 }}
-                className="h-7 px-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer"
+                className="h-7 px-2 rounded-lg border border-border bg-card text-xs font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
               >
                 <option value={15}>15</option>
                 <option value={25}>25</option>
@@ -882,7 +882,7 @@ export default function NotificationsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition cursor-pointer"
+                  className="p-1.5 rounded-lg border border-border bg-card text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 disabled:opacity-40 transition cursor-pointer"
                   title="Halaman sebelumnya"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -891,7 +891,7 @@ export default function NotificationsPage() {
                   type="button"
                   disabled={page >= lastPage}
                   onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition cursor-pointer"
+                  className="p-1.5 rounded-lg border border-border bg-card text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 disabled:opacity-40 transition cursor-pointer"
                   title="Halaman berikutnya"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -911,29 +911,29 @@ export default function NotificationsPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDeleteModal({ isOpen: false, mode: 'single' })}
-              className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              className="relative w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 z-10 space-y-4 theme-transition"
+              className="relative w-full max-w-sm rounded-3xl bg-card p-6 shadow-2xl border border-border z-10 space-y-4 theme-transition"
             >
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center text-rose-600 dark:text-rose-400">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                  <h3 className="font-bold text-sm text-foreground">
                     Konfirmasi Hapus Notifikasi
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
                     Tindakan ini tidak dapat dibatalkan.
                   </p>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
                 {deleteModal.mode === 'bulk'
                   ? `Apakah Anda yakin ingin menghapus permanen ${deleteModal.count} notifikasi yang dipilih?`
                   : 'Apakah Anda yakin ingin menghapus permanen notifikasi ini?'}
@@ -943,7 +943,7 @@ export default function NotificationsPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteModal({ isOpen: false, mode: 'single' })}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   Batal
                 </button>

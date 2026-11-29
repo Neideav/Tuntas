@@ -186,7 +186,7 @@ export function RoleModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleRequestClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs"
         />
 
         {/* Modal Dialog */}
@@ -195,10 +195,10 @@ export function RoleModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 z-10 overflow-hidden"
+          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 shrink-0">
             <div className="flex items-center gap-3">
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-xs"
@@ -207,10 +207,10 @@ export function RoleModal({
                 <Shield className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-slate-900">
+                <h3 className="font-bold text-base text-foreground">
                   {isEditing ? `Ubah Peran: ${role?.name}` : 'Buat Peran Kustom'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {isEditing
                     ? 'Sesuaikan matriks izin dan atribut peran proyek'
                     : 'Definisikan peran baru beserta tingkat akses anggota'}
@@ -221,7 +221,7 @@ export function RoleModal({
             <button
               type="button"
               onClick={handleRequestClose}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -245,7 +245,7 @@ export function RoleModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Role Name */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Nama Peran <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -254,14 +254,14 @@ export function RoleModal({
                   onChange={(e) => handleNameChange(e.target.value)}
                   disabled={isOwner}
                   placeholder="e.g. Project Manager, QA Engineer"
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:bg-slate-100"
+                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white disabled:bg-neutral-100 dark:bg-neutral-800"
                   required
                 />
               </div>
 
               {/* Role Slug */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Slug Identifikasi
                 </label>
                 <input
@@ -270,7 +270,7 @@ export function RoleModal({
                   onChange={(e) => setSlug(e.target.value)}
                   disabled={isEditing || isBuiltin}
                   placeholder="e.g. project-manager"
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:opacity-75"
+                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30 font-mono text-xs text-neutral-600 dark:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white disabled:opacity-75"
                 />
               </div>
             </div>
@@ -278,7 +278,7 @@ export function RoleModal({
             {/* Description & Color */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Deskripsi Peran
                 </label>
                 <textarea
@@ -287,12 +287,12 @@ export function RoleModal({
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isOwner}
                   placeholder="Jelaskan ruang lingkup tanggung jawab peran ini..."
-                  className="w-full p-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 resize-none disabled:bg-slate-100"
+                  className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white resize-none disabled:bg-neutral-100 dark:bg-neutral-800"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                   Warna Label
                 </label>
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -304,7 +304,7 @@ export function RoleModal({
                       onClick={() => setColor(c.hex)}
                       className={`h-7 w-7 rounded-full flex items-center justify-center transition cursor-pointer ${
                         color === c.hex
-                          ? 'ring-2 ring-offset-2 ring-slate-800 scale-110 shadow-xs'
+                          ? 'ring-2 ring-offset-2 ring-neutral-800 dark:ring-neutral-200 scale-110 shadow-xs'
                           : 'hover:scale-105'
                       }`}
                       style={{ backgroundColor: c.hex }}
@@ -320,7 +320,7 @@ export function RoleModal({
             {/* Permission Matrix */}
             <div className="pt-2">
               <div className="flex items-center justify-between pb-3">
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                   <Shield className="h-4 w-4 text-indigo-600" />
                   <span>Matriks Izin Modul</span>
                 </h4>
@@ -340,11 +340,11 @@ export function RoleModal({
             </div>
 
             {/* Footer Buttons */}
-            <div className="sticky bottom-0 bg-white pt-4 pb-2 border-t border-slate-100 flex items-center justify-end gap-3">
+            <div className="sticky bottom-0 bg-white pt-4 pb-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={handleRequestClose}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
               >
                 Batal
               </button>
@@ -353,7 +353,7 @@ export function RoleModal({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="px-5 py-2.5 rounded-xl bg-neutral-900 text-white hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {saving ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -367,15 +367,15 @@ export function RoleModal({
 
           {/* Unsaved Changes Confirmation Modal */}
           {showUnsavedConfirm && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-              <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+              <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-slate-900">Perubahan Belum Disimpan</h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h4 className="font-bold text-sm text-foreground">Perubahan Belum Disimpan</h4>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                       Anda memiliki perubahan izin yang belum disimpan. Yakin ingin keluar?
                     </p>
                   </div>
@@ -385,7 +385,7 @@ export function RoleModal({
                   <button
                     type="button"
                     onClick={() => setShowUnsavedConfirm(false)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
                   >
                     Lanjut Mengedit
                   </button>

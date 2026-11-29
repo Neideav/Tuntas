@@ -55,14 +55,14 @@ export function AnimatedToggle({
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
         onKeyDown={handleKeyDown}
-        className={`relative inline-flex items-center rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
+        className={`relative inline-flex items-center rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:focus-visible:ring-neutral-600 focus-visible:ring-offset-2 ${
           currentSize.track
         } ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         } ${
           checked
-            ? "bg-sky-600 dark:bg-sky-500"
-            : "bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600"
+            ? "bg-neutral-900 dark:bg-white"
+            : "bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-700"
         }`}
       >
         <motion.span
@@ -71,13 +71,15 @@ export function AnimatedToggle({
           animate={{
             x: checked ? currentSize.translate : 0,
           }}
-          className={`pointer-events-none inline-block rounded-full bg-white shadow-md ring-0 ${currentSize.thumb}`}
+          className={`pointer-events-none inline-block rounded-full shadow-xs ring-0 transition-colors ${currentSize.thumb} ${
+            checked ? "bg-white dark:bg-neutral-900" : "bg-white dark:bg-neutral-400"
+          }`}
         />
       </button>
       {label && (
         <span
           className={`text-sm select-none cursor-pointer ${
-            disabled ? "text-slate-400 dark:text-slate-500 cursor-not-allowed" : "text-slate-700 dark:text-slate-300"
+            disabled ? "text-neutral-400 dark:text-neutral-500 cursor-not-allowed" : "text-neutral-700 dark:text-neutral-300"
           }`}
           onClick={() => !disabled && onChange(!checked)}
         >

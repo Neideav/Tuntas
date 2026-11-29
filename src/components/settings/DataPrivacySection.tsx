@@ -68,14 +68,14 @@ export function DataPrivacySection() {
   return (
     <div className="space-y-6">
       {/* Export Data Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <FileSpreadsheet className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-5">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <FileSpreadsheet className="h-4 w-4 text-foreground" />
+          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
             Ekspor Data Anda (Authoritative CSV Export)
           </h3>
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
           Unduh data Anda kapan saja dalam format CSV standar yang kompatibel dengan Excel, Google Sheets, atau alat analisis data lainnya.
         </p>
 
@@ -117,14 +117,14 @@ export function DataPrivacySection() {
             return (
               <div
                 key={item.type}
-                className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 flex flex-col justify-between gap-3"
+                className="p-4 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/20 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                    <Icon className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <div className="flex items-center gap-2 text-foreground">
+                    <Icon className="h-4 w-4 text-foreground" />
                     <span className="text-xs font-bold">{item.title}</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {item.desc}
                   </p>
                 </div>
@@ -146,20 +146,20 @@ export function DataPrivacySection() {
       </div>
 
       {/* Local Storage & Cache Management */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
           <Database className="h-4 w-4 text-amber-500" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
             Manajemen Cache & Memori Peramban
           </h3>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
           <div className="space-y-0.5">
-            <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+            <div className="text-xs font-bold text-foreground">
               Bersihkan Cache API Lokal
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
               Menghapus memori request API sementara di peramban untuk memaksa pengambilan data terbaru dari server.
             </p>
           </div>
@@ -185,19 +185,19 @@ export function DataPrivacySection() {
       </div>
 
       {/* Privacy & Tenant Isolation Principles */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
           <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+          <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
             Kebijakan Privasi & Isolasi Data (Tenant Isolation)
           </h3>
         </div>
 
-        <div className="space-y-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
           <p>
             Tuntas dirancang dengan arsitektur <strong>Multi-Tenant Isolation</strong> yang ketat. Setiap kueri basis data, laporan, catatan, dan tugas secara eksplisit dibatasi hanya pada akun dan proyek di mana Anda memiliki keanggotaan aktif.
           </p>
-          <ul className="list-disc pl-5 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+          <ul className="list-disc pl-5 space-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
             <li>Tidak ada pelacakan pihak ketiga (zero third-party tracking scripts).</li>
             <li>Data ekspor CSV dihasilkan secara langsung dan aman tanpa melalui perantara.</li>
             <li>Autentikasi menggunakan token kriptografis Laravel Sanctum dengan revokasi otomatis saat logout.</li>

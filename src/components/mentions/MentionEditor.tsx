@@ -125,17 +125,17 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
       exit={{ opacity: 0, y: -6, scale: 0.97 }}
       transition={{ duration: 0.1 }}
       style={{ top: position.top, left: position.left }}
-      className="absolute z-[200] w-72 rounded-2xl border border-slate-200 bg-white shadow-2xl p-1.5 max-h-64 overflow-y-auto"
+      className="absolute z-[200] w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white shadow-2xl p-1.5 max-h-64 overflow-y-auto"
       onMouseDown={(e) => e.preventDefault()} // prevent blur on click
     >
       {loading && (
-        <div className="text-xs text-slate-400 px-3 py-2">Mencari…</div>
+        <div className="text-xs text-neutral-400 dark:text-neutral-500 px-3 py-2">Mencari…</div>
       )}
 
       {/* Users section */}
       {users.length > 0 && (
         <>
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 py-1 flex items-center gap-1">
+          <div className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-2 py-1 flex items-center gap-1">
             <AtSign className="h-3 w-3" /> Anggota
           </div>
           {users.map((u, i) => {
@@ -146,15 +146,15 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
                 type="button"
                 onMouseDown={() => selectItem({ kind: 'user', data: u })}
                 className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl text-xs text-left transition ${
-                  idx === activeIdx ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-50'
+                  idx === activeIdx ? 'bg-indigo-50 text-indigo-700' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30'
                 }`}
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-white font-bold text-[10px] shrink-0">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-white font-bold text-[10px] shrink-0">
                   {u.avatar}
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold truncate">{u.name}</p>
-                  {u.role && <p className="text-[10px] text-slate-400 truncate">{u.role}</p>}
+                  {u.role && <p className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate">{u.role}</p>}
                 </div>
               </button>
             );
@@ -165,7 +165,7 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
       {/* Roles section */}
       {roles.length > 0 && (
         <>
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 py-1 mt-1 flex items-center gap-1">
+          <div className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-2 py-1 mt-1 flex items-center gap-1">
             <Users className="h-3 w-3" /> Peran
           </div>
           {roles.map((r, i) => {
@@ -176,7 +176,7 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
                 type="button"
                 onMouseDown={() => selectItem({ kind: 'role', data: r })}
                 className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl text-xs text-left transition ${
-                  idx === activeIdx ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-50'
+                  idx === activeIdx ? 'bg-indigo-50 text-indigo-700' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30'
                 }`}
               >
                 <div
@@ -187,7 +187,7 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold truncate">{r.name}</p>
-                  <p className="text-[10px] text-slate-400">{r.member_count} anggota</p>
+                  <p className="text-[10px] text-neutral-400 dark:text-neutral-500">{r.member_count} anggota</p>
                 </div>
               </button>
             );
@@ -315,7 +315,7 @@ export const MentionEditor = forwardRef<MentionEditorRef, MentionEditorProps>(
           rows={minRows}
           className={
             className ??
-            'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition'
+            'w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-sm text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:text-neutral-500 resize-y focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/40 focus:border-indigo-400 transition'
           }
         />
 

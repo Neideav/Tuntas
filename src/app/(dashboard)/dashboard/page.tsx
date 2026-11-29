@@ -239,7 +239,7 @@ export default function DashboardPage() {
                   ? 'bg-rose-50/70 border-rose-200 text-rose-950'
                   : ins.type === 'success'
                   ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-                  : 'bg-slate-50 border-slate-200 text-slate-900'
+                  : 'bg-neutral-50 dark:bg-neutral-800/30 border-neutral-200 dark:border-neutral-800 text-foreground'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -460,7 +460,7 @@ export default function DashboardPage() {
                 ))}
               </AnimatedList>
             ) : (
-              <div className="p-8 text-center bg-card rounded-2xl border border-dashed border-border">
+              <div className="p-6 text-center bg-card rounded-2xl border border-border shadow-xs">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
                   No priority tasks scheduled for today. Great job!
                 </p>
@@ -532,7 +532,11 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-neutral-400 italic">No active projects in progress.</p>
+              <div className="p-6 text-center bg-card rounded-2xl border border-border shadow-xs">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
+                  No active projects in progress.
+                </p>
+              </div>
             )}
           </div>
 
@@ -553,18 +557,18 @@ export default function DashboardPage() {
                 const hasActivity = count > 0;
                 return (
                   <div key={day.date} className="flex flex-col items-center gap-1.5 text-center">
-                    <div className="h-24 w-full flex items-end justify-center bg-neutral-100 dark:bg-neutral-800/50 rounded-xl p-1.5 overflow-hidden">
+                    <div className="h-24 w-full flex items-end justify-center bg-transparent rounded-xl p-1 border-b border-border overflow-hidden">
                       <motion.div
                         initial={{ height: "0%" }}
                         animate={{
-                          height: hasActivity ? `${Math.min(100, Math.max(16, count * 25))}%` : "2px",
+                          height: hasActivity ? `${Math.min(100, Math.max(16, count * 25))}%` : "0%",
                         }}
                         transition={{
                           ...SPRING_TRANSITIONS.snappy,
                           delay: i * 0.04,
                         }}
-                        className={`w-full rounded-lg transition-colors ${
-                          hasActivity ? 'bg-neutral-900 dark:bg-white' : 'bg-neutral-300 dark:bg-neutral-700/60'
+                        className={`w-full rounded-t-md transition-colors ${
+                          hasActivity ? 'bg-neutral-900 dark:bg-white' : 'bg-transparent'
                         }`}
                       />
                     </div>

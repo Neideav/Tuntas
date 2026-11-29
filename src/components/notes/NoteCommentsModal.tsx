@@ -81,22 +81,22 @@ export function NoteCommentsModal({
     return (
       <div
         key={item.id}
-        className={`p-3.5 rounded-2xl bg-white border border-slate-200/80 space-y-2 transition ${
-          isReply ? 'ml-6 bg-slate-50/70 border-slate-200' : ''
+        className={`p-3.5 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 space-y-2 transition ${
+          isReply ? 'ml-6 bg-neutral-50 dark:bg-neutral-800/30/70 border-neutral-200 dark:border-neutral-800' : ''
         }`}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className={`h-7 w-7 rounded-full font-bold text-[11px] flex items-center justify-center ${
-              isDeletedTombstone ? 'bg-slate-100 text-slate-400' : 'bg-indigo-100 text-indigo-700'
+              isDeletedTombstone ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500' : 'bg-indigo-100 text-indigo-700'
             }`}>
               {item.user?.name ? item.user.name.substring(0, 2).toUpperCase() : 'U'}
             </div>
             <div>
-              <h5 className={`font-bold text-xs ${isDeletedTombstone ? 'text-slate-400' : 'text-slate-900'}`}>
+              <h5 className={`font-bold text-xs ${isDeletedTombstone ? 'text-neutral-400 dark:text-neutral-500' : 'text-foreground'}`}>
                 {item.user?.name || 'Pengguna'}
               </h5>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
                 {new Date(item.created_at).toLocaleString()}
               </p>
             </div>
@@ -116,7 +116,7 @@ export function NoteCommentsModal({
               <button
                 type="button"
                 onClick={() => handleDeleteComment(item.id)}
-                className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                 title="Hapus Komentar"
               >
                 <Trash2 className="h-3 w-3" />
@@ -126,14 +126,14 @@ export function NoteCommentsModal({
         </div>
 
         <p className={`text-xs leading-relaxed font-sans pl-1 whitespace-pre-wrap ${
-          isDeletedTombstone ? 'text-slate-400 italic' : 'text-slate-800'
+          isDeletedTombstone ? 'text-neutral-400 dark:text-neutral-500 italic' : 'text-neutral-800 dark:text-neutral-200'
         }`}>
           {item.content}
         </p>
 
         {/* Nested replies */}
         {item.replies && item.replies.length > 0 && (
-          <div className="pt-2 space-y-2 border-t border-slate-100">
+          <div className="pt-2 space-y-2 border-t border-neutral-200 dark:border-neutral-800">
             {item.replies.map((reply) => renderCommentThread(reply, true))}
           </div>
         )}
@@ -150,7 +150,7 @@ export function NoteCommentsModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs"
         />
 
         {/* Modal Window */}
@@ -159,19 +159,19 @@ export function NoteCommentsModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 z-10 overflow-hidden"
+          className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 shrink-0">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
                 <MessageSquare className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-bold text-sm text-slate-900 truncate max-w-xs">
+                <h3 className="font-bold text-sm text-foreground truncate max-w-xs">
                   Diskusi: {noteTitle || 'Catatan'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {comments.length} utas komentar pada catatan ini
                 </p>
               </div>
@@ -180,16 +180,16 @@ export function NoteCommentsModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Comments List */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/30">
+          <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-neutral-50 dark:bg-neutral-800/30/30">
             {comments.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-400 italic">
+              <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500 italic">
                 Belum ada komentar pada catatan ini. Mulai diskusi di bawah!
               </div>
             ) : (
@@ -217,14 +217,14 @@ export function NoteCommentsModal({
           {/* New Comment Input Form */}
           <form
             onSubmit={handleSubmitComment}
-            className="p-4 border-t border-slate-100 bg-white flex items-center gap-2 shrink-0"
+            className="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-white flex items-center gap-2 shrink-0"
           >
             <input
               type="text"
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder={replyParentId ? 'Tuliskan balasan...' : 'Tulis komentar atau sebut @anggota...'}
-              className="flex-1 h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+              className="flex-1 h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white"
             />
             <button
               type="submit"

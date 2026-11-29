@@ -78,7 +78,7 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
         <div
           role="tablist"
           aria-label="Settings Categories"
-          className="flex items-center gap-1.5 min-w-max p-1 bg-slate-100/80 dark:bg-slate-900/80 rounded-2xl border border-slate-200/80 dark:border-slate-800"
+          className="flex items-center gap-1.5 min-w-max p-1 bg-card rounded-2xl border border-border"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -91,24 +91,20 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
                 onClick={() => onSelectTab(item.id)}
                 className={`relative flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
                   isActive
-                    ? 'text-slate-900 dark:text-white font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'text-foreground font-bold'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:text-foreground'
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="mobile-settings-active-pill"
-                    className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl shadow-xs border border-slate-200/60 dark:border-slate-700/60"
+                    className="absolute inset-0 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 rounded-xl shadow-xs"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-1.5">
+                <span className={`relative z-10 flex items-center gap-1.5 ${isActive ? 'text-white dark:text-neutral-900' : ''}`}>
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      isActive
-                        ? 'text-sky-600 dark:text-sky-400'
-                        : 'text-slate-400 dark:text-slate-500'
-                    }`}
+                    className="h-4 w-4 shrink-0"
                   />
                   <span>{item.label}</span>
                 </span>
@@ -122,9 +118,9 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
       <nav
         role="tablist"
         aria-label="Settings navigation tabs"
-        className="hidden md:flex flex-col gap-1.5 bg-white dark:bg-slate-900/60 p-2 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs"
+        className="hidden md:flex flex-col gap-1.5 bg-card p-2 rounded-2xl border border-border shadow-xs"
       >
-        <div className="px-3 py-2 text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+        <div className="px-3 py-2 text-[11px] font-bold tracking-wider text-neutral-400 dark:text-neutral-500 uppercase">
           Settings Menu
         </div>
         {NAV_ITEMS.map((item) => {
@@ -140,14 +136,14 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
               onClick={() => onSelectTab(item.id)}
               className={`relative flex items-start gap-3 w-full p-3 rounded-xl text-left transition-all cursor-pointer group ${
                 isActive
-                  ? 'text-slate-900 dark:text-white font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
+                  ? 'text-foreground font-semibold'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800/60'
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="desktop-settings-active-indicator"
-                  className="absolute inset-0 bg-sky-50/70 dark:bg-sky-950/30 rounded-xl border border-sky-200/60 dark:border-sky-800/40"
+                  className="absolute inset-0 bg-surface-elevated rounded-xl border border-border shadow-2xs"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
@@ -155,8 +151,8 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
               <div
                 className={`relative z-10 p-2 rounded-lg shrink-0 transition-colors ${
                   isActive
-                    ? 'bg-sky-500 text-white shadow-xs shadow-sky-500/25'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 group-hover:text-foreground'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -166,7 +162,7 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
                 <span className="text-sm font-semibold tracking-tight truncate">
                   {item.label}
                 </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 truncate font-normal">
+                <span className="text-xs text-neutral-500 dark:text-neutral-400 truncate font-normal">
                   {item.description}
                 </span>
               </div>

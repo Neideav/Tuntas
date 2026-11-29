@@ -379,7 +379,7 @@ export function Sidebar() {
               )}
             </AnimatePresence>
           </div>
-          {!isCollapsed && <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 mr-0.5" />}
+          {!isCollapsed && <ChevronDown className="h-4 w-4 text-neutral-400 dark:text-neutral-500 shrink-0 mr-0.5" />}
         </motion.div>
 
         {/* Workspace Dropdown Popover */}
@@ -390,11 +390,11 @@ export function Sidebar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.15 }}
-              className="absolute left-3 right-3 top-full mt-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-xl z-50 text-xs space-y-1"
+              className="absolute left-3 right-3 top-full mt-1.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1"
             >
-              <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
-                <span className="font-bold text-slate-800 dark:text-slate-100 block">Personal Workspace</span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+              <div className="px-2.5 py-1.5 border-b border-neutral-100 dark:border-neutral-800 mb-1">
+                <span className="font-bold text-foreground block">Personal Workspace</span>
+                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-semibold flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
                   Single-User Mode (Active)
                 </span>
@@ -405,9 +405,9 @@ export function Sidebar() {
                   setIsWorkspaceMenuOpen(false);
                   handleNavClick();
                 }}
-                className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition"
+                className="flex items-center gap-2 px-2.5 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground transition"
               >
-                <Settings className="h-3.5 w-3.5 text-slate-400" />
+                <Settings className="h-3.5 w-3.5 text-neutral-400" />
                 <span>Workspace Settings</span>
               </Link>
               <Link
@@ -416,9 +416,9 @@ export function Sidebar() {
                   setIsWorkspaceMenuOpen(false);
                   handleNavClick();
                 }}
-                className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition"
+                className="flex items-center gap-2 px-2.5 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground transition"
               >
-                <Folder className="h-3.5 w-3.5 text-slate-400" />
+                <Folder className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                 <span>Manage Categories</span>
               </Link>
             </motion.div>
@@ -437,7 +437,7 @@ export function Sidebar() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+                  className="px-3 mb-1.5 text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider"
                 >
                   {group.title}
                 </motion.p>
@@ -510,7 +510,7 @@ export function Sidebar() {
 
                     {/* Tooltip on collapsed state */}
                     {isCollapsed && (
-                      <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1 bg-slate-900 text-white text-[11px] font-semibold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-md">
+                      <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[11px] font-semibold rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-md">
                         {item.name}
                       </div>
                     )}
@@ -531,13 +531,13 @@ export function Sidebar() {
                 exit={{ opacity: 0 }}
                 className="flex items-center justify-between px-3 mb-1.5"
               >
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
                   Categories
                 </p>
                 <button
                   onClick={openCreateCategory}
                   title="Create Category"
-                  className="p-0.5 text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40 rounded transition cursor-pointer"
+                  className="p-0.5 text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -555,8 +555,8 @@ export function Sidebar() {
                   <div
                     className={`flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isCategoryActive
-                        ? 'bg-slate-900 dark:bg-slate-800 text-white shadow-xs font-bold'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs font-bold'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground border border-transparent'
                     }`}
                   >
                     <Link
@@ -565,8 +565,8 @@ export function Sidebar() {
                       className="flex items-center gap-2.5 truncate flex-1"
                     >
                       <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: cat.color || '#0284c7' }}
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: cat.color || '#525252' }}
                       />
                       <AnimatePresence initial={false}>
                         {!isCollapsed && (
@@ -585,7 +585,7 @@ export function Sidebar() {
                     {!isCollapsed && (
                       <div className="flex items-center gap-1 shrink-0">
                         {cat.tasks_count !== undefined && cat.tasks_count > 0 && (
-                          <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800">
+                          <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400 px-1.5 py-0.2 rounded-full bg-neutral-100 dark:bg-neutral-800">
                             {cat.tasks_count}
                           </span>
                         )}
@@ -595,7 +595,7 @@ export function Sidebar() {
                             e.stopPropagation();
                             setActiveCategoryMenu(activeCategoryMenu === cat.id ? null : cat.id);
                           }}
-                          className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          className="p-1 text-neutral-400 hover:text-foreground rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 transition cursor-pointer"
                           title="Category actions"
                         >
                           <MoreVertical className="h-3 w-3" />
@@ -612,7 +612,7 @@ export function Sidebar() {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 4 }}
                         transition={{ duration: 0.12 }}
-                        className="absolute right-0 top-full mt-1 w-36 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-xl z-50 text-xs space-y-0.5"
+                        className="absolute right-0 top-full mt-1 w-36 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-1.5 shadow-xl z-50 text-xs space-y-0.5"
                       >
                         <button
                           onClick={() => {
@@ -620,16 +620,16 @@ export function Sidebar() {
                             setActiveCategoryMenu(null);
                             handleNavClick();
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer text-left"
                         >
-                          <Folder className="h-3.5 w-3.5 text-slate-400" />
+                          <Folder className="h-3.5 w-3.5 text-neutral-400" />
                           <span>View Tasks</span>
                         </button>
                         <button
                           onClick={() => openEditCategory(cat)}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer text-left"
                         >
-                          <Edit2 className="h-3.5 w-3.5 text-slate-400" />
+                          <Edit2 className="h-3.5 w-3.5 text-neutral-400" />
                           <span>Edit</span>
                         </button>
                         <button
@@ -651,7 +651,7 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={openCreateCategory}
-                className={`w-full flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer ${
                   isCollapsed ? 'justify-center' : ''
                 }`}
               >
@@ -676,7 +676,7 @@ export function Sidebar() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+                className="px-3 mb-1.5 text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider"
               >
                 Support
               </motion.p>
@@ -689,11 +689,11 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={() => setIsHelpOpen(true)}
-                className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-foreground transition-colors cursor-pointer ${
                   isCollapsed ? 'justify-center' : ''
                 }`}
               >
-                <HelpCircle className="h-4 w-4 text-slate-400 shrink-0" />
+                <HelpCircle className="h-4 w-4 text-neutral-400 shrink-0" />
                 <AnimatePresence initial={false}>
                   {!isCollapsed && (
                     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -807,21 +807,21 @@ export function Sidebar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setCategoryModal({ isOpen: false, mode: 'create' })}
-              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              className="relative w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-2xl border border-slate-200 dark:border-slate-800 z-10 space-y-4"
+              className="relative w-full max-w-sm rounded-2xl bg-white dark:bg-[#171717] p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+              <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                <h3 className="font-bold text-sm text-foreground">
                   {categoryModal.mode === 'create' ? 'Create New Category' : 'Edit Category'}
                 </h3>
                 <button
                   onClick={() => setCategoryModal({ isOpen: false, mode: 'create' })}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -829,7 +829,7 @@ export function Sidebar() {
 
               <form onSubmit={handleSaveCategory} className="space-y-4">
                 <div>
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider block mb-1">
                     Category Name
                   </label>
                   <input
@@ -838,12 +838,12 @@ export function Sidebar() {
                     placeholder="e.g. Work, Research, Personal"
                     value={modalCatName}
                     onChange={(e) => setModalCatName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500 shadow-2xs"
+                    className="w-full h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/50 text-xs text-foreground placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-white shadow-2xs"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                  <label className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider block mb-1.5">
                     Badge Color
                   </label>
                   <div className="flex items-center gap-2">
@@ -854,7 +854,7 @@ export function Sidebar() {
                         onClick={() => setModalCatColor(c)}
                         style={{ backgroundColor: c }}
                         className={`h-6 w-6 rounded-full flex items-center justify-center transition cursor-pointer ${
-                          modalCatColor === c ? 'ring-2 ring-offset-2 ring-slate-800 dark:ring-slate-400 scale-110' : 'opacity-85'
+                          modalCatColor === c ? 'ring-2 ring-offset-2 ring-neutral-800 dark:ring-neutral-200 scale-110' : 'opacity-85'
                         }`}
                       >
                         {modalCatColor === c && <Check className="h-3 w-3 text-white" />}
@@ -867,14 +867,14 @@ export function Sidebar() {
                   <button
                     type="button"
                     onClick={() => setCategoryModal({ isOpen: false, mode: 'create' })}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingCategory || !modalCatName.trim()}
-                    className="px-4 py-1.5 rounded-xl bg-[#19191D] hover:bg-black active:bg-[#111113] disabled:opacity-50 text-white text-xs font-semibold shadow-xs hover:shadow-sm transition cursor-pointer"
+                    className="px-4 py-1.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.98] disabled:opacity-50 text-xs font-semibold shadow-xs transition cursor-pointer"
                   >
                     {savingCategory ? 'Saving...' : categoryModal.mode === 'create' ? 'Create' : 'Save'}
                   </button>

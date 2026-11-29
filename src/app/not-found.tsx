@@ -3,11 +3,11 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
-      <div className="max-w-md bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-        <span className="text-4xl font-extrabold text-sky-600">404</span>
-        <h1 className="text-xl font-bold text-slate-900">Page Not Found</h1>
-        <p className="text-xs text-slate-500">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-800/30 flex flex-col items-center justify-center p-6 text-center">
+      <div className="max-w-md bg-white p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm space-y-4">
+        <span className="text-4xl font-extrabold text-neutral-900 dark:text-white">404</span>
+        <h1 className="text-xl font-bold text-foreground">Page Not Found</h1>
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
           The requested page or resource could not be found. Please check the URL or navigate back to your workspace.
         </p>
         <div className="pt-2">

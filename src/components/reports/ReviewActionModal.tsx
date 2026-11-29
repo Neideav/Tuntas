@@ -51,7 +51,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
   ) : isReject ? (
     <XCircle className="h-5 w-5 text-rose-600" />
   ) : (
-    <RotateCcw className="h-5 w-5 text-indigo-600" />
+    <RotateCcw className="h-5 w-5 text-neutral-900 dark:text-white" />
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,20 +90,20 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/60">
+      <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between p-5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-white shadow-xs border border-slate-100">
+            <div className="p-2 rounded-xl bg-white shadow-xs border border-neutral-200 dark:border-neutral-800">
               {actionIcon}
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">{titleText}</h3>
-              <p className="text-xs text-slate-500 line-clamp-1 max-w-xs">{reportTitle}</p>
+              <h3 className="text-base font-bold text-foreground">{titleText}</h3>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-1 max-w-xs">{reportTitle}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -118,7 +118,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
 
           {isResubmit ? (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Catatan Revisi / Ringkasan Perubahan
               </label>
               <textarea
@@ -126,15 +126,15 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Jelaskan perbaikan yang telah Anda lakukan pada versi ini..."
                 rows={4}
-                className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-1 focus:ring-neutral-400 transition"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1">
                 Laporan akan dinaikkan ke <strong>Versi {currentVersion + 1}</strong> dan dikembalikan ke antrean review.
               </p>
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                 {isApprove ? 'Catatan Persetujuan (Opsional)' : 'Umpan Balik / Alasan Keputusan *'}
               </label>
               <textarea
@@ -149,7 +149,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
                 }
                 rows={4}
                 required={isRevision || isReject}
-                className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-1 focus:ring-neutral-400 transition"
               />
               {(isRevision || isReject) && (
                 <p className="text-[11px] text-amber-600 mt-1">
@@ -159,12 +159,12 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:bg-neutral-800 rounded-xl transition cursor-pointer"
             >
               Batal
             </button>
@@ -178,7 +178,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
                   ? 'bg-amber-600 hover:bg-amber-700'
                   : isReject
                   ? 'bg-rose-600 hover:bg-rose-700'
-                  : 'bg-indigo-600 hover:bg-indigo-700'
+                  : 'bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900'
               }`}
             >
               {submitting ? 'Memproses...' : titleText}

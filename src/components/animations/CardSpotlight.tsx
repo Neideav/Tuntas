@@ -37,7 +37,7 @@ export function CardSpotlight({
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-all duration-200 ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 ${className}`}
       {...props}
     >
       <div

@@ -155,10 +155,10 @@ export default function CategoriesPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Categories & Tags</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Categories & Tags</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Organize tasks, projects, and learning materials with division categories and custom tags.
           </p>
         </div>
@@ -173,35 +173,35 @@ export default function CategoriesPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* Categories Column */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <Folder className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Folder className="h-4 w-4 text-foreground" />
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                 Division Categories ({categories.length})
               </h3>
             </div>
           </div>
 
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500">Loading categories...</div>
+            <div className="py-8 text-center text-xs text-neutral-400 dark:text-neutral-500">Loading categories...</div>
           ) : categories.length === 0 ? (
-            <p className="text-xs text-slate-400 dark:text-slate-500 py-4 italic">No categories created.</p>
+            <p className="text-xs text-neutral-400 dark:text-neutral-500 py-4 italic">No categories created.</p>
           ) : (
             <div className="space-y-2">
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
+                  className="flex items-center justify-between p-3 rounded-xl border border-border hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800/50 transition"
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className="h-3 w-3 rounded-full shrink-0"
                       style={{ backgroundColor: cat.color || '#0284c7' }}
                     />
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{cat.name}</span>
+                    <span className="text-xs font-bold text-foreground">{cat.name}</span>
                     {typeof cat.tasks_count === 'number' && (
-                      <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 dark:text-neutral-400 dark:text-neutral-500 bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] px-1.5 py-0.5 rounded-md">
                         {cat.tasks_count} tasks
                       </span>
                     )}
@@ -210,7 +210,7 @@ export default function CategoriesPage() {
                     <button
                       type="button"
                       onClick={() => openEditCatModal(cat)}
-                      className="p-1 text-slate-300 dark:text-slate-600 hover:text-sky-600 dark:hover:text-sky-400 transition cursor-pointer"
+                      className="p-1 text-neutral-300 dark:text-neutral-600 dark:text-neutral-600 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
                       title="Edit Category"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ export default function CategoriesPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteCategory(cat.id)}
-                      className="p-1 text-slate-300 dark:text-slate-600 hover:text-rose-500 dark:hover:text-rose-400 transition cursor-pointer"
+                      className="p-1 text-neutral-300 dark:text-neutral-600 dark:text-neutral-600 dark:text-neutral-400 hover:text-rose-500 dark:hover:text-rose-400 transition cursor-pointer"
                       title="Delete Category"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -231,11 +231,11 @@ export default function CategoriesPage() {
         </div>
 
         {/* Tags Column */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
               <Tags className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                 Quick Tags ({tags.length})
               </h3>
             </div>
@@ -248,7 +248,7 @@ export default function CategoriesPage() {
               placeholder="Add new tag name..."
               value={tagName}
               onChange={(e) => setTagName(e.target.value)}
-              className="flex-1 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:border-sky-500 focus:outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="flex-1 h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-none placeholder:text-neutral-400 dark:text-neutral-500 dark:placeholder:text-neutral-500 dark:text-neutral-400"
             />
             <Button size="sm" loading={savingTag} type="submit">
               Add Tag
@@ -260,7 +260,7 @@ export default function CategoriesPage() {
             {tags.map((tag) => (
               <span
                 key={tag.id}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700"
               >
                 <span
                   className="h-2 w-2 rounded-full"
@@ -270,7 +270,7 @@ export default function CategoriesPage() {
                 <button
                   type="button"
                   onClick={() => handleDeleteTag(tag.id)}
-                  className="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 ml-1 cursor-pointer"
+                  className="text-neutral-400 dark:text-neutral-500 hover:text-red-500 dark:hover:text-red-400 ml-1 cursor-pointer"
                 >
                   ×
                 </button>
@@ -307,7 +307,7 @@ export default function CategoriesPage() {
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
               Accent Color
             </label>
             <div className="flex items-center gap-3">
@@ -315,9 +315,9 @@ export default function CategoriesPage() {
                 type="color"
                 value={catColor}
                 onChange={(e) => setCatColor(e.target.value)}
-                className="h-10 w-14 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer p-0.5 bg-white dark:bg-slate-800"
+                className="h-10 w-14 rounded-lg border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 cursor-pointer p-0.5 bg-white dark:bg-[#202020]"
               />
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">{catColor}</span>
+              <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">{catColor}</span>
             </div>
           </div>
         </form>
@@ -350,7 +350,7 @@ export default function CategoriesPage() {
             />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Accent Color
               </label>
               <div className="flex items-center gap-3">
@@ -358,9 +358,9 @@ export default function CategoriesPage() {
                   type="color"
                   value={editCatColor}
                   onChange={(e) => setEditCatColor(e.target.value)}
-                  className="h-10 w-14 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer p-0.5 bg-white dark:bg-slate-800"
+                  className="h-10 w-14 rounded-lg border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 cursor-pointer p-0.5 bg-white dark:bg-[#202020]"
                 />
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">{editCatColor}</span>
+                <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">{editCatColor}</span>
               </div>
             </div>
           </form>

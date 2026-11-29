@@ -73,22 +73,22 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-6">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-6">
         <div>
           <div className="flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            <Sliders className="h-4 w-4 text-foreground" />
+            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
               Preferensi Ruang Kerja (Workspace Defaults)
             </h3>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
             Sesuaikan perilaku standar tampilan tugas, kalender, dan navigasi aplikasi Tuntas.
           </p>
         </div>
 
         {/* Default Task View */}
         <div className="space-y-3 pt-2">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
             Tampilan Standar Tugas (Default Task View)
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -98,17 +98,17 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 taskView === 'list'
                   ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
-              <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300">
                 <LayoutList className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                <div className="text-xs font-bold text-foreground">
                   Daftar (List View)
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Tampilan tabular berurutan dengan informasi tenggat dan tag yang rapi.
                 </p>
               </div>
@@ -120,17 +120,17 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 taskView === 'board'
                   ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
-              <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300">
                 <Kanban className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                <div className="text-xs font-bold text-foreground">
                   Papan Kanban (Board View)
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Kolom visual interaktif berdasarkan status (Pending, In Progress, Review, Completed).
                 </p>
               </div>
@@ -139,8 +139,8 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
         </div>
 
         {/* Sidebar Default State */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+        <div className="pt-4 border-t border-border space-y-3">
+          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
             Posisi Standar Sidebar Desktop
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -150,17 +150,17 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 !sidebarCollapsed
                   ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
-              <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300">
                 <PanelLeftOpen className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                <div className="text-xs font-bold text-foreground">
                   Terbuka Penuh (Expanded)
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Menampilkan seluruh teks menu navigasi dan grup kategori.
                 </p>
               </div>
@@ -172,17 +172,17 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 sidebarCollapsed
                   ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
-              <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300">
                 <PanelLeftClose className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                <div className="text-xs font-bold text-foreground">
                   Kompak Terlipat (Collapsed)
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Hanya menampilkan ikon navigasi, memberikan area kerja yang lebih luas.
                 </p>
               </div>
@@ -191,18 +191,18 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
         </div>
 
         {/* Date and Time Formats */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+        <div className="pt-4 border-t border-border space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Hari Mulai Kalender
               </label>
               <div className="relative">
-                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
                 <select
                   value={calendarStartDay}
                   onChange={(e) => setCalendarStartDay(e.target.value as 'monday' | 'sunday')}
-                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none cursor-pointer"
+                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none cursor-pointer"
                 >
                   <option value="monday">Senin (Monday - Standar ISO)</option>
                   <option value="sunday">Minggu (Sunday)</option>
@@ -211,7 +211,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Format Tanggal
               </label>
               <select
@@ -219,7 +219,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
                 onChange={(e) =>
                   setDateFormat(e.target.value as 'DD/MM/YYYY' | 'YYYY-MM-DD' | 'MM/DD/YYYY')
                 }
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none cursor-pointer"
+                className="w-full h-10 px-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none cursor-pointer"
               >
                 <option value="DD/MM/YYYY">DD/MM/YYYY (Contoh: 29/11/2026)</option>
                 <option value="YYYY-MM-DD">YYYY-MM-DD (ISO - Contoh: 2026-11-29)</option>
@@ -228,15 +228,15 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Format Waktu
               </label>
               <div className="relative">
-                <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
                 <select
                   value={timeFormat}
                   onChange={(e) => setTimeFormat(e.target.value as '24h' | '12h')}
-                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none cursor-pointer"
+                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none cursor-pointer"
                 >
                   <option value="24h">24 Jam (Contoh: 14:30)</option>
                   <option value="12h">12 Jam (Contoh: 02:30 PM)</option>

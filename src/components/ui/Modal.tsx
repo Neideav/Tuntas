@@ -52,7 +52,7 @@ export function Modal({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="fixed inset-0 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-xs"
             onClick={onClose}
           />
 
@@ -62,20 +62,20 @@ export function Modal({
             initial="initial"
             animate="animate"
             exit="exit"
-            className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden z-10 my-8`}
+            className={`relative w-full ${maxWidthClasses[maxWidth]} bg-card text-foreground rounded-2xl border border-border shadow-2xl overflow-hidden z-10 my-8`}
           >
             {/* Header */}
             {(title || description) && (
-              <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4">
+              <div className="flex items-start justify-between border-b border-border px-6 py-4">
                 <div>
-                  {title && <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>}
+                  {title && <h3 className="text-base font-semibold text-foreground">{title}</h3>}
                   {description && (
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{description}</p>
                   )}
                 </div>
                 <button
                   onClick={onClose}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                  className="rounded-lg p-1 text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -87,7 +87,7 @@ export function Modal({
 
             {/* Footer */}
             {footer && (
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 px-6 py-3.5">
+              <div className="flex items-center justify-end gap-3 border-t border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/40 px-6 py-3.5">
                 {footer}
               </div>
             )}

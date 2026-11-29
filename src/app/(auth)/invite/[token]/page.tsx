@@ -50,20 +50,20 @@ export default function AcceptInvitationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-800/30 flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-slate-200 text-center space-y-6"
+        className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-neutral-200 dark:border-neutral-800 text-center space-y-6"
       >
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-50 text-indigo-600 shadow-xs">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs">
           <UserPlus className="h-8 w-8" />
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-slate-900">Undangan Kolaborasi Proyek</h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <h2 className="text-xl font-bold text-foreground">Undangan Kolaborasi Proyek</h2>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
             Anda telah diundang untuk bergabung dan berkolaborasi dalam proyek di platform Tuntas.
           </p>
         </div>
@@ -89,7 +89,7 @@ export default function AcceptInvitationPage() {
               type="button"
               disabled={loading}
               onClick={handleAccept}
-              className="w-full h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full h-12 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -100,14 +100,14 @@ export default function AcceptInvitationPage() {
                 </>
               )}
             </button>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
               Dengan bergabung, Anda akan dapat mengakses tugas, catatan, dan laporan proyek sesuai izin peran Anda.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-              <p className="font-bold text-slate-800">Perlu Masuk Terlebih Dahulu</p>
+            <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
+              <p className="font-bold text-neutral-800 dark:text-neutral-200">Perlu Masuk Terlebih Dahulu</p>
               <p className="text-[11px]">
                 Silakan masuk atau daftarkan akun Tuntas Anda untuk menautkan undangan ini ke profil Anda.
               </p>
@@ -116,14 +116,14 @@ export default function AcceptInvitationPage() {
             <div className="grid grid-cols-2 gap-2.5">
               <Link
                 href={`/login?redirect=/invite/${token}`}
-                className="h-11 rounded-full bg-slate-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="h-11 rounded-full bg-neutral-900 text-white hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <LogIn className="h-4 w-4" />
                 <span>Masuk</span>
               </Link>
               <Link
                 href={`/register?redirect=/invite/${token}`}
-                className="h-11 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+                className="h-11 rounded-full border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:bg-neutral-800/30 text-neutral-800 dark:text-neutral-200 text-xs font-bold flex items-center justify-center transition cursor-pointer"
               >
                 <span>Daftar Akun</span>
               </Link>

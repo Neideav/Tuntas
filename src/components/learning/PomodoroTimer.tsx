@@ -285,9 +285,9 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
   const ModeIcon = currentTheme.icon;
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 md:p-8 shadow-xs space-y-6">
+    <div className="rounded-3xl border border-neutral-200 dark:border-neutral-800/80 bg-white p-6 md:p-8 shadow-xs space-y-6">
       {/* Top Mode Selectors & Settings Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-5">
         <div className="flex items-center gap-2">
           {(['focus', 'short_break', 'long_break'] as TimerMode[]).map((m) => (
             <button
@@ -296,7 +296,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
               className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                 mode === m
                   ? `${modeColors[m].bg} border shadow-xs`
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-50 dark:bg-neutral-800/30'
               }`}
             >
               {modeColors[m].label}
@@ -307,7 +307,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
         <button
           onClick={() => setShowSettings(!showSettings)}
           title="Configure Timer Durations"
-          className="flex items-center gap-1.5 rounded-xl border border-slate-200 p-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+          className="flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30 transition"
         >
           <Settings className="h-4 w-4" />
           <span className="hidden sm:inline">Settings</span>
@@ -321,12 +321,12 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden rounded-2xl bg-slate-50 border border-slate-200/70 p-4 text-xs space-y-3"
+            className="overflow-hidden rounded-2xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/70 p-4 text-xs space-y-3"
           >
-            <div className="font-bold text-slate-900">Custom Durations (minutes)</div>
+            <div className="font-bold text-foreground">Custom Durations (minutes)</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600">Focus Duration</label>
+                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">Focus Duration</label>
                 <input
                   type="number"
                   min="5"
@@ -337,11 +337,11 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                     setFocusDuration(v);
                     if (mode === 'focus') setTimeLeft(v * 60);
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-800"
+                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-1.5 font-bold text-neutral-800 dark:text-neutral-200"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600">Short Break</label>
+                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">Short Break</label>
                 <input
                   type="number"
                   min="1"
@@ -352,11 +352,11 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                     setShortBreakDuration(v);
                     if (mode === 'short_break') setTimeLeft(v * 60);
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-800"
+                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-1.5 font-bold text-neutral-800 dark:text-neutral-200"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600">Long Break</label>
+                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">Long Break</label>
                 <input
                   type="number"
                   min="5"
@@ -367,7 +367,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                     setLongBreakDuration(v);
                     if (mode === 'long_break') setTimeLeft(v * 60);
                   }}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-800"
+                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-1.5 font-bold text-neutral-800 dark:text-neutral-200"
                 />
               </div>
             </div>
@@ -401,13 +401,13 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       {/* Course & Topic Association */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
             Associate with Course (Optional)
           </label>
           <select
             value={selectedCourseId ?? ''}
             onChange={(e) => setSelectedCourseId(e.target.value ? Number(e.target.value) : undefined)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-xs focus:border-sky-500 focus:outline-hidden"
+            className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
           >
             <option value="">No course (General study)</option>
             {courses.map((course) => (
@@ -419,7 +419,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
             Focus Topic / Note
           </label>
           <input
@@ -427,7 +427,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             placeholder="e.g., Quantum Mechanics Chapter 4..."
             value={sessionTopic}
             onChange={(e) => setSessionTopic(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-xs focus:border-sky-500 focus:outline-hidden"
+            className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
           />
         </div>
       </div>
@@ -441,7 +441,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
               cx="50"
               cy="50"
               r="44"
-              className="stroke-slate-100"
+              className="stroke-neutral-200 dark:stroke-neutral-700"
               strokeWidth="6"
               fill="transparent"
             />
@@ -462,7 +462,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
 
           {/* Center Time & Status */}
           <div className="absolute flex flex-col items-center text-center">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
               <ModeIcon className="h-4 w-4" style={{ color: currentTheme.stroke }} />
               <span>{currentTheme.label}</span>
             </div>
@@ -471,12 +471,12 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
               key={formattedTime}
               initial={{ scale: 0.98 }}
               animate={{ scale: 1 }}
-              className="mt-1 font-mono text-5xl font-black tracking-tight text-slate-900"
+              className="mt-1 font-mono text-5xl font-black tracking-tight text-foreground"
             >
               {formattedTime}
             </motion.span>
 
-            <span className="mt-1 text-[11px] font-semibold text-slate-400">
+            <span className="mt-1 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500">
               {isActive ? 'In Session' : 'Paused'}
             </span>
           </div>
@@ -527,18 +527,18 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       </div>
 
       {/* Focus Session Counter & Analytics Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-5 text-center">
-        <div className="p-3 rounded-2xl bg-slate-50">
-          <p className="text-[11px] font-semibold text-slate-500">Pomodoros Done</p>
-          <p className="text-xl font-bold text-slate-900">{completedSessionsCount}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-5 text-center">
+        <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
+          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Pomodoros Done</p>
+          <p className="text-xl font-bold text-foreground">{completedSessionsCount}</p>
         </div>
-        <div className="p-3 rounded-2xl bg-slate-50">
-          <p className="text-[11px] font-semibold text-slate-500">Total Focused Time</p>
+        <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
+          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Total Focused Time</p>
           <p className="text-xl font-bold text-sky-700">{completedSessionsCount * focusDuration}m</p>
         </div>
-        <div className="p-3 rounded-2xl bg-slate-50">
-          <p className="text-[11px] font-semibold text-slate-500">Next Long Rest In</p>
-          <p className="text-xl font-bold text-slate-900">
+        <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
+          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Next Long Rest In</p>
+          <p className="text-xl font-bold text-foreground">
             {4 - (completedSessionsCount % 4 === 0 && completedSessionsCount > 0 ? 4 : completedSessionsCount % 4)} sessions
           </p>
         </div>

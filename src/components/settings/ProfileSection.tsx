@@ -271,15 +271,15 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
   return (
     <div className="space-y-6">
       {/* Account Overview & Avatar Management */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
           <div className="flex items-center gap-4">
             {/* Interactive Avatar with upload overlay */}
             <div className="relative group shrink-0">
               <motion.div
                 whileHover={{ scale: 1.03 }}
                 transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                className="relative h-20 w-20 rounded-2xl overflow-hidden ring-2 ring-slate-100 dark:ring-slate-800 shadow-xs bg-slate-100 dark:bg-slate-800"
+                className="relative h-20 w-20 rounded-2xl overflow-hidden ring-2 ring-neutral-200 dark:ring-neutral-800 shadow-xs bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020]"
               >
                 {avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -290,7 +290,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                     onError={() => setAvatar(null)}
                   />
                 ) : (
-                  <div className="h-full w-full bg-gradient-to-tr from-sky-600 to-indigo-600 text-white font-bold text-2xl flex items-center justify-center select-none">
+                  <div className="h-full w-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-2xl flex items-center justify-center select-none">
                     {initials}
                   </div>
                 )}
@@ -328,18 +328,18 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
 
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                <h3 className="text-lg font-bold text-foreground tracking-tight">
                   {name || 'Pengguna Tuntas'}
                 </h3>
                 <Badge variant={user.role === 'admin' ? 'in_progress' : 'default'} size="sm">
                   {user.role ? user.role.toUpperCase() : 'MEMBER'}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-slate-400" />
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                 {email}
               </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+              <p className="text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-1.5">
                 <Calendar className="h-3 w-3" />
                 Terdaftar: {formattedDate}
               </p>
@@ -443,17 +443,17 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Zona Waktu (IANA Standard)
               </label>
               <div className="relative">
-                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
                   <Clock className="h-4 w-4" />
                 </div>
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/10 cursor-pointer"
+                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
                 >
                   {COMMON_TIMEZONES.map((tz) => (
                     <option key={tz.value} value={tz.value}>
@@ -465,35 +465,35 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
               {fieldErrors.timezone && (
                 <p className="mt-1 text-xs text-rose-600">{fieldErrors.timezone[0]}</p>
               )}
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                 Jadwal tugas, log aktivitas, dan pengingat disinkronkan ke zona waktu ini.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
                 Bahasa Tampilan
               </label>
               <div className="relative">
-                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
                   <Globe className="h-4 w-4" />
                 </div>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as 'id' | 'en')}
-                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/10 cursor-pointer"
+                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
                 >
                   <option value="id">Bahasa Indonesia</option>
                   <option value="en">English (US)</option>
                 </select>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                 Pilihan bahasa preferensi antarmuka pengguna Tuntas.
               </p>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+          <div className="pt-4 border-t border-border flex justify-end">
             <Button
               type="submit"
               loading={saving}
