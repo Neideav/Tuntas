@@ -31,6 +31,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
   useEffect(() => {
     if (isOpen) {
+      document.body.style.overflow = 'hidden';
       setGeneratedInviteUrl(null);
       setEmail('');
       setLoadingProjects(true);
@@ -47,8 +48,21 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         })
         .catch((err) => console.error(err))
         .finally(() => setLoadingProjects(false));
+    } else {
+      document.body.style.overflow = '';
     }
-  }, [isOpen]);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -105,7 +119,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+      <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -121,7 +135,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-md rounded-3xl bg-white dark:bg-[#171717] p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 space-y-5 text-foreground theme-transition"
+          className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-white dark:bg-[#171717] p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 space-y-5 text-foreground theme-transition"
         >
           {/* Header */}
           <div className="flex items-start justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">

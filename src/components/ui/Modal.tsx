@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useId } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { modalBackdrop, modalDialog } from '@/lib/animations';
@@ -13,6 +13,7 @@ export interface ModalProps {
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
   children: React.ReactNode;
   footer?: React.ReactNode;
+  closeOnBackdrop?: boolean;
 }
 
 export function Modal({
@@ -23,17 +24,76 @@ export function Modal({
   maxWidth = 'lg',
   children,
   footer,
+  closeOnBackdrop = true,
 }: ModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descId = useId();
+
+  // Focus lock and restoration
   useEffect(() => {
+    if (isOpen) {
+      triggerRef.current = document.activeElement as HTMLElement | null;
+      document.body.style.overflow = 'hidden';
+
+      // Focus first focusable element inside modal, or the modal itself
+      requestAnimationFrame(() => {
+        if (dialogRef.current) {
+          const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          );
+          if (focusables.length > 0) {
+            focusables[0].focus();
+          } else {
+            dialogRef.current.focus();
+          }
+        }
+      });
+    } else {
+      document.body.style.overflow = '';
+      if (triggerRef.current && typeof triggerRef.current.focus === 'function') {
+        triggerRef.current.focus();
+      }
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (!isOpen) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
         onClose();
+        return;
+      }
+
+      // Focus trap on Tab
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+
+        const firstElement = focusables[0];
+        const lastElement = focusables[focusables.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === firstElement || document.activeElement === dialogRef.current) {
+            e.preventDefault();
+            lastElement.focus();
+          }
+        } else {
+          if (document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+          }
+        }
       }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
@@ -53,7 +113,7 @@ export function Modal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           {/* Backdrop */}
           <motion.div
             variants={modalBackdrop}
@@ -61,28 +121,35 @@ export function Modal({
             animate="animate"
             exit="exit"
             className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer select-none"
-            onClick={onClose}
+            onClick={closeOnBackdrop ? onClose : undefined}
+            aria-hidden="true"
           />
 
-          {/* Dialog Window: Crisp Elevated Surface, Zero double-borders */}
+          {/* Dialog Window: Crisp Elevated Surface, Viewport Height Contained */}
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descId : undefined}
+            tabIndex={-1}
             variants={modalDialog}
             initial="initial"
             animate="animate"
             exit="exit"
-            className={`relative w-full ${maxWidthClasses[maxWidth] || maxWidthClasses.lg} bg-surface-elevated text-foreground rounded-2xl sm:rounded-3xl border border-border shadow-2xl overflow-hidden z-10 my-6`}
+            className={`relative w-full ${maxWidthClasses[maxWidth] || maxWidthClasses.lg} max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col bg-surface-elevated text-foreground rounded-2xl sm:rounded-3xl border border-border shadow-2xl overflow-hidden z-10 my-auto focus:outline-none`}
           >
             {/* Header */}
             {(title || description) && (
-              <div className="flex items-start justify-between border-b border-border px-5 sm:px-6 py-4">
+              <div className="flex items-start justify-between border-b border-border px-5 sm:px-6 py-4 shrink-0">
                 <div className="min-w-0 pr-4">
                   {title && (
-                    <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
+                    <h3 id={titleId} className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
                       {title}
                     </h3>
                   )}
                   {description && (
-                    <p className="mt-0.5 text-xs text-text-secondary leading-relaxed">
+                    <p id={descId} className="mt-0.5 text-xs text-text-secondary leading-relaxed">
                       {description}
                     </p>
                   )}
@@ -100,13 +167,13 @@ export function Modal({
             )}
 
             {/* Content Body */}
-            <div className="px-5 sm:px-6 py-5 max-h-[75vh] overflow-y-auto">
+            <div className="px-5 sm:px-6 py-5 overflow-y-auto min-h-0 flex-1">
               {children}
             </div>
 
             {/* Footer */}
             {footer && (
-              <div className="flex items-center justify-end gap-2.5 border-t border-border bg-surface px-5 sm:px-6 py-3.5">
+              <div className="flex items-center justify-end gap-2.5 border-t border-border bg-surface px-5 sm:px-6 py-3.5 shrink-0">
                 {footer}
               </div>
             )}

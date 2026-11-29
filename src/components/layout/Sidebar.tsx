@@ -204,6 +204,7 @@ export function Sidebar() {
       if (e.key === 'Escape') {
         setIsWorkspaceMenuOpen(false);
         setActiveCategoryMenu(null);
+        if (categoryModal.isOpen) setCategoryModal({ isOpen: false, mode: 'create' });
         if (isMobileOpen) closeMobile();
       }
     };
@@ -215,6 +216,17 @@ export function Sidebar() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMobileOpen, closeMobile]);
+
+  useEffect(() => {
+    if (categoryModal.isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [categoryModal.isOpen]);
 
   const handleLogout = async () => {
     try {
@@ -380,7 +392,7 @@ export function Sidebar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.15 }}
-              className="absolute left-3 right-3 top-full mt-1.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1"
+              className="absolute left-3 right-3 top-full mt-1.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1 opacity-100 ring-1 ring-black/5 dark:ring-white/10"
             >
               <div className="px-2.5 py-1.5 border-b border-neutral-100 dark:border-neutral-800 mb-1">
                 <span className="font-bold text-foreground block">Personal Workspace</span>
@@ -791,7 +803,7 @@ export function Sidebar() {
       {/* Create / Edit Category Modal */}
       <AnimatePresence>
         {categoryModal.isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -803,7 +815,7 @@ export function Sidebar() {
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              className="relative w-full max-w-sm rounded-2xl bg-white dark:bg-[#171717] p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 space-y-4"
+              className="relative w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-white dark:bg-[#171717] p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
                 <h3 className="font-bold text-sm text-foreground">

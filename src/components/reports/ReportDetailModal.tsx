@@ -45,6 +45,31 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   }>({ isOpen: false, action: 'approve' });
   const [expandedSnapshots, setExpandedSnapshots] = useState<Record<number, boolean>>({});
 
+  // Lock body scroll & handle Escape key
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        if (actionModal.isOpen) {
+          setActionModal({ isOpen: false, action: 'approve' });
+        } else {
+          onClose();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, actionModal.isOpen, onClose]);
+
   useEffect(() => {
     if (isOpen && reportId) {
       fetchReportDetails();
@@ -147,7 +172,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="w-full max-w-3xl bg-surface-elevated rounded-2xl shadow-2xl border border-border flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border bg-surface">
@@ -307,7 +332,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     {report.reviews.map((rev: any) => (
                       <div
                         key={rev.id}
-                        className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-card space-y-2 text-xs"
+                        className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">

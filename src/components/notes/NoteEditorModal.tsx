@@ -123,6 +123,33 @@ export function NoteEditorModal({
   const [projectsList, setProjectsList] = useState<{ id: number; title: string }[]>([]);
   const [saving, setSaving] = useState(false);
 
+  // Lock body scroll and handle Escape key
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        if (versionModalOpen) {
+          setVersionModalOpen(false);
+        } else if (commentsModalOpen) {
+          setCommentsModalOpen(false);
+        } else {
+          onClose();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, versionModalOpen, commentsModalOpen, onClose]);
+
   // Load Projects for dropdown
   useEffect(() => {
     if (isOpen) {
@@ -414,7 +441,7 @@ export function NoteEditorModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+      <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}

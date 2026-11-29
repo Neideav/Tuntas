@@ -12,21 +12,30 @@ interface ActivityDrawerProps {
 }
 
 export function ActivityDrawer({ isOpen, onClose, projectId }: ActivityDrawerProps) {
-  // Close on Escape key
+  // Lock body scroll and handle Escape key
   useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
         onClose();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-[70] flex justify-end">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}

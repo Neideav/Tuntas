@@ -117,6 +117,31 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
     }
   }, []);
 
+  // Lock body scroll and handle Escape key
+  useEffect(() => {
+    if (isOpen && project) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        if (isRoleModalOpen) {
+          setIsRoleModalOpen(false);
+        } else {
+          onClose();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, project, isRoleModalOpen, onClose]);
+
   useEffect(() => {
     if (project && isOpen) {
       setSettingsTitle(project.title);
@@ -164,7 +189,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
       <div className="relative w-full max-w-5xl h-[88vh] bg-surface-elevated rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-surface shrink-0">

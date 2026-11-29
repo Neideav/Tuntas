@@ -308,6 +308,27 @@ export default function NotificationsPage() {
     }
   };
 
+  // Lock body scroll and Escape key when delete confirmation modal is open
+  useEffect(() => {
+    if (deleteModal.isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && deleteModal.isOpen) {
+        setDeleteModal({ isOpen: false, mode: 'single' });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [deleteModal.isOpen]);
+
   // Bulk Selection Handlers
   const toggleSelectAll = () => {
     if (selectedIds.size === notifications.length && notifications.length > 0) {
@@ -905,7 +926,7 @@ export default function NotificationsPage() {
       {/* 7. Delete Confirmation Modal */}
       <AnimatePresence>
         {deleteModal.isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
