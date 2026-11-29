@@ -35,6 +35,7 @@ import {
   Filter,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { dropdown, SPRING_TRANSITIONS } from '@/lib/animations';
 import { showToast } from '@/components/ui/Toast';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -327,23 +328,27 @@ interface NotificationBellProps {
 
 export function NotificationBell({ onClick, unreadCount, ariaExpanded }: NotificationBellProps) {
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      transition={SPRING_TRANSITIONS.tight}
       title={unreadCount > 0 ? `${unreadCount} notifikasi baru` : 'Pusat Notifikasi'}
       aria-label={`Pusat Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
       aria-haspopup="menu"
       aria-expanded={ariaExpanded}
       className="relative inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition shadow-2xs cursor-pointer select-none"
     >
-      <Bell className="h-4 w-4" />
+      <Bell className={`h-4 w-4 ${unreadCount > 0 ? 'text-sky-600 dark:text-sky-400' : ''}`} />
       <AnimatePresence>
         {unreadCount > 0 && (
           <motion.span
             key="badge"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0 }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={SPRING_TRANSITIONS.tight}
             className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow-xs"
             aria-live="polite"
           >
@@ -351,7 +356,7 @@ export function NotificationBell({ onClick, unreadCount, ariaExpanded }: Notific
           </motion.span>
         )}
       </AnimatePresence>
-    </button>
+    </motion.button>
   );
 }
 
@@ -503,10 +508,10 @@ export function NotificationDropdown({
           ref={dropRef}
           role="menu"
           aria-label="Pusat Notifikasi Cepat"
-          initial={{ opacity: 0, y: -6, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -6, scale: 0.97 }}
-          transition={{ duration: 0.12 }}
+          variants={dropdown}
+          initial="initial"
+          animate="animate"
+          exit="exit"
           className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-hidden theme-transition"
         >
           {/* Header */}
@@ -565,92 +570,98 @@ export function NotificationDropdown({
               </div>
             )}
 
-            {!loading &&
-              items.map((n) => {
-                const meta = getNotificationMeta(n.type);
-                const safeUrl = getSafeActionUrl(n.action_url);
+            <AnimatePresence initial={false}>
+              {!loading &&
+                items.map((n) => {
+                  const meta = getNotificationMeta(n.type);
+                  const safeUrl = getSafeActionUrl(n.action_url);
 
-                return (
-                  <div
-                    key={n.id}
-                    onClick={() => handleItemClick(n)}
-                    className={`group relative flex items-start gap-3 p-3.5 transition cursor-pointer ${
-                      !n.is_read
-                        ? 'bg-sky-50/40 dark:bg-sky-950/20 hover:bg-sky-50/70 dark:hover:bg-sky-950/40'
-                        : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                    }`}
-                  >
-                    {/* Category Icon */}
-                    <div
-                      className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${meta.bg} ${meta.darkBg} ${meta.color}`}
+                  return (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
+                      key={n.id}
+                      onClick={() => handleItemClick(n)}
+                      className={`group relative flex items-start gap-3 p-3.5 transition cursor-pointer ${
+                        !n.is_read
+                          ? 'bg-sky-50/40 dark:bg-sky-950/20 hover:bg-sky-50/70 dark:hover:bg-sky-950/40'
+                          : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      }`}
                     >
-                      {meta.icon}
-                    </div>
-
-                    {/* Content */}
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {n.title}
-                        </p>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-medium">
-                          {timeAgo(n.created_at)}
-                        </span>
+                      {/* Category Icon */}
+                      <div
+                        className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${meta.bg} ${meta.darkBg} ${meta.color}`}
+                      >
+                        {meta.icon}
                       </div>
 
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
-                        {n.message}
-                      </p>
-
-                      {safeUrl && (
-                        <div className="pt-0.5">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-600 dark:text-sky-400 group-hover:underline">
-                            Lihat Detail <ExternalLink className="h-2.5 w-2.5" />
+                      {/* Content */}
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {n.title}
+                          </p>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-medium">
+                            {timeAgo(n.created_at)}
                           </span>
                         </div>
-                      )}
-                    </div>
 
-                    {/* Quick Hover Actions & Unread Indicator */}
-                    <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
-                      {!n.is_read && (
-                        <span className="h-2 w-2 rounded-full bg-sky-500 shadow-xs" title="Belum dibaca" />
-                      )}
+                        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                          {n.message}
+                        </p>
 
-                      <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
-                        {n.is_read ? (
-                          <button
-                            type="button"
-                            onClick={(e) => markUnread(n.id, e)}
-                            title="Tandai belum dibaca"
-                            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={(e) => markRead(n.id, e)}
-                            title="Tandai dibaca"
-                            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                          >
-                            <Check className="h-3 w-3" />
-                          </button>
+                        {safeUrl && (
+                          <div className="pt-0.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-600 dark:text-sky-400 group-hover:underline">
+                              Lihat Detail <ExternalLink className="h-2.5 w-2.5" />
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Quick Hover Actions & Unread Indicator */}
+                      <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
+                        {!n.is_read && (
+                          <span className="h-2 w-2 rounded-full bg-sky-500 shadow-xs" title="Belum dibaca" />
                         )}
 
-                        <button
-                          type="button"
-                          onClick={(e) => archiveItem(n.id, e)}
-                          title="Arsipkan"
-                          className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                        >
-                          <Archive className="h-3 w-3" />
-                        </button>
+                        <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+                          {n.is_read ? (
+                            <button
+                              type="button"
+                              onClick={(e) => markUnread(n.id, e)}
+                              title="Tandai belum dibaca"
+                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => markRead(n.id, e)}
+                              title="Tandai dibaca"
+                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                            >
+                              <Check className="h-3 w-3" />
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={(e) => archiveItem(n.id, e)}
+                            title="Arsipkan"
+                            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                          >
+                            <Archive className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </motion.div>
+                  );
+                })}
+            </AnimatePresence>
           </div>
 
           {/* Footer */}

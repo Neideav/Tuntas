@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
+import { dropdown } from '@/lib/animations';
 import { useSidebar } from './sidebar-context';
 import { ActivityDrawer } from './ActivityDrawer';
 import { InviteModal } from './InviteModal';
@@ -281,10 +282,10 @@ export function Navbar() {
                   <motion.div
                     role="menu"
                     aria-orientation="vertical"
-                    initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                    transition={{ duration: 0.12 }}
+                    variants={dropdown}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
                     className="absolute right-0 top-full mt-1.5 w-48 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-2xl z-50 text-xs space-y-0.5"
                   >
                     <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
@@ -379,10 +380,10 @@ export function Navbar() {
                   <motion.div
                     role="menu"
                     aria-orientation="vertical"
-                    initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                    transition={{ duration: 0.12 }}
+                    variants={dropdown}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
                     className="absolute right-0 top-full mt-1.5 w-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl z-50 text-xs space-y-1"
                   >
                     <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">

@@ -7,6 +7,7 @@ import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { showToast } from '@/components/ui/Toast';
+import { AnimatedToggle } from '@/components/animations';
 import { WorkspacePreferences } from './types';
 
 interface AppearanceSectionProps {
@@ -299,7 +300,7 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
 
         {/* Reduced Motion Toggle */}
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer">
+          <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
             <div className="space-y-0.5 pr-4">
               <span className="text-xs font-bold text-slate-900 dark:text-white">
                 Kurangi Gerakan Animasi (Reduced Motion)
@@ -308,13 +309,12 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
                 Menonaktifkan efek transisi dan pegas dinamis untuk performa maksimal dan aksesibilitas.
               </p>
             </div>
-            <input
-              type="checkbox"
+            <AnimatedToggle
               checked={reducedMotion}
-              onChange={(e) => setReducedMotion(e.target.checked)}
-              className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
+              onChange={setReducedMotion}
+              size="sm"
             />
-          </label>
+          </div>
         </div>
 
         {/* Live Preview Card */}

@@ -21,6 +21,8 @@ import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
+import { AnimatedToggle } from '@/components/animations';
+import { motion, AnimatePresence } from 'motion/react';
 import { NotificationPreferences } from './types';
 
 interface NotificationSectionProps {
@@ -228,47 +230,67 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
   return (
     <div className="space-y-6">
       {/* Sticky Unsaved Changes Notification Bar */}
-      {isDirty && (
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition-all animate-fadeIn">
-          <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
-            <div>
-              <p className="text-xs font-bold">Ada perubahan preferensi yang belum disimpan.</p>
-              <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80">
-                Simpan konfigurasi Anda untuk memperbarui jadwal dan filter pengiriman notifikasi.
-              </p>
+      <AnimatePresence>
+        {isDirty && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 450, damping: 30 }}
+            className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+          >
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <div>
+                <p className="text-xs font-bold">Ada perubahan preferensi yang belum disimpan.</p>
+                <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80">
+                  Simpan konfigurasi Anda untuk memperbarui jadwal dan filter pengiriman notifikasi.
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <Button size="sm" variant="outline" onClick={handleDiscardChanges} disabled={saving}>
-              Batalkan
-            </Button>
-            <Button
-              size="sm"
-              loading={saving}
-              onClick={() => handleSubmit()}
-              leftIcon={<Save className="h-3.5 w-3.5" />}
-            >
-              Simpan Sekarang
-            </Button>
-          </div>
-        </div>
-      )}
+            <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+              <Button size="sm" variant="outline" onClick={handleDiscardChanges} disabled={saving}>
+                Batalkan
+              </Button>
+              <Button
+                size="sm"
+                loading={saving}
+                onClick={() => handleSubmit()}
+                leftIcon={<Save className="h-3.5 w-3.5" />}
+              >
+                Simpan Sekarang
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Status Alerts */}
-      {statusMsg && (
-        <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2 animate-fadeIn">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{statusMsg}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {statusMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2"
+          >
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span>{statusMsg}</span>
+          </motion.div>
+        )}
 
-      {errorMsg && (
-        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2 animate-fadeIn">
-          <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
+        {errorMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2"
+          >
+            <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <span>{errorMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Main Delivery Channels */}
@@ -295,7 +317,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           </div>
 
           <div className="space-y-3 pt-2">
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
                   <Mail className="h-4 w-4" />
@@ -309,15 +331,14 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   </p>
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <AnimatedToggle
                 checked={Boolean(prefs.email_notifications)}
                 onChange={() => handleToggle('email_notifications')}
-                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
+                size="sm"
               />
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                   <Smartphone className="h-4 w-4" />
@@ -331,15 +352,14 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   </p>
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <AnimatedToggle
                 checked={Boolean(prefs.in_app_notifications)}
                 onChange={() => handleToggle('in_app_notifications')}
-                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
+                size="sm"
               />
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
                   <Calendar className="h-4 w-4" />
@@ -353,13 +373,12 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                   </p>
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <AnimatedToggle
                 checked={Boolean(prefs.daily_digest)}
                 onChange={() => handleToggle('daily_digest')}
-                className="h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer"
+                size="sm"
               />
-            </label>
+            </div>
           </div>
         </div>
 
@@ -422,9 +441,9 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 desc: 'Komentar baru pada catatan kolaboratif Anda',
               },
             ].map((item) => (
-              <label
+              <div
                 key={item.key}
-                className="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                className="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
               >
                 <div className="pr-3">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -434,13 +453,13 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     {item.desc}
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <AnimatedToggle
                   checked={Boolean(prefs[item.key as keyof NotificationPreferences])}
                   onChange={() => handleToggle(item.key as keyof NotificationPreferences)}
-                  className="mt-1 h-4 w-4 text-sky-600 rounded focus:ring-sky-500 cursor-pointer shrink-0"
+                  size="sm"
+                  className="mt-0.5 shrink-0"
                 />
-              </label>
+              </div>
             ))}
           </div>
         </div>
@@ -463,17 +482,16 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             </div>
 
             {/* Quiet Hours Master Toggle */}
-            <label className="inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl">
+            <div className="inline-flex items-center gap-2 self-start sm:self-auto bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {prefs.quiet_hours_enabled ? 'Jam Hening Aktif' : 'Jam Hening Nonaktif'}
               </span>
-              <input
-                type="checkbox"
+              <AnimatedToggle
                 checked={Boolean(prefs.quiet_hours_enabled)}
                 onChange={() => handleToggle('quiet_hours_enabled')}
-                className="h-4 w-4 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer"
+                size="sm"
               />
-            </label>
+            </div>
           </div>
 
           {/* Time Inputs */}
