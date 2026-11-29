@@ -48,7 +48,7 @@ export function AvatarStack({
           <div
             key={user.id || idx}
             title={user.name || 'Collaborator'}
-            className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-2 ring-white select-none ${sizeClasses} ${color}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-2 ring-background select-none ${sizeClasses} ${color}`}
           >
             {initials}
           </div>
@@ -58,7 +58,7 @@ export function AvatarStack({
       {remaining > 0 && (
         <div
           title={`${remaining} more members`}
-          className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 ring-2 ring-white select-none ${sizeClasses}`}
+          className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 ring-2 ring-background select-none ${sizeClasses}`}
         >
           +{remaining}
         </div>
