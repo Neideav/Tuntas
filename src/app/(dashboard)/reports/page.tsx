@@ -231,45 +231,45 @@ export default function ReportsPage() {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-purple-100/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-purple-600 block uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-purple-100/80 dark:border-purple-900/40 shadow-2xs">
+          <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 block uppercase tracking-wider flex items-center gap-1">
             <Clock className="h-3 w-3" /> Antrean Review
           </span>
-          <span className="text-2xl font-extrabold text-purple-900 mt-1 block">
+          <span className="text-2xl font-extrabold text-purple-900 dark:text-purple-300 mt-1 block">
             {metrics.submitted + metrics.in_review}
           </span>
-          <span className="text-[11px] text-purple-500 mt-0.5 block">
+          <span className="text-[11px] text-purple-500 dark:text-purple-400 mt-0.5 block">
             Menunggu verifikasi reviewer
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-amber-100/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-amber-600 block uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-100/80 dark:border-amber-900/40 shadow-2xs">
+          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block uppercase tracking-wider flex items-center gap-1">
             <AlertTriangle className="h-3 w-3" /> Perlu Revisi
           </span>
-          <span className="text-2xl font-extrabold text-amber-900 mt-1 block">
+          <span className="text-2xl font-extrabold text-amber-900 dark:text-amber-300 mt-1 block">
             {metrics.revision_requested}
           </span>
-          <span className="text-[11px] text-amber-500 mt-0.5 block">
+          <span className="text-[11px] text-amber-500 dark:text-amber-400 mt-0.5 block">
             Menunggu revisi penulis
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-emerald-100/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-emerald-600 block uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-100/80 dark:border-emerald-900/40 shadow-2xs">
+          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block uppercase tracking-wider flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3" /> Disetujui
           </span>
-          <span className="text-2xl font-extrabold text-emerald-900 mt-1 block">
+          <span className="text-2xl font-extrabold text-emerald-900 dark:text-emerald-300 mt-1 block">
             {metrics.approved}
           </span>
-          <span className="text-[11px] text-emerald-600 mt-0.5 block">
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 block">
             Laporan final terverifikasi
           </span>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800">
         {[
           { id: 'all', label: 'Semua Laporan' },
           { id: 'queue', label: 'Antrean Review (Queue)', highlight: metrics.submitted + metrics.in_review > 0 },
@@ -283,8 +283,8 @@ export default function ReportsPage() {
             onClick={() => setActiveTab(tab.id as any)}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
               activeTab === tab.id
-                ? 'bg-slate-900 text-white shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <span>{tab.label}</span>
@@ -296,16 +296,16 @@ export default function ReportsPage() {
       </div>
 
       {/* Search & Filters Bar */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-100 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari judul, ringkasan, atau konten..."
-            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-indigo-500 transition"
+            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:border-indigo-500 transition"
           />
         </div>
 
@@ -314,7 +314,7 @@ export default function ReportsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-hidden focus:border-indigo-500 transition"
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500 transition"
           >
             <option value="all">Semua Status</option>
             <option value="draft">Draft</option>
@@ -328,7 +328,7 @@ export default function ReportsPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-hidden focus:border-indigo-500 transition"
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500 transition"
           >
             <option value="all">Semua Tipe</option>
             <option value="progress_report">Progress Report</option>
@@ -340,7 +340,7 @@ export default function ReportsPage() {
             <select
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-hidden focus:border-indigo-500 transition max-w-[160px] truncate"
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-indigo-500 transition max-w-[160px] truncate"
             >
               <option value="all">Semua Proyek</option>
               {projects.map((p) => (
@@ -353,7 +353,7 @@ export default function ReportsPage() {
 
           <button
             onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition cursor-pointer"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer"
             title={`Urutan: ${sortDir === 'desc' ? 'Terbaru' : 'Terlama'}`}
           >
             <ArrowUpDown className="h-4 w-4" />
@@ -393,16 +393,16 @@ export default function ReportsPage() {
               <div
                 key={report.id}
                 onClick={() => openDetailModal(report.id)}
-                className="group p-5 rounded-2xl bg-white border border-slate-100 hover:border-slate-300 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+                className="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                         {report.type?.replace('_', ' ') || 'Report'}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-[10px] font-mono font-bold text-slate-500">
+                      <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
                         v{report.version || 1}
                       </span>
                     </div>
@@ -410,37 +410,37 @@ export default function ReportsPage() {
                   </div>
 
                   {/* Title & Summary */}
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition line-clamp-1 mb-1">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-1 mb-1">
                     {report.title}
                   </h3>
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-3">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-3">
                     {report.summary || report.content}
                   </p>
                 </div>
 
                 <div>
                   {/* Context Tag */}
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
                     {report.project ? (
-                      <span className="inline-flex items-center gap-1 text-indigo-600 font-semibold truncate max-w-[150px]">
+                      <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold truncate max-w-[150px]">
                         <FolderKanban className="h-3 w-3 shrink-0" />
                         {report.project.title}
                       </span>
                     ) : report.task ? (
-                      <span className="inline-flex items-center gap-1 text-teal-600 font-semibold truncate max-w-[150px]">
+                      <span className="inline-flex items-center gap-1 text-teal-600 dark:text-teal-400 font-semibold truncate max-w-[150px]">
                         <CheckSquare className="h-3 w-3 shrink-0" />
                         {report.task.title}
                       </span>
                     ) : (
-                      <span className="text-slate-400">Workspace</span>
+                      <span className="text-slate-400 dark:text-slate-500">Workspace</span>
                     )}
                   </div>
 
                   {/* Author & Actions row */}
-                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-50 text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-50 dark:border-slate-800/80 text-[11px] text-slate-400 dark:text-slate-500">
                     <span className="flex items-center gap-1">
                       <User className="h-3 w-3" />
-                      <strong className="text-slate-700 font-medium">
+                      <strong className="text-slate-700 dark:text-slate-300 font-medium">
                         {isOwner ? 'Saya' : report.user?.name || 'User'}
                       </strong>
                     </span>

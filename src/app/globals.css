@@ -1,32 +1,50 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #f8fafc;
   --foreground: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
   --card: #ffffff;
   --card-foreground: #0f172a;
+  --card-elevated: #ffffff;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
   --primary: #19191D;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #1e293b;
-  --muted: #f8fafc;
+  --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #2563eb;
+  --accent: #0284c7;
   --accent-foreground: #ffffff;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
+  --danger: #ef4444;
+  --danger-foreground: #ffffff;
+  --success: #10b981;
+  --success-foreground: #ffffff;
+  --warning: #f59e0b;
+  --warning-foreground: #ffffff;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #19191D;
+  --ring: #0284c7;
 }
 
 .dark, [data-theme='dark'] {
+  color-scheme: dark;
   --background: #090d16;
   --foreground: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --surface: #0f172a;
+  --surface-elevated: #1e293b;
   --card: #0f172a;
   --card-foreground: #f8fafc;
+  --card-elevated: #1e293b;
   --popover: #0f172a;
   --popover-foreground: #f8fafc;
   --primary: #38bdf8;
@@ -39,16 +57,28 @@
   --accent-foreground: #0f172a;
   --destructive: #f43f5e;
   --destructive-foreground: #ffffff;
+  --danger: #f43f5e;
+  --danger-foreground: #ffffff;
+  --success: #10b981;
+  --success-foreground: #ffffff;
+  --warning: #f59e0b;
+  --warning-foreground: #ffffff;
   --border: #334155;
   --input: #334155;
   --ring: #38bdf8;
 }
 
 .cyber, [data-theme='cyber'] {
+  color-scheme: dark;
   --background: #030712;
   --foreground: #22d3ee;
+  --text-primary: #22d3ee;
+  --text-secondary: #0891b2;
+  --surface: #0b0f19;
+  --surface-elevated: #111827;
   --card: #0b0f19;
   --card-foreground: #a5f3fc;
+  --card-elevated: #111827;
   --popover: #0b0f19;
   --popover-foreground: #a5f3fc;
   --primary: #06b6d4;
@@ -61,6 +91,12 @@
   --accent-foreground: #ffffff;
   --destructive: #f43f5e;
   --destructive-foreground: #ffffff;
+  --danger: #f43f5e;
+  --danger-foreground: #ffffff;
+  --success: #10b981;
+  --success-foreground: #ffffff;
+  --warning: #f59e0b;
+  --warning-foreground: #ffffff;
   --border: #155e75;
   --input: #155e75;
   --ring: #22d3ee;
@@ -75,21 +111,28 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom scrollbars */
+/* Subtle, performance-friendly surface and background transitions */
+@media (prefers-reduced-motion: no-preference) {
+  body, header, aside, .theme-transition {
+    transition: background-color 0.18s ease-out, border-color 0.18s ease-out, color 0.15s ease-out;
+  }
+}
+
+/* Custom scrollbars adapted to active theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--muted);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--border);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--muted-foreground);
 }

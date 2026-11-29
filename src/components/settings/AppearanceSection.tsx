@@ -27,7 +27,7 @@ const ACCENT_OPTIONS: { id: AccentColor; label: string; bgClass: string; ringCla
 ];
 
 export function AppearanceSection({ preferences, onPreferencesUpdated }: AppearanceSectionProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
   const [accentColor, setAccentColor] = useState<AccentColor>(
     preferences.accent_color || 'sky'
@@ -83,7 +83,7 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           {/* Light Theme */}
           <button
             type="button"
@@ -161,6 +161,58 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Warna gelap elegan untuk mengurangi kelelahan mata.
+            </p>
+          </button>
+
+          {/* System Theme */}
+          <button
+            type="button"
+            onClick={() => setTheme('system')}
+            className={`group relative flex flex-col p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+              theme === 'system'
+                ? 'border-sky-500 bg-sky-50/20 dark:bg-sky-950/20 shadow-xs'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+            }`}
+          >
+            {theme === 'system' && (
+              <span className="absolute top-3 right-3 h-5 w-5 rounded-full bg-sky-500 text-white flex items-center justify-center">
+                <Check className="h-3 w-3 stroke-[3]" />
+              </span>
+            )}
+            {/* Visual Miniature System Split Mode */}
+            <div className="w-full h-24 rounded-xl border border-slate-200 dark:border-slate-800 flex overflow-hidden mb-3 shadow-inner">
+              <div className="w-1/2 bg-slate-100 p-2 flex flex-col justify-between">
+                <div className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-rose-400" />
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                </div>
+                <div className="space-y-1">
+                  <div className="h-2 w-full bg-white rounded shadow-xs" />
+                  <div className="h-1.5 w-2/3 bg-slate-200 rounded" />
+                </div>
+              </div>
+              <div className="w-1/2 bg-slate-900 p-2 flex flex-col justify-between border-l border-slate-300 dark:border-slate-700">
+                <div className="flex items-center gap-1 justify-end">
+                  <div className="h-2 w-6 bg-slate-800 rounded" />
+                </div>
+                <div className="space-y-1">
+                  <div className="h-2 w-full bg-slate-800 rounded" />
+                  <div className="h-1.5 w-2/3 bg-slate-700 rounded" />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Monitor className="h-4 w-4 text-sky-500" />
+              <span className="text-sm font-bold text-slate-900 dark:text-white">
+                System
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
+                Auto
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Mengikuti tema sistem ({resolvedTheme === 'dark' ? 'Aktif: Dark' : 'Aktif: Light'}).
             </p>
           </button>
 

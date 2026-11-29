@@ -390,10 +390,10 @@ export default function ExaminationsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Examination Platform</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Examination Platform</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Author multi-type question banks, configure proctored exam blueprints, and evaluate student essay submissions.
           </p>
         </div>
@@ -457,7 +457,7 @@ export default function ExaminationsPage() {
             {examinations.map((exam) => (
               <div
                 key={exam.id}
-                className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -513,36 +513,36 @@ export default function ExaminationsPage() {
             {blueprints.map((bp) => (
               <div
                 key={bp.id}
-                className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition space-y-4 flex flex-col justify-between"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                       {bp.subject}
                     </span>
-                    <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+                    <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md">
                       <ShieldCheck className="h-3 w-3" /> Anti-Leak Snapshot
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 leading-tight">{bp.title}</h3>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">{bp.title}</h3>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-700">
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400">Duration</p>
-                      <p className="font-bold text-slate-800">{bp.duration_minutes} Mins</p>
+                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Duration</p>
+                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.duration_minutes} Mins</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400">Passing Score</p>
-                      <p className="font-bold text-slate-800">{bp.passing_score}%</p>
+                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Passing Score</p>
+                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.passing_score}%</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400">Questions</p>
-                      <p className="font-bold text-slate-800">{bp.questions_count || 1} Items</p>
+                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Questions</p>
+                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.questions_count || 1} Items</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-slate-400">Attempts</p>
-                      <p className="font-bold text-slate-800">{bp.attempts_count || 0} Taken</p>
+                      <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">Attempts</p>
+                      <p className="font-bold text-slate-800 dark:text-slate-100">{bp.attempts_count || 0} Taken</p>
                     </div>
                   </div>
                 </div>
@@ -588,18 +588,18 @@ export default function ExaminationsPage() {
             {banks.map((bank) => (
               <div
                 key={bank.id}
-                className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       {bank.subject}
                     </span>
-                    <h3 className="text-base font-bold text-slate-900">{bank.title}</h3>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">{bank.title}</h3>
                     {bank.description && (
-                      <p className="text-xs text-slate-500 mt-0.5">{bank.description}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{bank.description}</p>
                     )}
-                    <p className="text-[11px] font-semibold text-sky-600 mt-1">
+                    <p className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 mt-1">
                       {bank.questions_count || bank.questions?.length || 0} Questions in Repository
                     </p>
                   </div>
@@ -694,31 +694,31 @@ export default function ExaminationsPage() {
               {gradingQueue.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4 flex flex-col justify-between"
+                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
                         {item.blueprint?.subject}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                         Pending Evaluation
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900">{item.blueprint?.title}</h3>
-                    <p className="text-xs text-slate-600">
-                      Student: <span className="font-semibold text-slate-800">{item.student?.name}</span> ({item.student?.email})
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.blueprint?.title}</h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      Student: <span className="font-semibold text-slate-800 dark:text-slate-100">{item.student?.name}</span> ({item.student?.email})
                     </p>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                       <div>
-                        <span className="text-[10px] text-slate-400 block font-semibold">Submitted</span>
-                        <span className="font-bold text-slate-700">{item.submitted_at?.slice(0, 16)}</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block font-semibold">Submitted</span>
+                        <span className="font-bold text-slate-700 dark:text-slate-200">{item.submitted_at?.slice(0, 16)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block font-semibold">Pending Questions</span>
-                        <span className="font-bold text-amber-600">{item.pending_questions_count} Items</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block font-semibold">Pending Questions</span>
+                        <span className="font-bold text-amber-600 dark:text-amber-400">{item.pending_questions_count} Items</span>
                       </div>
                     </div>
                   </div>
@@ -746,20 +746,20 @@ export default function ExaminationsPage() {
             onAction={() => setActiveTab('blueprints')}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Examination History</h3>
-                <p className="text-xs text-slate-500">Authoritative attempt records and evaluation scorecards.</p>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Examination History</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Authoritative attempt records and evaluation scorecards.</p>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {attempts.map((att) => (
-                <div key={att.id} className="p-4 flex items-center justify-between hover:bg-slate-50/50 transition">
+                <div key={att.id} className="p-4 flex items-center justify-between hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900">{att.blueprint?.title}</h4>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{att.blueprint?.title}</h4>
                       <Badge variant={att.status === 'completed' ? (att.is_passed ? 'success' : 'danger') : 'warning'}>
                         {att.status === 'grading' ? 'Under Review' : att.is_passed ? 'Passed' : 'Not Passed'}
                       </Badge>

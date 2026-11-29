@@ -348,10 +348,10 @@ export default function LearningPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Learning Management</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Learning Management</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Structure your course curriculum, track lesson completion, and log deep study sessions.
           </p>
         </div>
@@ -410,7 +410,7 @@ export default function LearningPage() {
               return (
                 <div
                   key={course.id}
-                  className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4"
+                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4"
                 >
                   {/* Course Header */}
                   <div
@@ -423,12 +423,12 @@ export default function LearningPage() {
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-xs">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold text-xs">
                         {course.code || 'CS'}
                       </div>
                       <div>
-                        <h3 className="text-base font-bold text-slate-900">{course.title}</h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <h3 className="text-base font-bold text-slate-900 dark:text-white">{course.title}</h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           {modules.length} Modules • {completedLessons}/{totalLessons} Lessons Completed
                         </p>
                       </div>
@@ -525,7 +525,7 @@ export default function LearningPage() {
                                 module.lessons.map((lesson) => (
                                   <div
                                     key={lesson.id}
-                                    className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-100 hover:bg-slate-50/80 transition text-xs"
+                                    className="flex items-center justify-between p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 hover:bg-slate-50/80 dark:hover:bg-slate-750 transition text-xs"
                                   >
                                     <div className="flex items-center gap-2.5">
                                       <input
@@ -539,8 +539,8 @@ export default function LearningPage() {
                                         onClick={() => setViewingLesson(lesson)}
                                         className={`font-semibold text-left hover:underline cursor-pointer flex items-center gap-1.5 ${
                                           lesson.is_completed
-                                            ? 'line-through text-slate-400'
-                                            : 'text-slate-800'
+                                            ? 'line-through text-slate-400 dark:text-slate-500'
+                                            : 'text-slate-800 dark:text-slate-100'
                                         }`}
                                       >
                                         {lesson.lesson_type === 'video' ? (
@@ -607,9 +607,9 @@ export default function LearningPage() {
             onAction={() => setIsSessionModalOpen(true)}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 <tr>
                   <th className="px-6 py-3.5">Study Topic</th>
                   <th className="px-4 py-3.5">Subject</th>
@@ -617,15 +617,15 @@ export default function LearningPage() {
                   <th className="px-4 py-3.5">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {sessions.map((session) => (
-                  <tr key={session.id} className="hover:bg-slate-50/70 transition">
-                    <td className="px-6 py-4 font-bold text-slate-900">{session.topic}</td>
-                    <td className="px-4 py-4 text-slate-600">{session.course?.title || '-'}</td>
-                    <td className="px-4 py-4 font-semibold text-sky-700">
+                  <tr key={session.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60 transition">
+                    <td className="px-6 py-4 font-bold text-slate-900 dark:text-white">{session.topic}</td>
+                    <td className="px-4 py-4 text-slate-600 dark:text-slate-300">{session.course?.title || '-'}</td>
+                    <td className="px-4 py-4 font-semibold text-sky-700 dark:text-sky-400">
                       {session.duration_minutes} Minutes
                     </td>
-                    <td className="px-4 py-4 text-slate-500">
+                    <td className="px-4 py-4 text-slate-500 dark:text-slate-400">
                       {new Date(session.session_date).toLocaleDateString()}
                     </td>
                   </tr>
@@ -639,56 +639,56 @@ export default function LearningPage() {
         <div className="space-y-6">
           {/* Metrics Banner */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400">
                 <Clock className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Study Time</p>
-                <h4 className="text-xl font-bold text-slate-900 mt-0.5">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Total Study Time</p>
+                <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
                   {analytics?.total_study_hours || 0} Hours
                 </h4>
-                <p className="text-[11px] text-slate-500">{analytics?.total_study_minutes || 0} minutes logged</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{analytics?.total_study_minutes || 0} minutes logged</p>
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400">
                 <BookOpen className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Sessions Completed</p>
-                <h4 className="text-xl font-bold text-slate-900 mt-0.5">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Sessions Completed</p>
+                <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
                   {analytics?.total_sessions || 0} Deep Sessions
                 </h4>
-                <p className="text-[11px] text-slate-500">Tracked independently</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Tracked independently</p>
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
                 <Sparkles className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">30-Day Consistency</p>
-                <h4 className="text-xl font-bold text-slate-900 mt-0.5">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">30-Day Consistency</p>
+                <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
                   {analytics?.consistency_days_30 || 0} Active Days
                 </h4>
-                <p className="text-[11px] text-slate-500">Days with study activity</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Days with study activity</p>
               </div>
             </div>
           </div>
 
           {/* Subjects Progress Matrix */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Subject Progress Rollup</h3>
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Subject Progress Rollup</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {analytics?.courses_overview.map((c) => (
-                <div key={c.id} className="p-4 rounded-xl border border-slate-100 bg-slate-50/50 space-y-2.5">
+                <div key={c.id} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">{c.title}</h4>
-                      <p className="text-[11px] text-slate-500">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{c.title}</h4>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         {c.modules_count} Modules • {c.completed_lessons}/{c.total_lessons} Lessons
                       </p>
                     </div>
@@ -696,7 +696,7 @@ export default function LearningPage() {
                       {c.progress}%
                     </Badge>
                   </div>
-                  <div className="h-2 w-full bg-slate-200/70 rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-slate-200/70 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-sky-500 rounded-full transition-all"
                       style={{ width: `${c.progress}%` }}
@@ -708,13 +708,13 @@ export default function LearningPage() {
           </div>
 
           {/* Associated Examination Performance */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   Associated Examination Results
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Exam performance for subjects linked to your learning roadmap.
                 </p>
               </div>

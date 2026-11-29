@@ -13,8 +13,12 @@ import {
   Settings,
   LogOut,
   Folder,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { useSidebar } from './sidebar-context';
 import { ActivityDrawer } from './ActivityDrawer';
 import { InviteModal } from './InviteModal';
@@ -40,6 +44,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { toggleMobile } = useSidebar();
+  const { theme, resolvedTheme, toggleTheme } = useTheme();
 
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
@@ -156,27 +161,54 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-col border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        {/* Row 1: Mobile Toggle & Title on left, User Profile on right */}
+      <header className="sticky top-0 z-30 flex flex-col border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md theme-transition">
+        {/* Row 1: Mobile Toggle & Title on left, User Profile & Theme Toggle on right */}
         <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 pt-4 pb-2">
           <div className="flex items-center gap-3">
             {/* Mobile Hamburger Menu Button */}
             <button
               type="button"
               onClick={toggleMobile}
-              className="md:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition shadow-2xs cursor-pointer"
+              className="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-2xs cursor-pointer"
               title="Open Navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
 
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{title}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{title}</h1>
             </div>
           </div>
 
-          {/* Right Area: Notification Bell & User Profile */}
+          {/* Right Area: Theme Toggle, Notification Bell & User Profile */}
           <div className="flex items-center gap-2">
+            {/* Fast Theme Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={`Mode tema saat ini: ${theme} (Klik untuk beralih)`}
+              aria-label="Toggle theme mode"
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer shadow-2xs select-none"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={theme + '-' + resolvedTheme}
+                  initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  {theme === 'system' ? (
+                    <Monitor className="h-4 w-4 text-sky-500" />
+                  ) : resolvedTheme === 'dark' || theme === 'cyber' ? (
+                    <Moon className="h-4 w-4 text-indigo-400" />
+                  ) : (
+                    <Sun className="h-4 w-4 text-amber-500" />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </button>
+
             {/* Notification Bell */}
             <div className="relative" ref={notifAnchorRef}>
               <NotificationBell
@@ -193,86 +225,86 @@ export function Navbar() {
 
             {/* User Profile Pill / Interactive Dropdown */}
             <div className="relative" ref={profileMenuRef}>
-            <button
-              type="button"
-              onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-              className="flex items-center gap-2.5 p-1 sm:px-2 sm:py-1 rounded-xl border border-transparent hover:border-slate-200 hover:bg-slate-50 transition cursor-pointer select-none"
-            >
-              {userAvatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={userAvatar}
-                  alt={userName}
-                  className="h-8 w-8 rounded-full object-cover ring-2 ring-slate-100 shrink-0"
-                  onError={() => setUserAvatar(null)}
-                />
-              ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white font-bold text-xs ring-2 ring-slate-100 shadow-2xs shrink-0">
-                  {userName
-                    ? userName
-                        .split(' ')
-                        .map((n) => n[0])
-                        .slice(0, 2)
-                        .join('')
-                        .toUpperCase()
-                    : 'U'}
-                </div>
-              )}
-              <span className="text-xs font-semibold text-slate-800 hidden sm:inline max-w-[120px] truncate">
-                {userName}
-              </span>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400 hidden sm:inline" />
-            </button>
-
-            {/* Profile Dropdown Menu */}
-            <AnimatePresence>
-              {isProfileMenuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                  transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-full mt-1.5 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl z-50 text-xs space-y-1"
-                >
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="font-bold text-slate-900 truncate">{userName}</p>
-                    <p className="text-[11px] text-slate-400 truncate">{userEmail || 'Active User'}</p>
+              <button
+                type="button"
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                className="flex items-center gap-2.5 p-1 sm:px-2 sm:py-1 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer select-none"
+              >
+                {userAvatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={userAvatar}
+                    alt={userName}
+                    className="h-8 w-8 rounded-full object-cover ring-2 ring-slate-100 dark:ring-slate-800 shrink-0"
+                    onError={() => setUserAvatar(null)}
+                  />
+                ) : (
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs ring-2 ring-slate-100 dark:ring-slate-700 shadow-2xs shrink-0">
+                    {userName
+                      ? userName
+                          .split(' ')
+                          .map((n) => n[0])
+                          .slice(0, 2)
+                          .join('')
+                          .toUpperCase()
+                      : 'U'}
                   </div>
+                )}
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 hidden sm:inline max-w-[120px] truncate">
+                  {userName}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400 hidden sm:inline" />
+              </button>
 
-                  <Link
-                    href="/settings"
-                    onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 transition"
+              {/* Profile Dropdown Menu */}
+              <AnimatePresence>
+                {isProfileMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: 6 }}
+                    transition={{ duration: 0.12 }}
+                    className="absolute right-0 top-full mt-1.5 w-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl z-50 text-xs space-y-1"
                   >
-                    <User className="h-4 w-4 text-slate-400" />
-                    <span>My Profile</span>
-                  </Link>
+                    <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+                      <p className="font-bold text-slate-900 dark:text-white truncate">{userName}</p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">{userEmail || 'Active User'}</p>
+                    </div>
 
-                  <Link
-                    href="/settings"
-                    onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 transition"
-                  >
-                    <Settings className="h-4 w-4 text-slate-400" />
-                    <span>Account Settings</span>
-                  </Link>
-
-                  <div className="border-t border-slate-100 my-1 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsProfileMenuOpen(false);
-                        handleLogout();
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition cursor-pointer text-left font-semibold"
+                    <Link
+                      href="/settings"
+                      onClick={() => setIsProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
                     >
-                      <LogOut className="h-4 w-4" />
-                      <span>Log Out</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                      <User className="h-4 w-4 text-slate-400" />
+                      <span>My Profile</span>
+                    </Link>
+
+                    <Link
+                      href="/settings"
+                      onClick={() => setIsProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                    >
+                      <Settings className="h-4 w-4 text-slate-400" />
+                      <span>Account Settings</span>
+                    </Link>
+
+                    <div className="border-t border-slate-100 dark:border-slate-800 my-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          handleLogout();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer text-left font-semibold"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        <span>Log Out</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -280,10 +312,10 @@ export function Navbar() {
         {/* Row 2: Centralized Breadcrumbs on left, Real Activity & Invite actions on right */}
         <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 pb-3.5">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+          <div className="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 font-medium">
             <span>{parent}</span>
             <span>/</span>
-            <span className="font-semibold text-slate-700">{title}</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{title}</span>
           </div>
 
           {/* Right Tools: Activity & Invite People */}
@@ -293,7 +325,7 @@ export function Navbar() {
               type="button"
               onClick={() => setIsActivityOpen(true)}
               title="Open Activity & Audit Log"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-2xs cursor-pointer"
             >
               <History className="h-3.5 w-3.5 text-slate-500" />
               <span>Activity</span>
@@ -304,7 +336,7 @@ export function Navbar() {
               type="button"
               onClick={() => setIsInviteOpen(true)}
               title="Workspace Collaboration Information"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700 hover:bg-sky-50 px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 px-2.5 py-1.5 rounded-xl transition cursor-pointer"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Invite People</span>

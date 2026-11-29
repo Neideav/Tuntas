@@ -287,20 +287,20 @@ export default function HabitsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Habit Tracker</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Habit Tracker</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Build consistency, protect streaks with freeze shields, and measure daily routines with targets.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* Active vs Archived Filter Tabs */}
-          <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setShowArchived(false)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                !showArchived ? 'bg-slate-900 text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                !showArchived ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Active
@@ -308,7 +308,7 @@ export default function HabitsPage() {
             <button
               onClick={() => setShowArchived(true)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                showArchived ? 'bg-slate-900 text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                showArchived ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Archived
@@ -318,7 +318,7 @@ export default function HabitsPage() {
           <Button
             onClick={() => setIsCreateOpen(true)}
             leftIcon={<Plus className="h-4 w-4" />}
-            className="bg-slate-900 text-white hover:bg-black"
+            className="bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
           >
             New Habit
           </Button>
@@ -347,17 +347,17 @@ export default function HabitsPage() {
             return (
               <div
                 key={habit.id}
-                className="group relative flex flex-col justify-between bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
+                className="group relative flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
               >
                 <div>
                   {/* Top Bar */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 uppercase tracking-wider px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 uppercase tracking-wider px-2 py-0.5 rounded-md">
                         {habit.frequency}
                       </span>
                       {isNumeric && (
-                        <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded-md">
+                        <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 px-1.5 py-0.5 rounded-md">
                           Target {targetVal} {habit.unit}
                         </span>
                       )}
@@ -366,28 +366,28 @@ export default function HabitsPage() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => openHistoryModal(habit)}
-                        className="p-1 text-slate-400 hover:text-slate-900 transition cursor-pointer"
+                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition cursor-pointer"
                         title="View Consistency History"
                       >
                         <History className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => openEditModal(habit)}
-                        className="p-1 text-slate-400 hover:text-slate-900 transition cursor-pointer"
+                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition cursor-pointer"
                         title="Edit Habit"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleToggleArchive(habit)}
-                        className="p-1 text-slate-400 hover:text-amber-600 transition cursor-pointer"
+                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
                         title={habit.is_archived ? 'Restore' : 'Archive'}
                       >
                         {habit.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
                       <button
                         onClick={() => handleDelete(habit.id)}
-                        className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                        className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                         title="Delete Habit"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -397,11 +397,11 @@ export default function HabitsPage() {
 
                   {/* Title & Description */}
                   <div className="mt-3">
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-black transition">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-black dark:group-hover:text-sky-300 transition">
                       {habit.title}
                     </h3>
                     {habit.description && (
-                      <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                         {habit.description}
                       </p>
                     )}
@@ -416,7 +416,7 @@ export default function HabitsPage() {
                           <span
                             key={d.id}
                             className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
-                              isScheduled ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-400'
+                              isScheduled ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                             }`}
                           >
                             {d.label}
@@ -428,16 +428,16 @@ export default function HabitsPage() {
 
                   {/* Numeric Target Progress Bar */}
                   {isNumeric && (
-                    <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                    <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
                         <span>Today&apos;s Progress</span>
-                        <span className="font-bold text-slate-900">
+                        <span className="font-bold text-slate-900 dark:text-white">
                           {currentVal} / {targetVal} {habit.unit} ({progressPct}%)
                         </span>
                       </div>
-                      <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-slate-900 rounded-full transition-all duration-300"
+                          className="h-full bg-slate-900 dark:bg-sky-500 rounded-full transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -445,30 +445,30 @@ export default function HabitsPage() {
                   )}
 
                   {/* Streak & Freeze Status Counters */}
-                  <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+                  <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 text-orange-600">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400">
                         <Flame className="h-4 w-4 fill-orange-500" />
                       </div>
                       <div>
-                        <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                           Streak
                         </span>
-                        <span className="text-sm font-black text-slate-900">
+                        <span className="text-sm font-black text-slate-900 dark:text-white">
                           {habit.current_streak} days
                         </span>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-100 text-cyan-600">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-100 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
                         <Shield className="h-4 w-4" />
                       </div>
                       <div>
-                        <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                           Shields
                         </span>
-                        <span className="text-sm font-black text-slate-900">
+                        <span className="text-sm font-black text-slate-900 dark:text-white">
                           {habit.freeze_tokens} left
                         </span>
                       </div>
@@ -477,13 +477,13 @@ export default function HabitsPage() {
                 </div>
 
                 {/* Bottom Actions: Log Measurement / Complete Button */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                   <button
                     onClick={() => setIsFreezeModalOpen(habit)}
                     disabled={habit.freeze_tokens <= 0}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-cyan-700 disabled:opacity-40 transition cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-400 disabled:opacity-40 transition cursor-pointer"
                   >
-                    <Snowflake className="h-3.5 w-3.5 text-cyan-600" />
+                    <Snowflake className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
                     <span>Freeze Token</span>
                   </button>
 
@@ -499,14 +499,14 @@ export default function HabitsPage() {
                             handleToggle(habit.id, val);
                           }
                         }}
-                        className="w-20 h-9 px-2 text-xs font-semibold rounded-xl border border-slate-200 text-center focus:outline-none focus:border-slate-900"
+                        className="w-20 h-9 px-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center focus:outline-none focus:border-slate-900 dark:focus:border-sky-500"
                       />
                       <button
                         onClick={() => handleToggle(habit.id, habit.is_completed_today ? 0 : targetVal)}
                         className={`h-9 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
                           habit.is_completed_today
                             ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-slate-900 text-white hover:bg-black'
+                            : 'bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
                         }`}
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -519,7 +519,7 @@ export default function HabitsPage() {
                       className={`h-9 px-4 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         habit.is_completed_today
                           ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'bg-slate-900 text-white hover:bg-black'
+                          : 'bg-slate-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />

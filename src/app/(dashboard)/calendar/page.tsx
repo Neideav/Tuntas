@@ -86,10 +86,10 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Calendar & Schedule</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Calendar & Schedule</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Unified schedule synchronizing task deadlines, project deliveries, and scheduled examinations.
           </p>
         </div>
@@ -107,17 +107,17 @@ export default function CalendarPage() {
           <button
             onClick={prevMonth}
             aria-label="Previous Month"
-            className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition shadow-xs cursor-pointer"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-36 text-center text-xs font-bold text-slate-800">
+          <span className="min-w-36 text-center text-xs font-bold text-slate-800 dark:text-slate-200">
             {monthName}
           </span>
           <button
             onClick={nextMonth}
             aria-label="Next Month"
-            className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition shadow-xs cursor-pointer"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -125,31 +125,31 @@ export default function CalendarPage() {
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-5 p-4 rounded-2xl bg-white border border-slate-200/80 text-xs font-semibold shadow-xs">
+      <div className="flex flex-wrap items-center gap-5 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-semibold shadow-xs">
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-sky-500" />
-          <span className="text-slate-700">Task Deadline</span>
+          <span className="text-slate-700 dark:text-slate-300">Task Deadline</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-purple-500" />
-          <span className="text-slate-700">Project Delivery</span>
+          <span className="text-slate-700 dark:text-slate-300">Project Delivery</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-amber-500" />
-          <span className="text-slate-700">Examination Date</span>
+          <span className="text-slate-700 dark:text-slate-300">Examination Date</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-violet-500" />
-          <span className="text-slate-700">Study Session</span>
+          <span className="text-slate-700 dark:text-slate-300">Study Session</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-emerald-500" />
-          <span className="text-slate-700">Habit Logged</span>
+          <span className="text-slate-700 dark:text-slate-300">Habit Logged</span>
         </div>
       </div>
 
       {/* Monthly Grid */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-6 space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden p-6 space-y-4">
         {/* Days of Week Header */}
         <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
           <div>Sun</div>
@@ -168,7 +168,7 @@ export default function CalendarPage() {
               return (
                 <div
                   key={`empty-${idx}`}
-                  className="h-28 rounded-xl bg-slate-50/40 border border-slate-100/40 p-2"
+                  className="h-28 rounded-xl bg-slate-50/40 dark:bg-slate-800/20 border border-slate-100/40 dark:border-slate-800/40 p-2"
                 />
               );
             }
@@ -185,14 +185,14 @@ export default function CalendarPage() {
                 }}
                 className={`h-28 rounded-xl p-2 border transition overflow-y-auto space-y-1 cursor-pointer select-none ${
                   isToday
-                    ? 'border-sky-300 bg-sky-50/40 ring-1 ring-sky-200'
-                    : 'border-slate-100 bg-white hover:border-sky-200 hover:bg-slate-50/50'
+                    ? 'border-sky-300 dark:border-sky-600 bg-sky-50/40 dark:bg-sky-950/40 ring-1 ring-sky-200 dark:ring-sky-800'
+                    : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-850 hover:border-sky-200 dark:hover:border-sky-800 hover:bg-slate-50/50 dark:hover:bg-slate-800'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span
                     className={`h-5 w-5 rounded-full flex items-center justify-center text-[10px] ${
-                      isToday ? 'bg-sky-600 text-white' : 'text-slate-700'
+                      isToday ? 'bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {day.getDate()}
@@ -303,7 +303,7 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50/60 transition space-y-2"
+                      className="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-850 hover:bg-slate-50/60 dark:hover:bg-slate-800 transition space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
@@ -315,7 +315,7 @@ export default function CalendarPage() {
                               </span>
                             )}
                           </div>
-                          <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
                             {ev.title}
                           </h4>
                         </div>
@@ -329,7 +329,7 @@ export default function CalendarPage() {
                       </div>
 
                       {ev.description && (
-                        <p className="text-xs text-slate-500 leading-relaxed">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                           {ev.description}
                         </p>
                       )}
