@@ -107,49 +107,49 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
     const act = action.toLowerCase();
     if (act.startsWith('project')) {
       return {
-        icon: <Folder className="h-3.5 w-3.5 text-indigo-500" />,
-        bg: 'bg-indigo-50 border-indigo-100',
-        text: 'text-indigo-700',
+        icon: <Folder className="h-3.5 w-3.5 text-foreground" />,
+        bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
+        text: 'text-foreground',
         label: 'Project',
       };
     }
     if (act.startsWith('members')) {
       return {
-        icon: <Users className="h-3.5 w-3.5 text-blue-500" />,
-        bg: 'bg-blue-50 border-blue-100',
-        text: 'text-blue-700',
+        icon: <Users className="h-3.5 w-3.5 text-foreground" />,
+        bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
+        text: 'text-foreground',
         label: 'Member',
       };
     }
     if (act.startsWith('task')) {
       return {
-        icon: <CheckCircle2 className="h-3.5 w-3.5 text-neutral-500" />,
-        bg: 'bg-sky-50 border-sky-100',
-        text: 'text-sky-700',
+        icon: <CheckCircle2 className="h-3.5 w-3.5 text-foreground" />,
+        bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
+        text: 'text-foreground',
         label: 'Task',
       };
     }
     if (act.startsWith('notes')) {
       return {
-        icon: <StickyNote className="h-3.5 w-3.5 text-teal-500" />,
-        bg: 'bg-teal-50 border-teal-100',
-        text: 'text-teal-700',
+        icon: <StickyNote className="h-3.5 w-3.5 text-foreground" />,
+        bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
+        text: 'text-foreground',
         label: 'Note',
       };
     }
     if (act.startsWith('report')) {
       return {
         icon: <FileText className="h-3.5 w-3.5 text-amber-500" />,
-        bg: 'bg-amber-50 border-amber-100',
-        text: 'text-amber-700',
+        bg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800',
+        text: 'text-amber-700 dark:text-amber-300',
         label: 'Report',
       };
     }
     if (act.startsWith('roles')) {
       return {
-        icon: <Shield className="h-3.5 w-3.5 text-purple-500" />,
-        bg: 'bg-purple-50 border-purple-100',
-        text: 'text-purple-700',
+        icon: <Shield className="h-3.5 w-3.5 text-foreground" />,
+        bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
+        text: 'text-foreground',
         label: 'Role',
       };
     }

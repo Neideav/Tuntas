@@ -97,7 +97,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               onClick={() => setTaskView('list')}
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 taskView === 'list'
-                  ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
+                  ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800'
                   : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
@@ -119,7 +119,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               onClick={() => setTaskView('board')}
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 taskView === 'board'
-                  ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
+                  ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800'
                   : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
@@ -149,7 +149,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               onClick={() => setSidebarCollapsed(false)}
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 !sidebarCollapsed
-                  ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
+                  ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800'
                   : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >
@@ -171,7 +171,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               onClick={() => setSidebarCollapsed(true)}
               className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 sidebarCollapsed
-                  ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
+                  ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800'
                   : 'border-border hover:border-neutral-300 dark:border-neutral-700 dark:hover:border-neutral-700'
               }`}
             >

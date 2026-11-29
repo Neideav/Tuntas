@@ -127,23 +127,23 @@ export default function CalendarPage() {
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-5 p-4 rounded-2xl bg-card border border-border text-xs font-semibold shadow-xs">
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-sky-500" />
+          <span className="h-3 w-3 rounded-full bg-neutral-900 dark:bg-white" />
           <span className="text-neutral-700 dark:text-neutral-300">Task Deadline</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-purple-500" />
+          <span className="h-3 w-3 rounded-full bg-neutral-600 dark:bg-neutral-400" />
           <span className="text-neutral-700 dark:text-neutral-300">Project Delivery</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-amber-500" />
+          <span className="h-3 w-3 rounded-full bg-neutral-400 dark:bg-neutral-600" />
           <span className="text-neutral-700 dark:text-neutral-300">Examination Date</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-violet-500" />
+          <span className="h-3 w-3 rounded-full bg-neutral-500 dark:bg-neutral-500" />
           <span className="text-neutral-700 dark:text-neutral-300">Study Session</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-emerald-500" />
+          <span className="h-3 w-3 rounded-full bg-emerald-600 dark:bg-emerald-400" />
           <span className="text-neutral-700 dark:text-neutral-300">Habit Logged</span>
         </div>
       </div>
@@ -187,14 +187,14 @@ export default function CalendarPage() {
                 }}
                 className={`h-28 rounded-xl p-2 border transition overflow-y-auto space-y-1 cursor-pointer select-none ${
                   isToday
-                    ? 'border-sky-300 dark:border-sky-600 bg-sky-50/40 dark:bg-sky-950/40 ring-1 ring-sky-200 dark:ring-sky-800'
-                    : 'border-border bg-white dark:bg-[#171717] hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:bg-neutral-800/40 dark:hover:bg-neutral-800'
+                    ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800 ring-1 ring-neutral-400 dark:ring-neutral-600'
+                    : 'border-border bg-white dark:bg-[#171717] hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span
                     className={`h-5 w-5 rounded-full flex items-center justify-center text-[10px] ${
-                      isToday ? 'bg-sky-600 text-white' : 'text-neutral-700 dark:text-neutral-300'
+                      isToday ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
                     {day.getDate()}
@@ -214,11 +214,11 @@ export default function CalendarPage() {
                     const isSession = ev.type === 'learning_session' || ev.type === 'study_session';
                     const isHabit = ev.type === 'habit';
 
-                    let pillClass = 'bg-sky-50 text-sky-800 border border-sky-200';
-                    if (isExam) pillClass = 'bg-amber-50 text-amber-800 border border-amber-200';
-                    else if (isProject) pillClass = 'bg-purple-50 text-purple-800 border border-purple-200';
-                    else if (isSession) pillClass = 'bg-violet-50 text-violet-800 border border-violet-200';
-                    else if (isHabit) pillClass = 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    let pillClass = 'bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-300 dark:border-neutral-700';
+                    if (isExam) pillClass = 'bg-neutral-200 dark:bg-neutral-700 text-foreground border border-neutral-400 dark:border-neutral-600';
+                    else if (isProject) pillClass = 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900';
+                    else if (isSession) pillClass = 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800';
+                    else if (isHabit) pillClass = 'bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-300 dark:border-neutral-700';
 
                     return (
                       <div

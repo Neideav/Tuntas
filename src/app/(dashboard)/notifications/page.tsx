@@ -586,7 +586,7 @@ export default function NotificationsPage() {
             className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-900 text-white dark:bg-[#202020] text-white shadow-xl border border-neutral-700/60"
           >
             <div className="flex items-center gap-2.5 text-xs font-semibold pl-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 text-[11px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-neutral-900 text-[11px] font-bold">
                 {selectedIds.size}
               </span>
               <span>notifikasi dipilih</span>
@@ -599,7 +599,7 @@ export default function NotificationsPage() {
                 onClick={handleBulkRead}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
-                <CheckCheck className="h-3.5 w-3.5 text-sky-400" />
+                <CheckCheck className="h-3.5 w-3.5 text-white" />
                 <span>Tandai Dibaca</span>
               </button>
 
@@ -722,9 +722,9 @@ export default function NotificationsPage() {
                     transition={{ duration: 0.15 }}
                     className={`group flex items-start gap-3.5 px-5 py-4 transition ${
                       isSelected
-                        ? 'bg-sky-50/70 dark:bg-sky-950/40'
+                        ? 'bg-neutral-100 dark:bg-neutral-800'
                         : !notif.is_read
-                        ? 'bg-sky-50/20 dark:bg-sky-950/10 hover:bg-sky-50/40 dark:hover:bg-sky-950/20'
+                        ? 'bg-neutral-50/80 dark:bg-neutral-800/40 hover:bg-neutral-100 dark:hover:bg-neutral-800/60'
                         : 'bg-card hover:bg-neutral-50 dark:bg-neutral-800/30/80 dark:hover:bg-neutral-800/50'
                     }`}
                   >
@@ -765,7 +765,7 @@ export default function NotificationsPage() {
                         </h4>
 
                         {!notif.is_read && (
-                          <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" />
+                          <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white shrink-0" />
                         )}
 
                         <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium ml-auto shrink-0">

@@ -141,13 +141,13 @@ export default function AnalyticsPage() {
   const priorityColors: Record<string, string> = {
     urgent: 'bg-rose-500',
     high: 'bg-amber-500',
-    medium: 'bg-sky-500',
-    low: 'bg-neutral-400',
+    medium: 'bg-neutral-600 dark:bg-neutral-400',
+    low: 'bg-neutral-400 dark:bg-neutral-600',
   };
 
   const statusColors: Record<string, string> = {
     todo: 'bg-neutral-300 dark:bg-neutral-600',
-    in_progress: 'bg-sky-500',
+    in_progress: 'bg-neutral-900 dark:bg-white',
     in_review: 'bg-amber-500',
     completed: 'bg-emerald-500',
   };
@@ -273,7 +273,7 @@ export default function AnalyticsPage() {
                     ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 text-rose-950 dark:text-rose-200'
                     : ins.type === 'success'
                     ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 text-emerald-950 dark:text-emerald-200'
-                    : 'bg-sky-50/70 dark:bg-sky-950/30 border-sky-200 dark:border-sky-900/50 text-sky-950 dark:text-sky-200'
+                    : 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-foreground'
                 }`}
               >
                 <div className="shrink-0 mt-0.5">
@@ -315,7 +315,7 @@ export default function AnalyticsPage() {
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
             <span className="text-xs font-semibold">Proyek Aktif</span>
-            <FolderKanban className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <FolderKanban className="h-4 w-4 text-foreground" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={projects.active || 0} />
@@ -343,7 +343,7 @@ export default function AnalyticsPage() {
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
             <span className="text-xs font-semibold">Waktu Belajar</span>
-            <BookOpen className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+            <BookOpen className="h-4 w-4 text-foreground" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={learning.total_hours || 0} suffix="h" />
@@ -453,7 +453,7 @@ export default function AnalyticsPage() {
                         initial={{ height: 0 }}
                         animate={{ height: `${heightPct}%` }}
                         transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                        className="w-full bg-neutral-900 text-white dark:bg-sky-500 rounded-t-lg"
+                        className="w-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 rounded-t-lg"
                       />
                     </div>
                     <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 truncate max-w-full">
@@ -480,7 +480,7 @@ export default function AnalyticsPage() {
         {/* Project Matrix */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
-            <FolderKanban className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <FolderKanban className="h-4 w-4 text-foreground" />
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Portofolio Proyek</h4>
           </div>
 
@@ -491,7 +491,7 @@ export default function AnalyticsPage() {
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-neutral-600 dark:text-neutral-400">Proyek Aktif</span>
-              <span className="font-bold text-indigo-600 dark:text-indigo-400">{projects.active || 0}</span>
+              <span className="font-bold text-foreground">{projects.active || 0}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-neutral-600 dark:text-neutral-400">Proyek Tuntas</span>
@@ -506,7 +506,7 @@ export default function AnalyticsPage() {
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${projects.avg_progress || 0}%` }}
-                  className="h-full bg-indigo-600"
+                  className="h-full bg-neutral-900 dark:bg-white"
                 />
               </div>
             </div>

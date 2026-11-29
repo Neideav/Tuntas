@@ -104,10 +104,10 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-full bg-[#19191D] hover:bg-black active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+            className="w-full h-12 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
           >
             {loading ? (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
@@ -121,7 +121,7 @@ export default function ForgotPasswordPage() {
         <div className="text-center pt-2">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#19191D] hover:underline transition"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Log In</span>

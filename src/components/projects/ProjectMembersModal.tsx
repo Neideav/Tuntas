@@ -311,7 +311,7 @@ export function ProjectMembersModal({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-xs">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs">
                 <Users className="h-5 w-5" />
               </div>
               <div>
@@ -319,7 +319,7 @@ export function ProjectMembersModal({
                   <h3 className="font-bold text-base text-foreground truncate max-w-md">
                     {projectTitle}
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-200 dark:border-neutral-700">
                     {currentUserData.is_owner ? 'Owner' : currentUserData.role}
                   </span>
                 </div>
@@ -339,13 +339,13 @@ export function ProjectMembersModal({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 px-6 pt-3 border-b border-neutral-200 dark:border-neutral-800 bg-white shrink-0 overflow-x-auto">
+          <div className="flex items-center gap-2 px-6 pt-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] shrink-0 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('members')}
               className={`pb-3 px-3 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'members'
-                  ? 'border-indigo-600 text-indigo-600'
+                  ? 'border-neutral-900 text-foreground dark:border-white'
                   : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200'
               }`}
             >
@@ -361,14 +361,14 @@ export function ProjectMembersModal({
               onClick={() => setActiveTab('invitations')}
               className={`pb-3 px-3 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'invitations'
-                  ? 'border-indigo-600 text-indigo-600'
+                  ? 'border-neutral-900 text-foreground dark:border-white'
                   : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200'
               }`}
             >
               <Mail className="h-4 w-4" />
               <span>Undangan</span>
               {invitations.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground">
                   {invitations.length}
                 </span>
               )}
@@ -379,7 +379,7 @@ export function ProjectMembersModal({
               onClick={() => setActiveTab('roles')}
               className={`pb-3 px-3 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'roles'
-                  ? 'border-indigo-600 text-indigo-600'
+                  ? 'border-neutral-900 text-foreground dark:border-white'
                   : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200'
               }`}
             >
@@ -395,7 +395,7 @@ export function ProjectMembersModal({
           <div className="flex-1 overflow-y-auto p-6">
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-3">
-                <div className="h-8 w-8 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent" />
+                <div className="h-8 w-8 animate-spin rounded-full border-3 border-neutral-900 dark:border-white border-t-transparent" />
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Memuat data keanggotaan...</p>
               </div>
             ) : (
@@ -420,7 +420,7 @@ export function ProjectMembersModal({
                         <button
                           type="button"
                           onClick={() => setActiveTab('invitations')}
-                          className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                          className="h-10 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                         >
                           <UserPlus className="h-4 w-4" />
                           <span>Undang Anggota</span>
@@ -516,9 +516,9 @@ export function ProjectMembersModal({
                   <div className="space-y-6">
                     {/* Invite Form */}
                     {can('members.invite') && (
-                      <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-3">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
-                          <UserPlus className="h-4 w-4 text-indigo-600" />
+                      <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-800 space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                          <UserPlus className="h-4 w-4 text-foreground" />
                           <span>Kirim Undangan Baru</span>
                         </div>
 
@@ -557,7 +557,7 @@ export function ProjectMembersModal({
                           <button
                             type="submit"
                             disabled={inviting}
-                            className="h-10 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
+                            className="h-10 px-5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
                           >
                             {inviting ? (
                               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -660,7 +660,7 @@ export function ProjectMembersModal({
                             setSelectedRoleForEdit(null);
                             setRoleModalOpen(true);
                           }}
-                          className="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+                          className="h-9 px-3.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer"
                         >
                           <Plus className="h-4 w-4" />
                           <span>Buat Peran Kustom</span>
@@ -693,7 +693,7 @@ export function ProjectMembersModal({
                                   className={`px-2 py-0.2 rounded-full text-[10px] font-bold ${
                                     isRoleBuiltin
                                       ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
-                                      : 'bg-indigo-50 text-indigo-700 border border-indigo-100'
+                                      : 'bg-neutral-200 dark:bg-neutral-700 text-foreground border border-neutral-300 dark:border-neutral-600'
                                   }`}
                                 >
                                   {isRoleBuiltin ? 'Bawaan' : 'Kustom'}
@@ -719,7 +719,7 @@ export function ProjectMembersModal({
                                     setSelectedRoleForEdit(r);
                                     setRoleModalOpen(true);
                                   }}
-                                  className="text-indigo-600 hover:text-indigo-800 font-semibold px-2 py-1 rounded-md hover:bg-indigo-50 transition cursor-pointer"
+                                  className="text-foreground hover:underline font-semibold px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                                 >
                                   {isRoleOwner ? 'Lihat Izin' : can('roles.update') ? 'Ubah' : 'Lihat'}
                                 </button>
@@ -805,7 +805,7 @@ export function ProjectMembersModal({
             <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
               <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground flex items-center justify-center shrink-0">
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
@@ -847,7 +847,7 @@ export function ProjectMembersModal({
                     type="button"
                     disabled={changingRole}
                     onClick={handleConfirmChangeRole}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:opacity-60"
                   >
                     {changingRole ? 'Menyimpan...' : 'Terapkan Peran'}
                   </button>

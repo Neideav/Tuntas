@@ -161,11 +161,11 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-full bg-[#19191D] hover:bg-black active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-4"
+            className="w-full h-12 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-4"
           >
             {loading ? (
               <span className="flex items-center gap-2">
-                <span className="h-3.5 w-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                <span className="h-3.5 w-3.5 border-2 border-white/40 border-t-white dark:border-neutral-900/40 dark:border-t-neutral-900 rounded-full animate-spin" />
                 Memperbarui Kata Sandi...
               </span>
             ) : (

@@ -698,7 +698,7 @@ export default function ExaminationsPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                         {item.blueprint?.subject}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
@@ -1101,9 +1101,9 @@ export default function ExaminationsPage() {
             )}
 
             {['essay', 'code_analysis'].includes(qType) && (
-              <div className="p-3 rounded-xl bg-purple-50 border border-purple-100 text-xs text-purple-900">
+              <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-foreground">
                 <p className="font-semibold">Subjective Question</p>
-                <p className="mt-0.5 text-purple-700 text-[11px]">
+                <p className="mt-0.5 text-neutral-500 dark:text-neutral-400 text-[11px]">
                   Students will provide a free-text response. This question will be automatically queued in the Instructor Grading Queue upon test submission.
                 </p>
               </div>
@@ -1153,7 +1153,7 @@ export default function ExaminationsPage() {
                     <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
                       Question {idx + 1} ({q.type.replace('_', ' ').toUpperCase()})
                     </span>
-                    <span className="text-xs font-bold text-sky-700">
+                    <span className="text-xs font-bold text-foreground">
                       Max Possible: {q.points_possible} Pts
                     </span>
                   </div>

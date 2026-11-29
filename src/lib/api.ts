@@ -245,7 +245,13 @@ api.interceptors.response.use(
       localStorage.removeItem('tuntas_user');
       clearApiCache();
       const pathname = window.location.pathname;
-      if (!pathname.startsWith('/login') && !pathname.startsWith('/register')) {
+      const isAuthPage =
+        pathname.startsWith('/login') ||
+        pathname.startsWith('/register') ||
+        pathname.startsWith('/forgot-password') ||
+        pathname.startsWith('/reset-password') ||
+        pathname.startsWith('/invite');
+      if (!isAuthPage) {
         window.location.href = '/login';
       }
     }

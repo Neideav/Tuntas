@@ -1,6 +1,6 @@
 'use client';
 
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef, useState, useId } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 interface PasswordInputProps
@@ -19,12 +19,15 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       onFocus,
       onBlur,
       onVisibilityChange,
+      id,
       ...props
     },
     ref
   ) => {
     const [isFocused, setIsFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    const reactGeneratedId = useId();
+    const inputId = id || props.name || `auth-pwd-${reactGeneratedId}`;
 
     const toggleVisibility = () => {
       const next = !showPassword;
@@ -33,15 +36,15 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     };
 
     return (
-      <div className="w-full space-y-1">
+      <div className="w-full space-y-1.5 relative z-10">
         <label
-          htmlFor={props.id || props.name}
-          className={`block text-[11px] font-semibold tracking-wide transition-colors ${
+          htmlFor={inputId}
+          className={`block text-[11px] font-semibold tracking-wide transition-colors cursor-pointer select-none ${
             error
-              ? 'text-rose-500'
+              ? 'text-rose-600 dark:text-rose-400'
               : isFocused
-              ? 'text-[#19191D]'
-              : 'text-[#858585]'
+              ? 'text-neutral-900 dark:text-white'
+              : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
           {label}
@@ -50,13 +53,14 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         <div className="relative flex items-center">
           <input
             ref={ref}
+            id={inputId}
             type={showPassword ? 'text' : 'password'}
-            className={`w-full bg-transparent py-1.5 pr-8 text-sm font-medium text-[#19191D] placeholder:text-[#BDBDBD] focus:outline-none border-b transition-colors tracking-normal ${
+            className={`w-full bg-transparent py-2 pr-9 text-sm font-medium text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden border-b transition-colors tracking-normal pointer-events-auto ${
               error
-                ? 'border-rose-500'
+                ? 'border-rose-500 dark:border-rose-400'
                 : isFocused
-                ? 'border-[#19191D]'
-                : 'border-[#D8D8D8]'
+                ? 'border-neutral-900 dark:border-white'
+                : 'border-neutral-300 dark:border-neutral-700'
             } ${className}`}
             onFocus={(e) => {
               setIsFocused(true);
@@ -72,8 +76,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type="button"
             onClick={toggleVisibility}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute right-0 text-[#858585] hover:text-[#19191D] transition p-1 cursor-pointer focus:outline-none"
+            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            className="absolute right-0 text-neutral-400 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-white transition p-2 cursor-pointer focus:outline-hidden"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -84,7 +88,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         </div>
 
         {error && (
-          <p className="text-[11px] font-medium text-rose-500 mt-1">{error}</p>
+          <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 mt-1">
+            {error}
+          </p>
         )}
       </div>
     );
@@ -94,4 +100,3 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 PasswordInput.displayName = 'PasswordInput';
 
 export default PasswordInput;
-

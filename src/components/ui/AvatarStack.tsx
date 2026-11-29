@@ -23,10 +23,10 @@ export function AvatarStack({
   const sizeClasses = size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs';
 
   const defaultColors = [
-    'bg-emerald-100 text-emerald-700',
-    'bg-sky-100 text-sky-700',
-    'bg-amber-100 text-amber-700',
-    'bg-purple-100 text-purple-700',
+    'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900',
+    'bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200',
+    'bg-neutral-300 text-neutral-900 dark:bg-neutral-700 dark:text-neutral-100',
+    'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
   ];
 
   return (

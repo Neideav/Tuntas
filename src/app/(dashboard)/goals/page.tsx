@@ -304,7 +304,7 @@ export default function GoalsPage() {
           <Button
             onClick={() => setIsCreateOpen(true)}
             leftIcon={<Plus className="h-4 w-4" />}
-            className="bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
+            className="bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             New Objective
           </Button>
@@ -341,7 +341,7 @@ export default function GoalsPage() {
                         {goal.status.replace('_', ' ')}
                       </Badge>
                       {isOkr && (
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-300 dark:border-neutral-700">
                           OKR
                         </span>
                       )}
@@ -375,7 +375,7 @@ export default function GoalsPage() {
 
                   {/* Title & Description */}
                   <div className="mt-3">
-                    <h3 className="text-base font-bold text-foreground group-hover:text-black dark:group-hover:text-sky-300 transition">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-black dark:group-hover:text-white transition">
                       {goal.title}
                     </h3>
                     {goal.description && (
@@ -393,7 +393,7 @@ export default function GoalsPage() {
                     </div>
                     <div className="h-2.5 w-full bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-neutral-900 text-white dark:bg-sky-500 rounded-full transition-all duration-300"
+                        className="h-full bg-neutral-900 text-white dark:bg-white rounded-full transition-all duration-300"
                         style={{ width: `${goal.progress}%` }}
                       />
                     </div>

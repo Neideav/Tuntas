@@ -13,39 +13,85 @@ import {
 } from '@/components/auth';
 import { AlertCircle } from 'lucide-react';
 
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
 export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [interactionState, setInteractionState] = useState<AuthInteractionState>('idle');
   const router = useRouter();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('tuntas_token');
+      if (token) {
+        router.replace('/dashboard');
+        return;
+      }
+
       const params = new URLSearchParams(window.location.search);
       const emailParam = params.get('email');
       if (emailParam) {
         setEmail(emailParam);
       }
     }
-  }, []);
+  }, [router]);
+
+  const validate = (): boolean => {
+    let isValid = true;
+    setNameError(null);
+    setEmailError(null);
+    setPasswordError(null);
+    setConfirmError(null);
+
+    if (!name.trim()) {
+      setNameError('Silakan masukkan nama lengkap Anda.');
+      isValid = false;
+    }
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setEmailError('Silakan masukkan alamat email Anda.');
+      isValid = false;
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setEmailError('Format email tidak valid (contoh: user@domain.com).');
+      isValid = false;
+    }
+
+    if (!password) {
+      setPasswordError('Silakan masukkan kata sandi Anda.');
+      isValid = false;
+    } else if (password.length < 8) {
+      setPasswordError('Kata sandi minimal harus 8 karakter.');
+      isValid = false;
+    }
+
+    if (!passwordConfirmation) {
+      setConfirmError('Silakan konfirmasi kata sandi Anda.');
+      isValid = false;
+    } else if (password !== passwordConfirmation) {
+      setConfirmError('Konfirmasi kata sandi tidak cocok.');
+      isValid = false;
+    }
+
+    return isValid;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setServerError(null);
 
-    if (password !== passwordConfirmation) {
+    if (!validate()) {
       setInteractionState('error');
-      setError('Konfirmasi kata sandi tidak cocok.');
-      return;
-    }
-
-    if (password.length < 8) {
-      setInteractionState('error');
-      setError('Kata sandi minimal harus 8 karakter.');
+      setTimeout(() => setInteractionState('idle'), 1500);
       return;
     }
 
@@ -53,8 +99,8 @@ export default function RegisterPage() {
 
     try {
       const response = await api.post('/auth/register', {
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
         password,
         password_confirmation: passwordConfirmation,
       });
@@ -66,17 +112,25 @@ export default function RegisterPage() {
         localStorage.setItem('tuntas_user', JSON.stringify(response.data.data.user));
 
         setTimeout(() => {
-          router.push('/dashboard');
-        }, 650);
+          router.replace('/dashboard');
+        }, 500);
       }
-    } catch (err: unknown) {
+    } catch (err: any) {
       setInteractionState('error');
-      setError(
-        extractApiErrorMessage(
-          err,
-          'Pendaftaran akun gagal. Silakan periksa kembali data Anda.'
-        )
-      );
+
+      if (err?.code === 'ECONNABORTED' || err?.message?.toLowerCase().includes('timeout')) {
+        setServerError('Koneksi ke server timeout. Silakan periksa jaringan dan coba lagi.');
+      } else if (err?.response?.status >= 500) {
+        setServerError('Terjadi gangguan pada server (500). Silakan coba beberapa saat lagi.');
+      } else {
+        setServerError(
+          extractApiErrorMessage(
+            err,
+            'Pendaftaran akun gagal. Silakan periksa kembali data Anda.'
+          )
+        );
+      }
+
       setTimeout(() => {
         setInteractionState((curr) => (curr === 'error' ? 'idle' : curr));
       }, 2000);
@@ -88,41 +142,50 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Create account"
+      title="Daftar Akun Baru"
       subtitle="Mulai perjalanan produktivitas Anda bersama Tuntas"
     >
       <div className="space-y-4">
-        {/* Error Alert */}
-        {error && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 border border-rose-200/80 p-3 text-xs font-semibold text-rose-700 animate-in fade-in duration-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
+        {/* Global Error Alert */}
+        {serverError && (
+          <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300 animate-in fade-in duration-200">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span>{serverError}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          {/* Full Name */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {/* Full Name Input */}
           <AuthUnderlineInput
-            label="Full Name"
+            id="register-name"
+            name="name"
+            label="Nama Lengkap"
             type="text"
-            placeholder="Anna Caroline"
+            placeholder="Muhammad Pratama"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            onFocus={() => setInteractionState('emailFocus')}
-            onBlur={() => {
-              if (interactionState === 'emailFocus') setInteractionState('idle');
+            error={nameError || undefined}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (nameError) setNameError(null);
             }}
+            onFocus={() => setInteractionState('idle')}
             required
             autoComplete="name"
           />
 
-          {/* Email */}
+          {/* Email Input */}
           <AuthUnderlineInput
-            label="Email"
+            id="register-email"
+            name="email"
+            label="Alamat Email"
             type="email"
-            placeholder="anna@gmail.com"
+            placeholder="pratama@email.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            error={emailError || undefined}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (emailError) setEmailError(null);
+            }}
             onFocus={() => setInteractionState('emailFocus')}
             onBlur={() => {
               if (interactionState === 'emailFocus') setInteractionState('idle');
@@ -131,12 +194,18 @@ export default function RegisterPage() {
             autoComplete="email"
           />
 
-          {/* Password */}
+          {/* Password Input */}
           <PasswordInput
-            label="Password"
-            placeholder="At least 8 characters"
+            id="register-password"
+            name="password"
+            label="Kata Sandi (Min. 8 Karakter)"
+            placeholder="••••••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            error={passwordError || undefined}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (passwordError) setPasswordError(null);
+            }}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
               if (
@@ -153,12 +222,18 @@ export default function RegisterPage() {
             autoComplete="new-password"
           />
 
-          {/* Confirm Password */}
+          {/* Password Confirmation Input */}
           <PasswordInput
-            label="Confirm Password"
-            placeholder="Repeat password"
+            id="register-password-confirm"
+            name="password_confirmation"
+            label="Ulangi Kata Sandi"
+            placeholder="••••••••••••"
             value={passwordConfirmation}
-            onChange={(e) => setPasswordConfirmation(e.target.value)}
+            error={confirmError || undefined}
+            onChange={(e) => {
+              setPasswordConfirmation(e.target.value);
+              if (confirmError) setConfirmError(null);
+            }}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
               if (
@@ -168,38 +243,40 @@ export default function RegisterPage() {
                 setInteractionState('idle');
               }
             }}
-            onVisibilityChange={(visible) =>
-              setInteractionState(visible ? 'passwordVisible' : 'passwordFocus')
-            }
             required
             autoComplete="new-password"
           />
 
-          {/* Primary Action Button */}
+          {/* Terms & Privacy Notice */}
+          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 pt-1 leading-relaxed">
+            Dengan mendaftar, Anda menyetujui Ketentuan Layanan dan Kebijakan Privasi platform Tuntas.
+          </p>
+
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-full bg-[#19191D] hover:bg-black active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+            className="w-full h-12 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none"
           >
             {loading ? (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
-              <span>Sign Up</span>
+              <span>Buat Akun Tuntas</span>
             )}
           </button>
 
           {/* Google OAuth Button */}
-          <GoogleAuthButton label="Sign up with Google" disabled={loading} />
+          <GoogleAuthButton label="Daftar dengan Google" disabled={loading} />
         </form>
 
-        {/* Footer Login Link */}
-        <p className="text-center text-xs text-[#858585] pt-1">
-          Already have an account?{' '}
+        {/* Footer Link to Login */}
+        <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-2">
+          Sudah memiliki akun?{' '}
           <Link
             href="/login"
-            className="font-bold text-[#19191D] hover:underline transition"
+            className="font-bold text-foreground hover:underline transition"
           >
-            Log In
+            Masuk Sekarang
           </Link>
         </p>
       </div>

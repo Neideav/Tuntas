@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api, { extractApiErrorMessage } from '@/lib/api';
@@ -13,31 +13,77 @@ import {
 } from '@/components/auth';
 import { AlertCircle, ArrowRight, UserPlus } from 'lucide-react';
 
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [interactionState, setInteractionState] = useState<AuthInteractionState>('idle');
   const router = useRouter();
 
+  // If already authenticated, redirect straight to dashboard
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('tuntas_token');
+      if (token) {
+        router.replace('/dashboard');
+      }
+    }
+  }, [router]);
+
   const isNotRegistered =
-    error &&
-    (error.toLowerCase().includes('belum terdaftar') ||
-      error.toLowerCase().includes('buat akun') ||
-      error.toLowerCase().includes('not found') ||
-      error.toLowerCase().includes('tidak ditemukan'));
+    serverError &&
+    (serverError.toLowerCase().includes('belum terdaftar') ||
+      serverError.toLowerCase().includes('buat akun') ||
+      serverError.toLowerCase().includes('not found') ||
+      serverError.toLowerCase().includes('tidak ditemukan'));
+
+  const validate = (): boolean => {
+    let isValid = true;
+    setEmailError(null);
+    setPasswordError(null);
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setEmailError('Silakan masukkan alamat email Anda.');
+      isValid = false;
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setEmailError('Format email tidak valid (contoh: user@domain.com).');
+      isValid = false;
+    }
+
+    if (!password) {
+      setPasswordError('Silakan masukkan kata sandi Anda.');
+      isValid = false;
+    }
+
+    return isValid;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setServerError(null);
+
+    if (!validate()) {
+      setInteractionState('error');
+      setTimeout(() => setInteractionState('idle'), 1500);
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const response = await api.post('/auth/login', {
+        email: email.trim(),
+        password,
+      });
+
       if (response.data?.success) {
-        // Trigger celebratory character animation
         setInteractionState('success');
 
         localStorage.setItem('tuntas_token', response.data.data.token);
@@ -49,20 +95,30 @@ export default function LoginPage() {
           localStorage.removeItem('tuntas_remember');
         }
 
-        // Brief delay so user sees joyful animation
+        // Brief delay to display success animation transition
         setTimeout(() => {
-          router.push('/dashboard');
-        }, 650);
+          router.replace('/dashboard');
+        }, 500);
       }
-    } catch (err: unknown) {
+    } catch (err: any) {
       setInteractionState('error');
-      setError(
-        extractApiErrorMessage(
-          err,
-          'Login failed. Please check your email and password.'
-        )
-      );
-      // Recovery: Smoothly return characters to idle composition after error reaction
+
+      if (err?.code === 'ECONNABORTED' || err?.message?.toLowerCase().includes('timeout')) {
+        setServerError('Koneksi ke server timeout. Silakan periksa jaringan dan coba lagi.');
+      } else if (err?.response?.status >= 500) {
+        setServerError('Terjadi gangguan pada server (500). Silakan coba beberapa saat lagi.');
+      } else if (err?.response?.status === 401) {
+        setServerError('Email atau kata sandi salah. Silakan coba lagi.');
+      } else {
+        setServerError(
+          extractApiErrorMessage(
+            err,
+            'Gagal masuk. Silakan periksa kembali email dan kata sandi Anda.'
+          )
+        );
+      }
+
+      // Smoothly return characters to idle after error reaction
       setTimeout(() => {
         setInteractionState((curr) => (curr === 'error' ? 'idle' : curr));
       }, 2000);
@@ -71,37 +127,36 @@ export default function LoginPage() {
     }
   };
 
-
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Welcome back!"
+      title="Selamat datang kembali!"
       subtitle="Silakan masukkan kredensial akun Anda"
     >
       <div className="space-y-4">
-        {/* Error Alert */}
-        {error && !isNotRegistered && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 border border-rose-200/80 p-3 text-xs font-semibold text-rose-700 animate-in fade-in duration-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
+        {/* Global Error Banner */}
+        {serverError && !isNotRegistered && (
+          <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300 animate-in fade-in duration-200">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span>{serverError}</span>
           </div>
         )}
 
         {/* Not Registered Assistance Card */}
         {isNotRegistered && (
-          <div className="rounded-2xl bg-amber-50 border border-amber-200/90 p-4 space-y-2.5 animate-in fade-in duration-200">
-            <div className="flex items-start gap-2.5 text-xs text-amber-900 font-semibold leading-relaxed">
-              <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-900/60 p-4 space-y-2.5 animate-in fade-in duration-200">
+            <div className="flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200 font-semibold leading-relaxed">
+              <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
               <div>
                 <p className="font-bold text-[13px]">Akun Belum Terdaftar</p>
-                <p className="text-[11px] text-amber-800 font-normal mt-0.5">
-                  Email <span className="font-semibold text-amber-950">{email}</span> belum terdaftar di sistem Tuntas. Silakan buat akun terlebih dahulu untuk melanjutkan.
+                <p className="text-[11px] text-amber-800 dark:text-amber-300 font-normal mt-0.5">
+                  Email <span className="font-semibold">{email}</span> belum terdaftar di sistem Tuntas. Silakan buat akun terlebih dahulu untuk melanjutkan.
                 </p>
               </div>
             </div>
             <Link
               href={`/register?email=${encodeURIComponent(email)}`}
-              className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-full bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs cursor-pointer"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Buat Akun Sekarang</span>
@@ -110,14 +165,20 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {/* Email Input */}
           <AuthUnderlineInput
+            id="login-email"
+            name="email"
             label="Email"
             type="email"
-            placeholder="anna@gmail.com"
+            placeholder="nama@email.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            error={emailError || undefined}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (emailError) setEmailError(null);
+            }}
             onFocus={() => setInteractionState('emailFocus')}
             onBlur={() => {
               if (interactionState === 'emailFocus') setInteractionState('idle');
@@ -128,10 +189,16 @@ export default function LoginPage() {
 
           {/* Password Input */}
           <PasswordInput
-            label="Password"
+            id="login-password"
+            name="password"
+            label="Kata Sandi"
             placeholder="••••••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            error={passwordError || undefined}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (passwordError) setPasswordError(null);
+            }}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
               if (
@@ -150,21 +217,21 @@ export default function LoginPage() {
 
           {/* Remember me & Forgot Password Row */}
           <div className="flex items-center justify-between text-xs pt-1">
-            <label className="flex items-center gap-2 text-[#858585] hover:text-[#19191D] cursor-pointer select-none transition">
+            <label className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-foreground cursor-pointer select-none transition">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-[#D8D8D8] text-[#19191D] focus:ring-0 accent-[#19191D] cursor-pointer"
+                className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white focus:ring-0 accent-neutral-900 dark:accent-neutral-100 cursor-pointer"
               />
-              <span className="text-[11px] font-medium">Remember for 30 days</span>
+              <span className="text-[11px] font-medium">Ingat saya selama 30 hari</span>
             </label>
 
             <Link
               href="/forgot-password"
-              className="text-[11px] font-medium text-[#858585] hover:text-[#19191D] transition"
+              className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:underline transition"
             >
-              Forgot password?
+              Lupa kata sandi?
             </Link>
           </div>
 
@@ -172,28 +239,27 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-full bg-[#19191D] hover:bg-black active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full h-12 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none"
           >
             {loading ? (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
-              <span>Log In</span>
+              <span>Masuk ke Akun</span>
             )}
           </button>
 
           {/* Google OAuth Button */}
-          <GoogleAuthButton label="Log in with Google" disabled={loading} />
-
+          <GoogleAuthButton label="Masuk dengan Google" disabled={loading} />
         </form>
 
         {/* Footer Registration Link */}
-        <p className="text-center text-xs text-[#858585] pt-2">
-          Don&apos;t have an account?{' '}
+        <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-2">
+          Belum memiliki akun?{' '}
           <Link
             href={email ? `/register?email=${encodeURIComponent(email)}` : '/register'}
-            className="font-bold text-[#19191D] hover:underline transition"
+            className="font-bold text-foreground hover:underline transition"
           >
-            Sign Up
+            Daftar Sekarang
           </Link>
         </p>
       </div>

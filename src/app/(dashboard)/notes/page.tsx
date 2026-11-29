@@ -195,7 +195,7 @@ export default function NotesPage() {
 
           {/* Title & Snippet */}
           <div className="mt-2.5 space-y-1">
-            <h4 className="font-bold text-sm text-foreground group-hover:text-black dark:group-hover:text-sky-300 line-clamp-1">
+            <h4 className="font-bold text-sm text-foreground group-hover:text-black dark:group-hover:text-white line-clamp-1">
               {note.title || 'Untitled'}
             </h4>
             <p className="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-3 leading-relaxed font-sans">
@@ -235,7 +235,7 @@ export default function NotesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Catatan & Dokumentasi</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-200 dark:border-neutral-700">
               {summary?.total || notes.length} Dokumen
             </span>
           </div>
@@ -247,7 +247,7 @@ export default function NotesPage() {
         <button
           type="button"
           onClick={handleCreateNew}
-          className="h-10 px-4 rounded-xl bg-neutral-900 text-white dark:bg-sky-500 hover:bg-black dark:hover:bg-sky-600 active:scale-[0.99] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+          className="h-10 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Buat Catatan Baru</span>

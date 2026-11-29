@@ -467,7 +467,7 @@ export function SecuritySection() {
                 exit={{ opacity: 0, y: -4 }}
                 className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                   token.is_current
-                    ? 'border-sky-300 dark:border-sky-800/80 bg-sky-50/40 dark:bg-sky-950/20'
+                    ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800'
                     : 'border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/20'
                 }`}
               >
@@ -475,7 +475,7 @@ export function SecuritySection() {
                   <div
                     className={`p-2.5 rounded-lg shrink-0 ${
                       token.is_current
-                        ? 'bg-sky-500 text-white shadow-xs shadow-sky-500/20'
+                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
                         : 'bg-neutral-200 dark:bg-neutral-700 dark:bg-[#202020] text-neutral-600 dark:text-neutral-400'
                     }`}
                   >
@@ -488,7 +488,7 @@ export function SecuritySection() {
                         {token.name}
                       </span>
                       {token.is_current && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-foreground border border-sky-300/60 dark:border-sky-800">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 dark:bg-neutral-700 text-foreground border border-neutral-300 dark:border-neutral-600">
                           Perangkat Ini
                         </span>
                       )}

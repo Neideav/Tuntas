@@ -321,7 +321,7 @@ export function RoleModal({
             <div className="pt-2">
               <div className="flex items-center justify-between pb-3">
                 <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-indigo-600" />
+                  <Shield className="h-4 w-4 text-foreground" />
                   <span>Matriks Izin Modul</span>
                 </h4>
                 {isOwner && (

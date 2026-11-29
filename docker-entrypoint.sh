@@ -9,6 +9,8 @@ echo "=== [1/5] Initializing Tuntas Production Environment ==="
 
 # 1. Dependency Preflight Validation
 echo "🔍 Running preflight dependency checks..."
+# Record container boot timestamp for accurate container-level uptime tracking
+date +%s > /var/run/container_start_time 2>/dev/null || true
 for cmd in php flock curl node supervisord php-fpm; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "❌ FATAL ERROR: Required system dependency '$cmd' is not available in PATH!" >&2
@@ -71,10 +73,12 @@ else
 fi
 echo "✅ Permissions preflight passed: www-data has write access to all storage and cache paths."
 
-# Clean up any stale heartbeat and lock files from prior crashes
-rm -f /var/www/html/storage/framework/scheduler_heartbeat.txt 2>/dev/null || true
-rm -f /var/www/html/storage/framework/queue_worker_heartbeat.txt 2>/dev/null || true
+# Clean up stale locks and initialize fresh heartbeats for container startup
 rm -f /var/www/html/storage/framework/scheduler.lock 2>/dev/null || true
+date -u +"%Y-%m-%dT%H:%M:%SZ" > /var/www/html/storage/framework/scheduler_heartbeat.txt
+date -u +"%Y-%m-%dT%H:%M:%SZ" > /var/www/html/storage/framework/queue_worker_heartbeat.txt
+chown www-data:www-data /var/www/html/storage/framework/*_heartbeat.txt 2>/dev/null || true
+chmod 664 /var/www/html/storage/framework/*_heartbeat.txt 2>/dev/null || true
 
 # 5. Database Connection Setup
 if [ "$DB_CONNECTION" = "sqlite" ] || [ -z "$DB_HOST" ]; then

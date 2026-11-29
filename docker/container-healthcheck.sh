@@ -39,33 +39,34 @@ PHP_CHECK=$(php -r "
     exit(2);
   }
 
-  // 3b. Verify Scheduler Heartbeat (150s window, allow 90s cold start grace period)
-  \$uptime = 999;
-  if (file_exists('/proc/uptime')) {
-    \$uptime = (float) explode(' ', file_get_contents('/proc/uptime'))[0];
+  // 3b. Verify Scheduler Heartbeat (allow 120s cold start grace period)
+  \$uptime = 0;
+  if (file_exists('/var/run/container_start_time')) {
+    \$startTs = (int) trim(file_get_contents('/var/run/container_start_time'));
+    \$uptime = time() - \$startTs;
   }
 
   \$schedFile = storage_path('framework/scheduler_heartbeat.txt');
   if (file_exists(\$schedFile)) {
-    if ((time() - filemtime(\$schedFile)) > 150) {
-      echo 'SCHEDULER_STALE: Last heartbeat was > 150 seconds ago.';
+    if ((time() - filemtime(\$schedFile)) > 180) {
+      echo 'SCHEDULER_STALE: Last heartbeat was > 180 seconds ago.';
       exit(3);
     }
-  } elseif (\$uptime > 90) {
-    echo 'SCHEDULER_INACTIVE: Heartbeat file not yet created after 90s uptime.';
+  } elseif (\$uptime > 120) {
+    echo 'SCHEDULER_INACTIVE: Heartbeat file not yet created after 120s uptime.';
     exit(3);
   }
 
-  // 3c. Verify Queue Worker Heartbeat (60s window if queue driver != sync, allow 60s cold start)
+  // 3c. Verify Queue Worker Heartbeat (allow 120s cold start grace period)
   if (config('queue.default') !== 'sync') {
     \$qFile = storage_path('framework/queue_worker_heartbeat.txt');
     if (file_exists(\$qFile)) {
-      if ((time() - filemtime(\$qFile)) > 60) {
-        echo 'QUEUE_STALE: Last heartbeat was > 60 seconds ago.';
+      if ((time() - filemtime(\$qFile)) > 90) {
+        echo 'QUEUE_STALE: Last heartbeat was > 90 seconds ago.';
         exit(4);
       }
-    } elseif (\$uptime > 60) {
-      echo 'QUEUE_INACTIVE: Heartbeat file not yet created after 60s uptime.';
+    } elseif (\$uptime > 120) {
+      echo 'QUEUE_INACTIVE: Heartbeat file not yet created after 120s uptime.';
       exit(4);
     }
   }

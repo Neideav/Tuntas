@@ -139,8 +139,8 @@ export function getNotificationMeta(type: string): TypeMeta {
       icon: <UserCheck className="h-4 w-4" />,
       label: 'Tugas Ditetapkan',
       color: 'text-foreground',
-      bg: 'bg-sky-50',
-      darkBg: 'dark:bg-sky-950/50',
+      bg: 'bg-neutral-100',
+      darkBg: 'dark:bg-neutral-800',
     },
     task_completed: {
       icon: <Check className="h-4 w-4" />,
@@ -583,7 +583,7 @@ export function NotificationDropdown({
                       onClick={() => handleItemClick(n)}
                       className={`group relative flex items-start gap-3 p-3.5 transition cursor-pointer ${
                         !n.is_read
-                          ? 'bg-sky-50/40 dark:bg-sky-950/20 hover:bg-sky-50/70 dark:hover:bg-sky-950/40'
+                          ? 'bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'
                           : 'bg-card hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800/60'
                       }`}
                     >
@@ -771,7 +771,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 dark:bg-sky-950/50 text-foreground">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-foreground">
                 <Bell className="h-5 w-5" />
               </div>
               <div>
@@ -848,7 +848,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
                     }}
                     className={`flex items-start gap-3 p-3.5 rounded-2xl transition cursor-pointer ${
                       !n.is_read
-                        ? 'bg-sky-50/40 dark:bg-sky-950/20'
+                        ? 'bg-neutral-100 dark:bg-neutral-800'
                         : 'hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800/40'
                     }`}
                   >

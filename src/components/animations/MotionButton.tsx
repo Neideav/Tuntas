@@ -16,15 +16,15 @@ export interface MotionButtonProps extends Omit<HTMLMotionProps<"button">, "chil
 
 const variantStyles: Record<string, string> = {
   primary:
-    "bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white shadow-sm shadow-sky-600/20",
+    "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] shadow-xs",
   secondary:
-    "bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 dark:bg-[#202020] dark:hover:bg-neutral-700 dark:text-neutral-100",
+    "bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200",
   outline:
-    "border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:bg-neutral-800/30 text-neutral-700 dark:text-neutral-300 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:text-neutral-200",
+    "border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300",
   danger:
-    "bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-sm shadow-rose-600/20",
+    "bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-xs",
   ghost:
-    "hover:bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-foreground dark:hover:bg-neutral-800 dark:text-neutral-400 dark:text-neutral-500 dark:hover:text-neutral-100",
+    "hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-foreground",
 };
 
 const sizeStyles: Record<string, string> = {

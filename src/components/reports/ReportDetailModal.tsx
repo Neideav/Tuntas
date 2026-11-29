@@ -298,7 +298,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               {/* Reviewer / Decision History Section */}
               <div className="pt-2">
                 <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-3 flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-indigo-600" />
+                  <Clock className="h-4 w-4 text-foreground" />
                   <span>Riwayat Audit Review & Keputusan ({report.reviews?.length || 0})</span>
                 </h4>
 
@@ -332,7 +332,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                             <button
                               type="button"
                               onClick={() => toggleSnapshot(rev.id)}
-                              className="text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 cursor-pointer"
+                              className="text-[11px] text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                             >
                               {expandedSnapshots[rev.id] ? (
                                 <>

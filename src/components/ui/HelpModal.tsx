@@ -47,7 +47,7 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
           {/* Header */}
           <div className="flex items-start justify-between border-b border-neutral-200 dark:border-neutral-800 pb-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-neutral-900 dark:text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <div>
@@ -99,7 +99,7 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
 
             <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60 p-4 space-y-2">
               <div className="flex items-center gap-2 font-bold text-neutral-800 dark:text-neutral-200">
-                <GraduationCap className="h-4 w-4 text-purple-600" />
+                <GraduationCap className="h-4 w-4 text-foreground" />
                 <span>Dedicated Examinations</span>
               </div>
               <p className="text-neutral-500 dark:text-neutral-400 leading-relaxed">

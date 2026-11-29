@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { AuthCharacters, AuthInteractionState } from './AuthCharacters';
 import { TuntasLogo } from './TuntasLogo';
 
@@ -17,66 +17,53 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   title = 'Welcome back!',
   subtitle = 'Please enter your details',
 }) => {
-  // Sync body and html background so overscroll or browser bars match seamlessly
-  useEffect(() => {
-    const originalBodyBg = document.body.style.backgroundColor;
-    const originalHtmlBg = document.documentElement.style.backgroundColor;
-    const htmlHadDark = document.documentElement.classList.contains('dark');
-
-    document.body.style.backgroundColor = '#EAEAEA';
-    document.documentElement.style.backgroundColor = '#EAEAEA';
-    if (htmlHadDark) {
-      document.documentElement.classList.remove('dark');
-    }
-
-    return () => {
-      document.body.style.backgroundColor = originalBodyBg || '';
-      document.documentElement.style.backgroundColor = originalHtmlBg || '';
-      document.documentElement.classList.remove('dark');
-    };
-  }, []);
-
   return (
-    <div className="w-full min-h-dvh h-screen flex flex-col lg:flex-row overflow-x-hidden selection:bg-[#6528F5] selection:text-white">
-      {/* ================= LEFT PANEL: FULLSCREEN ILLUSTRATION (~55%) ================= */}
-      <div className="w-full lg:w-[55%] h-[360px] sm:h-[420px] lg:h-full bg-[#EAEAEA] relative overflow-hidden flex flex-col justify-end p-6 sm:p-10 lg:p-12 shrink-0">
-        {/* Massive Interactive Mascot Scene anchored to the bottom edge */}
-        <div className="w-full flex-1 flex items-end justify-center z-10 min-h-0 pt-4 pb-0">
+    <div className="w-full min-h-dvh flex flex-col lg:flex-row bg-background text-foreground selection:bg-neutral-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black overflow-x-hidden theme-transition">
+      {/* ================= LEFT PANEL: MASCOT ILLUSTRATION (~50-55%) ================= */}
+      {/* 
+        On mobile: compact height (200px-260px) so the form stays above the fold and is visible when keyboard pops up.
+        On desktop: full height (100% height) anchored smoothly to the left side.
+        pointer-events-none ensures mascots can NEVER trap or capture touch/clicks intended for the form!
+      */}
+      <div className="w-full lg:w-[50%] xl:w-[55%] h-[200px] sm:h-[260px] lg:h-full bg-neutral-100 dark:bg-[#121212] relative overflow-hidden flex flex-col justify-end p-4 sm:p-8 lg:p-12 shrink-0 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 select-none">
+        <div className="w-full flex-1 flex items-end justify-center z-10 min-h-0 pt-2 pb-0 pointer-events-none">
           <AuthCharacters
             state={interactionState}
-            className="w-full h-full max-w-[880px] 2xl:max-w-[1020px] max-h-[720px] 2xl:max-h-[840px]"
+            className="w-full h-full max-w-[800px] 2xl:max-w-[960px] max-h-[640px] 2xl:max-h-[760px] pointer-events-none"
           />
         </div>
 
-        {/* Subtle baseline line along the floor */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black/5" />
+        {/* Subtle floor baseline divider */}
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-neutral-200 dark:bg-neutral-800" />
       </div>
 
-      {/* ================= RIGHT PANEL: AUTHENTICATION FORM (~45%) ================= */}
-      <div className="w-full lg:w-[45%] min-h-[520px] lg:h-full bg-[#FFFFFF] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-y-auto">
-        {/* Top: Geometric Logo */}
+      {/* ================= RIGHT PANEL: AUTHENTICATION FORM (~45-50%) ================= */}
+      <div className="w-full lg:w-[50%] xl:w-[45%] flex-1 min-h-[480px] lg:h-full bg-white dark:bg-[#0a0a0a] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-y-auto">
+        {/* Top: Geometric Brand Logo */}
         <div className="flex justify-center pt-2 shrink-0">
-          <TuntasLogo className="h-9 w-9 text-[#19191D]" />
+          <TuntasLogo className="h-9 w-9 text-foreground" />
         </div>
 
         {/* Middle: Centered Form Container (Max 420px for ideal form ergonomics) */}
         <div className="w-full max-w-[420px] mx-auto my-auto py-6 sm:py-8 space-y-6">
           <div className="text-center space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#19191D] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
               {title}
             </h1>
-            <p className="text-xs sm:text-sm text-[#858585] font-normal">
+            <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal">
               {subtitle}
             </p>
           </div>
 
           {/* Form Content */}
-          {children}
+          <div className="relative z-20">
+            {children}
+          </div>
         </div>
 
-        {/* Bottom: Subtle Footer */}
-        <div className="text-center text-[11px] text-[#A0A0A0] pt-4 shrink-0">
-          © {new Date().getFullYear()} Tuntas. Educational Productivity System.
+        {/* Bottom: Monochrome Footer */}
+        <div className="text-center text-[11px] text-neutral-400 dark:text-neutral-500 pt-4 shrink-0">
+          © {new Date().getFullYear()} Tuntas. Educational Productivity & Examination Platform.
         </div>
       </div>
     </div>

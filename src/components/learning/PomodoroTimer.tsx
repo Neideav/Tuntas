@@ -262,8 +262,8 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
 
   const modeColors = {
     focus: {
-      bg: 'bg-sky-50 text-sky-700 border-sky-200',
-      stroke: '#0284c7',
+      bg: 'bg-neutral-100 dark:bg-neutral-800 text-foreground border-neutral-300 dark:border-neutral-700',
+      stroke: 'currentColor',
       label: 'Focus Time',
       icon: Brain,
     },
@@ -497,8 +497,8 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
           <Button
             size="lg"
             onClick={handleTogglePlay}
-            className={`min-w-36 rounded-2xl px-6 font-bold shadow-md ${
-              isActive ? 'bg-amber-600 hover:bg-amber-700' : 'bg-sky-600 hover:bg-sky-700'
+            className={`min-w-36 rounded-2xl px-6 font-bold shadow-xs ${
+              isActive ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90'
             }`}
           >
             {isActive ? (
@@ -534,7 +534,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
         </div>
         <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
           <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Total Focused Time</p>
-          <p className="text-xl font-bold text-sky-700">{completedSessionsCount * focusDuration}m</p>
+          <p className="text-xl font-bold text-foreground">{completedSessionsCount * focusDuration}m</p>
         </div>
         <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
           <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Next Long Rest In</p>

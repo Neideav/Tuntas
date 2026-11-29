@@ -56,7 +56,7 @@ export default function ExamReviewPage({
   if (loading || !reviewData) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-600 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-900 dark:border-white border-t-transparent" />
       </div>
     );
   }
@@ -283,11 +283,11 @@ export default function ExamReviewPage({
 
               {/* Instructor Evaluation / Rubric Feedback */}
               {q.evaluator_feedback && (
-                <div className="rounded-xl bg-purple-50 border border-purple-200/80 p-3 text-xs space-y-1">
-                  <span className="font-bold text-purple-900 flex items-center gap-1.5">
-                    <Award className="h-3.5 w-3.5 text-purple-600" /> Instructor Evaluation & Feedback
+                <div className="rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 p-3 text-xs space-y-1">
+                  <span className="font-bold text-foreground flex items-center gap-1.5">
+                    <Award className="h-3.5 w-3.5 text-foreground" /> Instructor Evaluation & Feedback
                   </span>
-                  <p className="text-purple-800 leading-relaxed pl-5">{q.evaluator_feedback}</p>
+                  <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed pl-5">{q.evaluator_feedback}</p>
                 </div>
               )}
             </StaggerItem>

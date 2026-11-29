@@ -443,7 +443,7 @@ export default function LearningPage() {
                         </div>
                         <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-sky-500 rounded-full transition-all"
+                            className="h-full bg-neutral-900 dark:bg-white rounded-full transition-all"
                             style={{ width: `${course.progress}%` }}
                           />
                         </div>
@@ -556,7 +556,7 @@ export default function LearningPage() {
                                           target="_blank"
                                           rel="noreferrer"
                                           onClick={(e) => e.stopPropagation()}
-                                          className="text-neutral-900 dark:text-white hover:text-sky-700 flex items-center gap-1 text-[11px]"
+                                          className="text-neutral-900 dark:text-white hover:underline flex items-center gap-1 text-[11px]"
                                         >
                                           <ExternalLink className="h-3 w-3" />
                                           Resource
@@ -623,7 +623,7 @@ export default function LearningPage() {
                   <tr key={session.id} className="hover:bg-neutral-50 dark:bg-neutral-800/30/70 dark:hover:bg-neutral-800/60 transition">
                     <td className="px-6 py-4 font-bold text-foreground">{session.topic}</td>
                     <td className="px-4 py-4 text-neutral-600 dark:text-neutral-300">{session.course?.title || '-'}</td>
-                    <td className="px-4 py-4 font-semibold text-sky-700 dark:text-sky-400">
+                    <td className="px-4 py-4 font-semibold text-foreground">
                       {session.duration_minutes} Minutes
                     </td>
                     <td className="px-4 py-4 text-neutral-500 dark:text-neutral-400">
@@ -655,7 +655,7 @@ export default function LearningPage() {
             </div>
 
             <div className="bg-card p-5 rounded-2xl border border-border shadow-sm flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground">
                 <BookOpen className="h-6 w-6" />
               </div>
               <div>
@@ -700,7 +700,7 @@ export default function LearningPage() {
                   </div>
                   <div className="h-2 w-full bg-neutral-200 dark:bg-neutral-700/70 dark:bg-neutral-700 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-sky-500 rounded-full transition-all"
+                      className="h-full bg-neutral-900 dark:bg-white rounded-full transition-all"
                       style={{ width: `${c.progress}%` }}
                     />
                   </div>
@@ -989,7 +989,7 @@ export default function LearningPage() {
                     href={viewingLesson.video_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs text-sky-400 hover:underline flex items-center gap-1"
+                    className="text-xs text-foreground hover:underline flex items-center gap-1 font-semibold"
                   >
                     Open Link <ExternalLink className="h-3 w-3" />
                   </a>

@@ -296,7 +296,7 @@ export default function ExamTakingPage({
     return (
       <div className="flex h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-800/30">
         <div className="text-center space-y-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-600 border-t-transparent mx-auto" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-900 dark:border-white border-t-transparent mx-auto" />
           <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Preparing examination session...</p>
         </div>
       </div>
@@ -481,8 +481,8 @@ export default function ExamTakingPage({
                           onClick={() => handleSelectOption(currentQuestion.id, opt.id, isMultiple)}
                           className={`flex items-center gap-3 p-4 rounded-xl border text-sm font-medium transition cursor-pointer ${
                             isSelected
-                              ? 'border-sky-500 bg-sky-50/70 text-sky-900 shadow-xs'
-                              : 'border-neutral-200 dark:border-neutral-800 bg-white text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30'
+                              ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800 text-foreground shadow-xs'
+                              : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800'
                           }`}
                         >
                           <input
@@ -507,7 +507,7 @@ export default function ExamTakingPage({
                       placeholder="Type your response here..."
                       value={answers[currentQuestion?.id]?.text_response || ''}
                       onChange={(e) => handleTextAnswerChange(currentQuestion.id, e.target.value)}
-                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-sky-100"
+                      className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-1 focus:ring-neutral-400"
                     />
                   </div>
                 )}

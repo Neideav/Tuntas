@@ -94,7 +94,7 @@ const COLUMNS: {
   iconColor: string;
 }[] = [
   { id: 'todo', label: 'To-Do', badgeBg: 'bg-neutral-900 text-white', badgeText: 'text-white', icon: FileText, iconColor: 'text-neutral-600 dark:text-neutral-400' },
-  { id: 'in_progress', label: 'On Progress', badgeBg: 'bg-sky-500', badgeText: 'text-white', icon: Hourglass, iconColor: 'text-neutral-500' },
+  { id: 'in_progress', label: 'On Progress', badgeBg: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', badgeText: 'text-white dark:text-neutral-900', icon: Hourglass, iconColor: 'text-neutral-500' },
   { id: 'in_review', label: 'In Review', badgeBg: 'bg-amber-500', badgeText: 'text-white', icon: FileSearch, iconColor: 'text-amber-500' },
   { id: 'completed', label: 'Completed', badgeBg: 'bg-emerald-500', badgeText: 'text-white', icon: CheckCircle2, iconColor: 'text-emerald-500' },
 ];

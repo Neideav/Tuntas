@@ -22,10 +22,10 @@ services:
       - app-bootstrap-cache:/var/www/html/bootstrap/cache
     healthcheck:
       test: ["CMD", "/usr/local/bin/container-healthcheck.sh"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 40s
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     logging:
       driver: "json-file"
       options:

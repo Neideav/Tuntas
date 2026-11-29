@@ -318,7 +318,7 @@ export default function HabitsPage() {
           <Button
             onClick={() => setIsCreateOpen(true)}
             leftIcon={<Plus className="h-4 w-4" />}
-            className="bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600"
+            className="bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             New Habit
           </Button>
@@ -357,7 +357,7 @@ export default function HabitsPage() {
                         {habit.frequency}
                       </span>
                       {isNumeric && (
-                        <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 px-1.5 py-0.5 rounded-md">
+                        <span className="text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 px-1.5 py-0.5 rounded-md">
                           Target {targetVal} {habit.unit}
                         </span>
                       )}
@@ -397,7 +397,7 @@ export default function HabitsPage() {
 
                   {/* Title & Description */}
                   <div className="mt-3">
-                    <h3 className="text-base font-bold text-foreground group-hover:text-black dark:group-hover:text-sky-300 transition">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-black dark:group-hover:text-white transition">
                       {habit.title}
                     </h3>
                     {habit.description && (
@@ -437,7 +437,7 @@ export default function HabitsPage() {
                       </div>
                       <div className="h-2 w-full bg-neutral-200 dark:bg-neutral-700 dark:bg-neutral-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-neutral-900 text-white dark:bg-sky-500 rounded-full transition-all duration-300"
+                          className="h-full bg-neutral-900 text-white dark:bg-white rounded-full transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -506,7 +506,7 @@ export default function HabitsPage() {
                         className={`h-9 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
                           habit.is_completed_today
                             ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
+                            : 'bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200'
                         }`}
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -519,7 +519,7 @@ export default function HabitsPage() {
                       className={`h-9 px-4 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         habit.is_completed_today
                           ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'bg-neutral-900 text-white hover:bg-black dark:bg-sky-500 dark:hover:bg-sky-600'
+                          : 'bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />

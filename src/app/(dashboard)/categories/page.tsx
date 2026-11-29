@@ -234,7 +234,7 @@ export default function CategoriesPage() {
         <div className="bg-card rounded-2xl border border-border p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <Tags className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+              <Tags className="h-4 w-4 text-foreground" />
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                 Quick Tags ({tags.length})
               </h3>

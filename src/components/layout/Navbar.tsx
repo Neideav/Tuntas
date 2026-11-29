@@ -184,7 +184,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-col border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/95 dark:bg-[#000000]/95 backdrop-blur-md theme-transition">
+      <header className="sticky top-0 z-30 flex flex-col border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black theme-transition">
         {/* Single Sleek Top Bar matching exact design concept */}
         <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 py-3">
           {/* Left: Mobile Trigger & Responsive Route Title with Breadcrumb */}

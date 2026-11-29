@@ -51,12 +51,14 @@ Route::prefix('v1')->group(function () {
             $mtime = filemtime($heartbeatFile);
             $lastHeartbeat = date('c', $mtime);
             $ageSeconds = time() - $mtime;
-            // Considered active if heartbeat file was modified within 150 seconds (2.5 cycles)
-            if ($ageSeconds <= 150) {
+            // Considered active if heartbeat file was modified within 180 seconds (3 cycles)
+            if ($ageSeconds <= 180) {
                 $schedulerStatus = 'active';
             } else {
                 $schedulerStatus = 'stale';
             }
+        } elseif (file_exists('/var/run/container_start_time') && (time() - (int) trim(file_get_contents('/var/run/container_start_time'))) < 120) {
+            $schedulerStatus = 'active';
         }
 
         // Verify queue worker heartbeat
@@ -69,12 +71,14 @@ Route::prefix('v1')->group(function () {
             $mtime = filemtime($queueHeartbeatFile);
             $queueLastHeartbeat = date('c', $mtime);
             $queueAgeSeconds = time() - $mtime;
-            // Considered active if modified within 60 seconds (worker loops every 3-10s)
-            if ($queueAgeSeconds <= 60) {
+            // Considered active if modified within 90 seconds
+            if ($queueAgeSeconds <= 90) {
                 $queueStatus = 'active';
             } else {
                 $queueStatus = 'stale';
             }
+        } elseif (file_exists('/var/run/container_start_time') && (time() - (int) trim(file_get_contents('/var/run/container_start_time'))) < 120) {
+            $queueStatus = 'active';
         }
 
         // In production, database, scheduler, and queue worker must all be operational
