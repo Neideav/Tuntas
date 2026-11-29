@@ -56,9 +56,8 @@ class FoundationAuditAndHardeningTest extends TestCase
         );
         $this->assertNull($notif2);
 
-        // 3. Fast-forward the first notification 10 minutes into the past
-        $notif1->created_at = Carbon::now()->subMinutes(10);
-        $notif1->saveQuietly();
+        // 3. Fast-forward time past the 5-minute window (10 minutes into the future)
+        \Carbon\Carbon::setTestNow(\Carbon\Carbon::now()->addMinutes(10));
 
         // 4. Repeat after window expires -> Successfully creates new notification
         $notif3 = $service->createIdempotent(
@@ -72,9 +71,12 @@ class FoundationAuditAndHardeningTest extends TestCase
         $this->assertNotNull($notif3);
         $this->assertNotEquals($notif1->id, $notif3->id);
 
-        // First notification's idempotency key was freed up to null
-        $this->assertNull($notif1->fresh()->idempotency_key);
-        $this->assertEquals($key, $notif3->fresh()->idempotency_key);
+        // Previous notification keeps its historical idempotency key (no destructive updates)
+        $this->assertNotNull($notif1->fresh()->idempotency_key);
+        $this->assertNotNull($notif3->fresh()->idempotency_key);
+        $this->assertNotEquals($notif1->fresh()->idempotency_key, $notif3->fresh()->idempotency_key);
+
+        \Carbon\Carbon::setTestNow(); // Reset test time
     }
 
     /**

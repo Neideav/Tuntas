@@ -61,19 +61,18 @@ class NotificationController extends Controller
         $perPage = min(100, max(5, (int) $request->input('per_page', 25)));
         $notifications = $query->latest('id')->paginate($perPage);
 
-        $unreadCount = Notification::where('user_id', $userId)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
+        // Single aggregation query for unread, read, and archived counts (optimizes database I/O)
+        $counts = Notification::where('user_id', $userId)
+            ->selectRaw('
+                COUNT(CASE WHEN is_archived = 0 AND is_read = 0 THEN 1 END) as unread_count,
+                COUNT(CASE WHEN is_archived = 0 AND is_read = 1 THEN 1 END) as read_count,
+                COUNT(CASE WHEN is_archived = 1 THEN 1 END) as archived_count
+            ')
+            ->first();
 
-        $readCount = Notification::where('user_id', $userId)
-            ->where('is_archived', false)
-            ->where('is_read', true)
-            ->count();
-
-        $archivedCount = Notification::where('user_id', $userId)
-            ->where('is_archived', true)
-            ->count();
+        $unreadCount = (int) ($counts->unread_count ?? 0);
+        $readCount = (int) ($counts->read_count ?? 0);
+        $archivedCount = (int) ($counts->archived_count ?? 0);
 
         $categoryCounts = Notification::where('user_id', $userId)
             ->where('is_archived', false)
@@ -100,24 +99,56 @@ class NotificationController extends Controller
     }
 
     /**
+     * Sanitize user input by removing executable scripts/styles and stripping HTML tags.
+     */
+    protected function sanitizeText(string $input): string
+    {
+        $cleaned = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', '', $input);
+        return strip_tags(trim($cleaned ?? $input));
+    }
+
+    /**
      * Store a newly created notification.
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'message' => 'required|string',
-            'type' => 'nullable|string|max:50',
-            'action_url' => 'nullable|string|max:255',
+            'message' => 'required|string|max:2000',
+            'type' => 'nullable|string|max:50|alpha_dash',
+            'action_url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) {
+                    if ($value !== null && $value !== '') {
+                        $lower = strtolower(trim($value));
+                        if (
+                            str_starts_with($lower, 'javascript:') ||
+                            str_starts_with($lower, 'data:') ||
+                            str_starts_with($lower, 'vbscript:') ||
+                            str_starts_with($lower, 'http://') ||
+                            str_starts_with($lower, 'https://') ||
+                            str_starts_with($lower, '//') ||
+                            !str_starts_with($value, '/')
+                        ) {
+                            $fail('Action URL harus berupa path internal Tuntas yang valid (contoh: /tasks/1).');
+                        }
+                    }
+                },
+            ],
+            'meta' => 'nullable|array|max:20',
         ]);
 
         $userId = $request->user()->id;
         $type = $validated['type'] ?? 'system';
         $actionUrl = $validated['action_url'] ?? null;
+        $cleanTitle = $this->sanitizeText($validated['title']);
+        $cleanMessage = $this->sanitizeText($validated['message']);
 
         // Duplicate prevention: avoid identical notification within the past 1 hour
         $recentDuplicate = Notification::where('user_id', $userId)
-            ->where('title', $validated['title'])
+            ->where('title', $cleanTitle)
             ->where('type', $type)
             ->where('created_at', '>=', Carbon::now()->subHour())
             ->first();
@@ -132,10 +163,11 @@ class NotificationController extends Controller
 
         $notification = Notification::create([
             'user_id' => $userId,
-            'title' => $validated['title'],
-            'message' => $validated['message'],
+            'title' => $cleanTitle,
+            'message' => $cleanMessage,
             'type' => $type,
             'action_url' => $actionUrl,
+            'meta' => $validated['meta'] ?? null,
             'is_read' => false,
             'is_archived' => false,
         ]);
@@ -415,14 +447,17 @@ class NotificationController extends Controller
             'report_notifications' => 'nullable|boolean',
             'note_notifications' => 'nullable|boolean',
             'quiet_hours_enabled' => 'nullable|boolean',
-            'preferred_reminder_time' => 'nullable|date_format:H:i',
-            'quiet_hours_start' => 'nullable|date_format:H:i',
-            'quiet_hours_end' => 'nullable|date_format:H:i',
+            'preferred_reminder_time' => ['nullable', 'date_format:H:i', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d$/'],
+            'quiet_hours_start' => ['nullable', 'date_format:H:i', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d$/'],
+            'quiet_hours_end' => ['nullable', 'date_format:H:i', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d$/'],
         ], [
             'timezone.timezone' => 'Zona waktu tidak valid. Gunakan format IANA yang valid (contoh: Asia/Jakarta).',
-            'quiet_hours_start.date_format' => 'Format waktu mulai Jam Hening harus berupa JJ:MM (24 jam).',
-            'quiet_hours_end.date_format' => 'Format waktu selesai Jam Hening harus berupa JJ:MM (24 jam).',
-            'preferred_reminder_time.date_format' => 'Format Waktu Pengingat Utama harus berupa JJ:MM (24 jam).',
+            'quiet_hours_start.date_format' => 'Format waktu mulai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
+            'quiet_hours_start.regex' => 'Format waktu mulai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
+            'quiet_hours_end.date_format' => 'Format waktu selesai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
+            'quiet_hours_end.regex' => 'Format waktu selesai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
+            'preferred_reminder_time.date_format' => 'Format Waktu Pengingat Utama harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
+            'preferred_reminder_time.regex' => 'Format Waktu Pengingat Utama harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
         ]);
 
         if (

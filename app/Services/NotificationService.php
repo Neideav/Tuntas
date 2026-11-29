@@ -114,7 +114,7 @@ class NotificationService
 
     /**
      * Create a notification with idempotency guarantees.
-     * Uses idempotency_key + 5-minute window to prevent queue retry duplicates.
+     * Uses atomic database unique constraint + windowed identities without destructive updates.
      * Broadcasts the notification via the event system.
      *
      * Returns the Notification model if created (or null if duplicate).
@@ -127,64 +127,72 @@ class NotificationService
         ?string $actionUrl      = null,
         ?string $idempotencyKey = null,
         ?array  $meta           = null,
-        int     $dedupeWindowMinutes = 5
+        ?int    $dedupeWindowMinutes = null
     ): ?Notification {
-        // Check for user's in_app_notifications preference
+        // 1. Check for user's in_app_notifications preference
         $settings = UserSetting::where('user_id', $userId)->first();
         if ($settings && !(bool) $settings->in_app_notifications) {
             return null;
         }
 
-        // Check type-specific preference
+        // 2. Check type-specific preference
         if ($settings && !$this->isTypeEnabled($settings, $type)) {
             return null;
         }
 
-        // Idempotency guard: harmonize sliding window with unique database constraint
-        if ($idempotencyKey) {
-            // Free up unique constraint for notifications that have expired past the deduplication window
-            Notification::where('user_id', $userId)
-                ->where('idempotency_key', $idempotencyKey)
-                ->where('created_at', '<', Carbon::now()->subMinutes($dedupeWindowMinutes))
-                ->update(['idempotency_key' => null]);
+        // 3. Sanitize title and message (strip scripts/styles and HTML tags, reject empty content)
+        $cleanTitle = $this->sanitizeText($title);
+        $cleanMessage = $this->sanitizeText($message);
+        if ($cleanTitle === '' || $cleanMessage === '') {
+            return null;
+        }
 
-            $existing = Notification::where('user_id', $userId)
-                ->where('idempotency_key', $idempotencyKey)
-                ->where('created_at', '>=', Carbon::now()->subMinutes($dedupeWindowMinutes))
-                ->first();
+        // 4. Resolve effective idempotency key (incorporates window identity if windowed)
+        $effectiveKey = $idempotencyKey;
+        if ($idempotencyKey !== null) {
+            if ($dedupeWindowMinutes !== null && $dedupeWindowMinutes > 0) {
+                // Only append window bucket if key doesn't already contain a window tag (:w) or date (YYYY-MM-DD)
+                if (!preg_match('/(:w\d+|\d{4}-\d{2}-\d{2})/', $idempotencyKey)) {
+                    $windowBucket = (int) floor(Carbon::now()->timestamp / ($dedupeWindowMinutes * 60));
+                    $effectiveKey = "{$idempotencyKey}:w{$windowBucket}";
+                }
+            }
 
-            if ($existing) {
+            // Quick database pre-check
+            $duplicateExists = Notification::where('user_id', $userId)
+                ->where('idempotency_key', $effectiveKey)
+                ->exists();
+
+            if ($duplicateExists) {
                 return null; // Duplicate suppressed within window
             }
         }
 
+        // 5. Atomic insertion guarded by database unique constraint
         try {
             $notification = Notification::create([
                 'user_id'          => $userId,
-                'title'            => $title,
-                'message'          => $message,
+                'title'            => $cleanTitle,
+                'message'          => $cleanMessage,
                 'type'             => $type,
                 'action_url'       => $actionUrl,
-                'idempotency_key'  => $idempotencyKey,
+                'idempotency_key'  => $effectiveKey,
                 'meta'             => $meta,
                 'is_read'          => false,
                 'is_archived'      => false,
             ]);
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
-            // Concurrent race caught by database unique constraint
+            // Concurrent race caught by database unique constraint atomically
             return null;
         } catch (\Illuminate\Database\QueryException $e) {
             if ($this->isUniqueViolation($e)) {
                 return null;
             }
-            Log::error("Database error while creating notification: {$e->getMessage()}", [
-                'user_id' => $userId,
-                'type' => $type,
-            ]);
+            $this->handleQueryException($e, $userId, $type);
             throw $e;
         }
 
-        // Broadcast (graceful degradation on log driver)
+        // 6. Broadcast event (graceful failure logging)
         try {
             event(new NotificationCreated($notification));
         } catch (\Throwable $e) {
@@ -432,15 +440,70 @@ class NotificationService
     }
 
     /**
-     * Determine if a QueryException represents a database unique constraint violation.
+     * Sanitize text by stripping executable script/style tags and HTML.
+     */
+    public function sanitizeText(string $input): string
+    {
+        $cleaned = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', '', $input);
+        return strip_tags(trim($cleaned ?? $input));
+    }
+
+    /**
+     * Determine if a QueryException represents an actual database unique constraint violation.
      */
     protected function isUniqueViolation(\Illuminate\Database\QueryException $e): bool
     {
-        $code = (string) $e->getCode();
+        if ($e instanceof \Illuminate\Database\UniqueConstraintViolationException) {
+            return true;
+        }
+
         $sqlState = (string) ($e->errorInfo[0] ?? '');
         $errorCode = (int) ($e->errorInfo[1] ?? 0);
+        $message = $e->getMessage();
 
-        return $code === '23000' || $sqlState === '23000' || in_array($errorCode, [1062, 19, 2067], true);
+        // MySQL / MariaDB ER_DUP_ENTRY (1062)
+        if ($errorCode === 1062) {
+            return true;
+        }
+
+        // SQLite SQLITE_CONSTRAINT_UNIQUE (2067) or general constraint (19) with UNIQUE message
+        if (($errorCode === 2067 || $errorCode === 19) && stripos($message, 'UNIQUE') !== false) {
+            return true;
+        }
+
+        // PostgreSQL 23505 (unique_violation)
+        if ($sqlState === '23505') {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Differentiate and log non-unique database query errors without exposing sensitive data.
+     */
+    protected function handleQueryException(\Illuminate\Database\QueryException $e, int $userId, string $type): void
+    {
+        $code = (string) $e->getCode();
+        $errorCode = (int) ($e->errorInfo[1] ?? 0);
+        $sqlState = (string) ($e->errorInfo[0] ?? '');
+
+        $category = 'unexpected_persistence_failure';
+        if (in_array($code, ['08006', '08001', '2002', '2006', '2013'], true) || in_array($errorCode, [2002, 2006, 2013], true)) {
+            $category = 'database_connection_failure';
+        } elseif (in_array($errorCode, [1452, 787], true) || $sqlState === '23503') {
+            $category = 'foreign_key_violation';
+        } elseif (in_array($errorCode, [1146, 1054], true) || in_array($sqlState, ['42S02', '42S22'], true)) {
+            $category = 'invalid_query_schema_mismatch';
+        }
+
+        Log::error("Notification creation failed [{$category}]: {$e->getMessage()}", [
+            'category' => $category,
+            'user_id' => $userId,
+            'type' => $type,
+            'sql_state' => $sqlState,
+            'error_code' => $errorCode,
+        ]);
     }
 
     /**
@@ -449,7 +512,7 @@ class NotificationService
      */
     public function isQuietHours(array $preferences, Carbon $now): bool
     {
-        if (isset($preferences['quiet_hours_enabled']) && !$preferences['quiet_hours_enabled']) {
+        if (isset($preferences['quiet_hours_enabled']) && !(bool) $preferences['quiet_hours_enabled']) {
             return false;
         }
 
@@ -472,11 +535,22 @@ class NotificationService
             return false;
         }
 
-        $currentTime = $now->format('H:i');
+        // Ensure evaluation is performed in the user's preferred timezone
+        $userTimezone = $preferences['timezone'] ?? null;
+        $evalTime = $now->copy();
+        if ($userTimezone) {
+            try {
+                $evalTime->setTimezone($userTimezone);
+            } catch (\Throwable $e) {
+                // Keep existing timezone if timezone string is invalid
+            }
+        }
+
+        $currentTime = $evalTime->format('H:i');
         if ($qStart < $qEnd) {
             return ($currentTime >= $qStart && $currentTime < $qEnd);
         } else {
-            // Over midnight range, e.g. 22:00 to 07:00
+            // Over midnight range, e.g. 22:00 to 07:00 or 23:30 to 06:30
             return ($currentTime >= $qStart || $currentTime < $qEnd);
         }
     }
