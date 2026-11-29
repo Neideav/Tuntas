@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Send, Save, AlertCircle, FileText, CheckCircle2 } from 'lucide-react';
+import { X, Send, Save, AlertCircle, FileText, CheckCircle2, Loader2 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 
@@ -107,6 +107,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   if (!isOpen) return null;
 
   const handleSubmit = async (targetStatus: 'draft' | 'submitted') => {
+    if (loading) return;
     if (!title.trim()) {
       setError('Judul laporan wajib diisi.');
       return;
@@ -210,21 +211,27 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Judul Laporan *</label>
+            <label htmlFor="report-title" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+              Judul Laporan *
+            </label>
             <input
+              id="report-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Laporan Progres Sprint 4 - Modul Autentikasi"
-              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 py-2.5 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-1 focus:ring-neutral-400 transition"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 py-2.5 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 transition bg-surface"
             />
           </div>
 
           {/* Type & Context Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Tipe Laporan</label>
+              <label htmlFor="report-type" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Tipe Laporan
+              </label>
               <select
+                id="report-type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
@@ -236,8 +243,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Konteks Laporan</label>
+              <label htmlFor="report-context-type" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Konteks Laporan
+              </label>
               <select
+                id="report-context-type"
                 value={contextType}
                 onChange={(e) => setContextType(e.target.value as any)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
@@ -252,8 +262,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {/* Context Target Selectors */}
           {contextType === 'project' && (
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Pilih Proyek *</label>
+              <label htmlFor="report-project-id" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Pilih Proyek *
+              </label>
               <select
+                id="report-project-id"
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
@@ -270,8 +283,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
           {contextType === 'task' && (
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Pilih Tugas *</label>
+              <label htmlFor="report-task-id" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Pilih Tugas *
+              </label>
               <select
+                id="report-task-id"
                 value={taskId}
                 onChange={(e) => setTaskId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
@@ -288,27 +304,31 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
           {/* Summary */}
           <div>
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+            <label htmlFor="report-summary" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
               Ringkasan Eksekutif (Opsional)
             </label>
             <input
+              id="report-summary"
               type="text"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Ringkasan 1-2 kalimat dari inti laporan ini..."
-              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
             />
           </div>
 
           {/* Content */}
           <div>
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Isi Laporan Detail *</label>
+            <label htmlFor="report-content" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+              Isi Laporan Detail *
+            </label>
             <textarea
+              id="report-content"
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Deskripsikan latar belakang, pekerjaan yang diselesaikan, kendala, hasil pengujian, dan temuan..."
               rows={8}
-              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3.5 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-1 focus:ring-neutral-400 transition font-mono leading-relaxed"
+              className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3.5 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 transition font-mono leading-relaxed bg-surface"
             />
             <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1">
               Mendukung tag mention seperti <code className="text-neutral-900 dark:text-white font-semibold">@user</code> dan <code className="text-neutral-900 dark:text-white font-semibold">@role:admin</code>.
@@ -318,41 +338,43 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {/* Metrics: Hours & Deliverables */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+              <label htmlFor="report-hours-spent" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Estimasi Jam Kerja (Opsional)
               </label>
               <input
+                id="report-hours-spent"
                 type="number"
                 min="0"
                 step="0.5"
                 value={hoursSpent}
                 onChange={(e) => setHoursSpent(e.target.value ? Number(e.target.value) : '')}
                 placeholder="e.g. 12.5"
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+              <label htmlFor="report-deliverables" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Deliverable / Hasil (1 per baris)
               </label>
               <textarea
+                id="report-deliverables"
                 value={deliverables}
                 onChange={(e) => setDeliverables(e.target.value)}
                 placeholder="Repository link&#10;Dokumentasi API&#10;Laporan QA"
                 rows={2}
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               />
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/70">
+        <div className="flex items-center justify-between p-4 border-t border-neutral-200 dark:border-neutral-800 bg-surface">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:bg-neutral-800 rounded-xl transition cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer disabled:opacity-50"
           >
             Batal
           </button>
@@ -364,7 +386,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 disabled={loading}
                 className="px-4 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 bg-white hover:bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
               >
-                <Save className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
+                {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />}
                 <span>Simpan Draft</span>
               </button>
             )}
@@ -374,7 +396,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               disabled={loading}
               className="px-4.5 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
-              <Send className="h-3.5 w-3.5" />
+              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               <span>{report ? 'Simpan Perubahan' : 'Kirim untuk Review'}</span>
             </button>
           </div>

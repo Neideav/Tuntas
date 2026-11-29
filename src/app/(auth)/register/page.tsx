@@ -87,6 +87,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setServerError(null);
 
     if (!validate()) {

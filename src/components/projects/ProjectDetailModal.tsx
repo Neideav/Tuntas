@@ -157,6 +157,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingSettings) return;
     setIsSavingSettings(true);
     try {
       const res = await api.put(`/projects/${project.id}`, {
@@ -507,33 +508,36 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
             <form onSubmit={handleSaveSettings} className="space-y-4 max-w-xl bg-surface-elevated p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
               <h3 className="text-sm font-bold text-foreground border-b border-neutral-200 dark:border-neutral-800 pb-2">Pengaturan Proyek</h3>
               <div>
-                <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Nama Proyek</label>
+                <label htmlFor="project-settings-title" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Nama Proyek</label>
                 <input
+                  id="project-settings-title"
                   type="text"
                   required
                   value={settingsTitle}
                   onChange={(e) => setSettingsTitle(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs focus:border-neutral-900 dark:border-white focus:outline-none"
+                  className="w-full h-9 px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs bg-surface text-foreground focus:border-neutral-900 dark:focus:border-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Deskripsi</label>
+                <label htmlFor="project-settings-desc" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Deskripsi</label>
                 <textarea
+                  id="project-settings-desc"
                   rows={3}
                   value={settingsDesc}
                   onChange={(e) => setSettingsDesc(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs focus:border-neutral-900 dark:border-white focus:outline-none"
+                  className="w-full p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs bg-surface text-foreground focus:border-neutral-900 dark:focus:border-white focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Status</label>
+                  <label htmlFor="project-settings-status" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Status</label>
                   <select
+                    id="project-settings-status"
                     value={settingsStatus}
                     onChange={(e) => setSettingsStatus(e.target.value)}
-                    className="w-full h-9 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs"
+                    className="w-full h-9 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs bg-surface text-foreground"
                   >
                     <option value="planning">Planning</option>
                     <option value="in_progress">In Progress</option>
@@ -542,11 +546,12 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Kesehatan</label>
+                  <label htmlFor="project-settings-health" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Kesehatan</label>
                   <select
+                    id="project-settings-health"
                     value={settingsHealth}
                     onChange={(e) => setSettingsHealth(e.target.value)}
-                    className="w-full h-9 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs"
+                    className="w-full h-9 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs bg-surface text-foreground"
                   >
                     <option value="on_track">On Track</option>
                     <option value="at_risk">At Risk</option>
@@ -554,11 +559,12 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Prioritas</label>
+                  <label htmlFor="project-settings-priority" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Prioritas</label>
                   <select
+                    id="project-settings-priority"
                     value={settingsPriority}
                     onChange={(e) => setSettingsPriority(e.target.value)}
-                    className="w-full h-9 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs"
+                    className="w-full h-9 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs bg-surface text-foreground"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -572,10 +578,10 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={isSavingSettings}
-                  className="bg-neutral-900 text-white hover:bg-black"
+                  loading={isSavingSettings}
+                  className="bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
-                  {isSavingSettings ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  Simpan Perubahan
                 </Button>
               </div>
             </form>

@@ -207,7 +207,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('# ', '', 'Judul Dokumen')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Heading 1"
             >
               <Heading1 className="h-4 w-4" />
@@ -215,7 +215,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('## ', '', 'Subjudul')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Heading 2"
             >
               <Heading2 className="h-4 w-4" />
@@ -223,7 +223,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('### ', '', 'Bagian')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Heading 3"
             >
               <Heading3 className="h-4 w-4" />
@@ -234,7 +234,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('**', '**', 'teks tebal')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Tebal (Bold)"
             >
               <Bold className="h-4 w-4" />
@@ -242,7 +242,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('*', '*', 'teks miring')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Miring (Italic)"
             >
               <Italic className="h-4 w-4" />
@@ -250,7 +250,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('~~', '~~', 'teks coret')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Coret (Strikethrough)"
             >
               <Strikethrough className="h-4 w-4" />
@@ -261,7 +261,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => insertAtCursor('- ')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Daftar Poin (Bullet List)"
             >
               <List className="h-4 w-4" />
@@ -269,7 +269,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => insertAtCursor('1. ')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Daftar Nomor (Numbered List)"
             >
               <ListOrdered className="h-4 w-4" />
@@ -277,7 +277,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => insertAtCursor('- [ ] ')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Daftar Periksa (Checklist)"
             >
               <CheckSquare className="h-4 w-4" />
@@ -288,7 +288,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('```\n', '\n```', '// tulis kode di sini')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Blok Kode (Code Block)"
             >
               <Code className="h-4 w-4" />
@@ -296,7 +296,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('> ', '', 'Kutipan penting...')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Kutipan (Quote)"
             >
               <Quote className="h-4 w-4" />
@@ -304,7 +304,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('[', '](https://example.com)', 'Teks Tautan')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Sisipkan Tautan"
             >
               <LinkIcon className="h-4 w-4" />
@@ -312,7 +312,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => wrapSelection('![', '](https://images.unsplash.com/...)', 'Keterangan Gambar')}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:bg-neutral-700/70 hover:text-foreground transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Sisipkan Gambar"
             >
               <ImageIcon className="h-4 w-4" />
@@ -322,7 +322,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => setMentionMenuOpen((prev) => !prev)}
-              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 transition cursor-pointer text-foreground font-bold"
+              className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 transition cursor-pointer text-foreground font-bold"
               title="Sebut Anggota atau Peran (@mention)"
             >
               <AtSign className="h-4 w-4" />
@@ -400,7 +400,8 @@ export function RichTextEditor({
             value={content}
             onChange={(e) => handleContentChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full h-full min-h-[280px] text-xs font-mono text-neutral-800 dark:text-neutral-200 leading-relaxed bg-transparent resize-y focus:outline-none placeholder:text-neutral-400 dark:text-neutral-500"
+            aria-label="Editor Catatan"
+            className="w-full h-full min-h-[280px] text-xs font-mono text-neutral-800 dark:text-neutral-200 leading-relaxed bg-transparent resize-y focus:outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
           />
         ) : (
           <div
@@ -428,7 +429,7 @@ export function RichTextEditor({
                   type="button"
                   onClick={() => setMentionType('role')}
                   className={`px-1.5 py-0.5 rounded cursor-pointer ${
-                    mentionType === 'role' ? 'bg-amber-100 text-amber-800' : 'text-neutral-500 dark:text-neutral-400'
+                    mentionType === 'role' ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold' : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
                   Peran
