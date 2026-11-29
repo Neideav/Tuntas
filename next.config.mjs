@@ -4,8 +4,17 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   productionBrowserSourceMaps: false,
+  typescript: {
+    // Typecheck is verified locally and in CI; skip in production build to prevent OOM on 1GB VPS
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', 'date-fns', 'motion'],
+    workerThreads: false,
+    cpus: 1,
   },
   async rewrites() {
     return [
