@@ -148,11 +148,11 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="w-full max-w-3xl bg-surface-elevated rounded-2xl shadow-2xl border border-border flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/70">
+        <div className="flex items-center justify-between p-5 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-white shadow-2xs border border-neutral-200 dark:border-neutral-800">
+            <div className="p-2.5 rounded-xl bg-surface-elevated shadow-2xs border border-border">
               <FileText className="h-5 w-5 text-neutral-900 dark:text-white" />
             </div>
             <div>
@@ -273,7 +273,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
 
               {/* Metrics */}
               {report.metrics && (
-                <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white space-y-2">
+                <div className="p-4 rounded-xl border border-border bg-card space-y-2">
                   <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Metrik & Deliverable</h4>
                   <div className="flex flex-wrap gap-4 text-xs text-neutral-700 dark:text-neutral-300">
                     {report.metrics.hours_spent !== undefined && (
@@ -307,7 +307,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     {report.reviews.map((rev: any) => (
                       <div
                         key={rev.id}
-                        className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white space-y-2 text-xs"
+                        className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-card space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">

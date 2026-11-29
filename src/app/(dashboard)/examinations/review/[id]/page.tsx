@@ -126,7 +126,7 @@ export default function ExamReviewPage({
       </FadeIn>
 
       {/* Proctoring Integrity Summary Box */}
-      <div className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-2">
+      <div className="bg-card rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {totalIntegrityEvents === 0 ? (
@@ -181,7 +181,7 @@ export default function ExamReviewPage({
           return (
             <StaggerItem
               key={q.id}
-              className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4"
+              className="bg-card rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4"
             >
               {/* Question Header */}
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
@@ -220,7 +220,7 @@ export default function ExamReviewPage({
                     const isSelected = q.selected_option_ids?.includes(opt.id);
                     const isOptionCorrect = opt.is_correct;
 
-                    let optionStyle = 'border-neutral-200 dark:border-neutral-800 bg-white text-neutral-700 dark:text-neutral-300';
+                    let optionStyle = 'border-neutral-200 dark:border-neutral-800 bg-surface text-neutral-700 dark:text-neutral-300';
                     if (isOptionCorrect && isSelected) {
                       optionStyle = 'border-emerald-500 bg-emerald-50/80 text-emerald-950 font-semibold';
                     } else if (isOptionCorrect && !isSelected) {

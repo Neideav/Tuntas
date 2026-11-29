@@ -881,7 +881,7 @@ export default function LearningPage() {
               <select
                 value={lessonType}
                 onChange={(e) => setLessonType(e.target.value as any)}
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white p-2.5 text-xs font-medium text-neutral-800 dark:text-neutral-200"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface p-2.5 text-xs font-medium text-foreground"
               >
                 <option value="text">Structured Reading / Text</option>
                 <option value="video">Video Lecture</option>

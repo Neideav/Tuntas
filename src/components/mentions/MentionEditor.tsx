@@ -125,7 +125,7 @@ function MentionPicker({ projectId, query, position, onSelect, onClose }: Mentio
       exit={{ opacity: 0, y: -6, scale: 0.97 }}
       transition={{ duration: 0.1 }}
       style={{ top: position.top, left: position.left }}
-      className="absolute z-[200] w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white shadow-2xl p-1.5 max-h-64 overflow-y-auto"
+      className="absolute z-[200] w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated shadow-2xl p-1.5 max-h-64 overflow-y-auto"
       onMouseDown={(e) => e.preventDefault()} // prevent blur on click
     >
       {loading && (

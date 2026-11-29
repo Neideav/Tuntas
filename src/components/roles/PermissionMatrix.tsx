@@ -141,10 +141,10 @@ export function PermissionMatrix({
           return (
             <div
               key={groupKey}
-              className="flex flex-col border border-neutral-200 dark:border-neutral-800 rounded-2xl bg-white shadow-xs overflow-hidden"
+              className="flex flex-col border border-neutral-200 dark:border-neutral-800 rounded-2xl bg-card shadow-xs overflow-hidden"
             >
               {/* Group Header */}
-              <div className="flex items-center justify-between px-4 py-3 bg-neutral-50 dark:bg-neutral-800/30/70 border-b border-neutral-200 dark:border-neutral-800">
+              <div className="flex items-center justify-between px-4 py-3 bg-surface border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-xs text-foreground uppercase tracking-wider">
                     {group.title}

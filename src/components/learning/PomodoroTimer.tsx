@@ -285,7 +285,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
   const ModeIcon = currentTheme.icon;
 
   return (
-    <div className="rounded-3xl border border-neutral-200 dark:border-neutral-800/80 bg-white p-6 md:p-8 shadow-xs space-y-6">
+    <div className="rounded-3xl border border-neutral-200 dark:border-neutral-800/80 bg-card p-6 md:p-8 shadow-xs space-y-6">
       {/* Top Mode Selectors & Settings Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-5">
         <div className="flex items-center gap-2">
@@ -337,7 +337,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                     setFocusDuration(v);
                     if (mode === 'focus') setTimeLeft(v * 60);
                   }}
-                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-1.5 font-bold text-neutral-800 dark:text-neutral-200"
+                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-1.5 font-bold text-foreground"
                 />
               </div>
               <div>
@@ -352,7 +352,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                     setShortBreakDuration(v);
                     if (mode === 'short_break') setTimeLeft(v * 60);
                   }}
-                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-1.5 font-bold text-neutral-800 dark:text-neutral-200"
+                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-1.5 font-bold text-foreground"
                 />
               </div>
               <div>
@@ -367,7 +367,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                     setLongBreakDuration(v);
                     if (mode === 'long_break') setTimeLeft(v * 60);
                   }}
-                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-1.5 font-bold text-neutral-800 dark:text-neutral-200"
+                  className="mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-1.5 font-bold text-foreground"
                 />
               </div>
             </div>
@@ -407,7 +407,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
           <select
             value={selectedCourseId ?? ''}
             onChange={(e) => setSelectedCourseId(e.target.value ? Number(e.target.value) : undefined)}
-            className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
+            className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
           >
             <option value="">No course (General study)</option>
             {courses.map((course) => (
@@ -427,7 +427,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             placeholder="e.g., Quantum Mechanics Chapter 4..."
             value={sessionTopic}
             onChange={(e) => setSessionTopic(e.target.value)}
-            className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
+            className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-2 text-xs text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
           />
         </div>
       </div>

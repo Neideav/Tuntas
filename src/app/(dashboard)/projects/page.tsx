@@ -311,7 +311,7 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm">
         <div>
           <h2 className="text-xl font-bold text-foreground tracking-tight">Project Management</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -348,19 +348,19 @@ export default function ProjectsPage() {
       {/* Summary KPI Cards */}
       {summary && !showArchived && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+          <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
             <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Active Projects</span>
             <p className="text-2xl font-black text-foreground mt-1">{summary.total}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+          <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
             <span className="text-xs font-semibold text-emerald-600">Completed</span>
             <p className="text-2xl font-black text-foreground mt-1">{summary.completed}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+          <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">On Track</span>
             <p className="text-2xl font-black text-foreground mt-1">{summary.on_track}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+          <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
             <span className="text-xs font-semibold text-amber-600">At Risk / Attention</span>
             <p className="text-2xl font-black text-foreground mt-1">{summary.at_risk + summary.off_track}</p>
           </div>
@@ -376,7 +376,7 @@ export default function ProjectsPage() {
             placeholder="Search projects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white shadow-sm"
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white shadow-sm"
           />
         </div>
 
@@ -426,7 +426,7 @@ export default function ProjectsPage() {
             return (
               <div
                 key={project.id}
-                className="group relative flex flex-col justify-between bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
+                className="group relative flex flex-col justify-between bg-card rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-2xs hover:shadow-md transition-shadow space-y-4"
               >
                 <div>
                   {/* Top Bar: Status, Health & Priority Badges */}
@@ -571,7 +571,7 @@ export default function ProjectsPage() {
                             handleAddMilestone(project.id);
                           }
                         }}
-                        className="flex-1 h-7 px-2 text-[11px] rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white focus:outline-none focus:border-neutral-900 dark:border-white"
+                        className="flex-1 h-7 px-2 text-[11px] rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface text-foreground focus:outline-none focus:border-neutral-900 dark:focus:border-white"
                       />
                       <button
                         type="button"

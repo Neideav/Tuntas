@@ -104,9 +104,6 @@ function SettingsContent() {
 
       if (settingsRes.data?.success && settingsRes.data.data) {
         const s = settingsRes.data.data;
-        if (s.theme) {
-          setTheme(s.theme as Theme);
-        }
         if (s.preferences && typeof s.preferences === 'object') {
           setPreferences((prev) => ({
             ...prev,

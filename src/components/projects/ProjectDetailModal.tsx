@@ -165,11 +165,11 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-5xl h-[88vh] bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/90 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-5xl h-[88vh] bg-surface-elevated rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-white shrink-0">
+        <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-surface shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-xl bg-neutral-900 text-white font-bold text-sm shrink-0">
+            <div className="p-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-sm shrink-0">
               {project.title.substring(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0">
@@ -182,14 +182,14 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Navigation Tabs Bar */}
-        <div className="flex items-center gap-1 px-6 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="flex items-center gap-1 px-6 border-b border-neutral-200 dark:border-neutral-800 bg-surface overflow-x-auto shrink-0 scrollbar-none">
           {tabs.map((t) => {
             const isActive = activeTab === t.id;
             return (
@@ -199,7 +199,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 onClick={() => setActiveTab(t.id)}
                 className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 whitespace-nowrap transition cursor-pointer ${
                   isActive
-                    ? 'border-neutral-900 dark:border-white text-foreground bg-white/70 rounded-t-lg'
+                    ? 'border-neutral-900 dark:border-white text-foreground bg-surface-elevated rounded-t-lg'
                     : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200'
                 }`}
               >
@@ -211,13 +211,13 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
         </div>
 
         {/* Tab Body Content */}
-        <div className="flex-1 overflow-y-auto p-6 bg-neutral-50 dark:bg-neutral-800/30/30">
+        <div className="flex-1 overflow-y-auto p-6 bg-card">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6 max-w-4xl">
               {/* Progress & Health Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+                <div className="p-4 rounded-xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs">
                   <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Progres Keseluruhan</span>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-2xl font-bold text-foreground">{project.progress_percentage}%</span>
@@ -231,7 +231,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+                <div className="p-4 rounded-xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs">
                   <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Kesehatan Proyek</span>
                   <p className="text-base font-bold text-neutral-800 dark:text-neutral-200 mt-1 capitalize">
                     {project.health?.replace('_', ' ') || 'On Track'}
@@ -239,7 +239,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">Prioritas: <span className="font-semibold text-neutral-700 dark:text-neutral-300 capitalize">{project.priority}</span></p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+                <div className="p-4 rounded-xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs">
                   <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Tenggat Waktu</span>
                   <p className="text-base font-bold text-neutral-800 dark:text-neutral-200 mt-1">
                     {project.deadline ? new Date(project.deadline).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : 'Tidak ada'}
@@ -249,7 +249,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               </div>
 
               {/* Milestones List */}
-              <div className="p-5 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs space-y-3">
+              <div className="p-5 rounded-2xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-3">
                 <h3 className="text-sm font-bold text-foreground">Milestone Proyek</h3>
                 {project.milestones && project.milestones.length > 0 ? (
                   <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -292,13 +292,13 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : tasks.length === 0 ? (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-white rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada tugas pada proyek ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada tugas pada proyek ini.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {tasks.map((t) => (
-                    <div key={t.id} className="p-3 bg-white rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs flex items-start justify-between gap-2">
+                    <div key={t.id} className="p-3 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs flex items-start justify-between gap-2">
                       <div>
-                        <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{t.title}</h4>
+                        <h4 className="text-xs font-bold text-foreground">{t.title}</h4>
                         <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-1 mt-0.5">{t.description || 'Tidak ada deskripsi'}</p>
                         <div className="flex items-center gap-2 mt-2">
                           <Badge variant={t.status}>{t.status}</Badge>
@@ -321,7 +321,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : (
-                <div className="bg-white rounded-xl border border-neutral-200 dark:border-neutral-800/80 divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden shadow-2xs">
+                <div className="bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800/80 divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden shadow-2xs">
                   {members.map((m) => (
                     <div key={m.id} className="p-3.5 flex items-center justify-between gap-3 text-xs">
                       <div className="flex items-center gap-3">
@@ -363,11 +363,11 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {roles.map((r) => (
-                  <div key={r.id} className="p-3.5 bg-white rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs space-y-2">
+                  <div key={r.id} className="p-3.5 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="h-3 w-3 rounded-full" style={{ backgroundColor: r.color || '#6366f1' }} />
-                        <span className="font-bold text-xs text-neutral-800 dark:text-neutral-200">{r.name}</span>
+                        <span className="font-bold text-xs text-foreground">{r.name}</span>
                       </div>
                       {r.is_builtin && <span className="text-[10px] bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold px-1.5 py-0.5 rounded">Bawaan</span>}
                     </div>
@@ -389,7 +389,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               </div>
 
               {/* Permission Matrix */}
-              <div className="mt-6 bg-white p-4 rounded-xl border border-neutral-200 dark:border-neutral-800">
+              <div className="mt-6 bg-surface-elevated p-4 rounded-xl border border-neutral-200 dark:border-neutral-800">
                 <h4 className="text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-3">Matriks Hak Akses Proyek</h4>
                 {catalog && Object.keys(catalog).length > 0 ? (
                   <PermissionMatrix
@@ -420,13 +420,13 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : notes.length === 0 ? (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-white rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada catatan untuk proyek ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada catatan untuk proyek ini.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {notes.map((n) => (
-                    <div key={n.id} className="p-3.5 bg-white rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs space-y-1">
+                    <div key={n.id} className="p-3.5 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 truncate">{n.title}</h4>
+                        <h4 className="text-xs font-bold text-foreground truncate">{n.title}</h4>
                         {n.is_pinned && <span className="text-[10px] text-amber-600 font-bold">📌 Disematkan</span>}
                       </div>
                       <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-2">{n.content?.substring(0, 100) || 'Kosong'}</p>
@@ -453,13 +453,13 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : reports.length === 0 ? (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-white rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada laporan untuk proyek ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada laporan untuk proyek ini.</p>
               ) : (
-                <div className="divide-y divide-neutral-100 dark:divide-neutral-800 bg-white rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-2xs overflow-hidden">
+                <div className="divide-y divide-neutral-100 dark:divide-neutral-800 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-2xs overflow-hidden">
                   {reports.map((r) => (
                     <div key={r.id} className="p-3.5 flex items-center justify-between text-xs">
                       <div>
-                        <p className="font-bold text-neutral-800 dark:text-neutral-200">{r.title}</p>
+                        <p className="font-bold text-foreground">{r.title}</p>
                         <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">{r.type} • Penulis: {r.user?.name || 'User'}</p>
                       </div>
                       <Badge variant={r.status}>{r.status}</Badge>
@@ -479,7 +479,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
 
           {/* TAB 8: SETTINGS */}
           {activeTab === 'settings' && (
-            <form onSubmit={handleSaveSettings} className="space-y-4 max-w-xl bg-white p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+            <form onSubmit={handleSaveSettings} className="space-y-4 max-w-xl bg-surface-elevated p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
               <h3 className="text-sm font-bold text-foreground border-b border-neutral-200 dark:border-neutral-800 pb-2">Pengaturan Proyek</h3>
               <div>
                 <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Nama Proyek</label>

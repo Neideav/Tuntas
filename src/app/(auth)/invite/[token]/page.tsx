@@ -50,12 +50,12 @@ export default function AcceptInvitationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-800/30 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-neutral-200 dark:border-neutral-800 text-center space-y-6"
+        className="w-full max-w-md rounded-3xl bg-card p-6 sm:p-8 shadow-xl border border-border text-center space-y-6"
       >
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs">
           <UserPlus className="h-8 w-8" />

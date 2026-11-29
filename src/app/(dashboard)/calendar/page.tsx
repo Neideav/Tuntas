@@ -107,7 +107,7 @@ export default function CalendarPage() {
           <button
             onClick={prevMonth}
             aria-label="Previous Month"
-            className="rounded-xl border border-border bg-white dark:bg-[#202020] p-2 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 transition shadow-xs cursor-pointer"
+            className="rounded-xl border border-border bg-surface-elevated p-2 text-foreground hover:bg-surface transition shadow-xs cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -117,7 +117,7 @@ export default function CalendarPage() {
           <button
             onClick={nextMonth}
             aria-label="Next Month"
-            className="rounded-xl border border-border bg-white dark:bg-[#202020] p-2 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 transition shadow-xs cursor-pointer"
+            className="rounded-xl border border-border bg-surface-elevated p-2 text-foreground hover:bg-surface transition shadow-xs cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -165,32 +165,32 @@ export default function CalendarPage() {
 
             {/* Days Grid */}
             <div className="grid grid-cols-7 gap-2">
-          {calendarDays.map((day, idx) => {
-            if (!day) {
-              return (
-                <div
-                  key={`empty-${idx}`}
-                  className="h-28 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/20 border border-neutral-200 dark:border-neutral-800/40 dark:border-neutral-800/40 p-2"
-                />
-              );
-            }
+              {calendarDays.map((day, idx) => {
+                if (!day) {
+                  return (
+                    <div
+                      key={`empty-${idx}`}
+                      className="h-28 rounded-xl bg-surface/50 border border-border/50 p-2"
+                    />
+                  );
+                }
 
-            const isToday = day.toDateString() === new Date().toDateString();
-            const dayEvents = getDayEvents(day);
+                const isToday = day.toDateString() === new Date().toDateString();
+                const dayEvents = getDayEvents(day);
 
-            return (
-              <div
-                key={day.toISOString()}
-                onClick={() => {
-                  setSelectedDay(day);
-                  setIsDetailOpen(true);
-                }}
-                className={`h-28 rounded-xl p-2 border transition overflow-y-auto space-y-1 cursor-pointer select-none ${
-                  isToday
-                    ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800 ring-1 ring-neutral-400 dark:ring-neutral-600'
-                    : 'border-border bg-white dark:bg-[#171717] hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800'
-                }`}
-              >
+                return (
+                  <div
+                    key={day.toISOString()}
+                    onClick={() => {
+                      setSelectedDay(day);
+                      setIsDetailOpen(true);
+                    }}
+                    className={`h-28 rounded-xl p-2 border transition overflow-y-auto space-y-1 cursor-pointer select-none ${
+                      isToday
+                        ? 'border-neutral-900 dark:border-white bg-surface-elevated ring-1 ring-neutral-400 dark:ring-neutral-600'
+                        : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600 hover:bg-surface-elevated'
+                    }`}
+                  >
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span
                     className={`h-5 w-5 rounded-full flex items-center justify-center text-[10px] ${
@@ -307,14 +307,14 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-border bg-white dark:bg-[#171717] hover:bg-neutral-50 dark:bg-neutral-800/30/60 dark:hover:bg-neutral-800 transition space-y-2"
+                      className="p-3.5 rounded-xl border border-border bg-card hover:bg-surface-elevated transition space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <Badge variant={badgeVariant}>{typeLabel}</Badge>
                             {ev.status && (
-                              <span className="text-[10px] font-semibold uppercase text-neutral-400 dark:text-neutral-500">
+                              <span className="text-[10px] font-semibold uppercase text-text-secondary">
                                 {ev.status}
                               </span>
                             )}
@@ -326,7 +326,7 @@ export default function CalendarPage() {
 
                         <Link
                           href={targetHref}
-                          className="shrink-0 text-xs font-semibold text-neutral-900 dark:text-white hover:text-sky-700 flex items-center gap-1 hover:underline"
+                          className="shrink-0 text-xs font-semibold text-foreground hover:opacity-80 flex items-center gap-1 hover:underline"
                         >
                           View <ExternalLink className="h-3 w-3" />
                         </Link>

@@ -313,7 +313,7 @@ export function ExaminationsSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-3"
+          className="bg-card rounded-2xl border border-border p-5 shadow-xs space-y-3"
         >
           <div className="flex items-center justify-between">
             <Skeleton className="h-3 w-20" />

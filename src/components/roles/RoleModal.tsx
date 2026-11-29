@@ -195,10 +195,10 @@ export function RoleModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
+          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-surface-elevated shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-surface shrink-0">
             <div className="flex items-center gap-3">
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-xs"
@@ -254,7 +254,7 @@ export function RoleModal({
                   onChange={(e) => handleNameChange(e.target.value)}
                   disabled={isOwner}
                   placeholder="e.g. Project Manager, QA Engineer"
-                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white disabled:bg-neutral-100 dark:bg-neutral-800"
+                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white disabled:opacity-50"
                   required
                 />
               </div>
@@ -270,7 +270,7 @@ export function RoleModal({
                   onChange={(e) => setSlug(e.target.value)}
                   disabled={isEditing || isBuiltin}
                   placeholder="e.g. project-manager"
-                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30 font-mono text-xs text-neutral-600 dark:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white disabled:opacity-75"
+                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface font-mono text-xs text-neutral-600 dark:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white disabled:opacity-75"
                 />
               </div>
             </div>
@@ -287,7 +287,7 @@ export function RoleModal({
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isOwner}
                   placeholder="Jelaskan ruang lingkup tanggung jawab peran ini..."
-                  className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white resize-none disabled:bg-neutral-100 dark:bg-neutral-800"
+                  className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white resize-none disabled:opacity-50"
                 />
               </div>
 
@@ -340,11 +340,11 @@ export function RoleModal({
             </div>
 
             {/* Footer Buttons */}
-            <div className="sticky bottom-0 bg-white pt-4 pb-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-3">
+            <div className="sticky bottom-0 bg-surface-elevated pt-4 pb-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={handleRequestClose}
-                className="px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
               >
                 Batal
               </button>
@@ -353,10 +353,10 @@ export function RoleModal({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-neutral-900 text-white hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="px-5 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {saving ? (
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
                   ) : (
                     <span>{isEditing ? 'Simpan Perubahan' : 'Buat Peran'}</span>
                   )}
@@ -368,7 +368,7 @@ export function RoleModal({
           {/* Unsaved Changes Confirmation Modal */}
           {showUnsavedConfirm && (
             <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-              <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
+              <div className="w-full max-w-sm rounded-2xl bg-surface-elevated p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <AlertTriangle className="h-5 w-5" />

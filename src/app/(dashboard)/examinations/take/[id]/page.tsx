@@ -308,7 +308,7 @@ export default function ExamTakingPage({
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-800/30 flex flex-col">
       {/* Top Authoritative Exam Header Bar */}
-      <header className="sticky top-0 z-40 bg-white border-b border-neutral-200 dark:border-neutral-800/80 px-6 py-3 flex items-center justify-between shadow-xs">
+      <header className="sticky top-0 z-40 bg-card border-b border-neutral-200 dark:border-neutral-800/80 px-6 py-3 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-xs">
             EX
@@ -403,7 +403,7 @@ export default function ExamTakingPage({
       {/* Main Examination Workspace */}
       <div className="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 items-start min-w-0">
         {/* Left Column: Question Viewer */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-4 sm:p-6 shadow-xs space-y-6 overflow-hidden min-w-0">
+        <div className="lg:col-span-3 bg-card rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-4 sm:p-6 shadow-xs space-y-6 overflow-hidden min-w-0">
           {/* Question Header & Points */}
           <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-4">
             <div className="flex items-center gap-2">
@@ -544,7 +544,7 @@ export default function ExamTakingPage({
         </div>
 
         {/* Right Column: Question Palette Navigation Grid */}
-        <div className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4">
+        <div className="bg-card rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
               Question Palette

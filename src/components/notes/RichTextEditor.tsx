@@ -198,10 +198,10 @@ export function RichTextEditor({
   };
 
   return (
-    <div className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white overflow-hidden shadow-xs">
+    <div className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-card overflow-hidden shadow-xs">
       {/* Editor Toolbar */}
       {!readOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-1.5 p-2 bg-neutral-50 dark:bg-neutral-800/30/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 p-2 bg-surface border-b border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 select-none">
           {/* Formatting Actions */}
           <div className="flex items-center gap-1 flex-wrap">
             <button
@@ -362,13 +362,13 @@ export function RichTextEditor({
             )}
 
             {/* Write / Preview Tab Pill */}
-            <div className="flex items-center p-0.5 bg-neutral-200 dark:bg-neutral-700/80 rounded-lg text-xs font-semibold">
+            <div className="flex items-center p-0.5 bg-neutral-200 dark:bg-neutral-800 rounded-lg text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setActiveTab('write')}
                 className={`px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1 ${
                   activeTab === 'write'
-                    ? 'bg-white text-foreground shadow-xs'
+                    ? 'bg-surface-elevated text-foreground shadow-xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
                 }`}
               >
@@ -380,7 +380,7 @@ export function RichTextEditor({
                 onClick={() => setActiveTab('preview')}
                 className={`px-2.5 py-1 rounded-md transition cursor-pointer flex items-center gap-1 ${
                   activeTab === 'preview'
-                    ? 'bg-white text-foreground shadow-xs'
+                    ? 'bg-surface-elevated text-foreground shadow-xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
                 }`}
               >
@@ -411,7 +411,7 @@ export function RichTextEditor({
 
         {/* Mention Autocomplete Dropdown */}
         {mentionMenuOpen && !readOnly && (
-          <div className="absolute left-6 top-12 z-20 w-64 rounded-2xl bg-white shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 space-y-2">
+          <div className="absolute left-6 top-12 z-20 w-64 rounded-2xl bg-surface-elevated shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 space-y-2">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-1.5 px-2">
               <span className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300">Sebut (@mention)</span>
               <div className="flex gap-1 text-[10px] font-semibold">

@@ -306,10 +306,10 @@ export function ProjectMembersModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
+          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-surface-elevated shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-surface shrink-0">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs">
                 <Users className="h-5 w-5" />
@@ -406,13 +406,13 @@ export function ProjectMembersModal({
                     {/* Search & Actions Bar */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                       <div className="relative flex-1">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
                         <input
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Cari anggota berdasarkan nama atau email..."
-                          className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white"
+                          className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                         />
                       </div>
 
@@ -429,7 +429,7 @@ export function ProjectMembersModal({
                     </div>
 
                     {/* Members List */}
-                    <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-white">
+                    <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-card">
                       {filteredMembers.length === 0 ? (
                         <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500">
                           Tidak ada anggota yang cocok dengan pencarian.
@@ -438,7 +438,7 @@ export function ProjectMembersModal({
                         filteredMembers.map((member) => (
                           <div
                             key={member.id}
-                            className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-50 dark:bg-neutral-800/30/60 transition"
+                            className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-elevated transition"
                           >
                             <div className="flex items-center gap-3">
                               <div
@@ -516,7 +516,7 @@ export function ProjectMembersModal({
                   <div className="space-y-6">
                     {/* Invite Form */}
                     {can('members.invite') && (
-                      <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-800 space-y-3">
+                      <div className="p-4 rounded-2xl bg-surface border border-neutral-200 dark:border-neutral-800 space-y-3">
                         <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                           <UserPlus className="h-4 w-4 text-foreground" />
                           <span>Kirim Undangan Baru</span>
@@ -527,13 +527,13 @@ export function ProjectMembersModal({
                           className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
                         >
                           <div className="relative flex-1">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
                             <input
                               type="email"
                               value={inviteEmail}
                               onChange={(e) => setInviteEmail(e.target.value)}
                               placeholder="nama@email.com"
-                              className="w-full h-10 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white"
+                              className="w-full h-10 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                               required
                             />
                           </div>
@@ -542,12 +542,12 @@ export function ProjectMembersModal({
                             <select
                               value={inviteRoleId}
                               onChange={(e) => setInviteRoleId(e.target.value)}
-                              className="w-full h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white cursor-pointer"
+                              className="w-full h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white cursor-pointer"
                             >
                               {roles
                                 .filter((r) => r.slug !== 'owner' || currentUserData.is_owner)
                                 .map((r) => (
-                                  <option key={r.id} value={r.id}>
+                                   <option key={r.id} value={r.id}>
                                     {r.name}
                                   </option>
                                 ))}
@@ -576,7 +576,7 @@ export function ProjectMembersModal({
                         <span>Undangan Aktif ({invitations.length})</span>
                       </h4>
 
-                      <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-white">
+                      <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-card">
                         {invitations.length === 0 ? (
                           <div className="py-10 text-center text-xs text-neutral-400 dark:text-neutral-500">
                             Tidak ada undangan yang sedang aktif saat ini.
@@ -585,7 +585,7 @@ export function ProjectMembersModal({
                           invitations.map((inv) => (
                             <div
                               key={inv.id}
-                              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-50 dark:bg-neutral-800/30/60 transition"
+                              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-elevated transition"
                             >
                               <div>
                                 <div className="flex items-center gap-2">
@@ -677,7 +677,7 @@ export function ProjectMembersModal({
                         return (
                           <div
                             key={r.id}
-                            className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white hover:border-neutral-300 dark:border-neutral-700 transition flex flex-col justify-between gap-3 shadow-xs"
+                            className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-card hover:border-neutral-300 dark:border-neutral-700 transition flex flex-col justify-between gap-3 shadow-xs"
                           >
                             <div>
                               <div className="flex items-center justify-between gap-2">
@@ -747,7 +747,7 @@ export function ProjectMembersModal({
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-3 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/60 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 shrink-0">
+          <div className="px-6 py-3 border-t border-neutral-200 dark:border-neutral-800 bg-surface flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 shrink-0">
             <span>
               Peran Anda saat ini:{' '}
               <strong className="text-foreground font-bold capitalize">
@@ -757,7 +757,7 @@ export function ProjectMembersModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-neutral-900 text-white font-semibold hover:bg-neutral-800 transition cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold hover:opacity-90 transition cursor-pointer"
             >
               Selesai
             </button>
@@ -766,15 +766,15 @@ export function ProjectMembersModal({
           {/* SUBMODAL: REMOVE MEMBER CONFIRMATION */}
           {memberToRemove && (
             <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-              <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
+              <div className="w-full max-w-sm rounded-2xl bg-surface-elevated p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
                     <h4 className="font-bold text-sm text-foreground">Keluarkan Anggota?</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Keluarkan <strong className="text-neutral-800 dark:text-neutral-200">{memberToRemove.name}</strong> dari proyek ini? Akses ke tugas dan laporan proyek akan segera dicabut.
+                      Keluarkan <strong className="text-foreground">{memberToRemove.name}</strong> dari proyek ini? Akses ke tugas dan laporan proyek akan segera dicabut.
                     </p>
                   </div>
                 </div>
@@ -783,7 +783,7 @@ export function ProjectMembersModal({
                   <button
                     type="button"
                     onClick={() => setMemberToRemove(null)}
-                    className="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
                   >
                     Batal
                   </button>
@@ -803,7 +803,7 @@ export function ProjectMembersModal({
           {/* SUBMODAL: CHANGE MEMBER ROLE */}
           {memberToChangeRole && (
             <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-              <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
+              <div className="w-full max-w-sm rounded-2xl bg-surface-elevated p-5 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground flex items-center justify-center shrink-0">
                     <Shield className="h-5 w-5" />
@@ -811,7 +811,7 @@ export function ProjectMembersModal({
                   <div>
                     <h4 className="font-bold text-sm text-foreground">Ubah Peran Anggota</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Pilih peran baru untuk <strong className="text-neutral-800 dark:text-neutral-200">{memberToChangeRole.name}</strong>
+                      Pilih peran baru untuk <strong className="text-foreground">{memberToChangeRole.name}</strong>
                     </p>
                   </div>
                 </div>
@@ -823,7 +823,7 @@ export function ProjectMembersModal({
                   <select
                     value={newSelectedRole}
                     onChange={(e) => setNewSelectedRole(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400/20 focus:border-neutral-900 dark:focus:border-white"
+                    className="w-full h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                   >
                     {roles
                       .filter((r) => r.slug !== 'owner' || currentUserData.is_owner)

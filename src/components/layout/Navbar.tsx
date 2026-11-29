@@ -184,7 +184,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-col border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black theme-transition">
+      <header className="sticky top-0 z-40 flex flex-col border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black theme-transition">
         {/* Single Sleek Top Bar matching exact design concept */}
         <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 py-3">
           {/* Left: Mobile Trigger & Responsive Route Title with Breadcrumb */}
@@ -319,7 +319,8 @@ export function Navbar() {
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1"
+                    className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1 opacity-100 ring-1 ring-black/5 dark:ring-white/10"
+                    style={{ backgroundColor: theme === 'dark' ? '#171717' : '#FFFFFF' }}
                   >
                     <div className="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 mb-1">
                       <p className="font-bold text-foreground truncate">{userName}</p>

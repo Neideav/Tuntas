@@ -460,7 +460,7 @@ export default function DashboardPage() {
                 ))}
               </AnimatedList>
             ) : (
-              <div className="p-6 text-center bg-card rounded-2xl border border-border shadow-xs">
+              <div className="p-6 text-center rounded-2xl border border-border/60 bg-surface">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
                   No priority tasks scheduled for today. Great job!
                 </p>
@@ -532,7 +532,7 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <div className="p-6 text-center bg-card rounded-2xl border border-border shadow-xs">
+              <div className="p-6 text-center rounded-2xl border border-border/60 bg-surface">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
                   No active projects in progress.
                 </p>

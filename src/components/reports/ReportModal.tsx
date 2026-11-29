@@ -154,9 +154,9 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="w-full max-w-2xl bg-surface-elevated rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30/70">
+        <div className="flex items-center justify-between p-5 border-b border-neutral-200 dark:border-neutral-800 bg-surface">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white">
               <FileText className="h-5 w-5" />
@@ -206,7 +206,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-white"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
                 <option value="progress_report">Progress Report (Laporan Kemajuan)</option>
                 <option value="task_report">Task Report (Laporan Tugas)</option>
@@ -219,7 +219,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <select
                 value={contextType}
                 onChange={(e) => setContextType(e.target.value as any)}
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-white"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
                 <option value="workspace">Workspace (Independen / Pribadi)</option>
                 <option value="project">Project (Terkait Proyek)</option>
@@ -235,7 +235,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : '')}
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-white"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
                 <option value="">-- Pilih Proyek Terkait --</option>
                 {projects.map((p) => (
@@ -253,7 +253,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <select
                 value={taskId}
                 onChange={(e) => setTaskId(e.target.value ? Number(e.target.value) : '')}
-                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-white"
+                className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
                 <option value="">-- Pilih Tugas Terkait --</option>
                 {tasks.map((t) => (

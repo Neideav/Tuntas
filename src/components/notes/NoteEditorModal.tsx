@@ -430,8 +430,8 @@ export function NoteEditorModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
-          style={{ backgroundColor: color !== '#ffffff' ? color : '#ffffff' }}
+          className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-surface-elevated shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
+          style={color && color !== '#ffffff' ? { backgroundColor: color } : undefined}
         >
           {/* Header Bar */}
           <div className="flex items-center justify-between px-6 py-3.5 border-b border-border bg-surface shrink-0">
@@ -533,7 +533,7 @@ export function NoteEditorModal({
               />
 
               {/* Color Palette Selector */}
-              <div className="flex items-center gap-1.5 shrink-0 bg-white/70 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800/60">
+              <div className="flex items-center gap-1.5 shrink-0 bg-surface p-1 rounded-xl border border-neutral-200 dark:border-neutral-800/60">
                 {NOTE_COLORS.map((c) => (
                   <button
                     key={c.hex}
@@ -552,7 +552,7 @@ export function NoteEditorModal({
             </div>
 
             {/* Context & Metadata Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-white/80 border border-neutral-200 dark:border-neutral-800/80 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-surface border border-neutral-200 dark:border-neutral-800/80 text-xs">
               {/* Context Type */}
               <div>
                 <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
@@ -561,7 +561,7 @@ export function NoteEditorModal({
                 <select
                   value={contextType}
                   onChange={(e) => setContextType(e.target.value as any)}
-                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none"
+                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none"
                 >
                   <option value="workspace">Workspace Pribadi</option>
                   <option value="project">Proyek Tim</option>
@@ -578,7 +578,7 @@ export function NoteEditorModal({
                   <select
                     value={projectId || ''}
                     onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
-                    className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none truncate"
+                    className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none truncate"
                   >
                     <option value="">-- Pilih Proyek --</option>
                     {projectsList.map((p) => (
@@ -598,7 +598,7 @@ export function NoteEditorModal({
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
-                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none"
+                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none"
                 >
                   <option value="published">Diterbitkan (Published)</option>
                   <option value="draft">Draf (Draft)</option>
@@ -614,7 +614,7 @@ export function NoteEditorModal({
                 <select
                   value={visibility}
                   onChange={(e) => setVisibility(e.target.value as any)}
-                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none"
+                  className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none"
                 >
                   <option value="team">Tim (Sesuai Izin Proyek)</option>
                   <option value="private">Pribadi (Hanya Saya)</option>
@@ -633,7 +633,7 @@ export function NoteEditorModal({
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 shadow-2xs"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-elevated border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-foreground shadow-2xs"
                 >
                   #{t}
                   <button
@@ -657,7 +657,7 @@ export function NoteEditorModal({
                   }
                 }}
                 placeholder="+ Tambah tag..."
-                className="h-7 px-2 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800/80 bg-white/70 focus:outline-none focus:bg-white"
+                className="h-7 px-2 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800/80 bg-surface text-foreground focus:outline-none focus:bg-surface-elevated"
               />
             </div>
 
@@ -742,7 +742,7 @@ export function NoteEditorModal({
           </div>
 
           {/* Footer Save & Close */}
-          <div className="px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-white/80 backdrop-blur-xs flex items-center justify-between shrink-0">
+          <div className="px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-surface-elevated flex items-center justify-between shrink-0">
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
               {currentNoteId ? `ID: #${currentNoteId}` : 'Catatan baru'}
             </span>

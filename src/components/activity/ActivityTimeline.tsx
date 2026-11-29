@@ -263,9 +263,9 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
   };
 
   return (
-    <div className={`flex flex-col h-full bg-white ${className || ''}`}>
+    <div className={`flex flex-col h-full bg-card text-foreground ${className || ''}`}>
       {/* Top Filter Bar */}
-      <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5 bg-neutral-50 dark:bg-neutral-800/40">
+      <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5 bg-surface">
         <div className="flex items-center justify-between gap-2">
           {/* Category Tabs */}
           <div className="flex items-center gap-1 overflow-x-auto text-xs py-0.5">
@@ -326,7 +326,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 placeholder="Cari aktivitas..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1.5 bg-white border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
+                className="w-full pl-8 pr-2.5 py-1.5 bg-surface text-foreground border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
               />
             </div>
             <div>
@@ -334,7 +334,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-white border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400 text-neutral-600 dark:text-neutral-400"
+                className="w-full px-2.5 py-1.5 bg-surface text-foreground border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
               />
             </div>
             <div>
@@ -342,7 +342,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-white border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400 text-neutral-600 dark:text-neutral-400"
+                className="w-full px-2.5 py-1.5 bg-surface text-foreground border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
               />
             </div>
           </div>
@@ -370,7 +370,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
             return (
               <div
                 key={item.id}
-                className="flex items-start gap-3 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white hover:border-neutral-200 dark:border-neutral-800 hover:shadow-2xs transition group"
+                className="flex items-start gap-3 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated hover:shadow-2xs transition group"
               >
                 {/* Badge Icon */}
                 <div className={`p-2 rounded-xl border shrink-0 mt-0.5 ${badge.bg}`}>

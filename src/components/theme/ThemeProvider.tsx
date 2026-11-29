@@ -57,20 +57,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(initialTheme);
     applyThemeToDOM(initialTheme);
 
-    // Initial sync from backend if authenticated
+    // Initial sync with backend if authenticated:
+    // If local preference exists, ensure backend is synced; if not, adopt backend preference
     const token = localStorage.getItem('tuntas_token');
     if (token) {
       api.get('/settings')
         .then((res) => {
           const backendTheme = res.data?.data?.theme;
-          if (backendTheme === 'dark') {
-            setThemeState('dark');
-            localStorage.setItem('tuntas_theme', 'dark');
-            applyThemeToDOM('dark');
-          } else {
-            setThemeState('light');
-            localStorage.setItem('tuntas_theme', 'light');
-            applyThemeToDOM('light');
+          const hadLocal = stored === 'dark' || stored === 'light';
+          if (!hadLocal && (backendTheme === 'dark' || backendTheme === 'light')) {
+            setThemeState(backendTheme);
+            localStorage.setItem('tuntas_theme', backendTheme);
+            applyThemeToDOM(backendTheme);
+          } else if (hadLocal && backendTheme !== initialTheme) {
+            // Keep backend aligned with the client's explicit preference
+            api.put('/settings', { theme: initialTheme }).catch(() => {});
           }
         })
         .catch(() => {

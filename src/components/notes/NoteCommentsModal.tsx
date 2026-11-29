@@ -81,8 +81,8 @@ export function NoteCommentsModal({
     return (
       <div
         key={item.id}
-        className={`p-3.5 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 space-y-2 transition ${
-          isReply ? 'ml-6 bg-neutral-50 dark:bg-neutral-800/30/70 border-neutral-200 dark:border-neutral-800' : ''
+        className={`p-3.5 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 space-y-2 transition ${
+          isReply ? 'ml-6 bg-surface border-neutral-200 dark:border-neutral-800' : ''
         }`}
       >
         <div className="flex items-center justify-between">
@@ -159,7 +159,7 @@ export function NoteCommentsModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 14 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-          className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
+          className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-surface-elevated shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10 overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface shrink-0">

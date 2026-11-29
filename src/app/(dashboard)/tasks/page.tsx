@@ -581,7 +581,7 @@ export default function TasksPage() {
             placeholder="Search here..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-sm text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800 shadow-2xs transition"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-sm text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 shadow-2xs transition"
           />
         </div>
 
@@ -591,7 +591,7 @@ export default function TasksPage() {
             <button
               type="button"
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className={`h-11 px-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 shadow-2xs flex items-center gap-2 cursor-pointer transition ${
+              className={`h-11 px-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface-elevated shadow-2xs flex items-center gap-2 cursor-pointer transition ${
                 priorityFilter !== 'all' || selectedTagFilter !== 'all'
                   ? 'border-neutral-900 dark:border-white text-foreground bg-neutral-100 dark:bg-neutral-800 font-bold'
                   : ''
@@ -600,7 +600,7 @@ export default function TasksPage() {
               <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
               <span>Filter</span>
               {(priorityFilter !== 'all' || selectedTagFilter !== 'all') && (
-                <span className="h-2 w-2 rounded-full bg-neutral-900 text-white" />
+                <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
               )}
             </button>
 
@@ -612,7 +612,7 @@ export default function TasksPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white p-4 shadow-xl z-50 space-y-4"
+                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated p-4 shadow-xl z-50 space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
                     <span className="text-xs font-bold text-foreground">Filter Tasks</span>
@@ -744,7 +744,7 @@ export default function TasksPage() {
                 }`}
               >
                 {/* Column Header */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-card border border-border shadow-2xs">
                   <div className="flex items-center gap-2">
                     <column.icon className={`h-4 w-4 ${column.iconColor}`} />
                     <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{column.label}</span>
@@ -784,7 +784,7 @@ export default function TasksPage() {
                             e.dataTransfer?.setData('text/plain', String(task.id));
                           }}
                           onClick={() => openTaskDetail(task)}
-                          className={`group bg-white rounded-2xl border p-4 shadow-2xs hover:shadow-md transition cursor-grab active:cursor-grabbing space-y-3 ${
+                          className={`group bg-card text-foreground rounded-2xl border p-4 shadow-2xs hover:shadow-md transition cursor-grab active:cursor-grabbing space-y-3 ${
                             selectedTaskIds.includes(task.id)
                               ? 'border-neutral-900 dark:border-white ring-2 ring-neutral-900 dark:ring-white/10'
                               : 'border-neutral-200 dark:border-neutral-800/80'
@@ -946,8 +946,8 @@ export default function TasksPage() {
                                 title={task.status === 'completed' ? 'Mark Incomplete' : 'Mark Completed'}
                                 className={`flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold shadow-2xs transition ${
                                   task.status === 'completed'
-                                    ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'border-neutral-200 dark:border-neutral-800 bg-white text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:border-neutral-600'
+                                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent'
+                                    : 'border-border bg-surface text-foreground hover:bg-surface-elevated'
                                 }`}
                               >
                                 <Check className="h-3.5 w-3.5" />
@@ -965,10 +965,10 @@ export default function TasksPage() {
         </div>
       ) : viewMode === 'table' ? (
         /* TABLE VIEW */
-        <div className="bg-white rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50 dark:bg-neutral-800/30/80 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+              <thead className="bg-surface border-b border-border text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                 <tr>
                   <th className="w-10 px-4 py-3.5">
                     <input
@@ -1070,7 +1070,7 @@ export default function TasksPage() {
               <div
                 key={task.id}
                 onClick={() => openTaskDetail(task)}
-                className="group flex items-center justify-between p-4 rounded-2xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs hover:shadow-sm transition cursor-pointer"
+                className="group flex items-center justify-between p-4 rounded-2xl bg-card border border-border shadow-2xs hover:shadow-sm transition cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 flex-1 min-w-0">
                   <div onClick={(e) => e.stopPropagation()} className="shrink-0 flex items-center gap-2">
@@ -1085,8 +1085,8 @@ export default function TasksPage() {
                       onClick={() => handleQuickToggleTask(task)}
                       className={`h-5 w-5 rounded-full border flex items-center justify-center transition cursor-pointer ${
                         task.status === 'completed'
-                          ? 'border-emerald-500 bg-emerald-500 text-white'
-                          : 'border-neutral-300 dark:border-neutral-700 hover:border-neutral-400 dark:border-neutral-600 bg-white'
+                          ? 'border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white text-white dark:text-neutral-900'
+                          : 'border-neutral-300 dark:border-neutral-700 hover:border-neutral-400 dark:border-neutral-600 bg-surface'
                       }`}
                     >
                       {task.status === 'completed' && <Check className="h-3 w-3 stroke-[3]" />}
@@ -1172,7 +1172,7 @@ export default function TasksPage() {
                   <div
                     key={task.id}
                     onClick={() => openTaskDetail(task)}
-                    className="p-4 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800/80 shadow-2xs hover:shadow-xs transition cursor-pointer space-y-2"
+                    className="p-4 rounded-xl bg-card border border-border shadow-2xs hover:shadow-xs transition cursor-pointer space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <Badge variant={task.priority}>{task.priority}</Badge>
@@ -1359,7 +1359,7 @@ export default function TasksPage() {
                 <select
                   value={formRecurrencePattern}
                   onChange={(e) => setFormRecurrencePattern(e.target.value as any)}
-                  className="h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-2 text-xs font-semibold"
+                  className="h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface text-foreground px-2 text-xs font-semibold"
                 >
                   <option value="daily">Daily</option>
                   <option value="weekly">Weekly</option>

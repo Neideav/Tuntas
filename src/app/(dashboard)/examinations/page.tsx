@@ -1168,7 +1168,7 @@ export default function ExaminationsPage() {
                   </div>
 
                   {/* Student response */}
-                  <div className="p-3 rounded-xl bg-white border border-neutral-200 dark:border-neutral-800 text-xs space-y-1">
+                  <div className="p-3 rounded-xl bg-card border border-neutral-200 dark:border-neutral-800 text-xs space-y-1">
                     <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
                       Student Submitted Response:
                     </span>
@@ -1199,7 +1199,7 @@ export default function ExaminationsPage() {
                             },
                           });
                         }}
-                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs font-bold text-foreground focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
+                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-2 text-xs font-bold text-foreground focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                         required
                       />
                     </div>
@@ -1221,7 +1221,7 @@ export default function ExaminationsPage() {
                             },
                           });
                         }}
-                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
+                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-2 text-xs text-foreground focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                       />
                     </div>
                   </div>
