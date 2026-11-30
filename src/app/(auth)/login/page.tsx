@@ -26,12 +26,14 @@ export default function LoginPage() {
   const [interactionState, setInteractionState] = useState<AuthInteractionState>('idle');
   const router = useRouter();
 
-  // If already authenticated, redirect straight to dashboard
+  // If already authenticated, redirect straight to dashboard or redirect destination
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('tuntas_token');
       if (token) {
-        router.replace('/dashboard');
+        const params = new URLSearchParams(window.location.search);
+        const redirectParam = params.get('redirect') || '/dashboard';
+        router.replace(redirectParam);
       }
     }
   }, [router]);
@@ -97,8 +99,10 @@ export default function LoginPage() {
         }
 
         // Brief delay to display success animation transition
+        const params = new URLSearchParams(window.location.search);
+        const redirectParam = params.get('redirect') || '/dashboard';
         setTimeout(() => {
-          router.replace('/dashboard');
+          router.replace(redirectParam);
         }, 500);
       }
     } catch (err: any) {

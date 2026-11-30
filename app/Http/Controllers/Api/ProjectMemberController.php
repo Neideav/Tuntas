@@ -80,7 +80,7 @@ class ProjectMemberController extends Controller
     }
 
     /**
-     * Invite a new member by email and role.
+     * Invite members by Email (Method 1). Supports single or bulk recipients.
      */
     public function invite(Request $request, Project $project)
     {
@@ -91,29 +91,46 @@ class ProjectMemberController extends Controller
         }
 
         $validated = $request->validate([
-            'email' => 'required|email|max:255',
+            'email' => 'nullable|string|max:255',
+            'emails' => 'nullable',
             'role_id' => [
                 'nullable',
                 Rule::exists('project_roles', 'id')->where('project_id', $project->id),
             ],
             'role' => 'nullable|string',
+            'message' => 'nullable|string|max:1000',
         ]);
 
-        $email = strtolower(trim($validated['email']));
-
-        // Check if user is already an active member
-        $existingUser = User::where('email', $email)->first();
-        if ($existingUser) {
-            $isAlreadyMember = ProjectMember::where('project_id', $project->id)
-                ->where('user_id', $existingUser->id)
-                ->exists();
-
-            if ($isAlreadyMember || $project->user_id === $existingUser->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Pengguna dengan email ini sudah menjadi anggota proyek.',
-                ], 422);
+        // Parse list of emails (supports single string, array, or comma/newline delimited)
+        $rawEmails = [];
+        if (!empty($validated['emails'])) {
+            if (is_array($validated['emails'])) {
+                $rawEmails = $validated['emails'];
+            } elseif (is_string($validated['emails'])) {
+                $rawEmails = preg_split('/[\r\n,]+/', $validated['emails'], -1, PREG_SPLIT_NO_EMPTY);
             }
+        } elseif (!empty($validated['email'])) {
+            $rawEmails = preg_split('/[\r\n,]+/', $validated['email'], -1, PREG_SPLIT_NO_EMPTY);
+        }
+
+        $cleanedEmails = array_values(array_unique(array_filter(array_map(function ($em) {
+            return strtolower(trim($em));
+        }, $rawEmails), function ($em) {
+            return filter_var($em, FILTER_VALIDATE_EMAIL);
+        })));
+
+        if (empty($cleanedEmails)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Mohon masukkan minimal satu alamat email yang valid.',
+            ], 422);
+        }
+
+        if (count($cleanedEmails) > 20) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Maksimal 20 email dapat diundang dalam satu permintaan.',
+            ], 422);
         }
 
         // Resolve role strictly within this project
@@ -125,13 +142,19 @@ class ProjectMemberController extends Controller
             $roleObj = ProjectRole::where('id', $roleId)->where('project_id', $project->id)->first();
         } else {
             $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+            if (!$roleObj) {
+                ProjectRole::ensureBuiltinRolesForProject($project);
+                $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+            }
         }
 
         if (!$roleObj) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Peran yang dipilih tidak valid atau tidak ditemukan dalam proyek ini.',
-            ], 422);
+            ProjectRole::ensureBuiltinRolesForProject($project);
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+        }
+
+        if (!$roleObj) {
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', 'member')->first();
         }
 
         $roleId = $roleObj->id;
@@ -145,63 +168,308 @@ class ProjectMemberController extends Controller
             ], 403);
         }
 
-        // Check for existing pending invitation for same email
-        $invitation = ProjectInvitation::where('project_id', $project->id)
-            ->where('email', $email)
-            ->where('status', 'pending')
-            ->where('expires_at', '>', now())
-            ->first();
+        $customMessage = !empty($validated['message']) ? trim($validated['message']) : null;
+        $createdInvitations = [];
+        $skippedEmails = [];
 
-        if ($invitation) {
-            // Refresh token & expiration instead of duplicating
-            $invitation->role_id = $roleId;
-            $invitation->role = $roleSlug;
-            $invitation->expires_at = now()->addDays(7);
-            $invitation->save();
-        } else {
-            $invitation = ProjectInvitation::create([
+        foreach ($cleanedEmails as $email) {
+            // Check if user is already an active member
+            $existingUser = User::where('email', $email)->first();
+            if ($existingUser) {
+                $isAlreadyMember = ProjectMember::where('project_id', $project->id)
+                    ->where('user_id', $existingUser->id)
+                    ->exists();
+
+                if ($isAlreadyMember || $project->user_id === $existingUser->id) {
+                    $skippedEmails[] = $email;
+                    continue;
+                }
+            }
+
+            // Check for existing pending invitation for same email
+            $invitation = ProjectInvitation::where('project_id', $project->id)
+                ->where('email', $email)
+                ->where('status', 'pending')
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
+                ->first();
+
+            if ($invitation) {
+                $invitation->role_id = $roleId;
+                $invitation->role = $roleSlug;
+                $invitation->message = $customMessage;
+                $invitation->expires_at = now()->addDays(7);
+                $invitation->save();
+            } else {
+                $invitation = ProjectInvitation::create([
+                    'project_id' => $project->id,
+                    'inviter_id' => $user->id,
+                    'invitation_method' => 'email',
+                    'email' => $email,
+                    'role_id' => $roleId,
+                    'role' => $roleSlug,
+                    'token' => Str::random(64),
+                    'message' => $customMessage,
+                    'status' => 'pending',
+                    'max_uses' => 1,
+                    'current_uses' => 0,
+                    'expires_at' => now()->addDays(7),
+                ]);
+            }
+
+            // Notify invited user if an account exists with this email
+            if ($existingUser) {
+                $this->notificationService->notifyProjectInvitation($existingUser, $user, $project, $invitation->token);
+            }
+
+            AuditLog::create([
+                'user_id' => $user->id,
                 'project_id' => $project->id,
-                'inviter_id' => $user->id,
-                'email' => $email,
-                'role_id' => $roleId,
-                'role' => $roleSlug,
-                'token' => Str::random(48),
-                'status' => 'pending',
-                'expires_at' => now()->addDays(7),
+                'action' => 'members.invited_email',
+                'auditable_type' => ProjectInvitation::class,
+                'auditable_id' => (string) $invitation->id,
+                'payload' => [
+                    'email' => $email,
+                    'role' => $roleSlug,
+                ],
+                'created_at' => now(),
             ]);
+
+            $createdInvitations[] = $invitation->load(['projectRole', 'inviter:id,name,email']);
         }
 
-        // Notify invited user if an account exists with this email
-        $existingUser = User::where('email', $email)->first();
-        if ($existingUser) {
-            $this->notificationService->notifyProjectInvitation($existingUser, $user, $project, $invitation->token);
+        $sentCount = count($createdInvitations);
+        $skippedCount = count($skippedEmails);
+
+        if ($sentCount === 0 && $skippedCount > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Semua email yang dimasukkan sudah menjadi anggota proyek.',
+                'skipped_emails' => $skippedEmails,
+            ], 422);
         }
+
+        $msg = "{$sentCount} undangan berhasil dikirim via email.";
+        if ($skippedCount > 0) {
+            $msg .= " ({$skippedCount} email dilewati karena sudah bergabung).";
+        }
+
+        $firstInvitation = $createdInvitations[0] ?? null;
+
+        return response()->json([
+            'success' => true,
+            'message' => $msg,
+            'data' => [
+                'invite_token' => $firstInvitation ? $firstInvitation->token : null,
+                'invitation' => $firstInvitation,
+                'invitations' => $createdInvitations,
+                'skipped_emails' => $skippedEmails,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Generate / configure Invitation Link (Method 2).
+     */
+    public function createLinkInvitation(Request $request, Project $project)
+    {
+        $user = $request->user();
+
+        if (!$this->permissionService->canManageMember($user, $project, null, 'invite')) {
+            abort(403, 'Unauthorized to create invitation links.');
+        }
+
+        $validated = $request->validate([
+            'role_id' => [
+                'nullable',
+                Rule::exists('project_roles', 'id')->where('project_id', $project->id),
+            ],
+            'role' => 'nullable|string',
+            'expires_in_days' => 'nullable|integer|min:0|max:365', // 0 = no expiration
+            'max_uses' => 'nullable|integer|min:0|max:1000', // 0 = unlimited
+        ]);
+
+        $roleId = $validated['role_id'] ?? null;
+        $roleSlug = $validated['role'] ?? 'member';
+
+        $roleObj = null;
+        if ($roleId) {
+            $roleObj = ProjectRole::where('id', $roleId)->where('project_id', $project->id)->first();
+        } else {
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+        }
+
+        if (!$roleObj) {
+            ProjectRole::ensureBuiltinRolesForProject($project);
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+        }
+
+        if (!$roleObj) {
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', 'member')->first();
+        }
+
+        $roleSlug = $roleObj ? $roleObj->slug : 'member';
+        $roleId = $roleObj ? $roleObj->id : null;
+
+        // Privilege escalation check
+        if ($roleSlug === ProjectRole::ROLE_OWNER && $project->user_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pemilik proyek yang dapat menugaskan peran Pemilik.',
+            ], 403);
+        }
+
+        $days = isset($validated['expires_in_days']) ? (int) $validated['expires_in_days'] : 7;
+        $expiresAt = $days > 0 ? now()->addDays($days) : null;
+        $maxUses = isset($validated['max_uses']) ? (int) $validated['max_uses'] : 10;
+
+        $token = Str::random(64);
+
+        $invitation = ProjectInvitation::create([
+            'project_id' => $project->id,
+            'inviter_id' => $user->id,
+            'invitation_method' => 'link',
+            'email' => null,
+            'role_id' => $roleId,
+            'role' => $roleSlug,
+            'token' => $token,
+            'status' => 'pending',
+            'max_uses' => $maxUses,
+            'current_uses' => 0,
+            'expires_at' => $expiresAt,
+        ]);
 
         AuditLog::create([
             'user_id' => $user->id,
             'project_id' => $project->id,
-            'action' => 'members.invited',
+            'action' => 'members.created_link',
             'auditable_type' => ProjectInvitation::class,
             'auditable_id' => (string) $invitation->id,
             'payload' => [
-                'email' => $email,
                 'role' => $roleSlug,
+                'max_uses' => $maxUses,
+                'expires_at' => $expiresAt ? $expiresAt->toIso8601String() : null,
+            ],
+            'created_at' => now(),
+        ]);
+
+        $baseUrl = config('app.frontend_url', url('/'));
+        $inviteUrl = rtrim($baseUrl, '/') . "/invite/{$token}";
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Tautan undangan berhasil dibuat.',
+            'data' => [
+                'id' => $invitation->id,
+                'invitation' => $invitation->load(['projectRole', 'inviter:id,name,email']),
+                'token' => $token,
+                'invite_url' => $inviteUrl,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Generate / configure Invitation Code (Method 3).
+     */
+    public function createCodeInvitation(Request $request, Project $project)
+    {
+        $user = $request->user();
+
+        if (!$this->permissionService->canManageMember($user, $project, null, 'invite')) {
+            abort(403, 'Unauthorized to create invitation codes.');
+        }
+
+        $validated = $request->validate([
+            'role_id' => [
+                'nullable',
+                Rule::exists('project_roles', 'id')->where('project_id', $project->id),
+            ],
+            'role' => 'nullable|string',
+            'expires_in_days' => 'nullable|integer|min:0|max:365',
+            'max_uses' => 'nullable|integer|min:0|max:1000',
+        ]);
+
+        $roleId = $validated['role_id'] ?? null;
+        $roleSlug = $validated['role'] ?? 'member';
+
+        $roleObj = null;
+        if ($roleId) {
+            $roleObj = ProjectRole::where('id', $roleId)->where('project_id', $project->id)->first();
+        } else {
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+        }
+
+        if (!$roleObj) {
+            ProjectRole::ensureBuiltinRolesForProject($project);
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', $roleSlug)->first();
+        }
+
+        if (!$roleObj) {
+            $roleObj = ProjectRole::where('project_id', $project->id)->where('slug', 'member')->first();
+        }
+
+        $roleSlug = $roleObj ? $roleObj->slug : 'member';
+        $roleId = $roleObj ? $roleObj->id : null;
+
+        // Privilege escalation check
+        if ($roleSlug === ProjectRole::ROLE_OWNER && $project->user_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pemilik proyek yang dapat menugaskan peran Pemilik.',
+            ], 403);
+        }
+
+        $days = isset($validated['expires_in_days']) ? (int) $validated['expires_in_days'] : 7;
+        $expiresAt = $days > 0 ? now()->addDays($days) : null;
+        $maxUses = isset($validated['max_uses']) ? (int) $validated['max_uses'] : 10;
+
+        $code = ProjectInvitation::generateUniqueCode();
+        $token = Str::random(64);
+
+        $invitation = ProjectInvitation::create([
+            'project_id' => $project->id,
+            'inviter_id' => $user->id,
+            'invitation_method' => 'code',
+            'email' => null,
+            'code' => $code,
+            'token' => $token,
+            'role_id' => $roleId,
+            'role' => $roleSlug,
+            'status' => 'pending',
+            'max_uses' => $maxUses,
+            'current_uses' => 0,
+            'expires_at' => $expiresAt,
+        ]);
+
+        AuditLog::create([
+            'user_id' => $user->id,
+            'project_id' => $project->id,
+            'action' => 'members.created_code',
+            'auditable_type' => ProjectInvitation::class,
+            'auditable_id' => (string) $invitation->id,
+            'payload' => [
+                'code' => $code,
+                'role' => $roleSlug,
+                'max_uses' => $maxUses,
+                'expires_at' => $expiresAt ? $expiresAt->toIso8601String() : null,
             ],
             'created_at' => now(),
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => "Undangan berhasil dibuat untuk {$email}.",
+            'message' => 'Kode undangan berhasil dibuat.',
             'data' => [
+                'id' => $invitation->id,
                 'invitation' => $invitation->load(['projectRole', 'inviter:id,name,email']),
-                'invite_token' => $invitation->token,
+                'code' => $code,
             ],
         ], 201);
     }
 
     /**
-     * List pending invitations for the project.
+     * List all invitations for the project with filter and search options.
      */
     public function invitations(Request $request, Project $project)
     {
@@ -212,12 +480,44 @@ class ProjectMemberController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        $invitations = ProjectInvitation::with(['projectRole', 'inviter:id,name,email'])
-            ->where('project_id', $project->id)
+        // Auto-update expired invitations
+        ProjectInvitation::where('project_id', $project->id)
             ->where('status', 'pending')
-            ->where('expires_at', '>', now())
-            ->latest()
-            ->get();
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->update(['status' => 'expired']);
+
+        $query = ProjectInvitation::with(['projectRole', 'inviter:id,name,email'])
+            ->where('project_id', $project->id);
+
+        // Filter by method: email, link, code
+        if ($request->filled('method') && $request->input('method') !== 'all') {
+            $query->where('invitation_method', $request->input('method'));
+        }
+
+        // Filter by status: pending, accepted, expired, revoked, exhausted
+        if ($request->filled('status') && $request->input('status') !== 'all') {
+            $status = $request->input('status');
+            if ($status === 'revoked') {
+                $query->where(function ($q) {
+                    $q->where('status', 'revoked')->orWhere('status', 'declined')->orWhereNotNull('revoked_at');
+                });
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        // Search by email, code, or token
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('email', 'like', "%{$search}%")
+                  ->orWhere('code', 'like', "%{$search}%")
+                  ->orWhere('token', 'like', "%{$search}%");
+            });
+        }
+
+        $invitations = $query->latest()->get();
 
         return response()->json([
             'success' => true,
@@ -226,7 +526,7 @@ class ProjectMemberController extends Controller
     }
 
     /**
-     * Cancel / revoke an invitation.
+     * Cancel / revoke an invitation (Email, Link, or Code).
      */
     public function cancelInvitation(Request $request, Project $project, ProjectInvitation $invitation)
     {
@@ -240,13 +540,111 @@ class ProjectMemberController extends Controller
             abort(404, 'Undangan tidak ditemukan di proyek ini.');
         }
 
-        $invitation->status = 'declined';
+        $invitation->status = 'revoked';
+        $invitation->revoked_at = now();
         $invitation->save();
 
         AuditLog::create([
             'user_id' => $user->id,
             'project_id' => $project->id,
-            'action' => 'members.invitation_cancelled',
+            'action' => 'members.invitation_revoked',
+            'auditable_type' => ProjectInvitation::class,
+            'auditable_id' => (string) $invitation->id,
+            'payload' => [
+                'method' => $invitation->invitation_method,
+                'email' => $invitation->email,
+                'code' => $invitation->code,
+            ],
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Undangan berhasil dicabut.',
+        ]);
+    }
+
+    /**
+     * Regenerate an invitation link or code.
+     */
+    public function regenerateInvitation(Request $request, Project $project, ProjectInvitation $invitation)
+    {
+        $user = $request->user();
+
+        if (!$this->permissionService->canManageMember($user, $project, null, 'invite')) {
+            abort(403, 'Unauthorized to manage invitations.');
+        }
+
+        if ($invitation->project_id !== $project->id) {
+            abort(404, 'Undangan tidak ditemukan di proyek ini.');
+        }
+
+        if ($invitation->invitation_method === 'code') {
+            $invitation->code = ProjectInvitation::generateUniqueCode();
+        }
+        $invitation->token = Str::random(64);
+        $invitation->status = 'pending';
+        $invitation->current_uses = 0;
+        $invitation->revoked_at = null;
+        $invitation->expires_at = now()->addDays(7);
+        $invitation->save();
+
+        AuditLog::create([
+            'user_id' => $user->id,
+            'project_id' => $project->id,
+            'action' => 'members.invitation_regenerated',
+            'auditable_type' => ProjectInvitation::class,
+            'auditable_id' => (string) $invitation->id,
+            'payload' => [
+                'method' => $invitation->invitation_method,
+                'code' => $invitation->code,
+            ],
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Undangan berhasil diperbarui dengan token/kode baru.',
+            'data' => $invitation->load(['projectRole', 'inviter:id,name,email']),
+        ]);
+    }
+
+    /**
+     * Resend pending email invitation.
+     */
+    public function resendInvitation(Request $request, Project $project, ProjectInvitation $invitation)
+    {
+        $user = $request->user();
+
+        if (!$this->permissionService->canManageMember($user, $project, null, 'invite')) {
+            abort(403, 'Unauthorized to manage invitations.');
+        }
+
+        if ($invitation->project_id !== $project->id) {
+            abort(404, 'Undangan tidak ditemukan di proyek ini.');
+        }
+
+        if ($invitation->invitation_method !== 'email' || empty($invitation->email)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya undangan email yang dapat dikirim ulang.',
+            ], 422);
+        }
+
+        $invitation->expires_at = now()->addDays(7);
+        $invitation->status = 'pending';
+        $invitation->revoked_at = null;
+        $invitation->save();
+
+        $existingUser = User::where('email', $invitation->email)->first();
+        if ($existingUser) {
+            $this->notificationService->notifyProjectInvitation($existingUser, $user, $project, $invitation->token);
+        }
+
+        AuditLog::create([
+            'user_id' => $user->id,
+            'project_id' => $project->id,
+            'action' => 'members.invitation_resent',
             'auditable_type' => ProjectInvitation::class,
             'auditable_id' => (string) $invitation->id,
             'payload' => ['email' => $invitation->email],
@@ -255,36 +653,148 @@ class ProjectMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Undangan berhasil dibatalkan.',
+            'message' => "Undangan berhasil dikirim ulang ke {$invitation->email}.",
         ]);
     }
 
     /**
-     * Accept invitation via token.
-     * Enforces strict email recipient binding, single-use token lifecycle,
-     * and atomic row locking to eliminate concurrent acceptance race conditions.
+     * Preview invitation details safely before accepting (Public endpoint).
      */
-    public function acceptInvitation(Request $request, string $token)
+    public function previewInvitation(Request $request, string $token)
     {
-        return DB::transaction(function () use ($request, $token) {
+        $invitation = ProjectInvitation::with(['project:id,title,description,color', 'inviter:id,name,avatar', 'projectRole:id,name,slug'])
+            ->where('token', $token)
+            ->first();
+
+        if (!$invitation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Token undangan tidak valid atau tidak ditemukan.',
+            ], 404);
+        }
+
+        $isExpired = $invitation->isExpired();
+        $isRevoked = $invitation->isRevoked();
+        $isExhausted = $invitation->isExhausted();
+        $canJoin = !$isExpired && !$isRevoked && !$isExhausted;
+
+        $statusLabel = 'valid';
+        if ($isRevoked) {
+            $statusLabel = 'revoked';
+        } elseif ($isExpired) {
+            $statusLabel = 'expired';
+        } elseif ($isExhausted) {
+            $statusLabel = 'exhausted';
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'token' => $invitation->token,
+                'method' => $invitation->invitation_method,
+                'recipient_email' => $invitation->email,
+                'project_id' => $invitation->project_id,
+                'project_title' => $invitation->project->title ?? 'Workspace',
+                'project_description' => $invitation->project->description ?? '',
+                'project_color' => $invitation->project->color ?? '#2563EB',
+                'inviter_name' => $invitation->inviter->name ?? 'Kolaborator',
+                'role' => $invitation->role ?? 'member',
+                'role_name' => $invitation->projectRole->name ?? ucfirst($invitation->role ?? 'Member'),
+                'expires_at' => $invitation->expires_at ? $invitation->expires_at->toIso8601String() : null,
+                'max_uses' => $invitation->max_uses,
+                'current_uses' => $invitation->current_uses,
+                'status' => $statusLabel,
+                'can_join' => $canJoin,
+            ],
+        ]);
+    }
+
+    /**
+     * Validate Invitation Code before joining (Public/Rate-Limited).
+     */
+    public function validateCode(Request $request)
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|max:32',
+        ]);
+
+        $code = strtoupper(trim($validated['code']));
+
+        $invitation = ProjectInvitation::with(['project:id,title,description,color', 'inviter:id,name,avatar', 'projectRole:id,name,slug'])
+            ->where('code', $code)
+            ->first();
+
+        if (!$invitation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode undangan tidak valid atau tidak ditemukan.',
+            ], 404);
+        }
+
+        $isExpired = $invitation->isExpired();
+        $isRevoked = $invitation->isRevoked();
+        $isExhausted = $invitation->isExhausted();
+        $canJoin = !$isExpired && !$isRevoked && !$isExhausted;
+
+        $statusLabel = 'valid';
+        if ($isRevoked) {
+            $statusLabel = 'revoked';
+        } elseif ($isExpired) {
+            $statusLabel = 'expired';
+        } elseif ($isExhausted) {
+            $statusLabel = 'exhausted';
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'code' => $invitation->code,
+                'token' => $invitation->token,
+                'project_id' => $invitation->project_id,
+                'project_title' => $invitation->project->title ?? 'Workspace',
+                'project_description' => $invitation->project->description ?? '',
+                'project_color' => $invitation->project->color ?? '#2563EB',
+                'inviter_name' => $invitation->inviter->name ?? 'Kolaborator',
+                'role' => $invitation->role ?? 'member',
+                'role_name' => $invitation->projectRole->name ?? ucfirst($invitation->role ?? 'Member'),
+                'expires_at' => $invitation->expires_at ? $invitation->expires_at->toIso8601String() : null,
+                'max_uses' => $invitation->max_uses,
+                'current_uses' => $invitation->current_uses,
+                'status' => $statusLabel,
+                'can_join' => $canJoin,
+            ],
+        ]);
+    }
+
+    /**
+     * Join Workspace / Project using an Invitation Code.
+     */
+    public function joinByCode(Request $request)
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|max:32',
+        ]);
+
+        $code = strtoupper(trim($validated['code']));
+
+        return DB::transaction(function () use ($request, $code) {
             $user = $request->user();
 
-            // Lock the invitation row for update to prevent concurrent replay race conditions
-            $invitation = ProjectInvitation::where('token', $token)
+            $invitation = ProjectInvitation::where('code', $code)
                 ->lockForUpdate()
                 ->first();
 
             if (!$invitation) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Token undangan tidak valid atau tidak ditemukan.',
+                    'message' => 'Kode undangan tidak valid atau tidak ditemukan.',
                 ], 404);
             }
 
-            if ($invitation->status !== 'pending') {
+            if ($invitation->isRevoked()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Undangan ini sudah pernah digunakan atau telah ditolak.',
+                    'message' => 'Kode undangan ini telah dicabut atau dinonaktifkan.',
                 ], 422);
             }
 
@@ -292,19 +802,18 @@ class ProjectMemberController extends Controller
                 $invitation->update(['status' => 'expired']);
                 return response()->json([
                     'success' => false,
-                    'message' => 'Masa berlaku undangan ini telah kedaluwarsa.',
+                    'message' => 'Masa berlaku kode undangan ini telah kedaluwarsa.',
                 ], 422);
             }
 
-            // CRITICAL SECURITY ENFORCEMENT: Invitation MUST strictly match target email
-            if (strtolower(trim($user->email)) !== strtolower(trim($invitation->email))) {
+            if ($invitation->isExhausted()) {
+                $invitation->update(['status' => 'exhausted']);
                 return response()->json([
                     'success' => false,
-                    'message' => 'Undangan ini ditujukan untuk alamat email yang berbeda (' . $invitation->email . '). Silakan masuk dengan akun yang sesuai.',
-                ], 403);
+                    'message' => 'Batas maksimal penggunaan kode undangan ini telah tercapai.',
+                ], 422);
             }
 
-            // Attach user to project
             $project = Project::find($invitation->project_id);
             if (!$project) {
                 return response()->json([
@@ -313,14 +822,13 @@ class ProjectMemberController extends Controller
                 ], 404);
             }
 
-            // Check if already an active member to prevent duplicate membership
+            // Check if already an active member
             $existingMember = ProjectMember::where('project_id', $project->id)
                 ->where('user_id', $user->id)
                 ->lockForUpdate()
                 ->first();
 
             if ($existingMember) {
-                $invitation->update(['status' => 'accepted']);
                 return response()->json([
                     'success' => true,
                     'message' => "Anda sudah menjadi anggota proyek '{$project->title}'.",
@@ -340,9 +848,156 @@ class ProjectMemberController extends Controller
                 'joined_at' => now(),
             ]);
 
-            $invitation->update([
-                'status' => 'accepted',
+            $invitation->increment('current_uses');
+            $newUses = $invitation->current_uses;
+
+            if ($invitation->max_uses > 0 && $newUses >= $invitation->max_uses) {
+                $invitation->update([
+                    'status' => 'exhausted',
+                    'accepted_at' => now(),
+                ]);
+            } else {
+                $invitation->update(['accepted_at' => now()]);
+            }
+
+            AuditLog::create([
+                'user_id' => $user->id,
+                'project_id' => $project->id,
+                'action' => 'members.joined_by_code',
+                'auditable_type' => ProjectMember::class,
+                'auditable_id' => (string) $member->id,
+                'payload' => [
+                    'code' => $code,
+                    'email' => $user->email,
+                    'role' => $member->role,
+                ],
+                'created_at' => now(),
             ]);
+
+            $this->notificationService->notifyMemberJoined($user, $project);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Anda telah berhasil bergabung dengan proyek '{$project->title}'.",
+                'data' => [
+                    'project_id' => $project->id,
+                    'project_title' => $project->title,
+                    'role' => $member->role,
+                ],
+            ]);
+        });
+    }
+
+    /**
+     * Accept invitation via token (Email or Link Method).
+     * Enforces atomic row locking, multi-use quota tracking, and strict email verification for email invites.
+     */
+    public function acceptInvitation(Request $request, string $token)
+    {
+        return DB::transaction(function () use ($request, $token) {
+            $user = $request->user();
+
+            $invitation = ProjectInvitation::where('token', $token)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$invitation) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Token undangan tidak valid atau tidak ditemukan.',
+                ], 404);
+            }
+
+            if ($invitation->status === 'accepted') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Undangan ini sudah pernah diterima.',
+                ], 422);
+            }
+
+            if ($invitation->isRevoked()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Undangan ini telah dicabut atau dinonaktifkan.',
+                ], 422);
+            }
+
+            if ($invitation->isExpired()) {
+                $invitation->update(['status' => 'expired']);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Masa berlaku undangan ini telah kedaluwarsa.',
+                ], 422);
+            }
+
+            if ($invitation->isExhausted()) {
+                $invitation->update(['status' => 'exhausted']);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Batas maksimal penggunaan undangan ini telah tercapai.',
+                ], 422);
+            }
+
+            // For Email invitations: recipient email MUST strictly match logged in user
+            if ($invitation->invitation_method === 'email' && !empty($invitation->email)) {
+                if (strtolower(trim($user->email)) !== strtolower(trim($invitation->email))) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Undangan ini ditujukan untuk alamat email yang berbeda (' . $invitation->email . '). Silakan masuk dengan akun yang sesuai.',
+                    ], 403);
+                }
+            }
+
+            $project = Project::find($invitation->project_id);
+            if (!$project) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Proyek tujuan undangan sudah tidak ada.',
+                ], 404);
+            }
+
+            // Check if already an active member
+            $existingMember = ProjectMember::where('project_id', $project->id)
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingMember) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "Anda sudah menjadi anggota proyek '{$project->title}'.",
+                    'data' => [
+                        'project_id' => $project->id,
+                        'project_title' => $project->title,
+                        'role' => $existingMember->role,
+                    ],
+                ]);
+            }
+
+            $member = ProjectMember::create([
+                'project_id' => $project->id,
+                'user_id' => $user->id,
+                'role_id' => $invitation->role_id,
+                'role' => $invitation->role ?? 'member',
+                'joined_at' => now(),
+            ]);
+
+            $invitation->increment('current_uses');
+            $newUses = $invitation->current_uses;
+
+            if ($invitation->invitation_method === 'email') {
+                $invitation->update([
+                    'status' => 'accepted',
+                    'accepted_at' => now(),
+                ]);
+            } elseif ($invitation->max_uses > 0 && $newUses >= $invitation->max_uses) {
+                $invitation->update([
+                    'status' => 'exhausted',
+                    'accepted_at' => now(),
+                ]);
+            } else {
+                $invitation->update(['accepted_at' => now()]);
+            }
 
             AuditLog::create([
                 'user_id' => $user->id,
@@ -351,13 +1006,13 @@ class ProjectMemberController extends Controller
                 'auditable_type' => ProjectMember::class,
                 'auditable_id' => (string) $member->id,
                 'payload' => [
+                    'method' => $invitation->invitation_method,
                     'email' => $user->email,
                     'role' => $member->role,
                 ],
                 'created_at' => now(),
             ]);
 
-            // Notify admins about new member
             $this->notificationService->notifyMemberJoined($user, $project);
 
             return response()->json([

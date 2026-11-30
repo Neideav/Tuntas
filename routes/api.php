@@ -124,12 +124,16 @@ Route::prefix('v1')->group(function () {
         return response()->json($payload, $isHealthy ? 200 : 503);
     });
 
-    // Public Authentication (rate limited)
+    // Public Authentication & Invitation Preview (rate limited)
     Route::middleware('throttle:5,1')->post('/auth/register', [AuthController::class, 'register']);
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('/auth/login', [AuthController::class, 'login']);
         Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
         Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
+    });
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::get('/invitations/{token}/preview', [ProjectMemberController::class, 'previewInvitation']);
+        Route::post('/invitations/code/validate', [ProjectMemberController::class, 'validateCode']);
     });
 
     // Authenticated Routes (Sanctum + rate limit)
@@ -179,14 +183,19 @@ Route::prefix('v1')->group(function () {
         Route::put('projects/{project}/roles/{role}', [ProjectRoleController::class, 'update']);
         Route::delete('projects/{project}/roles/{role}', [ProjectRoleController::class, 'destroy']);
 
-        // Project Members & Invitations
+        // Project Members & Multi-Method Invitations (Email, Link, Code)
         Route::get('projects/{project}/members', [ProjectMemberController::class, 'index']);
         Route::post('projects/{project}/invitations', [ProjectMemberController::class, 'invite']);
+        Route::post('projects/{project}/invitations/link', [ProjectMemberController::class, 'createLinkInvitation']);
+        Route::post('projects/{project}/invitations/code', [ProjectMemberController::class, 'createCodeInvitation']);
         Route::get('projects/{project}/invitations', [ProjectMemberController::class, 'invitations']);
         Route::delete('projects/{project}/invitations/{invitation}', [ProjectMemberController::class, 'cancelInvitation']);
+        Route::post('projects/{project}/invitations/{invitation}/regenerate', [ProjectMemberController::class, 'regenerateInvitation']);
+        Route::post('projects/{project}/invitations/{invitation}/resend', [ProjectMemberController::class, 'resendInvitation']);
         Route::patch('projects/{project}/members/{user}/role', [ProjectMemberController::class, 'updateRole']);
         Route::delete('projects/{project}/members/{user}', [ProjectMemberController::class, 'destroy']);
         Route::post('invitations/{token}/accept', [ProjectMemberController::class, 'acceptInvitation']);
+        Route::post('invitations/code/join', [ProjectMemberController::class, 'joinByCode']);
 
         // Notes Module (Workspace, Project, Task Documentation)
         Route::patch('notes/{note}/pin', [NoteController::class, 'togglePin']);

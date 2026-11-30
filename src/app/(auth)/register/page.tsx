@@ -32,12 +32,13 @@ export default function RegisterPage() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('tuntas_token');
+      const params = new URLSearchParams(window.location.search);
+      const redirectParam = params.get('redirect') || '/dashboard';
       if (token) {
-        router.replace('/dashboard');
+        router.replace(redirectParam);
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
       const emailParam = params.get('email');
       if (emailParam) {
         setEmail(emailParam);
@@ -112,8 +113,10 @@ export default function RegisterPage() {
         localStorage.setItem('tuntas_token', response.data.data.token);
         localStorage.setItem('tuntas_user', JSON.stringify(response.data.data.user));
 
+        const params = new URLSearchParams(window.location.search);
+        const redirectParam = params.get('redirect') || '/dashboard';
         setTimeout(() => {
-          router.replace('/dashboard');
+          router.replace(redirectParam);
         }, 500);
       }
     } catch (err: any) {
