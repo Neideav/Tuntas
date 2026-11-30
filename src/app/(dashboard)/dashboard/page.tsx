@@ -234,22 +234,22 @@ export default function DashboardPage() {
           {data.insights.slice(0, 2).map((ins: any) => (
             <div
               key={ins.id}
-              className="p-3.5 rounded-2xl border border-border bg-card text-foreground shadow-2xs text-xs flex items-center justify-between gap-3"
+              className="p-3.5 rounded-2xl border border-blue-600 dark:border-blue-700 bg-[#2563EB] dark:bg-[#1d4ed8] text-white shadow-xs text-xs flex items-center justify-between gap-3 transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {ins.type === 'warning' ? (
-                  <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                  <AlertTriangle className="h-4 w-4 text-amber-200 shrink-0" />
                 ) : ins.type === 'success' ? (
-                  <CheckCircle2 className="h-4 w-4 text-foreground shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-white shrink-0" />
                 ) : (
-                  <Lightbulb className="h-4 w-4 text-foreground shrink-0" />
+                  <Lightbulb className="h-4 w-4 text-blue-100 shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <span className="font-bold block text-foreground truncate">{ins.title}</span>
-                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block line-clamp-1">{ins.message}</span>
+                  <span className="font-bold block text-white truncate">{ins.title}</span>
+                  <span className="text-[11px] text-blue-100 dark:text-blue-200 block line-clamp-1">{ins.message}</span>
                 </div>
               </div>
-              <Link href="/analytics" className="shrink-0 text-[11px] font-bold text-foreground underline hover:opacity-80 transition">
+              <Link href="/analytics" className="shrink-0 text-[11px] font-bold text-white underline decoration-white/70 hover:decoration-white hover:opacity-90 transition">
                 Detail
               </Link>
             </div>
