@@ -331,22 +331,21 @@ export function RichTextEditor({
 
           {/* Mode Switch & Autosave Indicator */}
           <div className="flex items-center gap-2">
-            {/* Autosave Status Pill */}
+            {/* Autosave Status Indicator */}
             {saveStatus === 'saving' && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 <Clock className="h-3 w-3 animate-spin" />
                 <span>Menyimpan...</span>
               </span>
             )}
             {saveStatus === 'saved' && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 <Check className="h-3 w-3" />
                 <span>Tersimpan</span>
               </span>
             )}
             {saveStatus === 'unsaved' && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-full">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
                 <span>Belum disimpan</span>
               </span>
             )}
@@ -354,7 +353,7 @@ export function RichTextEditor({
               <button
                 type="button"
                 onClick={() => triggerAutosave(content)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full hover:bg-rose-100 cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
               >
                 <AlertTriangle className="h-3 w-3" />
                 <span>Gagal simpan (Coba lagi)</span>

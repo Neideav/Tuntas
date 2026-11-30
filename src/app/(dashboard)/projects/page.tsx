@@ -439,7 +439,7 @@ export default function ProjectsPage() {
                             ? 'bg-rose-50 text-rose-700 border border-rose-200'
                             : project.health === 'at_risk'
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-border'
                         }`}
                       >
                         {project.health ? project.health.replace('_', ' ') : 'on track'}

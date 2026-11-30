@@ -396,9 +396,8 @@ export function Sidebar() {
             >
               <div className="px-2.5 py-1.5 border-b border-neutral-100 dark:border-neutral-800 mb-1">
                 <span className="font-bold text-foreground block">Personal Workspace</span>
-                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-semibold flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                  Single-User Mode (Active)
+                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-semibold block">
+                  Single-User Mode
                 </span>
               </div>
               <Link

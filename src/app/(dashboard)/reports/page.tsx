@@ -28,6 +28,7 @@ import { showToast } from '@/components/ui/Toast';
 import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { ReportDetailModal } from '@/components/reports/ReportDetailModal';
+import { Badge } from '@/components/ui/Badge';
 
 export default function ReportsPage() {
   const [reports, setReports] = useState<any[]>([]);
@@ -176,46 +177,17 @@ export default function ReportsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-            Approved
-          </span>
-        );
+        return <Badge size="sm" variant="completed">Approved</Badge>;
       case 'revision_requested':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-            <AlertTriangle className="h-3 w-3 text-amber-600" />
-            Revision
-          </span>
-        );
+        return <Badge size="sm" variant="warning">Revision</Badge>;
       case 'rejected':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
-            <XCircle className="h-3 w-3 text-rose-600" />
-            Rejected
-          </span>
-        );
+        return <Badge size="sm" variant="danger">Rejected</Badge>;
       case 'in_review':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
-            <Clock className="h-3 w-3" />
-            In Review
-          </span>
-        );
+        return <Badge size="sm" variant="in_review">In Review</Badge>;
       case 'submitted':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
-            <Send className="h-3 w-3" />
-            Submitted
-          </span>
-        );
+        return <Badge size="sm" variant="in_progress">Submitted</Badge>;
       default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-            Draft
-          </span>
-        );
+        return <Badge size="sm" variant="default">Draft</Badge>;
     }
   };
 
@@ -277,26 +249,26 @@ export default function ReportsPage() {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-card border border-amber-100/80 dark:border-amber-900/40 shadow-2xs">
-          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
+          <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
             <AlertTriangle className="h-3 w-3" /> Perlu Revisi
           </span>
-          <span className="text-2xl font-extrabold text-amber-900 dark:text-amber-300 mt-1 block">
+          <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.revision_requested}
           </span>
-          <span className="text-[11px] text-amber-500 dark:text-amber-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
             Menunggu revisi penulis
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-card border border-emerald-100/80 dark:border-emerald-900/40 shadow-2xs">
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
+          <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3" /> Disetujui
           </span>
-          <span className="text-2xl font-extrabold text-emerald-900 dark:text-emerald-300 mt-1 block">
+          <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.approved}
           </span>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
             Laporan final terverifikasi
           </span>
         </div>

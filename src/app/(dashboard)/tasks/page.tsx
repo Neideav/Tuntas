@@ -853,7 +853,7 @@ export default function TasksPage() {
                                 className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold border ${
                                   isBlocked
                                     ? 'text-amber-800 bg-amber-50 border-amber-200'
-                                    : 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                    : 'text-foreground bg-neutral-100 dark:bg-neutral-800 border-border'
                                 }`}
                               >
                                 <Lock className="h-3 w-3" />
@@ -861,7 +861,7 @@ export default function TasksPage() {
                               </span>
                             )}
                             {task.is_recurring && (
-                              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-100">
+                              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border">
                                 <RefreshCw className="h-3 w-3" />
                                 {task.recurrence_pattern}
                               </span>

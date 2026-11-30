@@ -24,6 +24,7 @@ import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReviewActionModal } from './ReviewActionModal';
+import { Badge } from '@/components/ui/Badge';
 
 interface ReportDetailModalProps {
   isOpen: boolean;
@@ -160,46 +161,17 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-            Approved
-          </span>
-        );
+        return <Badge variant="completed">Approved</Badge>;
       case 'revision_requested':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-            Revision Requested
-          </span>
-        );
+        return <Badge variant="warning">Revision Requested</Badge>;
       case 'rejected':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
-            <XCircle className="h-3.5 w-3.5 text-rose-600" />
-            Rejected
-          </span>
-        );
+        return <Badge variant="danger">Rejected</Badge>;
       case 'in_review':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
-            <Clock className="h-3.5 w-3.5" />
-            In Review
-          </span>
-        );
+        return <Badge variant="in_review">In Review</Badge>;
       case 'submitted':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
-            <Send className="h-3.5 w-3.5" />
-            Submitted
-          </span>
-        );
+        return <Badge variant="in_progress">Submitted</Badge>;
       default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">
-            Draft
-          </span>
-        );
+        return <Badge variant="default">Draft</Badge>;
     }
   };
 

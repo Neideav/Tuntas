@@ -118,15 +118,15 @@ export function AboutSection() {
               <div className="flex items-center gap-2 mt-1.5">
                 {isHealthy ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="h-4 w-4 text-foreground" />
+                    <span className="text-xs font-bold text-foreground">
                       Operasional Normal
                     </span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="h-4 w-4 text-amber-500" />
-                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <AlertCircle className="h-4 w-4 text-neutral-500" />
+                    <span className="text-xs font-bold text-foreground">
                       Terdegradasi / Sandbox
                     </span>
                   </>
@@ -140,7 +140,7 @@ export function AboutSection() {
                 Basis Data MariaDB/MySQL
               </span>
               <div className="flex items-center gap-2 mt-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-foreground" />
                 <span className="text-xs font-bold text-foreground">
                   Terhubung Aktif
                 </span>
@@ -153,7 +153,6 @@ export function AboutSection() {
                 Latensi Permintaan
               </span>
               <div className="flex items-center gap-2 mt-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-xs font-bold text-foreground">
                   {latency !== null ? `${latency} ms` : 'Mengukur...'}
                 </span>

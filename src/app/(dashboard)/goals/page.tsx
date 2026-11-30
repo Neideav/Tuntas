@@ -262,11 +262,11 @@ export default function GoalsPage() {
   const getConfidenceBadge = (confidence?: string) => {
     switch (confidence) {
       case 'high':
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Confidence: High</span>;
+        return <Badge size="sm" variant="in_progress">Confidence: High</Badge>;
       case 'low':
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Confidence: Low</span>;
+        return <Badge size="sm" variant="low">Confidence: Low</Badge>;
       default:
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">Confidence: Medium</span>;
+        return <Badge size="sm" variant="default">Confidence: Medium</Badge>;
     }
   };
 

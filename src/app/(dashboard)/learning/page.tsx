@@ -668,7 +668,7 @@ export default function LearningPage() {
             </div>
 
             <div className="bg-card p-5 rounded-2xl border border-border shadow-sm flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground">
                 <Sparkles className="h-6 w-6" />
               </div>
               <div>
