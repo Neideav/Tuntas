@@ -62,7 +62,9 @@ export function SecondarySidebar() {
   const [searchFilter, setSearchFilter] = useState('');
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
-  const [expandedProjectId, setExpandedProjectId] = useState<number | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [expandedProjectIds, setExpandedProjectIds] = useState<number[]>([]);
+  const isInitialLoadedRef = useRef(false);
 
   // Modal triggers
   const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
@@ -88,7 +90,7 @@ export function SecondarySidebar() {
     return 'dashboard';
   }, [pathname]);
 
-  // Fetch contextual projects and categories
+  // Fetch contextual projects and categories without resetting UI accordion state
   const fetchData = useCallback(async () => {
     try {
       const [projRes, catRes] = await Promise.allSettled([
@@ -107,14 +109,6 @@ export function SecondarySidebar() {
           })
         );
         setProjects(fetchedProjects);
-
-        // Auto-expand active project from URL or first project
-        const urlProjId = searchParams?.get('project_id');
-        if (urlProjId) {
-          setExpandedProjectId(Number(urlProjId));
-        } else if (fetchedProjects.length > 0 && !expandedProjectId) {
-          setExpandedProjectId(fetchedProjects[0].id);
-        }
       }
 
       if (catRes.status === 'fulfilled' && catRes.value.data?.success) {
@@ -123,11 +117,52 @@ export function SecondarySidebar() {
     } catch {
       // ignore
     }
-  }, [searchParams, expandedProjectId]);
+  }, []);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Synchronize initial active and expanded project from URL or first project only once
+  useEffect(() => {
+    if (projects.length > 0 && !isInitialLoadedRef.current) {
+      const urlProjId = searchParams?.get('project_id');
+      const initialId = urlProjId ? Number(urlProjId) : projects[0].id;
+      setSelectedProjectId(initialId);
+      setExpandedProjectIds([initialId]);
+      isInitialLoadedRef.current = true;
+    }
+  }, [projects, searchParams]);
+
+  // When URL project_id changes externally, sync selected and ensure expanded
+  useEffect(() => {
+    const urlProjId = searchParams?.get('project_id');
+    if (urlProjId) {
+      const numId = Number(urlProjId);
+      setSelectedProjectId(numId);
+      setExpandedProjectIds((prev) => (prev.includes(numId) ? prev : [...prev, numId]));
+    }
+  }, [searchParams]);
+
+  // Toggle minimize / expand for specific project sub-items
+  const handleToggleMinimize = (e: React.MouseEvent, projectId: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setExpandedProjectIds((prev) =>
+      prev.includes(projectId)
+        ? prev.filter((id) => id !== projectId)
+        : [...prev, projectId]
+    );
+  };
+
+  // Select project row: navigates to project Kanban and ensures it is expanded
+  const handleSelectProject = (project: ProjectItem) => {
+    setSelectedProjectId(project.id);
+    setExpandedProjectIds((prev) =>
+      prev.includes(project.id) ? prev : [...prev, project.id]
+    );
+    router.push(`/tasks?project_id=${project.id}&view=kanban`);
+  };
 
   // Handler for Home link within current module
   const moduleHomeRoute = useMemo(() => {
@@ -137,7 +172,7 @@ export function SecondarySidebar() {
       case 'projects':
         return '/projects';
       case 'tasks':
-        return expandedProjectId ? `/tasks?project_id=${expandedProjectId}&view=kanban` : '/tasks';
+        return selectedProjectId ? `/tasks?project_id=${selectedProjectId}&view=kanban` : '/tasks';
       case 'notes':
         return '/notes';
       case 'reports':
@@ -159,7 +194,7 @@ export function SecondarySidebar() {
       default:
         return '/dashboard';
     }
-  }, [currentModule, expandedProjectId]);
+  }, [currentModule, selectedProjectId]);
 
   // Human-readable module header title
   const moduleHeaderTitle = useMemo(() => {
@@ -202,7 +237,7 @@ export function SecondarySidebar() {
       } else if (currentModule === 'notes') {
         router.push(trimmed ? `/notes?q=${encodeURIComponent(trimmed)}` : '/notes');
       } else {
-        const projParam = expandedProjectId ? `&project_id=${expandedProjectId}` : '';
+        const projParam = selectedProjectId ? `&project_id=${selectedProjectId}` : '';
         router.push(trimmed ? `/tasks?q=${encodeURIComponent(trimmed)}${projParam}` : `/tasks${projParam ? `?${projParam.slice(1)}` : ''}`);
       }
     }
@@ -215,8 +250,8 @@ export function SecondarySidebar() {
   };
 
   const activeProj = useMemo(() => {
-    return projects.find((p) => p.id === expandedProjectId) || (projects.length > 0 ? projects[0] : null);
-  }, [projects, expandedProjectId]);
+    return projects.find((p) => p.id === selectedProjectId) || (projects.length > 0 ? projects[0] : null);
+  }, [projects, selectedProjectId]);
 
   return (
     <>
@@ -308,7 +343,8 @@ export function SecondarySidebar() {
                       <button
                         type="button"
                         onClick={() => {
-                          setExpandedProjectId(activeProj.id);
+                          setSelectedProjectId(activeProj.id);
+                          setExpandedProjectIds((prev) => (prev.includes(activeProj.id) ? prev : [...prev, activeProj.id]));
                           router.push(`/tasks?project_id=${activeProj.id}&view=kanban`);
                         }}
                         style={{ backgroundColor: activeProj.color }}
@@ -380,7 +416,8 @@ export function SecondarySidebar() {
                           <button
                             type="button"
                             onClick={() => {
-                              setExpandedProjectId(p.id);
+                              setSelectedProjectId(p.id);
+                              setExpandedProjectIds((prev) => (prev.includes(p.id) ? prev : [...prev, p.id]));
                               router.push(`/tasks?project_id=${p.id}&view=kanban`);
                             }}
                             style={{ backgroundColor: p.color }}
@@ -456,7 +493,7 @@ export function SecondarySidebar() {
               isOpen={isQuickCreateOpen}
               onClose={() => setIsQuickCreateOpen(false)}
               activeModule={currentModule}
-              activeProjectId={expandedProjectId}
+              activeProjectId={selectedProjectId}
               onOpenCreateSprint={() => {
                 if (activeProj) handleOpenSprintModal(activeProj);
               }}
@@ -542,7 +579,7 @@ export function SecondarySidebar() {
                       {projects
                         .filter((p) => p.title.toLowerCase().includes(searchFilter.toLowerCase()))
                         .map((project) => {
-                          const isExpanded = expandedProjectId === project.id;
+                          const isExpanded = expandedProjectIds.includes(project.id);
                           const isProjectTasksActive =
                             pathname === '/tasks' && searchParams?.get('project_id') === String(project.id);
                           const activeView = searchParams?.get('view') || 'kanban';
@@ -552,15 +589,9 @@ export function SecondarySidebar() {
                             <div key={project.id} className="space-y-0.5">
                               {/* Parent Project Tile */}
                               <div
-                                onClick={() => {
-                                  const nextState = !isExpanded;
-                                  setExpandedProjectId(nextState ? project.id : null);
-                                  if (nextState) {
-                                    router.push(`/tasks?project_id=${project.id}&view=kanban`);
-                                  }
-                                }}
-                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                                  isExpanded || isProjectTasksActive
+                                onClick={() => handleSelectProject(project)}
+                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer select-none group ${
+                                  isProjectTasksActive || selectedProjectId === project.id
                                     ? 'bg-neutral-200/80 dark:bg-[#252525] text-foreground'
                                     : 'text-neutral-700 dark:text-[#A1A1AA] hover:bg-neutral-200/50 dark:hover:bg-[#202020]'
                                 }`}
@@ -575,13 +606,20 @@ export function SecondarySidebar() {
                                   <span className="truncate">{project.title}</span>
                                 </div>
 
-                                <div className="flex items-center gap-1 shrink-0 text-neutral-400">
-                                  {isExpanded ? (
-                                    <ChevronDown className="h-3.5 w-3.5" />
-                                  ) : (
-                                    <ChevronRight className="h-3.5 w-3.5" />
-                                  )}
-                                </div>
+                                {/* Dedicated Minimize / Expand Toggle Button */}
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleToggleMinimize(e, project.id)}
+                                  aria-label={isExpanded ? `Minimize menu ${project.title}` : `Expand menu ${project.title}`}
+                                  title={isExpanded ? "Tutup / Minimize sub-menu" : "Buka sub-menu"}
+                                  className="p-1 -mr-1 rounded-lg text-neutral-400 hover:text-foreground hover:bg-neutral-300/60 dark:hover:bg-[#333333] transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                                >
+                                  <ChevronDown
+                                    className={`h-4 w-4 transition-transform duration-200 ${
+                                      isExpanded ? 'rotate-0' : '-rotate-90'
+                                    }`}
+                                  />
+                                </button>
                               </div>
 
                               {/* Nested Sub-navigation under Active Project */}
