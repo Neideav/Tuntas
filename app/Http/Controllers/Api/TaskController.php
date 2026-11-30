@@ -325,6 +325,7 @@ class TaskController extends Controller
             'description' => 'nullable|string',
             'status' => 'nullable|in:todo,in_progress,in_review,completed,cancelled',
             'priority' => 'nullable|in:low,medium,high,urgent',
+            'order' => 'nullable|integer',
             'assigned_to' => 'nullable|exists:users,id',
             'project_id' => [
                 'nullable',
@@ -591,10 +592,11 @@ class TaskController extends Controller
         $userId = $request->user()->id;
 
         $validated = $request->validate([
-            'action' => 'required|in:status,delete,assign_project,assign_category',
+            'action' => 'required|in:status,priority,delete,assign_project,assign_category',
             'task_ids' => 'required|array|min:1',
             'task_ids.*' => 'integer|exists:tasks,id',
             'status' => 'nullable|in:todo,in_progress,completed,cancelled',
+            'priority' => 'nullable|in:low,medium,high,urgent',
             'project_id' => [
                 'nullable',
                 Rule::exists('projects', 'id')->where(function ($query) use ($userId) {
@@ -756,6 +758,10 @@ class TaskController extends Controller
                 } elseif ($validated['action'] === 'assign_category') {
                     $newCatId = $validated['category_id'] ?? null;
                     $affectedCount = Task::whereIn('id', $validIds)->update(['category_id' => $newCatId]);
+                    $succeededIds = $validIds;
+                } elseif ($validated['action'] === 'priority') {
+                    $newPriority = $validated['priority'] ?? 'medium';
+                    $affectedCount = Task::whereIn('id', $validIds)->update(['priority' => $newPriority]);
                     $succeededIds = $validIds;
                 }
 

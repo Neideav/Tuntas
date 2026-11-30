@@ -644,4 +644,42 @@ class TaskEngineAndCompletionLogicTest extends TestCase
         // Project A now has 0 tasks -> progress is 0%
         $this->assertEquals(0, $this->projectA->fresh()->progress);
     }
+
+    public function test_bulk_priority_update_and_order_persistence(): void
+    {
+        $t1 = Task::create([
+            'user_id' => $this->owner->id,
+            'project_id' => $this->projectA->id,
+            'title' => 'Task Order & Priority 1',
+            'status' => 'todo',
+            'priority' => 'low',
+            'order' => 1,
+        ]);
+
+        $t2 = Task::create([
+            'user_id' => $this->owner->id,
+            'project_id' => $this->projectA->id,
+            'title' => 'Task Order & Priority 2',
+            'status' => 'todo',
+            'priority' => 'low',
+            'order' => 2,
+        ]);
+
+        // 1. Update order
+        $orderRes = $this->actingAs($this->owner, 'sanctum')->putJson("/api/v1/tasks/{$t1->id}", [
+            'order' => 10,
+        ]);
+        $orderRes->assertStatus(200);
+        $this->assertEquals(10, $t1->fresh()->order);
+
+        // 2. Bulk update priority
+        $bulkRes = $this->actingAs($this->owner, 'sanctum')->postJson('/api/v1/tasks/bulk', [
+            'action' => 'priority',
+            'task_ids' => [$t1->id, $t2->id],
+            'priority' => 'urgent',
+        ]);
+        $bulkRes->assertStatus(200);
+        $this->assertEquals('urgent', $t1->fresh()->priority);
+        $this->assertEquals('urgent', $t2->fresh()->priority);
+    }
 }

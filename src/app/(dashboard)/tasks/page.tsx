@@ -42,51 +42,11 @@ import { Modal } from '@/components/ui/Modal';
 import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TaskBoardSkeleton } from '@/components/ui/Skeleton';
-
-interface Subtask {
-  id: number;
-  title: string;
-  is_completed: boolean;
-  order: number;
-}
-
-interface TagItem {
-  id: number;
-  name: string;
-  color?: string;
-}
-
-interface TaskDependency {
-  id: number;
-  title: string;
-  status: string;
-}
-
-interface Task {
-  id: number;
-  user_id?: number;
-  assigned_to?: number | null;
-  title: string;
-  description?: string | null;
-  status: 'todo' | 'in_progress' | 'in_review' | 'completed' | 'cancelled';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  due_date?: string | null;
-  start_date?: string | null;
-  project_id?: number | null;
-  category_id?: number | null;
-  goal_id?: number | null;
-  requires_report?: boolean;
-  requires_review?: boolean;
-  is_recurring?: boolean;
-  recurrence_pattern?: 'daily' | 'weekly' | 'monthly' | null;
-  subtasks?: Subtask[];
-  tags?: TagItem[];
-  project?: { id: number; title: string };
-  category?: { id: number; name: string };
-  goal?: { id: number; title: string };
-  dependencies?: TaskDependency[];
-  dependents?: TaskDependency[];
-}
+import { KanbanView } from '@/components/tasks/KanbanView';
+import { TableView } from '@/components/tasks/TableView';
+import { ListView } from '@/components/tasks/ListView';
+import { TimelinesView } from '@/components/tasks/TimelinesView';
+import { Task, ProjectMilestoneItem, Subtask, TagItem, TaskDependency } from '@/components/tasks/types';
 
 const COLUMNS: {
   id: Task['status'];
@@ -481,6 +441,66 @@ export default function TasksPage() {
     }
   };
 
+  const handleUpdateTask = async (taskId: number, updates: Partial<Task>) => {
+    const prevTask = tasks.find((t) => t.id === taskId);
+    if (!prevTask) return;
+
+    // Optimistic local update
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, ...updates } : t))
+    );
+
+    try {
+      const res = await api.put(`/tasks/${taskId}`, updates);
+      if (res.data?.success && res.data.data) {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? { ...t, ...res.data.data } : t))
+        );
+      } else {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? prevTask : t))
+        );
+      }
+    } catch (err: any) {
+      showToast(extractApiErrorMessage(err, 'Gagal memperbarui tugas.'), 'error');
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? prevTask : t))
+      );
+    }
+  };
+
+  const handleUpdateTaskDates = async (taskId: number, startDate: string, dueDate: string) => {
+    await handleUpdateTask(taskId, { start_date: startDate, due_date: dueDate });
+    showToast('Jadwal tugas berhasil diperbarui.', 'success');
+  };
+
+  const handleQuickAddTask = async (defaults?: Partial<Task>) => {
+    if (defaults?.title) {
+      try {
+        const payload: any = {
+          title: defaults.title,
+          status: defaults.status || 'todo',
+          priority: defaults.priority || 'medium',
+        };
+        if (defaults.project_id) payload.project_id = defaults.project_id;
+        const res = await api.post('/tasks', payload);
+        if (res.data?.success && res.data.data) {
+          setTasks((prev) => [res.data.data, ...prev]);
+          showToast('Tugas baru berhasil dibuat.', 'success');
+          return;
+        }
+      } catch {
+        // Fallback to modal
+      }
+    }
+
+    setIsCreateOpen(true);
+    if (defaults?.status) setFormStatus(defaults.status);
+    if (defaults?.priority) setFormPriority(defaults.priority);
+    if (defaults?.project_id) setFormProjectId(String(defaults.project_id));
+    if (defaults?.title) setFormTitle(defaults.title);
+  };
+
   const handleDeleteTask = async (taskId: number) => {
     if (!confirm('Are you sure you want to delete this task?')) return;
     try {
@@ -496,27 +516,41 @@ export default function TasksPage() {
     }
   };
 
-  // Bulk actions processor
-  const handleBulkAction = async (action: 'status' | 'delete', statusVal?: string) => {
-    if (selectedTaskIds.length === 0) return;
-    if (action === 'delete' && !confirm(`Hapus ${selectedTaskIds.length} tugas yang dipilih?`)) return;
+  // Bulk actions processor (status, priority, delete)
+  const handleBulkAction = async (
+    action: 'status' | 'priority' | 'delete',
+    value?: string,
+    targetIds?: number[]
+  ) => {
+    const ids = targetIds || selectedTaskIds;
+    if (ids.length === 0) return;
+    if (action === 'delete' && !confirm(`Hapus ${ids.length} tugas yang dipilih?`)) return;
 
     try {
       setIsBulkLoading(true);
-      const res = await api.post('/tasks/bulk', {
+      const payload: any = {
         action,
-        task_ids: selectedTaskIds,
-        status: statusVal,
-      });
+        task_ids: ids,
+      };
+      if (action === 'status') payload.status = value;
+      if (action === 'priority') payload.priority = value;
+
+      const res = await api.post('/tasks/bulk', payload);
 
       if (res.data?.success) {
-        const succeeded: number[] = res.data?.succeeded_ids || selectedTaskIds;
+        const succeeded: number[] = res.data?.succeeded_ids || ids;
         if (action === 'delete') {
           setTasks((prev) => prev.filter((t) => !succeeded.includes(t.id)));
-        } else if (action === 'status' && statusVal) {
+        } else if (action === 'status' && value) {
           setTasks((prev) =>
             prev.map((t) =>
-              succeeded.includes(t.id) ? { ...t, status: statusVal as any } : t
+              succeeded.includes(t.id) ? { ...t, status: value as any } : t
+            )
+          );
+        } else if (action === 'priority' && value) {
+          setTasks((prev) =>
+            prev.map((t) =>
+              succeeded.includes(t.id) ? { ...t, priority: value as any } : t
             )
           );
         }
@@ -552,6 +586,25 @@ export default function TasksPage() {
       setSelectedTaskIds(filteredTasks.map((t) => t.id));
     }
   };
+
+  const milestones: ProjectMilestoneItem[] = useMemo(() => {
+    const list: ProjectMilestoneItem[] = [];
+    projectsList.forEach((p: any) => {
+      if (p.milestones && Array.isArray(p.milestones)) {
+        p.milestones.forEach((m: any) => {
+          list.push({
+            id: m.id,
+            project_id: p.id,
+            title: m.title,
+            due_date: m.due_date,
+            is_completed: !!m.is_completed,
+            order: m.order,
+          });
+        });
+      }
+    });
+    return list;
+  }, [projectsList]);
 
   const filteredTasks = useMemo(() => {
     const urlProjectId = searchParams?.get('project_id');
@@ -771,481 +824,39 @@ export default function TasksPage() {
           onAction={() => setIsCreateOpen(true)}
         />
       ) : viewMode === 'kanban' ? (
-        /* KANBAN BOARD VIEW With Drag and Drop */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
-          {COLUMNS.map((column) => {
-            const colTasks = filteredTasks.filter((t) => t.status === column.id);
-            const isColumnOver = dragOverColumn === column.id;
-
-            return (
-              <div
-                key={column.id}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  setDragOverColumn(column.id);
-                }}
-                onDragLeave={() => {
-                  if (dragOverColumn === column.id) setDragOverColumn(null);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const taskIdStr = e.dataTransfer.getData('text/plain');
-                  const tId = Number(taskIdStr);
-                  if (tId) handleDropStatus(tId, column.id);
-                }}
-                className={`flex flex-col gap-3 min-w-0 w-full rounded-2xl p-1 transition-colors ${
-                  isColumnOver ? 'bg-neutral-100 dark:bg-neutral-800 ring-2 ring-neutral-400 ring-dashed' : ''
-                }`}
-              >
-                {/* Column Header */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-card border border-border shadow-2xs">
-                  <div className="flex items-center gap-2">
-                    <column.icon className={`h-4 w-4 ${column.iconColor}`} />
-                    <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{column.label}</span>
-                    <span
-                      className={`flex h-4 min-w-4 items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${column.badgeBg} ${column.badgeText}`}
-                    >
-                      {colTasks.length}
-                    </span>
-                  </div>
-                  <ChevronDown className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                </div>
-
-                {/* Cards in Column */}
-                <div className="space-y-3.5 min-h-[160px]">
-                  <AnimatePresence mode="popLayout">
-                    {colTasks.map((task) => {
-                      const totalSubs = task.subtasks?.length || 0;
-                      const completedSubs =
-                        task.subtasks?.filter((s) => s.is_completed).length || 0;
-                      const progressPercent =
-                        totalSubs > 0 ? Math.round((completedSubs / totalSubs) * 100) : 0;
-                      const hasDependencies = (task.dependencies?.length || 0) > 0;
-                      const isBlocked = task.dependencies?.some((d) => d.status !== 'completed');
-
-                      return (
-                        <motion.div
-                          layout
-                          layoutId={`task-card-${task.id}`}
-                          initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.14 } }}
-                          whileHover={{ y: -2 }}
-                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                          key={task.id}
-                          draggable
-                          onDragStart={(e: any) => {
-                            e.dataTransfer?.setData('text/plain', String(task.id));
-                          }}
-                          onClick={() => openTaskDetail(task)}
-                          className={`group bg-card text-foreground rounded-2xl border p-4 shadow-2xs hover:shadow-md transition cursor-grab active:cursor-grabbing space-y-3 ${
-                            selectedTaskIds.includes(task.id)
-                              ? 'border-neutral-900 dark:border-white ring-2 ring-neutral-900 dark:ring-white/10'
-                              : 'border-neutral-200 dark:border-neutral-800/80'
-                          }`}
-                        >
-                          {/* Top: Selection Checkbox, Priority Pill & More options */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="checkbox"
-                                checked={selectedTaskIds.includes(task.id)}
-                                onChange={(e) => {
-                                  e.stopPropagation();
-                                  toggleSelectTask(task.id);
-                                }}
-                                className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
-                              />
-                              <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                                  task.priority === 'high' || task.priority === 'urgent'
-                                    ? 'bg-rose-50 text-rose-600'
-                                    : task.priority === 'medium'
-                                    ? 'bg-amber-50 text-amber-600'
-                                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
-                                }`}
-                              >
-                                {task.priority.toUpperCase()}
-                              </span>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openTaskDetail(task);
-                              }}
-                              title="Edit Task Details"
-                              className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-600 dark:text-neutral-400 hover:text-black transition p-1 cursor-pointer"
-                            >
-                              <MoreVertical className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Title & Description */}
-                          <div>
-                            <h4 className="text-sm font-bold text-foreground group-hover:text-black transition leading-snug">
-                              {task.title}
-                            </h4>
-                            {task.description && (
-                              <p className="mt-1 text-xs text-neutral-400 dark:text-neutral-500 line-clamp-1 leading-relaxed">
-                                {task.description}
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Badges: Goal, Dependencies, Recurrence */}
-                          <div className="flex flex-wrap gap-1.5 pt-0.5">
-                            {task.goal && (
-                              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border">
-                                <Target className="h-3 w-3" />
-                                {task.goal.title}
-                              </span>
-                            )}
-                            {hasDependencies && (
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold border ${
-                                  isBlocked
-                                    ? 'text-amber-800 bg-amber-50 border-amber-200'
-                                    : 'text-foreground bg-neutral-100 dark:bg-neutral-800 border-border'
-                                }`}
-                              >
-                                <Lock className="h-3 w-3" />
-                                {isBlocked ? `Blocked (${task.dependencies!.length})` : 'Dependencies Met'}
-                              </span>
-                            )}
-                            {task.is_recurring && (
-                              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border">
-                                <RefreshCw className="h-3 w-3" />
-                                {task.recurrence_pattern}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Tags */}
-                          {task.tags && task.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1">
-                              {task.tags.map((t) => (
-                                <span
-                                  key={t.id}
-                                  className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800"
-                                >
-                                  #{t.name}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Subtasks Progress Box */}
-                          {totalSubs > 0 && (
-                            <div className="rounded-xl border border-neutral-200 dark:border-neutral-800/60 bg-neutral-50 dark:bg-neutral-800/40 p-2.5 space-y-1.5">
-                              <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                                <div className="flex items-center gap-1.5">
-                                  <ListChecks className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
-                                  <span>Sub Task</span>
-                                </div>
-                                <span className="text-neutral-600 dark:text-neutral-400 font-bold">
-                                  {completedSubs}/{totalSubs}
-                                </span>
-                              </div>
-                              <div className="h-1.5 w-full bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden">
-                                <motion.div
-                                  initial={{ width: 0 }}
-                                  animate={{ width: `${progressPercent}%` }}
-                                  transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                                  className="h-full bg-neutral-900 text-white rounded-full"
-                                />
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Due Date */}
-                          <div className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500">
-                            Due Date :{' '}
-                            <span className="font-medium text-neutral-600 dark:text-neutral-400">
-                              {task.due_date
-                                ? new Date(task.due_date).toLocaleDateString('en-GB', {
-                                    day: '2-digit',
-                                    month: 'short',
-                                    year: 'numeric',
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })
-                                : 'No deadline'}
-                            </span>
-                          </div>
-
-                          {/* Bottom Row */}
-                          <div className="pt-2.5 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
-                            {task.project?.title ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
-                                <Folder className="h-3 w-3" />
-                                {task.project.title}
-                              </span>
-                            ) : task.category?.name ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
-                                {task.category.name}
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500">General</span>
-                            )}
-
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleQuickToggleTask(task);
-                                }}
-                                title={task.status === 'completed' ? 'Mark Incomplete' : 'Mark Completed'}
-                                className={`flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold shadow-2xs transition ${
-                                  task.status === 'completed'
-                                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent'
-                                    : 'border-border bg-surface text-foreground hover:bg-surface-elevated'
-                                }`}
-                              >
-                                <Check className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <KanbanView
+          tasks={filteredTasks}
+          onUpdateTaskStatus={handleDropStatus}
+          onOpenTaskDetail={openTaskDetail}
+          onQuickAddTask={(status, title) => handleQuickAddTask({ status, title })}
+          onDeleteTask={handleDeleteTask}
+        />
       ) : viewMode === 'table' ? (
-        /* TABLE VIEW */
-        <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-surface border-b border-border text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                <tr>
-                  <th className="w-10 px-4 py-3.5">
-                    <input
-                      type="checkbox"
-                      checked={selectedTaskIds.length === filteredTasks.length && filteredTasks.length > 0}
-                      onChange={toggleSelectAll}
-                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
-                    />
-                  </th>
-                  <th className="px-4 py-3.5">Task Title</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Priority</th>
-                  <th className="px-4 py-3.5">Subtasks</th>
-                  <th className="px-4 py-3.5">Project / Goal</th>
-                  <th className="px-4 py-3.5">Due Date</th>
-                  <th className="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                {filteredTasks.map((task) => {
-                  const totalSubs = task.subtasks?.length || 0;
-                  const completedSubs =
-                    task.subtasks?.filter((s) => s.is_completed).length || 0;
-
-                  return (
-                    <tr
-                      key={task.id}
-                      onClick={() => openTaskDetail(task)}
-                      className="hover:bg-neutral-50 dark:bg-neutral-800/30/70 transition cursor-pointer"
-                    >
-                      <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          checked={selectedTaskIds.includes(task.id)}
-                          onChange={() => toggleSelectTask(task.id)}
-                          className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
-                        />
-                      </td>
-                      <td className="px-4 py-4">
-                        <p className="font-bold text-foreground text-sm">{task.title}</p>
-                        {task.description && (
-                          <p className="text-neutral-500 dark:text-neutral-400 text-xs truncate max-w-xs">{task.description}</p>
-                        )}
-                        {task.dependencies && task.dependencies.length > 0 && (
-                          <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                            <Lock className="h-3 w-3" /> Depends on {task.dependencies.length} tasks
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        <Badge variant={task.status}>{task.status.replace('_', ' ')}</Badge>
-                      </td>
-                      <td className="px-4 py-4">
-                        <Badge variant={task.priority}>{task.priority}</Badge>
-                      </td>
-                      <td className="px-4 py-4 font-semibold text-neutral-700 dark:text-neutral-300">
-                        {completedSubs}/{totalSubs}
-                      </td>
-                      <td className="px-4 py-4">
-                        {task.project?.title && (
-                          <span className="block text-[11px] font-semibold text-neutral-700 dark:text-neutral-300 truncate max-w-[120px]">
-                            📁 {task.project.title}
-                          </span>
-                        )}
-                        {task.goal?.title && (
-                          <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 truncate max-w-[120px]">
-                            🎯 {task.goal.title}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-4 text-neutral-600 dark:text-neutral-400 font-medium">
-                        {task.due_date ? new Date(task.due_date).toLocaleDateString() : '-'}
-                      </td>
-                      <td className="px-4 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => handleDeleteTask(task.id)}
-                          className="text-neutral-400 dark:text-neutral-500 hover:text-red-600 transition p-1 cursor-pointer"
-                          title="Hapus Tugas"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <TableView
+          tasks={filteredTasks}
+          onUpdateTask={handleUpdateTask}
+          onOpenTaskDetail={openTaskDetail}
+          onQuickAddTask={handleQuickAddTask}
+          onDeleteTask={handleDeleteTask}
+          onBulkAction={handleBulkAction}
+        />
       ) : viewMode === 'list' ? (
-        /* LIST VIEW */
-        <div className="space-y-3">
-          {filteredTasks.map((task) => {
-            const totalSubs = task.subtasks?.length || 0;
-            const completedSubs =
-              task.subtasks?.filter((s) => s.is_completed).length || 0;
-
-            return (
-              <div
-                key={task.id}
-                onClick={() => openTaskDetail(task)}
-                className="group flex items-center justify-between p-4 rounded-2xl bg-card border border-border shadow-2xs hover:shadow-sm transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                  <div onClick={(e) => e.stopPropagation()} className="shrink-0 flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={selectedTaskIds.includes(task.id)}
-                      onChange={() => toggleSelectTask(task.id)}
-                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleQuickToggleTask(task)}
-                      className={`h-5 w-5 rounded-full border flex items-center justify-center transition cursor-pointer ${
-                        task.status === 'completed'
-                          ? 'border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white text-white dark:text-neutral-900'
-                          : 'border-neutral-300 dark:border-neutral-700 hover:border-neutral-400 dark:border-neutral-600 bg-surface'
-                      }`}
-                    >
-                      {task.status === 'completed' && <Check className="h-3 w-3 stroke-[3]" />}
-                    </button>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span
-                        className={`text-sm font-bold truncate ${
-                          task.status === 'completed' ? 'line-through text-neutral-400 dark:text-neutral-500' : 'text-foreground'
-                        }`}
-                      >
-                        {task.title}
-                      </span>
-                      {task.project && (
-                        <span className="shrink-0 text-[10px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
-                          {task.project.title}
-                        </span>
-                      )}
-                      {task.goal && (
-                        <span className="shrink-0 text-[10px] font-semibold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-border px-2 py-0.5 rounded-md">
-                          🎯 {task.goal.title}
-                        </span>
-                      )}
-                    </div>
-                    {task.description && (
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">{task.description}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0 ml-4">
-                  {totalSubs > 0 && (
-                    <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 hidden sm:flex items-center gap-1">
-                      <ListChecks className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                      {completedSubs}/{totalSubs}
-                    </span>
-                  )}
-
-                  <Badge variant={task.priority}>{task.priority}</Badge>
-                  <Badge variant={task.status}>{task.status.replace('_', ' ')}</Badge>
-
-                  {task.due_date && (
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400 hidden sm:flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                      {new Date(task.due_date).toLocaleDateString()}
-                    </span>
-                  )}
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteTask(task.id);
-                    }}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
-                    title="Delete task"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <ListView
+          tasks={filteredTasks}
+          onToggleTask={handleQuickToggleTask}
+          onOpenTaskDetail={openTaskDetail}
+          onQuickAddTask={handleQuickAddTask}
+          onDeleteTask={handleDeleteTask}
+          onRefreshTasks={fetchTasks}
+        />
       ) : (
-        /* DEDICATED TIMELINES VIEW */
-        <div className="space-y-8 relative pl-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-neutral-200 dark:bg-neutral-700">
-          {timelineBuckets.map((bucket) => (
-            <div key={bucket.id} className="relative space-y-3">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white ${bucket.color} ring-4 ring-neutral-100 dark:ring-neutral-800`}
-                />
-                <h3 className="text-sm font-bold text-foreground tracking-tight">{bucket.label}</h3>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${bucket.badgeBg}`}>
-                  {bucket.tasks.length}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
-                {bucket.tasks.map((task) => (
-                  <div
-                    key={task.id}
-                    onClick={() => openTaskDetail(task)}
-                    className="p-4 rounded-xl bg-card border border-border shadow-2xs hover:shadow-xs transition cursor-pointer space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <Badge variant={task.priority}>{task.priority}</Badge>
-                      <Badge variant={task.status}>{task.status.replace('_', ' ')}</Badge>
-                    </div>
-                    <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 line-clamp-1">{task.title}</h4>
-                    {task.due_date && (
-                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-neutral-400 dark:text-neutral-500" />
-                        {new Date(task.due_date).toLocaleDateString()}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <TimelinesView
+          tasks={filteredTasks}
+          milestones={milestones}
+          onUpdateTaskDates={handleUpdateTaskDates}
+          onOpenTaskDetail={openTaskDetail}
+          onQuickAddTask={handleQuickAddTask}
+        />
       )}
 
       {/* Floating Bulk Action Bar */}
