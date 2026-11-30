@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   PanelLeftClose,
+  PanelLeftOpen,
   Zap,
   Kanban,
   Layers,
@@ -61,7 +62,7 @@ export function SecondarySidebar() {
   const pathname = usePathname() || '';
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { isSecondaryCollapsed, toggleSecondarySidebar } = useSidebar();
+  const { secondaryMode, setSecondaryMode, toggleSecondarySidebar } = useSidebar();
 
   const [searchFilter, setSearchFilter] = useState('');
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -189,10 +190,293 @@ export function SecondarySidebar() {
   return (
     <aside
       aria-label="Secondary Contextual Navigation"
-      className={`fixed inset-y-0 left-[76px] z-30 flex flex-col bg-[#EEEEEF] dark:bg-[#1B1B1B] border-r border-[#E4E4E7] dark:border-[#303030] select-none transition-all duration-200 ${
-        isSecondaryCollapsed ? 'w-0 -translate-x-full lg:w-0 overflow-hidden opacity-0 pointer-events-none' : 'w-[240px] translate-x-0 opacity-100'
+      className={`fixed inset-y-0 left-[76px] z-30 flex flex-col bg-[#EEEEEF] dark:bg-[#18181B] border-r border-[#E4E4E7] dark:border-[#262628] select-none transition-all duration-200 ${
+        secondaryMode === 'hidden'
+          ? 'w-0 -translate-x-full lg:w-0 overflow-hidden opacity-0 pointer-events-none'
+          : secondaryMode === 'compact'
+          ? 'w-[64px] translate-x-0 opacity-100'
+          : 'w-[240px] translate-x-0 opacity-100'
       }`}
     >
+      {secondaryMode === 'compact' ? (
+        /* ========================================================================= */
+        /* =================== COMPACT RAIL VIEW (IMAGE 1) ========================= */
+        /* ========================================================================= */
+        <div className="flex flex-col items-center justify-between h-full w-full py-3">
+          <div className="flex flex-col items-center space-y-2 w-full overflow-y-auto no-scrollbar px-1">
+            {/* White [+] Create Button (matching Image 1) */}
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={handleCreateAction}
+                aria-label="Create New Item"
+                className="flex items-center justify-center h-10 w-10 rounded-2xl bg-white text-black hover:bg-neutral-100 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-95 shadow-xs transition-all cursor-pointer"
+              >
+                <Plus className="h-5 w-5 stroke-[2.5]" />
+              </button>
+              <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                Create New
+              </div>
+            </div>
+
+            {/* Dark Search Button [Q] (matching Image 1) */}
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={() => setSecondaryMode('expanded')}
+                aria-label="Search in module"
+                className="flex items-center justify-center h-8.5 w-8.5 rounded-xl bg-neutral-200/80 dark:bg-[#222226] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-300 dark:hover:bg-[#2a2a30] transition-all cursor-pointer"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+              <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                Search
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div className="w-7 h-[1px] bg-[#E4E4E7] dark:bg-[#2A2A2E] my-0.5" />
+
+            {/* General Tasks Group */}
+            <div className="flex flex-col items-center space-y-1.5 w-full">
+              {/* My Task */}
+              <div className="relative group">
+                <Link
+                  href="/tasks"
+                  aria-label="My Task"
+                  className={`flex items-center justify-center h-8.5 w-8.5 rounded-xl transition ${
+                    pathname === '/tasks' && !searchParams?.get('project_id') && !searchParams?.get('status')
+                      ? 'bg-[#dbeafe] dark:bg-[#172554] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
+                      : 'text-neutral-500 dark:text-[#A1A1AA] hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-[#252525]'
+                  }`}
+                >
+                  <ListTodo className="h-4.5 w-4.5" />
+                </Link>
+                <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                  My Task
+                </div>
+              </div>
+
+              {/* Pengajuan Task */}
+              <div className="relative group">
+                <Link
+                  href="/reports?tab=queue"
+                  aria-label="Pengajuan Task"
+                  className={`flex items-center justify-center h-8.5 w-8.5 rounded-xl transition ${
+                    pathname.startsWith('/reports') && searchParams?.get('tab') === 'queue'
+                      ? 'bg-[#dbeafe] dark:bg-[#172554] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
+                      : 'text-neutral-500 dark:text-[#A1A1AA] hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-[#252525]'
+                  }`}
+                >
+                  <FileCheck className="h-4.5 w-4.5" />
+                </Link>
+                <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                  Pengajuan Task
+                </div>
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div className="w-7 h-[1px] bg-[#E4E4E7] dark:bg-[#2A2A2E] my-0.5" />
+
+            {/* Active Project Capsule Container (matching Image 1!) */}
+            {(currentModule === 'projects' || currentModule === 'tasks' || currentModule === 'dashboard') && projects.length > 0 && (() => {
+              const activeProj = projects.find((p) => p.id === expandedProjectId) || projects[0];
+              const isProjectTasksActive =
+                pathname === '/tasks' && searchParams?.get('project_id') === String(activeProj.id);
+              const activeView = searchParams?.get('view') || 'kanban';
+              const initial = (activeProj.title || 'P').trim()[0].toUpperCase();
+
+              return (
+                <div className="flex flex-col items-center space-y-2 w-full">
+                  {/* The active capsule container */}
+                  <div className="w-11.5 py-2 px-1 rounded-2xl bg-neutral-200/90 dark:bg-[#1E1F24] border border-neutral-300 dark:border-neutral-800 flex flex-col items-center space-y-2.5 shadow-2xs">
+                    {/* [H] Badge */}
+                    <div className="relative group">
+                      <span
+                        style={{ backgroundColor: activeProj.color }}
+                        className="h-7.5 w-7.5 rounded-xl text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs cursor-pointer"
+                      >
+                        {initial}
+                      </span>
+                      <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                        {activeProj.title}
+                      </div>
+                    </div>
+
+                    {/* Sprints (Orange Zap) */}
+                    <div className="relative group">
+                      <Link
+                        href={`/tasks?project_id=${activeProj.id}&view=timelines`}
+                        aria-label="Sprints"
+                        className={`p-1.5 rounded-lg transition ${
+                          isProjectTasksActive && activeView === 'timelines'
+                            ? 'bg-[#dbeafe] dark:bg-[#172554] text-amber-500 font-bold'
+                            : 'text-amber-500 hover:bg-neutral-300/60 dark:hover:bg-[#252525]'
+                        }`}
+                      >
+                        <Zap className="h-4 w-4 text-amber-500" />
+                      </Link>
+                      <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                        Sprints
+                      </div>
+                    </div>
+
+                    {/* Kanban (Blue Columns, active blue container matching Image 1) */}
+                    <div className="relative group">
+                      <Link
+                        href={`/tasks?project_id=${activeProj.id}&view=kanban`}
+                        aria-label="Kanban"
+                        className={`p-1.5 rounded-xl transition ${
+                          isProjectTasksActive && activeView === 'kanban'
+                            ? 'border border-[#2563EB] bg-[#172554] text-[#60a5fa] shadow-xs'
+                            : 'text-[#2563EB] hover:bg-neutral-300/60 dark:hover:bg-[#252525]'
+                        }`}
+                      >
+                        <Kanban className="h-4 w-4 text-[#2563EB] dark:text-[#60a5fa]" />
+                      </Link>
+                      <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                        Kanban Board
+                      </div>
+                    </div>
+
+                    {/* Backlog (Purple Layers) */}
+                    <div className="relative group">
+                      <Link
+                        href={`/tasks?project_id=${activeProj.id}&view=table`}
+                        aria-label="Backlog"
+                        className={`p-1.5 rounded-lg transition ${
+                          isProjectTasksActive && activeView === 'table'
+                            ? 'bg-[#dbeafe] dark:bg-[#172554] text-purple-500 font-bold'
+                            : 'text-purple-500 hover:bg-neutral-300/60 dark:hover:bg-[#252525]'
+                        }`}
+                      >
+                        <Layers className="h-4 w-4 text-purple-500" />
+                      </Link>
+                      <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                        Backlog
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Inactive Project Badges: [G], [P], [S] */}
+                  <div className="flex flex-col items-center space-y-1.5 pt-1">
+                    {projects
+                      .filter((p) => p.id !== activeProj.id)
+                      .slice(0, 5)
+                      .map((p) => {
+                        const init = (p.title || 'P').trim()[0].toUpperCase();
+                        return (
+                          <div key={p.id} className="relative group">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setExpandedProjectId(p.id);
+                                router.push(`/tasks?project_id=${p.id}&view=kanban`);
+                              }}
+                              style={{ backgroundColor: p.color }}
+                              className="h-7 w-7 rounded-xl text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                            >
+                              {init}
+                            </button>
+                            <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                              {p.title}
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Compact navigation for other modules */}
+            {currentModule === 'notes' && (
+              <div className="flex flex-col items-center space-y-1.5 w-full">
+                <Link href="/notes" title="All Notes" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                  <FileText className="h-4.5 w-4.5" />
+                </Link>
+                <Link href="/notes?filter=pinned" title="Pinned Notes" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-amber-500">
+                  <Sparkles className="h-4.5 w-4.5" />
+                </Link>
+              </div>
+            )}
+
+            {currentModule === 'calendar' && (
+              <div className="flex flex-col items-center space-y-1.5 w-full">
+                <Link href="/calendar" title="Schedule" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                  <Calendar className="h-4.5 w-4.5" />
+                </Link>
+                <Link href="/calendar?filter=exams" title="Exams" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-[#2563EB]">
+                  <GraduationCap className="h-4.5 w-4.5" />
+                </Link>
+              </div>
+            )}
+
+            {currentModule === 'habits' && (
+              <Link href="/habits" title="Daily Habits" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-amber-500">
+                <Flame className="h-4.5 w-4.5" />
+              </Link>
+            )}
+
+            {currentModule === 'goals' && (
+              <Link href="/goals" title="Goals & OKRs" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-rose-500">
+                <Target className="h-4.5 w-4.5" />
+              </Link>
+            )}
+
+            {(currentModule === 'learning' || currentModule === 'examinations') && (
+              <div className="flex flex-col items-center space-y-1.5 w-full">
+                <Link href="/learning" title="Study Management" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                  <BookOpen className="h-4.5 w-4.5" />
+                </Link>
+                <Link href="/examinations" title="Examinations" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                  <GraduationCap className="h-4.5 w-4.5" />
+                </Link>
+              </div>
+            )}
+
+            {currentModule === 'analytics' && (
+              <Link href="/analytics" title="Productivity Telemetry" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                <BarChart3 className="h-4.5 w-4.5" />
+              </Link>
+            )}
+
+            {currentModule === 'settings' && (
+              <div className="flex flex-col items-center space-y-1.5 w-full">
+                <Link href="/settings" title="My Profile" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                  <User className="h-4.5 w-4.5" />
+                </Link>
+                <Link href="/categories" title="Categories" className="p-1.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-[#252525] text-neutral-500">
+                  <Folder className="h-4.5 w-4.5" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Expand Button */}
+          <div className="w-full flex flex-col items-center pt-2 border-t border-[#E4E4E7] dark:border-[#2A2A2E]">
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={() => setSecondaryMode('expanded')}
+                aria-label="Expand Secondary Panel"
+                title="Expand Navigation Panel"
+                className="p-1.5 rounded-xl text-neutral-400 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-[#252525] transition cursor-pointer"
+              >
+                <ChevronRight className="h-4.5 w-4.5" />
+              </button>
+              <div className="absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                Buka Panel Penuh
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* ========================================================================= */
+        /* ================== EXPANDED PANEL VIEW (IMAGE 2) ======================== */
+        /* ========================================================================= */
+        <>
       {/* Panel Top Header: Module Name + "+ Create" Action Button */}
       <div className="flex items-center justify-between px-3.5 pt-4 pb-3 border-b border-[#E4E4E7] dark:border-[#303030] gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -664,6 +948,8 @@ export function SecondarySidebar() {
           </div>
         )}
       </div>
+      </>
+      )}
     </aside>
   );
 }

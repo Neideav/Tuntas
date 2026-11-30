@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
+export type SecondarySidebarMode = 'expanded' | 'compact' | 'hidden';
+
 interface SidebarContextType {
   // Primary Sidebar state
   isPrimaryCollapsed: boolean;
@@ -11,10 +13,12 @@ interface SidebarContextType {
   // Secondary Sidebar state (compatible with legacy isCollapsed)
   isCollapsed: boolean;
   isSecondaryCollapsed: boolean;
+  secondaryMode: SecondarySidebarMode;
   toggleSidebar: () => void;
   toggleSecondarySidebar: () => void;
   setCollapsed: (collapsed: boolean) => void;
   setSecondaryCollapsed: (collapsed: boolean) => void;
+  setSecondaryMode: (mode: SecondarySidebarMode) => void;
 
   // Contextual Navigation state
   activeModule: string;
@@ -36,10 +40,12 @@ const SidebarContext = createContext<SidebarContextType>({
 
   isCollapsed: false,
   isSecondaryCollapsed: false,
+  secondaryMode: 'expanded',
   toggleSidebar: () => {},
   toggleSecondarySidebar: () => {},
   setCollapsed: () => {},
   setSecondaryCollapsed: () => {},
+  setSecondaryMode: () => {},
 
   activeModule: 'dashboard',
   setActiveModule: () => {},
@@ -54,7 +60,7 @@ const SidebarContext = createContext<SidebarContextType>({
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [isPrimaryCollapsed, setIsPrimaryCollapsed] = useState<boolean>(false);
-  const [isSecondaryCollapsed, setIsSecondaryCollapsed] = useState<boolean>(false);
+  const [secondaryMode, setSecondaryModeState] = useState<SecondarySidebarMode>('expanded');
   const [activeModule, setActiveModule] = useState<string>('dashboard');
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
@@ -62,12 +68,16 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   // Restore persistence on client mount
   useEffect(() => {
     try {
+      const savedMode = localStorage.getItem('tuntas_secondary_sidebar_mode') as SecondarySidebarMode | null;
       const savedSecondary = localStorage.getItem('tuntas_secondary_sidebar_collapsed');
       const legacySaved = localStorage.getItem('tuntas_sidebar_collapsed');
-      if (savedSecondary !== null) {
-        setIsSecondaryCollapsed(savedSecondary === 'true');
+
+      if (savedMode && (savedMode === 'expanded' || savedMode === 'compact' || savedMode === 'hidden')) {
+        setSecondaryModeState(savedMode);
+      } else if (savedSecondary !== null) {
+        setSecondaryModeState(savedSecondary === 'true' ? 'compact' : 'expanded');
       } else if (legacySaved !== null) {
-        setIsSecondaryCollapsed(legacySaved === 'true');
+        setSecondaryModeState(legacySaved === 'true' ? 'compact' : 'expanded');
       }
 
       const savedPrimary = localStorage.getItem('tuntas_primary_sidebar_collapsed');
@@ -120,13 +130,25 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Secondary Sidebar handlers (sync with isCollapsed for backward compatibility)
+  // Secondary Sidebar handlers
+  const setSecondaryMode = useCallback((mode: SecondarySidebarMode) => {
+    setSecondaryModeState(mode);
+    try {
+      localStorage.setItem('tuntas_secondary_sidebar_mode', mode);
+      localStorage.setItem('tuntas_secondary_sidebar_collapsed', String(mode !== 'expanded'));
+      localStorage.setItem('tuntas_sidebar_collapsed', String(mode !== 'expanded'));
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const toggleSecondarySidebar = useCallback(() => {
-    setIsSecondaryCollapsed((prev) => {
-      const next = !prev;
+    setSecondaryModeState((prev) => {
+      const next: SecondarySidebarMode = prev === 'expanded' ? 'compact' : 'expanded';
       try {
-        localStorage.setItem('tuntas_secondary_sidebar_collapsed', String(next));
-        localStorage.setItem('tuntas_sidebar_collapsed', String(next));
+        localStorage.setItem('tuntas_secondary_sidebar_mode', next);
+        localStorage.setItem('tuntas_secondary_sidebar_collapsed', String(next !== 'expanded'));
+        localStorage.setItem('tuntas_sidebar_collapsed', String(next !== 'expanded'));
       } catch {
         // ignore
       }
@@ -135,14 +157,11 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSecondaryCollapsed = useCallback((collapsed: boolean) => {
-    setIsSecondaryCollapsed(collapsed);
-    try {
-      localStorage.setItem('tuntas_secondary_sidebar_collapsed', String(collapsed));
-      localStorage.setItem('tuntas_sidebar_collapsed', String(collapsed));
-    } catch {
-      // ignore
-    }
-  }, []);
+    const next: SecondarySidebarMode = collapsed ? 'compact' : 'expanded';
+    setSecondaryMode(next);
+  }, [setSecondaryMode]);
+
+  const isSecondaryCollapsed = secondaryMode !== 'expanded';
 
   // Mobile drawer handlers
   const openMobile = useCallback(() => setIsMobileOpen(true), []);
@@ -158,10 +177,12 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 
         isCollapsed: isSecondaryCollapsed,
         isSecondaryCollapsed,
+        secondaryMode,
         toggleSidebar: toggleSecondarySidebar,
         toggleSecondarySidebar,
         setCollapsed: setSecondaryCollapsed,
         setSecondaryCollapsed,
+        setSecondaryMode,
 
         activeModule,
         setActiveModule,
