@@ -364,7 +364,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs cursor-pointer"
+        className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-xs cursor-pointer"
       />
 
       {/* Modal Card matching reference image */}
@@ -373,13 +373,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 14 }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-[#0F0F10] text-[#F5F5F5] border border-[#27272A] shadow-2xl p-6 sm:p-7 space-y-6 z-10"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-card text-foreground border border-border shadow-2xl p-6 sm:p-7 space-y-6 z-10"
       >
         {/* Top Header: Title + Close Button */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-white">Invite Members</h2>
-            <p className="text-xs text-[#A1A1AA] mt-1">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">Invite Members</h2>
+            <p className="text-xs text-muted-foreground mt-1">
               Invite people to collaborate in your workspace.
             </p>
           </div>
@@ -387,7 +387,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-xl text-[#71717A] hover:text-white hover:bg-[#202024] transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
@@ -396,14 +396,14 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         {/* Project Selector (if multiple projects exist) */}
         {projects.length > 1 && (
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#71717A] block">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
               Target Project
             </label>
             <div className="relative">
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(Number(e.target.value))}
-                className="w-full h-10 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs font-semibold text-white focus:outline-none focus:border-[#2563EB] transition appearance-none cursor-pointer"
+                className="w-full h-10 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-blue-600 transition appearance-none cursor-pointer"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -411,20 +411,20 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717A] pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             </div>
           </div>
         )}
 
         {/* 3 Tab Navigation matching reference mockup: [ Email ] [ Link ] [ Code ] */}
-        <div className="grid grid-cols-3 p-1 rounded-2xl bg-[#18181B] border border-[#27272A] text-xs font-semibold">
+        <div className="grid grid-cols-3 p-1 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs font-semibold">
           <button
             type="button"
             onClick={() => setActiveTab('email')}
             className={`py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
               activeTab === 'email'
-                ? 'bg-[#27272A] text-white font-bold shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white'
+                ? 'bg-white dark:bg-[#27272A] text-foreground font-bold shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <Mail className="h-4 w-4" />
@@ -436,8 +436,8 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             onClick={() => setActiveTab('link')}
             className={`py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
               activeTab === 'link'
-                ? 'bg-[#27272A] text-white font-bold shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white'
+                ? 'bg-white dark:bg-[#27272A] text-foreground font-bold shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <LinkIcon className="h-4 w-4" />
@@ -449,8 +449,8 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             onClick={() => setActiveTab('code')}
             className={`py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
               activeTab === 'code'
-                ? 'bg-[#27272A] text-white font-bold shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white'
+                ? 'bg-white dark:bg-[#27272A] text-foreground font-bold shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <Hash className="h-4 w-4" />
@@ -464,7 +464,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         {activeTab === 'email' && (
           <form onSubmit={handleSendEmailInvites} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white block">
+              <label className="text-xs font-semibold text-foreground block">
                 Email addresses
               </label>
               <textarea
@@ -473,22 +473,22 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="colleague@example.com, developer@company.com"
-                className="w-full p-3 rounded-2xl bg-[#18181B] border border-[#27272A] text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#2563EB] transition resize-none"
+                className="w-full p-3 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition resize-none"
               />
-              <span className="text-[11px] text-[#71717A] block">
+              <span className="text-[11px] text-muted-foreground block">
                 Pisahkan beberapa email dengan tanda koma atau baris baru.
               </span>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white block">
+              <label className="text-xs font-semibold text-foreground block">
                 Assigned Role
               </label>
               <div className="relative">
                 <select
                   value={selectedRoleId}
                   onChange={(e) => setSelectedRoleId(e.target.value)}
-                  className="w-full h-10 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#2563EB] transition appearance-none cursor-pointer"
+                  className="w-full h-10 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 transition appearance-none cursor-pointer"
                 >
                   {availableRoles.length > 0 ? (
                     availableRoles.map((r) => (
@@ -504,12 +504,12 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     </>
                   )}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717A] pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white block">
+              <label className="text-xs font-semibold text-foreground block">
                 Personal message (opsional)
               </label>
               <input
@@ -517,17 +517,17 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 value={emailMessage}
                 onChange={(e) => setEmailMessage(e.target.value)}
                 placeholder="Halo, mari berkolaborasi dalam proyek ini!"
-                className="w-full h-10 px-3 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#2563EB] transition"
+                className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
               />
             </div>
 
             <button
               type="submit"
               disabled={sendingEmail || !emailInput.trim()}
-              className="w-full h-11 rounded-2xl bg-white text-black hover:bg-neutral-200 active:scale-[0.99] disabled:opacity-50 text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] disabled:opacity-50 text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               {sendingEmail ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (
                 <>
                   <Send className="h-4 w-4" />
@@ -545,11 +545,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           <div className="space-y-5">
             {/* Share invitation link Section */}
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-white">Share invitation link</h3>
+              <h3 className="text-sm font-bold text-foreground">Share invitation link</h3>
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-[#A1A1AA] block">Invitation URL</span>
-                <div className="flex items-center gap-2 p-3 rounded-2xl bg-[#18181B] border border-[#27272A] min-w-0">
-                  <span className="text-xs text-white font-mono truncate select-all flex-1">
+                <span className="text-[11px] font-semibold text-muted-foreground block">Invitation URL</span>
+                <div className="flex items-center gap-2 p-3 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border min-w-0">
+                  <span className="text-xs text-foreground font-mono truncate select-all flex-1">
                     {linkToken ? fullInviteUrl : 'Belum ada tautan aktif. Klik generate di bawah.'}
                   </span>
                   {linkToken && (
@@ -557,7 +557,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       href={fullInviteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#71717A] hover:text-white p-1 rounded-lg transition"
+                      className="text-muted-foreground hover:text-foreground p-1 rounded-lg transition"
                       title="Buka pratinjau tautan"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -572,9 +572,9 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="flex-1 h-11 rounded-2xl bg-white text-black hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {copiedLink ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                    {copiedLink ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
                     <span>{copiedLink ? 'Link Tersalin!' : 'Copy Link'}</span>
                   </button>
 
@@ -582,7 +582,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     type="button"
                     onClick={handleShareLink}
                     title="Bagikan Tautan"
-                    className="h-11 w-11 rounded-2xl bg-[#18181B] border border-[#27272A] text-white hover:bg-[#202024] transition flex items-center justify-center cursor-pointer shrink-0"
+                    className="h-11 w-11 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-foreground hover:bg-neutral-200 dark:hover:bg-[#202024] transition flex items-center justify-center cursor-pointer shrink-0"
                   >
                     <Share2 className="h-4.5 w-4.5" />
                   </button>
@@ -592,10 +592,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   type="button"
                   disabled={generatingLink}
                   onClick={handleGenerateLink}
-                  className="w-full h-11 rounded-2xl bg-white text-black hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {generatingLink ? (
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   ) : (
                     <>
                       <LinkIcon className="h-4 w-4" />
@@ -607,36 +607,36 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             </div>
 
             {/* Invitation settings Section */}
-            <div className="space-y-3 pt-3 border-t border-[#27272A]">
-              <h3 className="text-sm font-bold text-white">Invitation settings</h3>
+            <div className="space-y-3 pt-3 border-t border-border">
+              <h3 className="text-sm font-bold text-foreground">Invitation settings</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Expiration */}
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#A1A1AA] block">Expiration</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Expiration</label>
                   <div className="relative">
                     <select
                       value={linkExpirationDays}
                       onChange={(e) => setLinkExpirationDays(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
                       <option value={1}>1 day</option>
                       <option value={7}>7 days (default)</option>
                       <option value={30}>30 days</option>
                       <option value={0}>No expiration</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717A] pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
 
                 {/* Maximum uses */}
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#A1A1AA] block">Maximum uses</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Maximum uses</label>
                   <div className="relative">
                     <select
                       value={linkMaxUses}
                       onChange={(e) => setLinkMaxUses(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
                       <option value={1}>1 person</option>
                       <option value={5}>5 people</option>
@@ -644,39 +644,39 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       <option value={50}>50 people</option>
                       <option value={0}>Unlimited</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717A] pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
               </div>
 
               {/* Assigned Role */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-[#A1A1AA] block">Assigned Role</label>
+                <label className="text-[11px] font-semibold text-muted-foreground block">Assigned Role</label>
                 <div className="relative">
                   <select
                     value={linkRole}
                     onChange={(e) => setLinkRole(e.target.value)}
-                    className="w-full h-9.5 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer"
+                    className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                   >
                     <option value="member">Member</option>
                     <option value="viewer">Viewer</option>
                     <option value="admin">Admin</option>
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717A] pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
 
               {/* Regenerate or update link action */}
               {linkToken && (
                 <div className="flex items-center justify-between pt-1 text-xs">
-                  <span className="text-[#71717A]">
-                    Penggunaan: <strong>{linkUsesCount}</strong> / {linkMaxUses === 0 ? '∞' : linkMaxUses}
+                  <span className="text-muted-foreground">
+                    Penggunaan: <strong className="text-foreground">{linkUsesCount}</strong> / {linkMaxUses === 0 ? '∞' : linkMaxUses}
                   </span>
                   <button
                     type="button"
                     disabled={generatingLink}
                     onClick={handleGenerateLink}
-                    className="text-[#2563EB] hover:underline font-semibold cursor-pointer flex items-center gap-1"
+                    className="text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" />
                     <span>Perbarui Pengaturan & Link</span>
@@ -694,22 +694,22 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           <div className="space-y-5">
             {/* Share invitation code Section */}
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-white">Share invitation code</h3>
-              <p className="text-xs text-[#A1A1AA]">
+              <h3 className="text-sm font-bold text-foreground">Share invitation code</h3>
+              <p className="text-xs text-muted-foreground">
                 Bagikan kode unik ini kepada anggota baru untuk bergabung melalui halaman Join.
               </p>
 
               {/* Code Display Card */}
-              <div className="p-4 rounded-2xl bg-[#18181B] border border-[#27272A] text-center space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A] block">
+              <div className="p-4 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-center space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                   Invitation Code
                 </span>
-                <div className="text-2xl font-mono font-extrabold tracking-widest text-[#2563EB] dark:text-[#60a5fa]">
+                <div className="text-2xl font-mono font-extrabold tracking-widest text-blue-600 dark:text-blue-400">
                   {invitationCode || 'TNT-••••-••••'}
                 </div>
                 {invitationCode && (
-                  <span className="text-[11px] text-[#A1A1AA] block">
-                    Digunakan: <strong>{codeUsesCount}</strong> / {codeMaxUses === 0 ? '∞' : codeMaxUses} kali
+                  <span className="text-[11px] text-muted-foreground block">
+                    Digunakan: <strong className="text-foreground">{codeUsesCount}</strong> / {codeMaxUses === 0 ? '∞' : codeMaxUses} kali
                   </span>
                 )}
               </div>
@@ -719,9 +719,9 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="w-full h-11 rounded-2xl bg-white text-black hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {copiedCode ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                  {copiedCode ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
                   <span>{copiedCode ? 'Kode Tersalin!' : 'Copy Code'}</span>
                 </button>
               ) : (
@@ -729,10 +729,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   type="button"
                   disabled={generatingCode}
                   onClick={handleGenerateCode}
-                  className="w-full h-11 rounded-2xl bg-white text-black hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {generatingCode ? (
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   ) : (
                     <>
                       <Hash className="h-4 w-4" />
@@ -744,34 +744,34 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             </div>
 
             {/* Code Settings */}
-            <div className="space-y-3 pt-3 border-t border-[#27272A]">
-              <h3 className="text-sm font-bold text-white">Code settings</h3>
+            <div className="space-y-3 pt-3 border-t border-border">
+              <h3 className="text-sm font-bold text-foreground">Code settings</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#A1A1AA] block">Expiration</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Expiration</label>
                   <div className="relative">
                     <select
                       value={codeExpirationDays}
                       onChange={(e) => setCodeExpirationDays(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
                       <option value={1}>1 day</option>
                       <option value={7}>7 days (default)</option>
                       <option value={30}>30 days</option>
                       <option value={0}>No expiration</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717A] pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#A1A1AA] block">Maximum uses</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Maximum uses</label>
                   <div className="relative">
                     <select
                       value={codeMaxUses}
                       onChange={(e) => setCodeMaxUses(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-[#18181B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#2563EB] appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
                       <option value={1}>1 person</option>
                       <option value={5}>5 people</option>
@@ -779,7 +779,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       <option value={50}>50 people</option>
                       <option value={0}>Unlimited</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717A] pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
               </div>
@@ -790,7 +790,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     type="button"
                     disabled={generatingCode}
                     onClick={handleGenerateCode}
-                    className="text-xs text-[#2563EB] hover:underline font-semibold cursor-pointer flex items-center gap-1"
+                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" />
                     <span>Generate Kode Baru</span>
@@ -804,12 +804,12 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         {/* ========================================================================= */}
         {/* ================ SECTION 4: INVITATIONS MANAGEMENT LIST ================== */}
         {/* ========================================================================= */}
-        <div className="pt-3 border-t border-[#27272A] space-y-3">
+        <div className="pt-3 border-t border-border space-y-3">
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={() => setShowManageSection((prev) => !prev)}
-              className="text-xs font-bold text-[#A1A1AA] hover:text-white flex items-center gap-1.5 transition cursor-pointer"
+              className="text-xs font-bold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition cursor-pointer"
             >
               <span>Daftar Undangan Proyek ({invitationsList.length})</span>
               <ChevronDown
@@ -833,10 +833,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       key={st}
                       type="button"
                       onClick={() => setStatusFilter(st)}
-                      className={`px-2 py-0.5 rounded-lg transition capitalize ${
+                      className={`px-2 py-0.5 rounded-lg transition capitalize cursor-pointer ${
                         statusFilter === st
-                          ? 'bg-[#27272A] text-white font-bold'
-                          : 'text-[#71717A] hover:text-white'
+                          ? 'bg-neutral-900 text-white dark:bg-[#27272A] dark:text-white font-bold'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800'
                       }`}
                     >
                       {st}
@@ -851,14 +851,14 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     .map((inv) => (
                       <div
                         key={inv.id}
-                        className="p-2.5 rounded-xl bg-[#18181B] border border-[#27272A] text-xs flex items-center justify-between gap-2"
+                        className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#18181B] border border-border text-xs flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="px-1.5 py-0.2 rounded-md bg-[#27272A] text-[9px] font-bold uppercase text-[#A1A1AA]">
+                            <span className="px-1.5 py-0.2 rounded-md bg-neutral-200 dark:bg-[#27272A] text-[9px] font-bold uppercase text-neutral-700 dark:text-[#A1A1AA]">
                               {inv.invitation_method}
                             </span>
-                            <span className="font-semibold text-white truncate">
+                            <span className="font-semibold text-foreground truncate">
                               {inv.invitation_method === 'email'
                                 ? inv.email
                                 : inv.invitation_method === 'code'
@@ -866,7 +866,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                                 : 'Link Undangan'}
                             </span>
                           </div>
-                          <div className="text-[10px] text-[#71717A] flex items-center gap-2 mt-0.5">
+                          <div className="text-[10px] text-muted-foreground flex items-center gap-2 mt-0.5">
                             <span>Peran: {inv.role}</span>
                             <span>•</span>
                             <span>
@@ -885,7 +885,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                               type="button"
                               onClick={() => handleResendInvitation(inv.id)}
                               title="Kirim Ulang Email"
-                              className="p-1 rounded-lg hover:bg-[#27272A] text-[#A1A1AA] hover:text-white transition cursor-pointer"
+                              className="p-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-[#27272A] text-muted-foreground hover:text-foreground transition cursor-pointer"
                             >
                               <Send className="h-3.5 w-3.5" />
                             </button>
@@ -896,7 +896,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                               type="button"
                               onClick={() => handleRevokeInvitation(inv.id)}
                               title="Cabut Undangan"
-                              className="p-1 rounded-lg hover:bg-rose-950/40 text-[#71717A] hover:text-rose-400 transition cursor-pointer"
+                              className="p-1 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/40 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -906,7 +906,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     ))}
 
                   {invitationsList.length === 0 && (
-                    <div className="p-4 text-center text-xs text-[#71717A]">
+                    <div className="p-4 text-center text-xs text-muted-foreground">
                       Belum ada undangan yang dibuat untuk proyek ini.
                     </div>
                   )}
