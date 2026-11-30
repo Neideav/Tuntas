@@ -20,6 +20,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { useSidebar } from './sidebar-context';
+import { SidebarTooltip } from './SidebarTooltip';
 
 export interface PrimaryNavItem {
   id: string;
@@ -27,6 +28,7 @@ export interface PrimaryNavItem {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   matchPrefix?: string;
+  shortcut?: string;
 }
 
 export interface PrimaryNavGroup {
@@ -45,25 +47,25 @@ export const PRIMARY_NAV_GROUPS: PrimaryNavGroup[] = [
     id: 'workspace',
     items: [
       { id: 'projects', name: 'Projects', href: '/projects', icon: FolderKanban, matchPrefix: '/projects' },
-      { id: 'tasks', name: 'Tasks', href: '/tasks', icon: CheckSquare, matchPrefix: '/tasks' },
-      { id: 'notes', name: 'Notes', href: '/notes', icon: FileText, matchPrefix: '/notes' },
-      { id: 'reports', name: 'Reports', href: '/reports', icon: ClipboardCheck, matchPrefix: '/reports' },
-      { id: 'calendar', name: 'Calendar', href: '/calendar', icon: Calendar, matchPrefix: '/calendar' },
+      { id: 'tasks', name: 'Tasks & Kanban', href: '/tasks', icon: CheckSquare, matchPrefix: '/tasks' },
+      { id: 'notes', name: 'Notes & Docs', href: '/notes', icon: FileText, matchPrefix: '/notes' },
+      { id: 'reports', name: 'Work Reports', href: '/reports', icon: ClipboardCheck, matchPrefix: '/reports' },
+      { id: 'calendar', name: 'Calendar & Deadlines', href: '/calendar', icon: Calendar, matchPrefix: '/calendar' },
     ],
   },
   {
     id: 'management',
     items: [
-      { id: 'habits', name: 'Habits', href: '/habits', icon: Flame, matchPrefix: '/habits' },
+      { id: 'habits', name: 'Habits & Streaks', href: '/habits', icon: Flame, matchPrefix: '/habits' },
       { id: 'goals', name: 'Goals & OKRs', href: '/goals', icon: Target, matchPrefix: '/goals' },
-      { id: 'learning', name: 'Learning', href: '/learning', icon: BookOpen, matchPrefix: '/learning' },
+      { id: 'learning', name: 'Learning & Courses', href: '/learning', icon: BookOpen, matchPrefix: '/learning' },
       { id: 'examinations', name: 'Examinations', href: '/examinations', icon: GraduationCap, matchPrefix: '/examinations' },
     ],
   },
   {
     id: 'insights',
     items: [
-      { id: 'analytics', name: 'Analytics', href: '/analytics', icon: BarChart3, matchPrefix: '/analytics' },
+      { id: 'analytics', name: 'Analytics & Telemetry', href: '/analytics', icon: BarChart3, matchPrefix: '/analytics' },
     ],
   },
 ];
@@ -100,17 +102,15 @@ export function PrimarySidebar() {
     >
       {/* Top: Tuntas Brand Compass Logo */}
       <div className="flex flex-col items-center gap-4 w-full">
-        <Link
-          href="/dashboard"
-          title="Tuntas Home"
-          className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2563EB] text-white shadow-xs hover:bg-blue-700 active:scale-95 transition-all"
-        >
-          <Compass className="h-6 w-6 transition-transform group-hover:rotate-45 duration-300" />
-          {/* Tooltip */}
-          <div className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
-            Tuntas Platform
-          </div>
-        </Link>
+        <SidebarTooltip label="Tuntas Platform">
+          <Link
+            href="/dashboard"
+            aria-label="Tuntas Platform Home"
+            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2563EB] text-white shadow-xs hover:bg-blue-700 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          >
+            <Compass className="h-6 w-6 transition-transform group-hover:rotate-45 duration-300" />
+          </Link>
+        </SidebarTooltip>
       </div>
 
       {/* Middle: Navigation Module Groups */}
@@ -127,34 +127,31 @@ export function PrimarySidebar() {
                 const Icon = item.icon;
 
                 return (
-                  <div key={item.id} className="relative group w-full flex items-center justify-center">
+                  <div key={item.id} className="relative w-full flex items-center justify-center">
                     {/* Active vertical blue indicator bar on the left edge */}
                     {active && (
                       <motion.div
                         layoutId="primary-active-indicator"
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r bg-[#2563EB]"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-r bg-[#2563EB]"
                         transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                       />
                     )}
 
-                    <Link
-                      href={item.href}
-                      onClick={() => handleItemClick(item)}
-                      aria-current={active ? 'page' : undefined}
-                      aria-label={item.name}
-                      className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 ${
-                        active
-                          ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
-                          : 'text-[#737373] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F5F5F5] hover:bg-neutral-200/70 dark:hover:bg-[#252525]'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </Link>
-
-                    {/* Floating Tooltip */}
-                    <div className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                      {item.name}
-                    </div>
+                    <SidebarTooltip label={item.name} shortcut={item.shortcut}>
+                      <Link
+                        href={item.href}
+                        onClick={() => handleItemClick(item)}
+                        aria-current={active ? 'page' : undefined}
+                        aria-label={item.name}
+                        className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
+                          active
+                            ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
+                            : 'text-[#737373] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F5F5F5] hover:bg-neutral-200/70 dark:hover:bg-[#252525]'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </Link>
+                    </SidebarTooltip>
                   </div>
                 );
               })}
@@ -165,35 +162,34 @@ export function PrimarySidebar() {
 
       {/* Bottom: Settings Icon */}
       <div className="w-full flex flex-col items-center pt-2 border-t border-[#E4E4E7] dark:border-[#303030]">
-        <div className="relative group w-full flex items-center justify-center">
+        <div className="relative w-full flex items-center justify-center">
           {isSettingsActive && (
             <motion.div
               layoutId="primary-active-indicator"
-              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r bg-[#2563EB]"
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-r bg-[#2563EB]"
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
             />
           )}
 
-          <Link
-            href="/settings"
-            onClick={() => handleItemClick({ id: 'settings', name: 'Settings', href: '/settings', icon: Settings })}
-            aria-current={isSettingsActive ? 'page' : undefined}
-            aria-label="Settings"
-            className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 ${
-              isSettingsActive
-                ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
-                : 'text-[#737373] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F5F5F5] hover:bg-neutral-200/70 dark:hover:bg-[#252525]'
-            }`}
-          >
-            <Settings className="h-5 w-5" />
-          </Link>
-
-          {/* Floating Tooltip */}
-          <div className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#18181B] dark:bg-[#252525] text-white dark:text-[#F5F5F5] text-xs font-semibold whitespace-nowrap shadow-xl border border-[#E4E4E7] dark:border-[#303030] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
-            Settings
-          </div>
+          <SidebarTooltip label="Pengaturan & Akun">
+            <Link
+              href="/settings"
+              onClick={() => handleItemClick({ id: 'settings', name: 'Settings', href: '/settings', icon: Settings })}
+              aria-current={isSettingsActive ? 'page' : undefined}
+              aria-label="Pengaturan & Akun"
+              className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
+                isSettingsActive
+                  ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
+                  : 'text-[#737373] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F5F5F5] hover:bg-neutral-200/70 dark:hover:bg-[#252525]'
+              }`}
+            >
+              <Settings className="h-5 w-5" />
+            </Link>
+          </SidebarTooltip>
         </div>
       </div>
     </aside>
   );
 }
+
+export default PrimarySidebar;

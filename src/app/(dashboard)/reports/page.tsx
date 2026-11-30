@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   FileText,
   Plus,
@@ -31,6 +32,7 @@ import { ReportDetailModal } from '@/components/reports/ReportDetailModal';
 import { Badge } from '@/components/ui/Badge';
 
 export default function ReportsPage() {
+  const searchParams = useSearchParams();
   const [reports, setReports] = useState<any[]>([]);
   const [metrics, setMetrics] = useState({
     total: 0,
@@ -45,6 +47,14 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'all' | 'queue' | 'my' | 'workspace' | 'project' | 'task'>('all');
+
+  useEffect(() => {
+    if (!searchParams) return;
+    const tabParam = searchParams.get('tab');
+    if (tabParam && ['all', 'queue', 'my', 'workspace', 'project', 'task'].includes(tabParam)) {
+      setActiveTab(tabParam as any);
+    }
+  }, [searchParams]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [projectFilter, setProjectFilter] = useState('all');

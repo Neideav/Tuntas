@@ -1,0 +1,107 @@
+'use client';
+
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'motion/react';
+
+interface SidebarTooltipProps {
+  label: string;
+  children: React.ReactNode;
+  delayMs?: number;
+  shortcut?: string;
+  sideOffset?: number;
+}
+
+export function SidebarTooltip({
+  label,
+  children,
+  delayMs = 300,
+  shortcut,
+  sideOffset = 12,
+}: SidebarTooltipProps) {
+  const [isVisible, setIsVisible] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const triggerRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const updateCoords = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setCoords({
+      top: rect.top + rect.height / 2,
+      left: rect.right + sideOffset,
+    });
+  }, [sideOffset]);
+
+  const showTooltip = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      updateCoords();
+      setIsVisible(true);
+    }, delayMs);
+  }, [delayMs, updateCoords]);
+
+  const hideTooltip = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setIsVisible(false);
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={triggerRef}
+        className="contents"
+        onMouseEnter={showTooltip}
+        onMouseLeave={hideTooltip}
+        onFocus={showTooltip}
+        onBlur={hideTooltip}
+      >
+        {children}
+      </div>
+
+      {mounted &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isVisible && coords && (
+              <motion.div
+                role="tooltip"
+                initial={{ opacity: 0, x: -6, scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -4, scale: 0.96 }}
+                transition={{ duration: 0.15, ease: 'easeOut' }}
+                style={{
+                  position: 'fixed',
+                  top: coords.top,
+                  left: coords.left,
+                  transform: 'translateY(-50%)',
+                  zIndex: 9999,
+                }}
+                className="pointer-events-none select-none px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#252525] border border-[#E4E4E7] dark:border-[#383838] text-[#18181B] dark:text-[#F5F5F5] text-xs font-semibold tracking-tight shadow-md flex items-center gap-1.5 whitespace-nowrap"
+              >
+                {/* Subtle Left Arrow Notch */}
+                <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-[#FFFFFF] dark:bg-[#252525] border-l border-b border-[#E4E4E7] dark:border-[#383838]" />
+                <span className="relative z-10">{label}</span>
+                {shortcut && (
+                  <span className="relative z-10 px-1 py-0.2 rounded text-[10px] bg-neutral-100 dark:bg-[#1A1A1A] text-neutral-500 dark:text-neutral-400 font-mono">
+                    {shortcut}
+                  </span>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
+  );
+}
+
+export default SidebarTooltip;

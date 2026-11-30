@@ -108,8 +108,13 @@ class TaskController extends Controller
             });
         }
 
-        // Filter by Date Horizon
-        if ($request->get('filter') === 'today') {
+        // Filter by Date Horizon or My Tasks
+        if ($request->get('filter') === 'my') {
+            $query->where(function ($sub) use ($userId) {
+                $sub->where('user_id', $userId)
+                    ->orWhere('assigned_to', $userId);
+            });
+        } elseif ($request->get('filter') === 'today') {
             $query->whereDate('due_date', Carbon::today());
         } elseif ($request->get('filter') === 'upcoming') {
             $query->whereDate('due_date', '>', Carbon::today());

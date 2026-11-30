@@ -32,6 +32,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import api, { getCachedData, extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { Badge } from '@/components/ui/Badge';
@@ -63,6 +64,8 @@ interface TaskDependency {
 
 interface Task {
   id: number;
+  user_id?: number;
+  assigned_to?: number | null;
   title: string;
   description?: string | null;
   status: 'todo' | 'in_progress' | 'in_review' | 'completed' | 'cancelled';
@@ -100,6 +103,8 @@ const COLUMNS: {
 ];
 
 export default function TasksPage() {
+  const searchParams = useSearchParams();
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [tasks, setTasks] = useState<Task[]>(() => getCachedData<Task[]>('/tasks') || []);
   const [loading, setLoading] = useState<boolean>(() => !getCachedData('/tasks'));
   const [viewMode, setViewMode] = useState<'kanban' | 'table' | 'list' | 'timelines'>('kanban');
@@ -108,6 +113,46 @@ export default function TasksPage() {
   const [availableTags, setAvailableTags] = useState<TagItem[]>([]);
   const [selectedTagFilter, setSelectedTagFilter] = useState<number | 'all'>('all');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('tuntas_user');
+      if (stored) {
+        const u = JSON.parse(stored);
+        if (u?.id) setCurrentUserId(u.id);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!searchParams) return;
+
+    // View Mode sync from URL
+    const v = searchParams.get('view');
+    if (v === 'kanban' || v === 'table' || v === 'list' || v === 'timelines') {
+      setViewMode(v);
+    }
+
+    // Action sync from URL (e.g. ?action=create&project_id=1)
+    const act = searchParams.get('action');
+    if (act === 'create') {
+      setIsCreateOpen(true);
+      const projId = searchParams.get('project_id');
+      if (projId) setFormProjectId(projId);
+      const statusParam = searchParams.get('status') as Task['status'] | null;
+      if (statusParam && ['todo', 'in_progress', 'in_review', 'completed'].includes(statusParam)) {
+        setFormStatus(statusParam);
+      }
+    }
+
+    // Search query sync from URL
+    const q = searchParams.get('q');
+    if (q !== null) {
+      setSearchQuery(q);
+    }
+  }, [searchParams]);
 
   // Bulk Selection State
   const [selectedTaskIds, setSelectedTaskIds] = useState<number[]>([]);
@@ -509,6 +554,10 @@ export default function TasksPage() {
   };
 
   const filteredTasks = useMemo(() => {
+    const urlProjectId = searchParams?.get('project_id');
+    const urlCategoryId = searchParams?.get('category') || searchParams?.get('category_id');
+    const urlFilter = searchParams?.get('filter');
+
     return tasks.filter((task) => {
       const matchesSearch =
         searchQuery === '' ||
@@ -520,9 +569,15 @@ export default function TasksPage() {
         selectedTagFilter === 'all' ||
         task.tags?.some((t) => t.id === selectedTagFilter);
 
-      return matchesSearch && matchesPriority && matchesTag;
+      const matchesProject = !urlProjectId || task.project_id === Number(urlProjectId);
+      const matchesCategory = !urlCategoryId || task.category_id === Number(urlCategoryId);
+      const matchesMy =
+        urlFilter !== 'my' ||
+        (currentUserId !== null && (task.assigned_to === currentUserId || (task as any).user_id === currentUserId));
+
+      return matchesSearch && matchesPriority && matchesTag && matchesProject && matchesCategory && matchesMy;
     });
-  }, [tasks, searchQuery, priorityFilter, selectedTagFilter]);
+  }, [tasks, searchQuery, priorityFilter, selectedTagFilter, searchParams, currentUserId]);
 
   const timelineBuckets = useMemo(() => {
     const now = new Date();
