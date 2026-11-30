@@ -228,34 +228,28 @@ export default function DashboardPage() {
         </div>
       </FadeIn>
 
-      {/* Transparent Rule-Based Insights Banner */}
+      {/* Solid Rule-Based Insights Banner */}
       {data.insights && data.insights.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {data.insights.slice(0, 2).map((ins: any) => (
             <div
               key={ins.id}
-              className={`p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3 ${
-                ins.type === 'warning'
-                  ? 'bg-rose-50/70 border-rose-200 text-rose-950'
-                  : ins.type === 'success'
-                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-                  : 'bg-neutral-50 dark:bg-neutral-800/30 border-neutral-200 dark:border-neutral-800 text-foreground'
-              }`}
+              className="p-3.5 rounded-2xl border border-border bg-card text-foreground shadow-2xs text-xs flex items-center justify-between gap-3"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {ins.type === 'warning' ? (
-                  <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+                  <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 ) : ins.type === 'success' ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-foreground shrink-0" />
                 ) : (
-                  <Lightbulb className="h-4 w-4 text-amber-500 shrink-0" />
+                  <Lightbulb className="h-4 w-4 text-foreground shrink-0" />
                 )}
-                <div>
-                  <span className="font-bold block">{ins.title}</span>
-                  <span className="text-[11px] opacity-90">{ins.message}</span>
+                <div className="min-w-0">
+                  <span className="font-bold block text-foreground truncate">{ins.title}</span>
+                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block line-clamp-1">{ins.message}</span>
                 </div>
               </div>
-              <Link href="/analytics" className="shrink-0 text-[11px] font-bold underline hover:opacity-80">
+              <Link href="/analytics" className="shrink-0 text-[11px] font-bold text-foreground underline hover:opacity-80 transition">
                 Detail
               </Link>
             </div>

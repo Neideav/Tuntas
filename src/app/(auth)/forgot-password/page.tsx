@@ -57,18 +57,18 @@ export default function ForgotPasswordPage() {
       <div className="space-y-5">
         {/* Success Alert */}
         {statusMsg && (
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200/90 p-4 space-y-2 animate-in fade-in duration-200">
-            <div className="flex items-start gap-2.5 text-xs text-emerald-900 font-semibold leading-relaxed">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
+          <div className="rounded-2xl bg-card border border-border p-4 space-y-2 shadow-2xs animate-in fade-in duration-200">
+            <div className="flex items-start gap-2.5 text-xs text-foreground font-semibold leading-relaxed">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground mt-0.5" />
               <div>
-                <p className="font-bold">Instructions Dispatched</p>
-                <p className="text-[11px] text-emerald-700 font-normal mt-0.5">
+                <p className="font-bold text-foreground">Instructions Dispatched</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
                   {statusMsg}
                 </p>
-                <div className="mt-2 pt-1 border-t border-emerald-200">
+                <div className="mt-2 pt-1 border-t border-border">
                   <Link
                     href={`/reset-password?email=${encodeURIComponent(email)}`}
-                    className="text-[11px] font-bold text-emerald-900 underline hover:text-emerald-950 inline-flex items-center gap-1"
+                    className="text-[11px] font-bold text-foreground underline hover:opacity-80 inline-flex items-center gap-1"
                   >
                     Sudah memiliki token? Masukkan token di sini &rarr;
                   </Link>

@@ -87,12 +87,12 @@ function ResetPasswordForm() {
       <div className="space-y-5">
         {/* Success Alert */}
         {statusMsg && (
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200/90 p-4 space-y-2 animate-in fade-in duration-200">
-            <div className="flex items-start gap-2.5 text-xs text-emerald-900 font-semibold leading-relaxed">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
+          <div className="rounded-2xl bg-card border border-border p-4 space-y-2 shadow-2xs animate-in fade-in duration-200">
+            <div className="flex items-start gap-2.5 text-xs text-foreground font-semibold leading-relaxed">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground mt-0.5" />
               <div>
-                <p className="font-bold">Kata Sandi Berhasil Diperbarui!</p>
-                <p className="text-[11px] text-emerald-700 font-normal mt-0.5">
+                <p className="font-bold text-foreground">Kata Sandi Berhasil Diperbarui!</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
                   {statusMsg} Mengalihkan ke halaman login...
                 </p>
               </div>
@@ -102,7 +102,7 @@ function ResetPasswordForm() {
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 border border-rose-200/80 p-3 text-xs font-semibold text-rose-700 animate-in fade-in duration-200">
+          <div className="flex items-center gap-2.5 rounded-xl bg-card border border-rose-300 dark:border-rose-900 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300 shadow-2xs animate-in fade-in duration-200">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>

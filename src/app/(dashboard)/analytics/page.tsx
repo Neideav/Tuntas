@@ -265,26 +265,20 @@ export default function AnalyticsPage() {
             {insights.map((ins: any) => (
               <div
                 key={ins.id}
-                className={`p-4 rounded-2xl border text-xs flex items-start gap-3 transition ${
-                  ins.type === 'warning'
-                    ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 text-rose-950 dark:text-rose-200'
-                    : ins.type === 'success'
-                    ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 text-emerald-950 dark:text-emerald-200'
-                    : 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-foreground'
-                }`}
+                className="p-4 rounded-2xl border border-border bg-card text-foreground shadow-2xs text-xs flex items-start gap-3 transition"
               >
                 <div className="shrink-0 mt-0.5">
                   {ins.type === 'warning' ? (
                     <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                   ) : ins.type === 'success' ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-foreground" />
                   ) : (
                     <Info className="h-4 w-4 text-foreground" />
                   )}
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-bold">{ins.title}</h4>
-                  <p className="leading-relaxed opacity-90">{ins.message}</p>
+                  <h4 className="font-bold text-foreground">{ins.title}</h4>
+                  <p className="leading-relaxed text-neutral-500 dark:text-neutral-400">{ins.message}</p>
                 </div>
               </div>
             ))}
