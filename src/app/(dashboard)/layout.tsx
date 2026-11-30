@@ -13,13 +13,13 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { ShieldAlert, ServerCrash, RotateCcw, LogOut } from 'lucide-react';
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
-  const { isCollapsed } = useSidebar();
+  const { isSecondaryCollapsed } = useSidebar();
   const pathname = usePathname();
 
   return (
     <div
       className={`min-h-screen transition-[padding] duration-200 ease-out pl-0 ${
-        isCollapsed ? 'lg:pl-20' : 'lg:pl-64'
+        isSecondaryCollapsed ? 'lg:pl-[76px]' : 'lg:pl-[316px]'
       }`}
     >
       <Navbar />

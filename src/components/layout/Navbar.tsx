@@ -16,6 +16,8 @@ import {
   Moon,
   Monitor,
   Check,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
@@ -53,7 +55,7 @@ type DropdownType = 'notifications' | 'profile' | null;
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { toggleMobile } = useSidebar();
+  const { toggleMobile, isSecondaryCollapsed, toggleSecondarySidebar } = useSidebar();
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
 
   const [userName, setUserName] = useState('User');
@@ -198,6 +200,21 @@ export function Navbar() {
               title="Buka Navigasi"
             >
               <Menu className="h-4.5 w-4.5" />
+            </button>
+
+            {/* Desktop Secondary Sidebar Toggle Button (matching [|] icon in reference image) */}
+            <button
+              type="button"
+              onClick={toggleSecondarySidebar}
+              title={isSecondaryCollapsed ? 'Buka Panel Kontekstual' : 'Ciutkan Panel Kontekstual'}
+              aria-label="Toggle Secondary Navigation"
+              className="hidden lg:inline-flex items-center justify-center h-8.5 w-8.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
+            >
+              {isSecondaryCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
             </button>
 
             <div className="min-w-0">
