@@ -15,6 +15,15 @@ import { AlertCircle } from 'lucide-react';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
+function sanitizeRedirectPath(raw: string | null): string {
+  if (!raw) return '/dashboard';
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('://')) {
+    return trimmed;
+  }
+  return '/dashboard';
+}
+
 export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -33,7 +42,7 @@ export default function RegisterPage() {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('tuntas_token');
       const params = new URLSearchParams(window.location.search);
-      const redirectParam = params.get('redirect') || '/dashboard';
+      const redirectParam = sanitizeRedirectPath(params.get('redirect'));
       if (token) {
         router.replace(redirectParam);
         return;
@@ -102,7 +111,7 @@ export default function RegisterPage() {
     try {
       const response = await api.post('/auth/register', {
         name: name.trim(),
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
         password_confirmation: passwordConfirmation,
       });
@@ -114,7 +123,7 @@ export default function RegisterPage() {
         localStorage.setItem('tuntas_user', JSON.stringify(response.data.data.user));
 
         const params = new URLSearchParams(window.location.search);
-        const redirectParam = params.get('redirect') || '/dashboard';
+        const redirectParam = sanitizeRedirectPath(params.get('redirect'));
         setTimeout(() => {
           router.replace(redirectParam);
         }, 500);
@@ -192,7 +201,7 @@ export default function RegisterPage() {
             }}
             onFocus={() => setInteractionState('emailFocus')}
             onBlur={() => {
-              if (interactionState === 'emailFocus') setInteractionState('idle');
+              setInteractionState((curr) => (curr === 'emailFocus' ? 'idle' : curr));
             }}
             required
             autoComplete="email"
@@ -212,12 +221,9 @@ export default function RegisterPage() {
             }}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
-              if (
-                interactionState === 'passwordFocus' ||
-                interactionState === 'passwordVisible'
-              ) {
-                setInteractionState('idle');
-              }
+              setInteractionState((curr) =>
+                curr === 'passwordFocus' || curr === 'passwordVisible' ? 'idle' : curr
+              );
             }}
             onVisibilityChange={(visible) =>
               setInteractionState(visible ? 'passwordVisible' : 'passwordFocus')
@@ -240,12 +246,9 @@ export default function RegisterPage() {
             }}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
-              if (
-                interactionState === 'passwordFocus' ||
-                interactionState === 'passwordVisible'
-              ) {
-                setInteractionState('idle');
-              }
+              setInteractionState((curr) =>
+                curr === 'passwordFocus' || curr === 'passwordVisible' ? 'idle' : curr
+              );
             }}
             required
             autoComplete="new-password"

@@ -85,9 +85,11 @@ export default function JoinByCodePage() {
       const res = await api.post('/invitations/code/validate', { code: trimmed });
 
       if (res.data?.success) {
-        setPreview(res.data.data);
-        if (!res.data.data.is_valid) {
-          setError(res.data.data.error_reason || 'Kode undangan tidak valid.');
+        const data = res.data.data;
+        const valid = Boolean(data.is_valid ?? data.can_join);
+        setPreview({ ...data, is_valid: valid });
+        if (!valid) {
+          setError(data.error_reason || 'Kode undangan tidak dapat digunakan.');
         }
       }
     } catch (err: unknown) {
@@ -117,7 +119,15 @@ export default function JoinByCodePage() {
         }, 1500);
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Gagal bergabung dengan proyek menggunakan kode.'));
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 401 && typeof window !== 'undefined') {
+        localStorage.removeItem('tuntas_token');
+        localStorage.removeItem('tuntas_user');
+        setIsLoggedIn(false);
+        setError('Sesi login Anda telah berakhir. Silakan masuk kembali untuk bergabung menggunakan kode.');
+      } else {
+        setError(extractApiErrorMessage(err, 'Gagal bergabung dengan proyek menggunakan kode.'));
+      }
     } finally {
       setJoining(false);
     }
@@ -169,13 +179,17 @@ export default function JoinByCodePage() {
                   value={code}
                   maxLength={17}
                   placeholder="TNT-XXXX-XXXX"
-                  onChange={(e) => setCode(formatCodeInput(e.target.value))}
+                  onChange={(e) => {
+                    setCode(formatCodeInput(e.target.value));
+                    if (preview) setPreview(null);
+                    if (error) setError(null);
+                  }}
                   disabled={validating || joining}
                   className="w-full h-13 text-center font-mono text-base font-bold tracking-widest uppercase rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden transition px-4 text-foreground placeholder:text-muted-foreground/50 disabled:opacity-50"
                 />
               </div>
 
-              {!preview && (
+              {!(preview && preview.is_valid) && (
                 <button
                   type="submit"
                   disabled={validating || !code.trim()}
@@ -242,7 +256,7 @@ export default function JoinByCodePage() {
                       </span>
                     )}
 
-                    {preview.max_uses && (
+                    {typeof preview.max_uses === 'number' && preview.max_uses > 0 && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 font-medium">
                         <Users className="h-3 w-3" />
                         Kuota: {preview.current_uses}/{preview.max_uses}
@@ -278,14 +292,14 @@ export default function JoinByCodePage() {
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <Link
-                        href={`/login?redirect=/invite?code=${preview.code}`}
+                        href={`/login?redirect=${encodeURIComponent(`/invite?code=${preview.code}`)}`}
                         className="h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                       >
                         <LogIn className="h-4 w-4" />
                         <span>Masuk</span>
                       </Link>
                       <Link
-                        href={`/register?redirect=/invite?code=${preview.code}`}
+                        href={`/register?redirect=${encodeURIComponent(`/invite?code=${preview.code}`)}`}
                         className="h-11 rounded-full border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-foreground text-xs font-bold flex items-center justify-center transition cursor-pointer"
                       >
                         <span>Daftar Akun</span>

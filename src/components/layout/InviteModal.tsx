@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -94,23 +94,28 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
   const [showManageSection, setShowManageSection] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
 
-  // Load user projects
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  // Load user projects (stable callback without selectedProjectId dep)
   const loadProjects = useCallback(async () => {
     try {
       const res = await api.get('/projects');
       if (res.data?.success) {
         const list: ProjectOption[] = res.data.data || [];
         setProjects(list);
-        if (list.length > 0 && !selectedProjectId) {
-          setSelectedProjectId(list[0].id);
+        if (list.length > 0) {
+          setSelectedProjectId((prev) => prev || list[0].id);
         }
       }
     } catch {
       // ignore
     }
-  }, [selectedProjectId]);
+  }, []);
 
-  // Load project invitations & roles whenever selectedProjectId changes
+  // Load project invitations & roles whenever selectedProjectId changes (without selectedRoleId dep)
   const loadProjectData = useCallback(async (projId: number | string) => {
     if (!projId) return;
 
@@ -153,11 +158,17 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
       }
 
       if (rolesRes.status === 'fulfilled' && rolesRes.value.data?.success) {
-        const rList: ProjectRoleOption[] = rolesRes.value.data.data || [];
-        setAvailableRoles(rList);
-        if (rList.length > 0 && !selectedRoleId) {
-          const defaultRole = rList.find((r) => r.slug === 'member') || rList[0];
-          setSelectedRoleId(defaultRole.id);
+        const rawData = rolesRes.value.data.data;
+        const rList: ProjectRoleOption[] = Array.isArray(rawData)
+          ? rawData
+          : Array.isArray(rawData?.roles)
+          ? rawData.roles
+          : [];
+        const assignableRoles = rList.filter((r) => r.slug !== 'owner');
+        setAvailableRoles(assignableRoles);
+        if (assignableRoles.length > 0) {
+          const defaultRole = assignableRoles.find((r) => r.slug === 'member') || assignableRoles[0];
+          setSelectedRoleId((prev) => prev || defaultRole.id);
         }
       }
     } catch {
@@ -165,19 +176,16 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     } finally {
       setLoadingInvitations(false);
     }
-  }, [selectedRoleId]);
+  }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      loadProjects();
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
+    loadProjects();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -185,13 +193,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose, loadProjects]);
+  }, [isOpen, loadProjects]);
 
   useEffect(() => {
-    if (selectedProjectId) {
+    if (isOpen && selectedProjectId) {
       loadProjectData(selectedProjectId);
     }
-  }, [selectedProjectId, loadProjectData]);
+  }, [isOpen, selectedProjectId, loadProjectData]);
 
   if (!isOpen) return null;
 
@@ -307,9 +315,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
     setSendingEmail(true);
     try {
+      const numericRoleId = Number(selectedRoleId);
       const res = await api.post(`/projects/${selectedProjectId}/invitations`, {
         emails: emailInput.trim(),
-        role_id: selectedRoleId || undefined,
+        ...(numericRoleId > 0 ? { role_id: numericRoleId } : { role: String(selectedRoleId || 'member') }),
         message: emailMessage.trim() || undefined,
       });
 
@@ -357,7 +366,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -369,6 +378,9 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
       {/* Modal Card matching reference image */}
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Invite Members"
         initial={{ opacity: 0, scale: 0.95, y: 14 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 14 }}
@@ -658,9 +670,19 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     onChange={(e) => setLinkRole(e.target.value)}
                     className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                   >
-                    <option value="member">Member</option>
-                    <option value="viewer">Viewer</option>
-                    <option value="admin">Admin</option>
+                    {availableRoles.length > 0 ? (
+                      availableRoles.map((r) => (
+                        <option key={r.id} value={r.slug}>
+                          {r.name}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="member">Member</option>
+                        <option value="viewer">Viewer</option>
+                        <option value="admin">Admin</option>
+                      </>
+                    )}
                   </select>
                   <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                 </div>
@@ -781,6 +803,33 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     </select>
                     <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
+                </div>
+              </div>
+
+              {/* Assigned Role */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-muted-foreground block">Assigned Role</label>
+                <div className="relative">
+                  <select
+                    value={codeRole}
+                    onChange={(e) => setCodeRole(e.target.value)}
+                    className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                  >
+                    {availableRoles.length > 0 ? (
+                      availableRoles.map((r) => (
+                        <option key={r.id} value={r.slug}>
+                          {r.name}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="member">Member</option>
+                        <option value="viewer">Viewer</option>
+                        <option value="admin">Admin</option>
+                      </>
+                    )}
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
 

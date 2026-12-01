@@ -117,7 +117,7 @@ function ResetPasswordForm() {
             onChange={(e) => setEmail(e.target.value)}
             onFocus={() => setInteractionState('emailFocus')}
             onBlur={() => {
-              if (interactionState === 'emailFocus') setInteractionState('idle');
+              setInteractionState((curr) => (curr === 'emailFocus' ? 'idle' : curr));
             }}
             required
             autoComplete="email"
@@ -139,7 +139,7 @@ function ResetPasswordForm() {
             onChange={(e) => setPassword(e.target.value)}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
-              if (interactionState === 'passwordFocus') setInteractionState('idle');
+              setInteractionState((curr) => (curr === 'passwordFocus' ? 'idle' : curr));
             }}
             required
             autoComplete="new-password"
@@ -152,7 +152,7 @@ function ResetPasswordForm() {
             onChange={(e) => setPasswordConfirmation(e.target.value)}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
-              if (interactionState === 'passwordFocus') setInteractionState('idle');
+              setInteractionState((curr) => (curr === 'passwordFocus' ? 'idle' : curr));
             }}
             required
             autoComplete="new-password"

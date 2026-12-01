@@ -124,20 +124,20 @@ Route::prefix('v1')->group(function () {
         return response()->json($payload, $isHealthy ? 200 : 503);
     });
 
-    // Public Authentication & Invitation Preview (rate limited)
-    Route::middleware('throttle:5,1')->post('/auth/register', [AuthController::class, 'register']);
-    Route::middleware('throttle:10,1')->group(function () {
+    // Public Authentication & Invitation Preview (isolated rate limit buckets)
+    Route::middleware('throttle:5,1,auth-register')->post('/auth/register', [AuthController::class, 'register']);
+    Route::middleware('throttle:10,1,auth-public')->group(function () {
         Route::post('/auth/login', [AuthController::class, 'login']);
         Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
         Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
     });
-    Route::middleware('throttle:30,1')->group(function () {
+    Route::middleware('throttle:30,1,invite-preview')->group(function () {
         Route::get('/invitations/{token}/preview', [ProjectMemberController::class, 'previewInvitation']);
         Route::post('/invitations/code/validate', [ProjectMemberController::class, 'validateCode']);
     });
 
     // Authenticated Routes (Sanctum + rate limit)
-    Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:60,1,api-auth'])->group(function () {
         // Auth session & Profile (tidak perlu verified — user butuh akses untuk verifikasi)
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -145,7 +145,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/auth/password', [AuthController::class, 'updatePassword']);
 
         // Avatar Management
-        Route::post('/auth/avatar', [AuthController::class, 'uploadAvatar'])->middleware('throttle:20,1');
+        Route::post('/auth/avatar', [AuthController::class, 'uploadAvatar'])->middleware('throttle:20,1,avatar-upload');
         Route::delete('/auth/avatar', [AuthController::class, 'deleteAvatar']);
 
         // Active Sessions & Token Management
@@ -194,8 +194,10 @@ Route::prefix('v1')->group(function () {
         Route::post('projects/{project}/invitations/{invitation}/resend', [ProjectMemberController::class, 'resendInvitation']);
         Route::patch('projects/{project}/members/{user}/role', [ProjectMemberController::class, 'updateRole']);
         Route::delete('projects/{project}/members/{user}', [ProjectMemberController::class, 'destroy']);
-        Route::post('invitations/{token}/accept', [ProjectMemberController::class, 'acceptInvitation']);
-        Route::post('invitations/code/join', [ProjectMemberController::class, 'joinByCode']);
+        Route::middleware('throttle:15,1,invite-accept')->group(function () {
+            Route::post('invitations/{token}/accept', [ProjectMemberController::class, 'acceptInvitation']);
+            Route::post('invitations/code/join', [ProjectMemberController::class, 'joinByCode']);
+        });
 
         // Notes Module (Workspace, Project, Task Documentation)
         Route::patch('notes/{note}/pin', [NoteController::class, 'togglePin']);

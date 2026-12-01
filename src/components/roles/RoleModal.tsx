@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Shield, AlertTriangle, Check, Palette } from 'lucide-react';
 import { PermissionMatrix, PermissionGroup } from './PermissionMatrix';
@@ -123,6 +123,11 @@ export function RoleModal({
     }
   };
 
+  const handleRequestCloseRef = useRef(handleRequestClose);
+  handleRequestCloseRef.current = handleRequestClose;
+  const showUnsavedConfirmRef = useRef(showUnsavedConfirm);
+  showUnsavedConfirmRef.current = showUnsavedConfirm;
+
   const handleNameChange = (val: string) => {
     setName(val);
     if (!isEditing && !isBuiltin) {
@@ -185,10 +190,10 @@ export function RoleModal({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
-        if (showUnsavedConfirm) {
+        if (showUnsavedConfirmRef.current) {
           setShowUnsavedConfirm(false);
         } else {
-          handleRequestClose();
+          handleRequestCloseRef.current();
         }
       }
     };
@@ -198,7 +203,7 @@ export function RoleModal({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, showUnsavedConfirm]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

@@ -95,7 +95,7 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
             onFocus={() => setInteractionState('emailFocus')}
             onBlur={() => {
-              if (interactionState === 'emailFocus') setInteractionState('idle');
+              setInteractionState((curr) => (curr === 'emailFocus' ? 'idle' : curr));
             }}
             required
             autoComplete="email"

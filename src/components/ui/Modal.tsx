@@ -28,20 +28,34 @@ export function Modal({
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const wasOpenRef = useRef(false);
   const titleId = useId();
   const descId = useId();
 
-  // Focus lock and restoration
   useEffect(() => {
-    if (isOpen) {
+    onCloseRef.current = onClose;
+  });
+
+  // Focus lock and restoration: ONLY run on open/close transitions, never when parent re-renders
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      wasOpenRef.current = true;
       triggerRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = 'hidden';
 
-      // Focus first focusable element inside modal, or the modal itself
       requestAnimationFrame(() => {
         if (dialogRef.current) {
+          // Prefer focusing the first form field rather than the header close button
+          const formFields = dialogRef.current.querySelectorAll<HTMLElement>(
+            'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])'
+          );
+          if (formFields.length > 0) {
+            formFields[0].focus();
+            return;
+          }
           const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
           );
           if (focusables.length > 0) {
             focusables[0].focus();
@@ -50,23 +64,34 @@ export function Modal({
           }
         }
       });
-    } else {
+    } else if (!isOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
       document.body.style.overflow = '';
       if (triggerRef.current && typeof triggerRef.current.focus === 'function') {
         triggerRef.current.focus();
       }
+      triggerRef.current = null;
     }
+  }, [isOpen]);
+
+  // Cleanup body overflow on unmount
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
+
+  // Keyboard Escape and Tab focus trap using stable ref for onClose
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
-
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
-      // Focus trap on Tab
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = Array.from(
           dialogRef.current.querySelectorAll<HTMLElement>(
@@ -95,10 +120,9 @@ export function Modal({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const maxWidthClasses: Record<string, string> = {
     sm: 'max-w-sm',

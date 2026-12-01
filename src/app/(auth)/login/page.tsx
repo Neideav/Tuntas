@@ -15,6 +15,16 @@ import { AlertCircle, ArrowRight, UserPlus } from 'lucide-react';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
+function sanitizeRedirectPath(raw: string | null): string {
+  if (!raw) return '/dashboard';
+  const trimmed = raw.trim();
+  // Allow only relative internal paths starting with a single '/' (prevent open redirects like '//evil.com' or 'https://...')
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('://')) {
+    return trimmed;
+  }
+  return '/dashboard';
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,13 +36,13 @@ export default function LoginPage() {
   const [interactionState, setInteractionState] = useState<AuthInteractionState>('idle');
   const router = useRouter();
 
-  // If already authenticated, redirect straight to dashboard or redirect destination
+  // If already authenticated, redirect straight to dashboard or safe internal redirect destination
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('tuntas_token');
       if (token) {
         const params = new URLSearchParams(window.location.search);
-        const redirectParam = params.get('redirect') || '/dashboard';
+        const redirectParam = sanitizeRedirectPath(params.get('redirect'));
         router.replace(redirectParam);
       }
     }
@@ -81,8 +91,9 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const response = await api.post('/auth/login', {
-        email: email.trim(),
+        email: normalizedEmail,
         password,
       });
 
@@ -100,7 +111,7 @@ export default function LoginPage() {
 
         // Brief delay to display success animation transition
         const params = new URLSearchParams(window.location.search);
-        const redirectParam = params.get('redirect') || '/dashboard';
+        const redirectParam = sanitizeRedirectPath(params.get('redirect'));
         setTimeout(() => {
           router.replace(redirectParam);
         }, 500);
@@ -186,7 +197,7 @@ export default function LoginPage() {
             }}
             onFocus={() => setInteractionState('emailFocus')}
             onBlur={() => {
-              if (interactionState === 'emailFocus') setInteractionState('idle');
+              setInteractionState((curr) => (curr === 'emailFocus' ? 'idle' : curr));
             }}
             required
             autoComplete="email"
@@ -206,12 +217,9 @@ export default function LoginPage() {
             }}
             onFocus={() => setInteractionState('passwordFocus')}
             onBlur={() => {
-              if (
-                interactionState === 'passwordFocus' ||
-                interactionState === 'passwordVisible'
-              ) {
-                setInteractionState('idle');
-              }
+              setInteractionState((curr) =>
+                curr === 'passwordFocus' || curr === 'passwordVisible' ? 'idle' : curr
+              );
             }}
             onVisibilityChange={(visible) =>
               setInteractionState(visible ? 'passwordVisible' : 'passwordFocus')

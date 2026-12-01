@@ -50,6 +50,22 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /**
+     * Normalize any email address consistently across authentication and invitations.
+     */
+    public static function normalizeEmail(?string $email): string
+    {
+        return mb_strtolower(trim((string) $email), 'UTF-8');
+    }
+
+    /**
+     * Automatically normalize email addresses when persisting to the database.
+     */
+    public function setEmailAttribute(?string $value): void
+    {
+        $this->attributes['email'] = $value === null ? null : self::normalizeEmail($value);
+    }
+
     public function tasks()
     {
         return $this->hasMany(Task::class);

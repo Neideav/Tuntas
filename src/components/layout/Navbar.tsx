@@ -19,7 +19,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
-import api from '@/lib/api';
+import api, { clearApiCache } from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { dropdown } from '@/lib/animations';
 import { useSidebar } from './sidebar-context';
@@ -161,6 +161,7 @@ export function Navbar() {
     } finally {
       localStorage.removeItem('tuntas_token');
       localStorage.removeItem('tuntas_user');
+      clearApiCache();
       router.replace('/login');
     }
   };

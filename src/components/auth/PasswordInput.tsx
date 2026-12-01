@@ -87,6 +87,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={toggleVisibility}
             disabled={disabled}
             aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}

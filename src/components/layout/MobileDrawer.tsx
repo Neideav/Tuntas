@@ -23,7 +23,7 @@ import {
   FileText,
   ClipboardCheck,
 } from 'lucide-react';
-import api from '@/lib/api';
+import api, { clearApiCache } from '@/lib/api';
 import { SPRING_TRANSITIONS } from '@/lib/animations';
 import { useSidebar } from './sidebar-context';
 import { HelpModal } from '@/components/ui/HelpModal';
@@ -210,6 +210,7 @@ export function MobileDrawer() {
     } finally {
       localStorage.removeItem('tuntas_token');
       localStorage.removeItem('tuntas_user');
+      clearApiCache();
       router.replace('/login');
     }
   };

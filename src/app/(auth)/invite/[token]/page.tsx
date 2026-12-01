@@ -68,9 +68,11 @@ export default function AcceptInvitationPage() {
         setError(null);
         const res = await api.get(`/invitations/${token}/preview`);
         if (mounted && res.data?.success) {
-          setPreview(res.data.data);
-          if (!res.data.data.is_valid) {
-            setError(res.data.data.error_reason || 'Tautan undangan tidak dapat digunakan.');
+          const data = res.data.data;
+          const valid = Boolean(data.is_valid ?? data.can_join);
+          setPreview({ ...data, is_valid: valid });
+          if (!valid) {
+            setError(data.error_reason || 'Tautan undangan tidak dapat digunakan.');
           }
         }
       } catch (err: unknown) {
@@ -108,7 +110,15 @@ export default function AcceptInvitationPage() {
         }, 1500);
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Gagal menerima undangan proyek.'));
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 401 && typeof window !== 'undefined') {
+        localStorage.removeItem('tuntas_token');
+        localStorage.removeItem('tuntas_user');
+        setIsLoggedIn(false);
+        setError('Sesi login Anda telah berakhir. Silakan masuk kembali untuk menerima undangan.');
+      } else {
+        setError(extractApiErrorMessage(err, 'Gagal menerima undangan proyek.'));
+      }
     } finally {
       setAccepting(false);
     }
@@ -205,7 +215,7 @@ export default function AcceptInvitationPage() {
                   </span>
                 )}
 
-                {preview.max_uses && (
+                {typeof preview.max_uses === 'number' && preview.max_uses > 0 && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 font-medium">
                     <Users className="h-3 w-3" />
                     Kuota: {preview.current_uses}/{preview.max_uses}

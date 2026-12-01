@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -286,16 +286,18 @@ export function ProjectMembersModal({
     );
   }, [members, searchQuery]);
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   // Body scroll lock & Escape key handling
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         if (memberToRemove) {
           setMemberToRemove(null);
         } else if (memberToChangeRole) {
@@ -303,7 +305,7 @@ export function ProjectMembersModal({
         } else if (roleModalOpen) {
           setRoleModalOpen(false);
         } else {
-          onClose();
+          onCloseRef.current();
         }
       }
     };
@@ -313,7 +315,7 @@ export function ProjectMembersModal({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, memberToRemove, memberToChangeRole, roleModalOpen, onClose]);
+  }, [isOpen, memberToRemove, memberToChangeRole, roleModalOpen]);
 
   if (!isOpen) return null;
 

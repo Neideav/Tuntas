@@ -62,10 +62,13 @@ export function RichTextEditor({
   const autosaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSavedContentRef = useRef<string>(value);
 
-  // Sync external changes if not actively modified
+  // Sync external changes ONLY when value differs from current local content (e.g. initial load or note switch)
   useEffect(() => {
-    setContent(value);
-    lastSavedContentRef.current = value;
+    if (value !== content) {
+      setContent(value);
+      lastSavedContentRef.current = value;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   // Debounced Autosave Trigger

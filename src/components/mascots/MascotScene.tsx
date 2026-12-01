@@ -14,7 +14,7 @@ interface MascotSceneProps {
   onSceneClick?: () => void;
 }
 
-export const MascotScene: React.FC<MascotSceneProps> = ({
+export const MascotScene: React.FC<MascotSceneProps> = React.memo(({
   state: parentState,
   className = '',
   onSceneClick,
@@ -207,6 +207,8 @@ export const MascotScene: React.FC<MascotSceneProps> = ({
       </motion.svg>
     </div>
   );
-};
+});
+
+MascotScene.displayName = 'MascotScene';
 
 export default MascotScene;

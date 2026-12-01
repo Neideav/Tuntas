@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\TransientToken;
 
 class AuthController extends Controller
 {
@@ -24,40 +25,59 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge([
+                'email' => User::normalizeEmail((string) $request->input('email')),
+            ]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'email' => 'required|email|unique:users,email',
+            'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'timezone' => 'UTC',
-        ]);
+        // Prevent case-variant duplicate registration even on legacy case-sensitive DB rows
+        $normalizedEmail = User::normalizeEmail($validated['email']);
+        if (User::whereRaw('LOWER(email) = ?', [$normalizedEmail])->exists()) {
+            throw ValidationException::withMessages([
+                'email' => ['Alamat email ini sudah terdaftar. Silakan masuk.'],
+            ]);
+        }
 
-        $user->email_verified_at = now();
-        // Role assigned explicitly, bukan via mass-assignment, untuk mencegah privilege escalation
-        $user->role = 'student';
-        $user->save();
+        $user = DB::transaction(function () use ($validated, $normalizedEmail) {
+            $user = User::create([
+                'name' => trim($validated['name']),
+                'email' => $normalizedEmail,
+                'password' => Hash::make($validated['password']),
+                'timezone' => 'UTC',
+            ]);
 
-        // Initialize default user settings
-        UserSetting::create([
-            'user_id' => $user->id,
-            'theme' => 'light',
-            'email_notifications' => true,
-            'in_app_notifications' => true,
-            'timezone' => 'UTC',
-        ]);
+            $user->email_verified_at = now();
+            // Role assigned explicitly, bukan via mass-assignment, untuk mencegah privilege escalation
+            $user->role = 'student';
+            $user->save();
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+            // Initialize default user settings atomically
+            UserSetting::create([
+                'user_id' => $user->id,
+                'theme' => 'light',
+                'email_notifications' => true,
+                'in_app_notifications' => true,
+                'timezone' => 'UTC',
+            ]);
+
+            return $user;
+        });
+
+        $deviceName = $this->resolveDeviceName($request);
+        $token = $user->createToken($deviceName)->plainTextToken;
 
         return response()->json([
             'success' => true,
             'message' => 'Registrasi berhasil',
             'data' => [
-                'user' => $user,
+                'user' => $user->load('settings'),
                 'token' => $token,
                 'token_type' => 'Bearer',
             ],
@@ -69,12 +89,20 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge([
+                'email' => User::normalizeEmail((string) $request->input('email')),
+            ]);
+        }
+
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $credentials['email'])->first();
+        $normalizedEmail = User::normalizeEmail($credentials['email']);
+        $user = User::where('email', $normalizedEmail)->first()
+            ?? User::whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
         if (! $user) {
             throw ValidationException::withMessages([
@@ -107,7 +135,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()?->currentAccessToken();
+        if ($token && !($token instanceof TransientToken) && method_exists($token, 'delete')) {
+            $token->delete();
+        }
 
         return response()->json([
             'success' => true,
@@ -132,6 +163,12 @@ class AuthController extends Controller
     public function updateProfile(Request $request)
     {
         $user = $request->user();
+
+        if ($request->filled('email')) {
+            $request->merge([
+                'email' => User::normalizeEmail((string) $request->input('email')),
+            ]);
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:100',
@@ -416,13 +453,20 @@ class AuthController extends Controller
      */
     public function forgotPassword(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge([
+                'email' => User::normalizeEmail((string) $request->input('email')),
+            ]);
+        }
+
         $validated = $request->validate([
             'email' => 'required|email|exists:users,email',
         ], [
             'email.exists' => 'Email belum terdaftar di sistem kami.',
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $normalizedEmail = User::normalizeEmail($validated['email']);
+        $user = User::where('email', $normalizedEmail)->firstOrFail();
 
         // Generate cryptographically secure token
         $plainToken = Str::random(64);
@@ -436,7 +480,7 @@ class AuthController extends Controller
             ]
         );
 
-        Log::info("Password reset token generated for user [{$user->email}]");
+        Log::info("Password reset token requested for user ID [{$user->id}]");
 
         AuditLog::create([
             'user_id' => $user->id,
@@ -447,13 +491,19 @@ class AuthController extends Controller
             'created_at' => now(),
         ]);
 
-        return response()->json([
+        $response = [
             'success' => true,
             'message' => 'Jika email terdaftar, tautan pemulihan kata sandi telah dikirim.',
-            'data' => [
+        ];
+
+        // SECURITY: Never expose plaintext reset tokens in HTTP responses in production.
+        if (!app()->isProduction() && (app()->runningUnitTests() || (bool) config('app.debug'))) {
+            $response['data'] = [
                 'reset_token' => $plainToken,
-            ],
-        ]);
+            ];
+        }
+
+        return response()->json($response);
     }
 
     /**
@@ -461,13 +511,22 @@ class AuthController extends Controller
      */
     public function resetPassword(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge([
+                'email' => User::normalizeEmail((string) $request->input('email')),
+            ]);
+        }
+
         $validated = $request->validate([
             'email' => 'required|email|exists:users,email',
             'token' => 'required|string',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $record = DB::table('password_reset_tokens')->where('email', $validated['email'])->first();
+        $normalizedEmail = User::normalizeEmail($validated['email']);
+        $user = User::where('email', $normalizedEmail)->firstOrFail();
+
+        $record = DB::table('password_reset_tokens')->where('email', $user->email)->first();
 
         if (! $record) {
             throw ValidationException::withMessages([
@@ -477,7 +536,7 @@ class AuthController extends Controller
 
         // Expiration check (60 minutes)
         if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
-            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             throw ValidationException::withMessages([
                 'token' => ['Token pemulihan kata sandi telah kedaluwarsa. Silakan ajukan ulang.'],
             ]);
@@ -490,15 +549,13 @@ class AuthController extends Controller
             ]);
         }
 
-        $user = User::where('email', $validated['email'])->firstOrFail();
-
         // Update password
         $user->update([
             'password' => Hash::make($validated['password']),
         ]);
 
         // Invalidate used reset token
-        DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+        DB::table('password_reset_tokens')->where('email', $user->email)->delete();
 
         // Revoke all existing Sanctum session tokens for security
         $user->tokens()->delete();

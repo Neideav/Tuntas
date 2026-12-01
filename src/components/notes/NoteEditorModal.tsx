@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -123,22 +123,24 @@ export function NoteEditorModal({
   const [projectsList, setProjectsList] = useState<{ id: number; title: string }[]>([]);
   const [saving, setSaving] = useState(false);
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   // Lock body scroll and handle Escape key
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         if (versionModalOpen) {
           setVersionModalOpen(false);
         } else if (commentsModalOpen) {
           setCommentsModalOpen(false);
         } else {
-          onClose();
+          onCloseRef.current();
         }
       }
     };
@@ -148,7 +150,7 @@ export function NoteEditorModal({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, versionModalOpen, commentsModalOpen, onClose]);
+  }, [isOpen, versionModalOpen, commentsModalOpen]);
 
   // Load Projects for dropdown
   useEffect(() => {
