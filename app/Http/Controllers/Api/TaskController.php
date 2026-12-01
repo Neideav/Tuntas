@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Goal;
 use App\Models\Project;
-use App\Models\ProjectMember;
-use App\Models\Subtask;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\User;
@@ -160,17 +158,8 @@ class TaskController extends Controller
             if (!$project || !$this->permissionService->userHasProjectPermission($request->user(), $project, 'tasks.create')) {
                 abort(403, 'Unauthorized to create tasks in this project.');
             }
-            if (!empty($validated['assigned_to'])) {
-                if (!$this->permissionService->userHasProjectPermission($request->user(), $project, 'tasks.assign')) {
-                    abort(403, 'Unauthorized to assign tasks in this project.');
-                }
-                $assigneeCheck = $this->taskCompletionService->validateAssignee((int) $validated['assigned_to'], (int) $project->id);
-                if (!$assigneeCheck['valid']) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => $assigneeCheck['message'],
-                    ], 422);
-                }
+            if (!empty($validated['assigned_to']) && !$this->permissionService->userHasProjectPermission($request->user(), $project, 'tasks.assign')) {
+                abort(403, 'Unauthorized to assign tasks in this project.');
             }
         }
 
@@ -233,26 +222,10 @@ class TaskController extends Controller
 
             // Tags
             if (!empty($validated['tags'])) {
-                $tagIds = [];
-                foreach ($validated['tags'] as $tagName) {
-                    $tag = Tag::firstOrCreate(
-                        ['user_id' => $request->user()->id, 'name' => trim($tagName)],
-                        ['color' => '#0284c7']
-                    );
-                    $tagIds[] = $tag->id;
-                }
-                $task->tags()->sync($tagIds);
+                $this->syncTaskTags($task, $request->user()->id, $validated['tags']);
             }
 
-            // Recalculate project progress if associated
-            if ($task->project_id) {
-                $task->project?->updateProgress();
-            }
-
-            // Recalculate goal progress if associated
-            if ($task->goal_id) {
-                $task->goal?->recalculateProgress();
-            }
+            $this->refreshProgress([$task->project_id], [$task->goal_id]);
 
             // Audit Log
             AuditLog::create([
@@ -327,20 +300,7 @@ class TaskController extends Controller
             'priority' => 'nullable|in:low,medium,high,urgent',
             'order' => 'nullable|integer',
             'assigned_to' => 'nullable|exists:users,id',
-            'project_id' => [
-                'nullable',
-                Rule::exists('projects', 'id')->where(function ($query) use ($userId) {
-                    $query->where(function ($sub) use ($userId) {
-                        $sub->where('user_id', $userId)
-                            ->orWhereExists(function ($memberQuery) use ($userId) {
-                                $memberQuery->select(DB::raw(1))
-                                    ->from('project_members')
-                                    ->whereColumn('project_members.project_id', 'projects.id')
-                                    ->where('project_members.user_id', $userId);
-                            });
-                    });
-                }),
-            ],
+            'project_id' => ['nullable', $this->accessibleProjectRule($userId)],
             'category_id' => [
                 'nullable',
                 Rule::exists('categories', 'id')->where(fn ($query) => $query->where('user_id', $userId)),
@@ -461,32 +421,10 @@ class TaskController extends Controller
             $task->update($validated);
 
             if (isset($validated['tags'])) {
-                $tagIds = [];
-                foreach ($validated['tags'] as $tagName) {
-                    $tag = Tag::firstOrCreate(
-                        ['user_id' => $request->user()->id, 'name' => trim($tagName)],
-                        ['color' => '#0284c7']
-                    );
-                    $tagIds[] = $tag->id;
-                }
-                $task->tags()->sync($tagIds);
+                $this->syncTaskTags($task, $request->user()->id, $validated['tags']);
             }
 
-            // Update project progress
-            if ($task->project_id) {
-                Project::find($task->project_id)?->updateProgress();
-            }
-            if ($oldProjectId && $oldProjectId !== $task->project_id) {
-                Project::find($oldProjectId)?->updateProgress();
-            }
-
-            // Update goal progress
-            if ($task->goal_id) {
-                Goal::find($task->goal_id)?->recalculateProgress();
-            }
-            if ($oldGoalId && $oldGoalId !== $task->goal_id) {
-                Goal::find($oldGoalId)?->recalculateProgress();
-            }
+            $this->refreshProgress([$task->project_id, $oldProjectId], [$task->goal_id, $oldGoalId]);
 
             // Audit Log
             $action = isset($validated['status']) && $validated['status'] === 'completed'
@@ -551,10 +489,6 @@ class TaskController extends Controller
                 $this->taskCompletionService->spawnNextRecurrence($task);
             }
 
-            if ($task->project_id) {
-                $task->project?->updateProgress();
-            }
-
             // Audit Log
             AuditLog::create([
                 'user_id' => auth()->id() ?? $task->user_id,
@@ -572,9 +506,7 @@ class TaskController extends Controller
                 'created_at' => now(),
             ]);
 
-            if ($task->goal_id) {
-                $task->goal?->recalculateProgress();
-            }
+            $this->refreshProgress([$task->project_id], [$task->goal_id]);
         });
 
         return response()->json([
@@ -597,20 +529,7 @@ class TaskController extends Controller
             'task_ids.*' => 'integer|exists:tasks,id',
             'status' => 'nullable|in:todo,in_progress,completed,cancelled',
             'priority' => 'nullable|in:low,medium,high,urgent',
-            'project_id' => [
-                'nullable',
-                Rule::exists('projects', 'id')->where(function ($query) use ($userId) {
-                    $query->where(function ($sub) use ($userId) {
-                        $sub->where('user_id', $userId)
-                            ->orWhereExists(function ($memberQuery) use ($userId) {
-                                $memberQuery->select(DB::raw(1))
-                                    ->from('project_members')
-                                    ->whereColumn('project_members.project_id', 'projects.id')
-                                    ->where('project_members.user_id', $userId);
-                            });
-                    });
-                }),
-            ],
+            'project_id' => ['nullable', $this->accessibleProjectRule($userId)],
             'category_id' => [
                 'nullable',
                 Rule::exists('categories', 'id')->where(fn ($q) => $q->where('user_id', $userId)),
@@ -711,12 +630,7 @@ class TaskController extends Controller
                     $affectedCount = Task::whereIn('id', $validIds)->delete();
                     $succeededIds = $validIds;
 
-                    foreach ($projectIds as $pId) {
-                        Project::find($pId)?->updateProgress();
-                    }
-                    foreach ($goalIds as $gId) {
-                        Goal::find($gId)?->recalculateProgress();
-                    }
+                    $this->refreshProgress($projectIds->all(), $goalIds->all());
                 } elseif ($validated['action'] === 'status') {
                     $newStatus = $validated['status'] ?? 'completed';
                     $completedAt = $newStatus === 'completed' ? Carbon::now() : null;
@@ -733,28 +647,18 @@ class TaskController extends Controller
                         $affectedCount++;
                     }
 
-                    $projectIds = collect($validTasks)->pluck('project_id')->filter()->unique();
-                    $goalIds = collect($validTasks)->pluck('goal_id')->filter()->unique();
-
-                    foreach ($projectIds as $pId) {
-                        Project::find($pId)?->updateProgress();
-                    }
-                    foreach ($goalIds as $gId) {
-                        Goal::find($gId)?->recalculateProgress();
-                    }
+                    $this->refreshProgress(
+                        collect($validTasks)->pluck('project_id')->all(),
+                        collect($validTasks)->pluck('goal_id')->all()
+                    );
                 } elseif ($validated['action'] === 'assign_project') {
                     $newProjectId = $validated['project_id'] ?? null;
-                    $oldProjectIds = collect($validTasks)->pluck('project_id')->filter()->unique();
+                    $oldProjectIds = collect($validTasks)->pluck('project_id')->all();
 
                     $affectedCount = Task::whereIn('id', $validIds)->update(['project_id' => $newProjectId]);
                     $succeededIds = $validIds;
 
-                    if ($newProjectId) {
-                        Project::find($newProjectId)?->updateProgress();
-                    }
-                    foreach ($oldProjectIds as $pId) {
-                        Project::find($pId)?->updateProgress();
-                    }
+                    $this->refreshProgress(array_merge([$newProjectId], $oldProjectIds), []);
                 } elseif ($validated['action'] === 'assign_category') {
                     $newCatId = $validated['category_id'] ?? null;
                     $affectedCount = Task::whereIn('id', $validIds)->update(['category_id' => $newCatId]);
@@ -815,12 +719,7 @@ class TaskController extends Controller
 
             $task->delete();
 
-            if ($projectId) {
-                Project::find($projectId)?->updateProgress();
-            }
-            if ($goalId) {
-                Goal::find($goalId)?->recalculateProgress();
-            }
+            $this->refreshProgress([$projectId], [$goalId]);
         });
 
         return response()->json([
@@ -829,10 +728,41 @@ class TaskController extends Controller
         ]);
     }
 
-    private function authorizeOwner(Request $request, Task $task): void
+    private function accessibleProjectRule(int $userId)
     {
-        if (!$this->permissionService->userHasTaskPermission($request->user(), $task, 'tasks.update')) {
-            abort(403, 'Unauthorized.');
+        return Rule::exists('projects', 'id')->where(function ($query) use ($userId) {
+            $query->where(function ($sub) use ($userId) {
+                $sub->where('user_id', $userId)
+                    ->orWhereExists(function ($memberQuery) use ($userId) {
+                        $memberQuery->select(DB::raw(1))
+                            ->from('project_members')
+                            ->whereColumn('project_members.project_id', 'projects.id')
+                            ->where('project_members.user_id', $userId);
+                    });
+            });
+        });
+    }
+
+    private function syncTaskTags(Task $task, int $userId, array $tagNames): void
+    {
+        $tagIds = [];
+        foreach ($tagNames as $tagName) {
+            $tag = Tag::firstOrCreate(
+                ['user_id' => $userId, 'name' => trim($tagName)],
+                ['color' => '#0284c7']
+            );
+            $tagIds[] = $tag->id;
+        }
+        $task->tags()->sync($tagIds);
+    }
+
+    private function refreshProgress(array $projectIds, array $goalIds): void
+    {
+        foreach (array_unique(array_filter($projectIds)) as $pId) {
+            Project::find($pId)?->updateProgress();
+        }
+        foreach (array_unique(array_filter($goalIds)) as $gId) {
+            Goal::find($gId)?->recalculateProgress();
         }
     }
 }

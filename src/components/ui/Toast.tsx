@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { SPRING_TRANSITIONS } from '@/lib/animations';
@@ -12,17 +12,6 @@ export interface ToastItem {
   message: string;
   type: ToastType;
 }
-
-interface ToastContextType {
-  toast: {
-    success: (msg: string) => void;
-    error: (msg: string) => void;
-    info: (msg: string) => void;
-    warning: (msg: string) => void;
-  };
-}
-
-const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export function showToast(message: string, type: ToastType = 'info') {
   if (typeof window !== 'undefined') {
@@ -56,15 +45,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('tuntas:toast', handleGlobalToast);
   }, [addToast]);
 
-  const toast = {
-    success: (msg: string) => addToast(msg, 'success'),
-    error: (msg: string) => addToast(msg, 'error'),
-    info: (msg: string) => addToast(msg, 'info'),
-    warning: (msg: string) => addToast(msg, 'warning'),
-  };
-
   return (
-    <ToastContext.Provider value={{ toast }}>
+    <>
       {children}
       {/* Toast viewport container (Layer: z-[100] Topmost) */}
       <div
@@ -109,14 +91,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           ))}
         </AnimatePresence>
       </div>
-    </ToastContext.Provider>
+    </>
   );
-}
-
-export function useToast() {
-  const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return context.toast;
 }

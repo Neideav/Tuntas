@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Shield, AlertTriangle, Check, Palette } from 'lucide-react';
+import { X, Shield, AlertTriangle, Check } from 'lucide-react';
 import { PermissionMatrix, PermissionGroup } from './PermissionMatrix';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';

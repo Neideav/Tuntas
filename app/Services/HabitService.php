@@ -116,14 +116,14 @@ class HabitService
         $frequency = $habit->frequency ?? 'daily';
 
         if ($frequency === 'weekdays') {
-            return $this->calculateWeekdaysStreak($habit);
+            return $this->calculateCustomDaysStreak($habit, [1, 2, 3, 4, 5]);
         }
 
         if ($frequency === 'weekly') {
             return $this->calculateWeeklyStreak($habit);
         }
 
-        return $this->calculateDailyStreak($habit);
+        return $this->calculateCustomDaysStreak($habit, [0, 1, 2, 3, 4, 5, 6]);
     }
 
     /**
@@ -181,110 +181,6 @@ class HabitService
                 $streak++;
                 $cursor->subDay();
                 while (!in_array($cursor->dayOfWeek, $normalizedDays, true)) {
-                    $cursor->subDay();
-                }
-            } else {
-                break;
-            }
-        }
-
-        return $streak;
-    }
-
-    /**
-     * Streak calculation for daily frequency.
-     */
-    protected function calculateDailyStreak(Habit $habit): int
-    {
-        $logs = HabitLog::where('habit_id', $habit->id)
-            ->where(function ($q) {
-                $q->where('is_completed', true)->orWhere('used_freeze', true);
-            })
-            ->pluck('log_date')
-            ->map(fn($d) => Carbon::parse($d)->toDateString())
-            ->flip()
-            ->all();
-
-        $today = Carbon::today();
-        $todayStr = $today->toDateString();
-        $yesterdayStr = $today->copy()->subDay()->toDateString();
-
-        if (isset($logs[$todayStr])) {
-            $cursor = $today;
-        } elseif (isset($logs[$yesterdayStr])) {
-            $cursor = $today->copy()->subDay();
-        } else {
-            return 0;
-        }
-
-        $streak = 0;
-        while (true) {
-            $dateStr = $cursor->toDateString();
-            if (isset($logs[$dateStr])) {
-                $streak++;
-                $cursor->subDay();
-            } else {
-                break;
-            }
-        }
-
-        return $streak;
-    }
-
-    /**
-     * Streak calculation for weekdays frequency (Monday-Friday only).
-     */
-    protected function calculateWeekdaysStreak(Habit $habit): int
-    {
-        $logs = HabitLog::where('habit_id', $habit->id)
-            ->where(function ($q) {
-                $q->where('is_completed', true)->orWhere('used_freeze', true);
-            })
-            ->pluck('log_date')
-            ->map(fn($d) => Carbon::parse($d)->toDateString())
-            ->flip()
-            ->all();
-
-        $today = Carbon::today();
-
-        if ($today->isWeekday()) {
-            $todayStr = $today->toDateString();
-            if (isset($logs[$todayStr])) {
-                $cursor = $today->copy();
-            } else {
-                // If today is not completed yet, check the most recent preceding weekday
-                $prevWeekday = $today->copy()->subDay();
-                while ($prevWeekday->isWeekend()) {
-                    $prevWeekday->subDay();
-                }
-                if (isset($logs[$prevWeekday->toDateString()])) {
-                    $cursor = $prevWeekday;
-                } else {
-                    return 0;
-                }
-            }
-        } else {
-            // Today is weekend (Saturday or Sunday) — weekend is not required.
-            // Check the last Friday.
-            $lastFriday = $today->copy();
-            while ($lastFriday->isWeekend()) {
-                $lastFriday->subDay();
-            }
-            if (isset($logs[$lastFriday->toDateString()])) {
-                $cursor = $lastFriday;
-            } else {
-                return 0;
-            }
-        }
-
-        $streak = 0;
-        while (true) {
-            $dateStr = $cursor->toDateString();
-            if (isset($logs[$dateStr])) {
-                $streak++;
-                // Move cursor to previous weekday
-                $cursor->subDay();
-                while ($cursor->isWeekend()) {
                     $cursor->subDay();
                 }
             } else {

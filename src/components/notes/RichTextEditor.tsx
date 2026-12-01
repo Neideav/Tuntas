@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Bold,
   Italic,
-  Underline,
   Strikethrough,
   Heading1,
   Heading2,
@@ -20,7 +19,6 @@ import {
   Check,
   Clock,
   AlertTriangle,
-  RotateCcw,
   Eye,
   FileCode,
 } from 'lucide-react';
@@ -61,6 +59,14 @@ export function RichTextEditor({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const autosaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSavedContentRef = useRef<string>(value);
+
+  useEffect(() => {
+    return () => {
+      if (autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current);
+      }
+    };
+  }, []);
 
   // Sync external changes ONLY when value differs from current local content (e.g. initial load or note switch)
   useEffect(() => {

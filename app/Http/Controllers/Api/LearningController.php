@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
-use App\Models\ExamAttempt;
 use App\Models\LearningLesson;
 use App\Models\LearningModule;
 use App\Models\LearningSession;
+use App\Services\AnalyticsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -540,61 +540,19 @@ class LearningController extends Controller
     // ==========================================
     // Learning Analytics & Integration
     // ==========================================
-    public function analytics(Request $request)
+    public function analytics(Request $request, AnalyticsService $analyticsService)
     {
-        $userId = $request->user()->id;
-
-        $sessions = LearningSession::where('user_id', $userId)->get();
-        $totalMinutes = (int) $sessions->sum('duration_minutes');
-        $totalSessions = $sessions->count();
-
-        $thirtyDaysAgo = Carbon::today()->subDays(30)->toDateString();
-        $consistencyDays = LearningSession::where('user_id', $userId)
-            ->where('session_date', '>=', $thirtyDaysAgo)
-            ->distinct('session_date')
-            ->count('session_date');
-
-        $courses = Course::where('user_id', $userId)->with('modules.lessons')->get();
-        $coursesOverview = $courses->map(function ($c) {
-            $allLessons = $c->modules->flatMap->lessons;
-            return [
-                'id' => $c->id,
-                'title' => $c->title,
-                'code' => $c->code,
-                'color' => $c->color,
-                'progress' => $c->progress,
-                'modules_count' => $c->modules->count(),
-                'total_lessons' => $allLessons->count(),
-                'completed_lessons' => $allLessons->where('is_completed', true)->count(),
-            ];
-        });
-
-        $recentExamAttempts = ExamAttempt::where('user_id', $userId)
-            ->where('status', 'completed')
-            ->with('blueprint')
-            ->orderBy('submitted_at', 'desc')
-            ->limit(10)
-            ->get()
-            ->map(function ($att) {
-                return [
-                    'id' => $att->id,
-                    'title' => $att->blueprint?->title ?? 'Exam Attempt',
-                    'subject' => $att->blueprint?->subject ?? 'General',
-                    'score_percentage' => $att->score_percentage,
-                    'is_passed' => $att->is_passed,
-                    'submitted_at' => $att->submitted_at?->toIso8601String(),
-                ];
-            });
+        $analytics = $analyticsService->getLearningAnalytics($request->user(), ['range' => 'last_30_days']);
 
         return response()->json([
             'success' => true,
             'data' => [
-                'total_study_minutes' => $totalMinutes,
-                'total_study_hours' => round($totalMinutes / 60, 1),
-                'total_sessions' => $totalSessions,
-                'consistency_days_30' => $consistencyDays,
-                'courses_overview' => $coursesOverview,
-                'recent_exam_results' => $recentExamAttempts,
+                'total_study_minutes' => $analytics['study_statistics']['total_study_minutes'],
+                'total_study_hours' => $analytics['study_statistics']['total_study_hours'],
+                'total_sessions' => $analytics['study_statistics']['total_sessions'],
+                'consistency_days_30' => $analytics['study_statistics']['consistency_days_30'],
+                'courses_overview' => $analytics['outcome_metrics']['courses_overview'],
+                'recent_exam_results' => $analytics['recent_exam_results'],
             ],
         ]);
     }

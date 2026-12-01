@@ -4,21 +4,15 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Calendar as CalendarIcon,
-  CheckSquare,
-  FolderKanban,
-  GraduationCap,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Layers,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
-import { EmptyState } from '@/components/ui/EmptyState';
 
 export default function CalendarPage() {
   const [events, setEvents] = useState<any[]>([]);

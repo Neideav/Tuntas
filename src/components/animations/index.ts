@@ -4,7 +4,4 @@ export * from "./fade-in";
 export * from "./stagger-container";
 export * from "./animated-number";
 export * from "./animated-list";
-export * from "./TextReveal";
 export * from "./AnimatedToggle";
-export * from "./CardSpotlight";
-export * from "./MotionButton";

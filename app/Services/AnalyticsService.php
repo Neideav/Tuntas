@@ -4,20 +4,15 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\Course;
-use App\Models\ExamAnswer;
 use App\Models\ExamAttempt;
-use App\Models\Examination;
 use App\Models\Goal;
 use App\Models\Habit;
 use App\Models\HabitLog;
-use App\Models\LearningLesson;
 use App\Models\LearningSession;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class AnalyticsService
 {
@@ -355,25 +350,72 @@ class AnalyticsService
                 'by_status' => $byStatus,
                 'by_category' => $byCategory,
             ],
-            'project_metrics' => [
-                'total_projects' => $totalProjects,
-                'completed_projects' => $completedProjects,
-                'active_projects' => $activeProjects,
-                'average_progress' => $avgProjectProgress,
-            ],
-            'habit_metrics' => [
-                'total_habits' => $totalHabits,
-                'habits_on_streak' => $habitsOnStreak,
-                'best_streak' => $bestStreak,
-                'total_freeze_tokens' => $totalFreezeTokens,
-                'consistency_rate' => $habitConsistencyRate,
-            ],
-            'goal_metrics' => [
-                'total_goals' => $totalGoals,
-                'achieved_goals' => $achievedGoals,
-                'average_progress' => $avgGoalProgress,
-            ],
         ];
+    }
+
+    /**
+     * Compute lightweight rule-based insights without running full analytics breakdowns.
+     */
+    public function getProductivityInsights(User $user): array
+    {
+        $userId = $user->id;
+        $window = $this->resolveDateRange(['range' => 'this_week'], $user->settings->timezone ?? 'UTC');
+        $now = $window['now'];
+        $prevEnd = $window['prev_end'];
+
+        $overdueTasks = Task::where('user_id', $userId)
+            ->whereIn('status', ['todo', 'in_progress'])
+            ->whereNotNull('due_date')
+            ->where('due_date', '<', $now)
+            ->count();
+
+        $prevOverdueCount = Task::where('user_id', $userId)
+            ->whereIn('status', ['todo', 'in_progress'])
+            ->whereNotNull('due_date')
+            ->where('due_date', '<', $prevEnd)
+            ->count();
+
+        $habits = Habit::where('user_id', $userId)
+            ->where('is_archived', false)
+            ->get(['id', 'title', 'current_streak']);
+        $totalHabits = $habits->count();
+        $possibleHabitEvents = max(1, $totalHabits * 30);
+
+        $thirtyDaysAgo = $now->copy()->subDays(29)->startOfDay();
+        $recentHabitLogs = HabitLog::where('user_id', $userId)
+            ->where('log_date', '>=', $thirtyDaysAgo->toDateString())
+            ->where('is_completed', true)
+            ->count();
+        $prevHabitLogs = HabitLog::where('user_id', $userId)
+            ->whereBetween('log_date', [$thirtyDaysAgo->copy()->subDays(30)->toDateString(), $thirtyDaysAgo->toDateString()])
+            ->where('is_completed', true)
+            ->count();
+
+        $delayedProjects = Project::where('user_id', $userId)
+            ->whereIn('status', ['planning', 'in_progress'])
+            ->whereNotNull('deadline')
+            ->where('deadline', '<', $now)
+            ->count();
+
+        $goalNearComplete = Goal::where('user_id', $userId)
+            ->where('progress', '>=', 80)
+            ->where('progress', '<', 100)
+            ->first(['id', 'title', 'progress']);
+
+        $totalStudyMinutes = (int) LearningSession::where('user_id', $userId)->sum('duration_minutes');
+        $bestHabit = $habits->sortByDesc('current_streak')->first();
+
+        return $this->generateRuleBasedInsights([
+            'overdue_tasks' => $overdueTasks,
+            'prev_overdue_tasks' => $prevOverdueCount,
+            'habit_consistency' => round(($recentHabitLogs / $possibleHabitEvents) * 100, 1),
+            'prev_habit_consistency' => round(($prevHabitLogs / $possibleHabitEvents) * 100, 1),
+            'max_habit_streak' => $habits->max('current_streak') ?? 0,
+            'best_habit_title' => $bestHabit?->title,
+            'delayed_projects' => $delayedProjects,
+            'active_goals_near_complete' => $goalNearComplete,
+            'total_study_hours' => round($totalStudyMinutes / 60, 1),
+        ]);
     }
 
     /**
@@ -397,11 +439,14 @@ class AnalyticsService
         $totalSessions = $allSessions->count();
 
         // Active study days in the period
-        $periodSessions = (clone $sessionQuery)->whereBetween('session_date', [$start->toDateString(), $end->toDateString()])->get();
-        $activeDays = $periodSessions->pluck('session_date')->unique()->count();
+        $periodSessions = (clone $sessionQuery)
+            ->whereDate('session_date', '>=', $start->toDateString())
+            ->whereDate('session_date', '<=', $end->toDateString())
+            ->get();
+        $activeDays = $periodSessions->pluck('session_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count();
 
         // Trend over days in the period
-        $trendMap = $periodSessions->groupBy('session_date');
+        $trendMap = $periodSessions->groupBy(fn ($s) => Carbon::parse($s->session_date)->toDateString());
         $studySessionTrend = [];
         $cursor = $start->copy();
         while ($cursor->lte($end)) {
@@ -585,7 +630,6 @@ class AnalyticsService
                 'total_sessions' => $totalSessions,
                 'consistency_days_30' => $activeDays,
             ],
-            'subjects_breakdown' => $coursesOverview,
             'recent_exam_results' => $attempts->take(10)->map(fn($att) => [
                 'id' => $att->id,
                 'title' => $att->blueprint?->title ?? 'Exam Attempt',

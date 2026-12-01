@@ -6,15 +6,11 @@ import {
   Shield,
   Plus,
   Check,
-  Calendar,
-  Sparkles,
-  Award,
   Trash2,
   Snowflake,
   Edit2,
   History,
   AlertCircle,
-  TrendingUp,
   Archive,
   RotateCcw,
 } from 'lucide-react';
@@ -23,7 +19,6 @@ import { showToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { HabitsSkeleton } from '@/components/ui/Skeleton';
 

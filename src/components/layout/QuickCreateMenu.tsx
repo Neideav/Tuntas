@@ -9,9 +9,6 @@ import {
   Folder,
   FileText,
   ClipboardCheck,
-  Flame,
-  Target,
-  Sparkles,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 

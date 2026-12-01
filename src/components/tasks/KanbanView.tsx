@@ -4,10 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Plus,
-  MoreVertical,
   CheckCircle2,
   Clock,
-  AlertCircle,
   FileText,
   Hourglass,
   FileSearch,

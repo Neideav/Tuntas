@@ -71,7 +71,7 @@ class TaskCompletionService
         // Check 2: Approved work report review associated with this task
         $hasApprovedReportReview = $task->workReports()
             ->whereHas('reviews', function ($q) {
-                $q->whereIn('decision', ['approved', 'approved_with_notes', 'review_passed']);
+                $q->whereIn('status', ['approved', 'approved_with_notes', 'review_passed']);
             })
             ->exists();
 

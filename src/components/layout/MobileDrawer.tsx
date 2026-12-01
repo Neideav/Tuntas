@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -16,18 +16,14 @@ import {
   BarChart3,
   Settings,
   HelpCircle,
-  Folder,
-  Plus,
   LogOut,
   X,
   FileText,
   ClipboardCheck,
 } from 'lucide-react';
-import api, { clearApiCache } from '@/lib/api';
-import { SPRING_TRANSITIONS } from '@/lib/animations';
+import api, { logoutSession } from '@/lib/api';
 import { useSidebar } from './sidebar-context';
 import { HelpModal } from '@/components/ui/HelpModal';
-import { showToast } from '@/components/ui/Toast';
 
 interface NavigationItem {
   name: string;
@@ -85,71 +81,27 @@ export function MobileDrawer() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { isMobileOpen, closeMobile } = useSidebar();
+  const { isMobileOpen, closeMobile, currentUser, setCurrentUser } = useSidebar();
 
-  const [userName, setUserName] = useState('User');
-  const [userEmail, setUserEmail] = useState('');
-  const [userAvatar, setUserAvatar] = useState<string | null>(null);
+  const userName = currentUser.name;
+  const userEmail = currentUser.email;
+  const userAvatar = currentUser.avatar ?? null;
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Sync user profile data & categories
-  const loadUserData = useCallback(async () => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('tuntas_user');
-      if (stored && stored !== 'undefined') {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.name) setUserName(parsed.name);
-            if (parsed.email) setUserEmail(parsed.email);
-            if (parsed.avatar !== undefined) setUserAvatar(parsed.avatar);
-          }
-        } catch {
-          // ignore
-        }
-      }
-    }
-
-    try {
-      const [userRes, catRes] = await Promise.allSettled([
-        api.get('/auth/me'),
-        api.get('/categories'),
-      ]);
-
-      if (userRes.status === 'fulfilled' && userRes.value.data?.success) {
-        const u = userRes.value.data.data;
-        if (u.name) setUserName(u.name);
-        if (u.email) setUserEmail(u.email);
-        if (u.avatar !== undefined) setUserAvatar(u.avatar);
-        localStorage.setItem('tuntas_user', JSON.stringify(u));
-      }
-
-      if (catRes.status === 'fulfilled' && catRes.value.data?.success) {
-        setCategories(catRes.value.data.data || []);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
   useEffect(() => {
-    loadUserData();
-
-    const handleProfileUpdated = (e: any) => {
-      if (e.detail?.name) setUserName(e.detail.name);
-      if (e.detail?.email) setUserEmail(e.detail.email);
-      if (e.detail?.avatar !== undefined) setUserAvatar(e.detail.avatar);
-    };
-
-    window.addEventListener('tuntas:profile-updated', handleProfileUpdated);
-    return () => {
-      window.removeEventListener('tuntas:profile-updated', handleProfileUpdated);
-    };
-  }, [loadUserData]);
+    if (!isMobileOpen || categories.length > 0) return;
+    api.get('/categories')
+      .then((res) => {
+        if (res.data?.success) {
+          setCategories(res.data.data || []);
+        }
+      })
+      .catch(() => {});
+  }, [isMobileOpen, categories.length]);
 
   // Requirement 10: Auto-close drawer on route change
   useEffect(() => {
@@ -203,16 +155,7 @@ export function MobileDrawer() {
 
   const handleLogout = async () => {
     closeMobile();
-    try {
-      await api.post('/auth/logout');
-    } catch {
-      // ignore
-    } finally {
-      localStorage.removeItem('tuntas_token');
-      localStorage.removeItem('tuntas_user');
-      clearApiCache();
-      router.replace('/login');
-    }
+    await logoutSession(router.replace);
   };
 
   const isGeneralTasksActive =
@@ -419,7 +362,7 @@ export function MobileDrawer() {
                         src={userAvatar}
                         alt={userName}
                         className="h-8 w-8 rounded-full object-cover shrink-0"
-                        onError={() => setUserAvatar(null)}
+                        onError={() => setCurrentUser((prev) => ({ ...prev, avatar: null }))}
                       />
                     ) : (
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-xs">

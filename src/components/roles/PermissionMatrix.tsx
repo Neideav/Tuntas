@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Shield, Check, Lock, CheckSquare, Square } from 'lucide-react';
+import { Shield, Lock } from 'lucide-react';
 
 export interface PermissionItem {
   label: string;

@@ -9,8 +9,6 @@ import {
   CheckCheck,
   RotateCcw,
   Trash2,
-  Clock,
-  Sparkles,
   ExternalLink,
   RefreshCw,
   Archive,

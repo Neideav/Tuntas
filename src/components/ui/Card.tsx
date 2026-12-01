@@ -44,42 +44,6 @@ export function Card({
   );
 }
 
-export function CardHeader({
-  className = '',
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={`p-4 sm:p-5 pb-2 sm:pb-3 ${className}`} {...props}>
-      {children}
-    </div>
-  );
-}
-
-export function CardTitle({
-  className = '',
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLHeadingElement>) {
-  return (
-    <h3 className={`text-sm sm:text-base font-bold text-foreground tracking-tight ${className}`} {...props}>
-      {children}
-    </h3>
-  );
-}
-
-export function CardDescription({
-  className = '',
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <p className={`text-xs text-text-secondary mt-0.5 leading-relaxed ${className}`} {...props}>
-      {children}
-    </p>
-  );
-}
-
 export function CardContent({
   className = '',
   children,
@@ -87,18 +51,6 @@ export function CardContent({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={`p-4 sm:p-5 pt-0 ${className}`} {...props}>
-      {children}
-    </div>
-  );
-}
-
-export function CardFooter({
-  className = '',
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={`p-4 sm:p-5 pt-3 border-t border-border flex items-center justify-between text-xs text-text-secondary ${className}`} {...props}>
       {children}
     </div>
   );

@@ -3,9 +3,9 @@
 import React, { Suspense, useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
-import { Settings, Shield, Sliders } from 'lucide-react';
-import api from '@/lib/api';
-import { useTheme, type Theme } from '@/components/theme/ThemeProvider';
+import { Settings } from 'lucide-react';
+import api, { extractApiErrorMessage } from '@/lib/api';
+import { showToast } from '@/components/ui/Toast';
 import { SettingsNav } from '@/components/settings/SettingsNav';
 import { ProfileSection } from '@/components/settings/ProfileSection';
 import { AppearanceSection } from '@/components/settings/AppearanceSection';
@@ -33,7 +33,6 @@ const VALID_TABS: SettingsTabId[] = [
 function SettingsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setTheme } = useTheme();
 
   const tabParam = searchParams.get('tab') as SettingsTabId | null;
   const initialTab: SettingsTabId =
@@ -113,6 +112,7 @@ function SettingsContent() {
       }
     } catch (err) {
       console.error('Failed to load settings data:', err);
+      showToast(extractApiErrorMessage(err, 'Gagal memuat data pengaturan.'), 'error');
     } finally {
       setLoading(false);
     }

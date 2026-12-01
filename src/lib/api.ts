@@ -6,7 +6,7 @@ import axios, { AxiosInstance, AxiosResponse, AxiosError, InternalAxiosRequestCo
  * - On the server (SSR in Node.js): use INTERNAL_API_URL or local loopback 'http://127.0.0.1:8000/api/v1'
  */
 const isServer = typeof window === 'undefined';
-export const getBaseURL = (): string => {
+const getBaseURL = (): string => {
   if (isServer) {
     return process.env.INTERNAL_API_URL ||
            process.env.BACKEND_API_URL?.replace('/api/:path*', '/api/v1') ||
@@ -30,7 +30,7 @@ export interface CacheEntry<T = any> {
 }
 
 // In-memory cache map: key -> { data, timestamp, ttl }
-export const apiCache = new Map<string, CacheEntry>();
+const apiCache = new Map<string, CacheEntry>();
 
 // In-flight request deduplication map: key -> Promise
 const inFlightRequests = new Map<string, Promise<any>>();
@@ -52,7 +52,7 @@ export function getCachedData<T = any>(url: string, params?: Record<string, any>
 /**
  * Store data into the client-side API cache.
  */
-export function setCachedData<T = any>(url: string, data: T, ttlMs = 45000, params?: Record<string, any>): void {
+function setCachedData<T = any>(url: string, data: T, ttlMs = 45000, params?: Record<string, any>): void {
   const key = buildCacheKey(url, params);
   apiCache.set(key, { data, timestamp: Date.now(), ttl: ttlMs });
 }
@@ -72,6 +72,13 @@ export function invalidateApiCache(urlPattern?: string | RegExp): void {
   }
 }
 
+export interface CurrentUser {
+  id?: number;
+  name: string;
+  email: string;
+  avatar?: string | null;
+}
+
 /**
  * Clear all API caches and active in-flight request promises.
  * Must be invoked on user logout, account switch, or 401 unauthenticated state.
@@ -81,10 +88,25 @@ export function clearApiCache(): void {
   inFlightRequests.clear();
 }
 
+export async function logoutSession(redirect?: (path: string) => void): Promise<void> {
+  try {
+    await api.post('/auth/logout');
+  } catch {
+    // Best-effort revoke; always clear local credentials
+  } finally {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('tuntas_token');
+      localStorage.removeItem('tuntas_user');
+    }
+    clearApiCache();
+    redirect?.('/login');
+  }
+}
+
 /**
  * Retrieve current authentication scope hash to isolate cache entries between user accounts.
  */
-export function getAuthScope(): string {
+function getAuthScope(): string {
   if (typeof window === 'undefined') return 'ssr';
   const token = localStorage.getItem('tuntas_token');
   return token ? token.slice(-12) : 'anon';

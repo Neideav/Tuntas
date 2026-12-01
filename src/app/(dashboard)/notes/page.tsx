@@ -8,17 +8,8 @@ import {
   Pin,
   FolderKanban,
   CheckSquare,
-  Clock,
-  Tag,
   Filter,
   Trash2,
-  Edit2,
-  Lock,
-  Globe,
-  Users,
-  Archive,
-  RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';

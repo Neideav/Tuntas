@@ -12,15 +12,13 @@ import {
   ChevronRight,
   Send,
   Save,
-  Check,
   Code,
   Flag,
-  RotateCcw,
 } from 'lucide-react';
-import api from '@/lib/api';
+import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { Badge } from '@/components/ui/Badge';
+import { showToast } from '@/components/ui/Toast';
 
 export default function ExamTakingPage({
   params,
@@ -95,7 +93,7 @@ export default function ExamTakingPage({
           }
         }
       } catch (err: any) {
-        alert(err.response?.data?.message || 'Failed to load examination.');
+        showToast(extractApiErrorMessage(err, 'Failed to load examination.'), 'error');
         router.push('/examinations');
       } finally {
         setLoading(false);
@@ -143,7 +141,7 @@ export default function ExamTakingPage({
       return false;
     } catch (err: any) {
       if (err.response?.status === 410) {
-        alert('Waktu ujian telah berakhir! Sistem otomatis mengumpulkan jawaban Anda...');
+        showToast('Waktu ujian telah berakhir! Sistem otomatis mengumpulkan jawaban Anda...', 'info');
         router.replace(`/examinations/review/${attemptId}`);
         return false;
       }
@@ -171,7 +169,7 @@ export default function ExamTakingPage({
       setRemainingSeconds((prev) => {
         if (prev === null || prev <= 1) {
           clearInterval(timer);
-          alert('Time has expired! Submitting examination.');
+          showToast('Time has expired! Submitting examination.', 'info');
           handleSubmitExam();
           return 0;
         }
@@ -276,10 +274,9 @@ export default function ExamTakingPage({
         router.replace(`/examinations/review/${attemptId}`);
       }
     } catch (err: any) {
-      alert(
-        err.response?.data?.message ||
-        err.message ||
-        'Gagal mengumpulkan ujian. Silakan periksa koneksi internet Anda dan coba lagi.'
+      showToast(
+        extractApiErrorMessage(err, 'Gagal mengumpulkan ujian. Silakan periksa koneksi internet Anda dan coba lagi.'),
+        'error'
       );
     } finally {
       setSubmitting(false);

@@ -79,11 +79,9 @@ test('Req 10: Navigation to another route auto-closes the drawer', () => {
 
 test('Req 11: Desktop sidebar and mobile drawer are strictly separated', () => {
   assert.ok(mobileDrawerCode.includes("lg:hidden"), 'MobileDrawer must be hidden on lg screens');
-  
-  const sidebarPath = path.resolve('src/components/layout/Sidebar.tsx');
-  const sidebarCode = fs.readFileSync(sidebarPath, 'utf8');
-  assert.ok(sidebarCode.includes("hidden lg:flex"), 'Desktop sidebar must be hidden on mobile/tablet (<lg)');
-  assert.ok(!sidebarCode.includes("md:hidden fixed inset-0 z-50 flex"), 'Sidebar.tsx must NOT contain duplicate mobile drawer');
+
+  const layoutCode = fs.readFileSync(path.resolve('src/app/(dashboard)/layout.tsx'), 'utf8');
+  assert.ok(layoutCode.includes("hidden lg:contents"), 'Desktop sidebar wrapper must be hidden on mobile/tablet (<lg)');
 });
 
 test('Req 12: Smooth spring animation using Motion', () => {
@@ -106,16 +104,17 @@ console.log('\n🧭 Group 2: Layout & Navbar Integration');
 const layoutPath = path.resolve('src/app/(dashboard)/layout.tsx');
 const layoutCode = fs.readFileSync(layoutPath, 'utf8');
 
-test('DashboardLayout renders both Sidebar and MobileDrawer within SidebarProvider', () => {
-  assert.ok(layoutCode.includes("<Sidebar />"), 'Layout must render Sidebar');
+test('DashboardLayout renders both desktop sidebars and MobileDrawer within SidebarProvider', () => {
+  assert.ok(layoutCode.includes("<PrimarySidebar />"), 'Layout must render PrimarySidebar');
+  assert.ok(layoutCode.includes("<SecondarySidebar />"), 'Layout must render SecondarySidebar');
   assert.ok(layoutCode.includes("<MobileDrawer />"), 'Layout must render MobileDrawer');
   assert.ok(layoutCode.includes("import { MobileDrawer }"), 'Layout must import MobileDrawer');
 });
 
-test('DashboardContent padding uses lg breakpoint (lg:pl-64 or lg:pl-20, pl-0 on mobile/tablet)', () => {
+test('DashboardContent padding uses lg breakpoint (lg:pl-[316px] / lg:pl-[140px], pl-0 on mobile/tablet)', () => {
   assert.ok(layoutCode.includes("pl-0"), 'Mobile must have pl-0');
-  assert.ok(layoutCode.includes("lg:pl-64"), 'Desktop must have lg:pl-64');
-  assert.ok(layoutCode.includes("lg:pl-20"), 'Collapsed desktop must have lg:pl-20');
+  assert.ok(layoutCode.includes("lg:pl-[316px]"), 'Desktop must have lg:pl-[316px]');
+  assert.ok(layoutCode.includes("lg:pl-[140px]"), 'Collapsed desktop must have lg:pl-[140px]');
 });
 
 test('DashboardLayout does NOT redirect to login on transient network errors (only status 401)', () => {

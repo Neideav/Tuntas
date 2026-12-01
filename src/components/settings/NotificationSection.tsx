@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Bell,
   Mail,
   Smartphone,
   Calendar,
@@ -11,7 +10,6 @@ import {
   Save,
   Moon,
   Clock,
-  Sparkles,
   RotateCcw,
   Check,
   AlertTriangle,

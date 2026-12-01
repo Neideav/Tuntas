@@ -9,27 +9,21 @@ import {
   Calendar,
   Clock,
   MapPin,
-  CheckCircle2,
   Trash2,
-  BookOpen,
-  Award,
   Play,
   Layers,
   History,
-  FileQuestion,
   ChevronRight,
   ShieldCheck,
   FileCheck,
   Edit2,
-  Code2,
-  HelpCircle,
 } from 'lucide-react';
 import api, { extractApiErrorMessage, getCachedData } from '@/lib/api';
-import { showToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
+import { showToast } from '@/components/ui/Toast';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs } from '@/components/ui/Tabs';
 import { ExaminationsSkeleton } from '@/components/ui/Skeleton';
@@ -135,7 +129,7 @@ export default function ExaminationsPage() {
         router.push(`/examinations/take/${res.data.data.id}`);
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err, 'Could not start examination attempt.'));
+      showToast(extractApiErrorMessage(err, 'Could not start examination attempt.'), 'error');
     }
   };
 
@@ -163,7 +157,7 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err));
+      showToast(extractApiErrorMessage(err), 'error');
     } finally {
       setSavingSchedule(false);
     }
@@ -193,7 +187,7 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err));
+      showToast(extractApiErrorMessage(err), 'error');
     } finally {
       setSavingBp(false);
     }
@@ -219,7 +213,7 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err));
+      showToast(extractApiErrorMessage(err), 'error');
     } finally {
       setSavingBank(false);
     }
@@ -245,7 +239,7 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err));
+      showToast(extractApiErrorMessage(err), 'error');
     } finally {
       setSavingBank(false);
     }
@@ -257,7 +251,7 @@ export default function ExaminationsPage() {
       await api.delete(`/question-banks/${bankId}`);
       fetchData();
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err));
+      showToast(extractApiErrorMessage(err), 'error');
     }
   };
 
@@ -267,7 +261,7 @@ export default function ExaminationsPage() {
       await api.delete(`/examinations/${scheduleId}`);
       fetchData();
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err, 'Failed to delete scheduled examination.'));
+      showToast(extractApiErrorMessage(err, 'Failed to delete scheduled examination.'), 'error');
     }
   };
 
@@ -277,7 +271,7 @@ export default function ExaminationsPage() {
       await api.delete(`/exam-blueprints/${blueprintId}`);
       fetchData();
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err, 'Failed to delete exam blueprint.'));
+      showToast(extractApiErrorMessage(err, 'Failed to delete exam blueprint.'), 'error');
     }
   };
 
@@ -287,7 +281,7 @@ export default function ExaminationsPage() {
       await api.delete(`/questions/${questionId}`);
       fetchData();
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err, 'Failed to delete question.'));
+      showToast(extractApiErrorMessage(err, 'Failed to delete question.'), 'error');
     }
   };
 
@@ -323,7 +317,7 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err));
+      showToast(extractApiErrorMessage(err), 'error');
     } finally {
       setSavingQuestion(false);
     }
@@ -344,7 +338,7 @@ export default function ExaminationsPage() {
         setGradesInput(initialGrades);
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err, 'Failed to load attempt details for grading.'));
+      showToast(extractApiErrorMessage(err, 'Failed to load attempt details for grading.'), 'error');
     }
   };
 
@@ -369,7 +363,7 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      alert(extractApiErrorMessage(err, 'Failed to submit evaluation.'));
+      showToast(extractApiErrorMessage(err, 'Failed to submit evaluation.'), 'error');
     } finally {
       setSubmittingGrade(false);
     }

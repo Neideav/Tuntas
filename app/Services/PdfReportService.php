@@ -19,9 +19,8 @@ class PdfReportService
     protected int $currentPageIndex = -1;
     protected float $currentY = 0.0;
 
-    public function __construct(
-        protected ContentSanitizerService $sanitizer
-    ) {
+    public function __construct()
+    {
         $this->contentWidth = $this->pageWidth - $this->marginLeft - $this->marginRight;
     }
 

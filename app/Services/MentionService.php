@@ -2,11 +2,8 @@
 
 namespace App\Services;
 
-use App\Events\NotificationCreated;
 use App\Events\RoleMentioned;
 use App\Events\UserMentioned;
-use App\Models\Mention;
-use App\Models\Notification;
 use App\Models\ProjectMember;
 use App\Models\ProjectRole;
 use App\Models\User;
@@ -427,11 +424,11 @@ class MentionService
     private function buildActionUrl(string $contextType, int $contextId, ?int $projectId): string
     {
         return match ($contextType) {
-            'task'    => "/tasks/{$contextId}",
-            'project' => "/projects/{$contextId}",
-            'note'    => "/notes/{$contextId}",
-            'report'  => "/reports/{$contextId}",
-            'comment' => $projectId ? "/projects/{$projectId}" : "/notes/{$contextId}",
+            'task'    => "/tasks?id={$contextId}",
+            'project' => "/projects?id={$contextId}",
+            'note'    => "/notes?id={$contextId}",
+            'report'  => "/reports?id={$contextId}",
+            'comment' => $projectId ? "/projects?id={$projectId}" : "/notes?id={$contextId}",
             default   => '/notifications',
         };
     }

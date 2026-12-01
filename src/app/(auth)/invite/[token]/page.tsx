@@ -4,35 +4,16 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import {
-  UserPlus,
-  Shield,
-  Check,
-  ArrowRight,
-  AlertCircle,
-  LogIn,
-  FolderKanban,
-  Clock,
-  Users,
-  KeyRound,
-  XCircle,
-  Sparkles,
-} from 'lucide-react';
+import { UserPlus, Check, AlertCircle, KeyRound } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
+import { InvitePreviewCard, type InvitePreviewData } from '@/components/auth';
 
-interface InvitationPreview {
+interface InvitationPreview extends InvitePreviewData {
   id: number;
   project_id: number;
-  project_title: string;
-  project_description?: string;
-  inviter_name: string;
   invitation_method: 'email' | 'link' | 'code';
   role_id: number;
-  role_name: string;
-  expires_at: string | null;
-  max_uses: number | null;
-  current_uses: number;
   is_valid: boolean;
   can_join: boolean;
   error_reason: string | null;
@@ -179,100 +160,16 @@ export default function AcceptInvitationPage() {
 
         {/* Valid Preview State */}
         {!previewLoading && !success && preview && preview.is_valid && (
-          <div className="space-y-4">
-            {/* Project Preview Card */}
-            <div className="rounded-2xl border border-border bg-neutral-50/50 dark:bg-neutral-900/50 p-4 text-left space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-                  {preview.project_title.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-sm text-foreground truncate">
-                    {preview.project_title}
-                  </h3>
-                  <p className="text-[11px] text-muted-foreground">
-                    Diundang oleh <span className="font-semibold text-foreground">{preview.inviter_name}</span>
-                  </p>
-                </div>
-              </div>
-
-              {preview.project_description && (
-                <p className="text-xs text-muted-foreground line-clamp-2">
-                  {preview.project_description}
-                </p>
-              )}
-
-              <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium">
-                  <Shield className="h-3 w-3" />
-                  Peran: {preview.role_name}
-                </span>
-
-                {preview.expires_at && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
-                    <Clock className="h-3 w-3" />
-                    Berlaku s/d {new Date(preview.expires_at).toLocaleDateString('id-ID')}
-                  </span>
-                )}
-
-                {typeof preview.max_uses === 'number' && preview.max_uses > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 font-medium">
-                    <Users className="h-3 w-3" />
-                    Kuota: {preview.current_uses}/{preview.max_uses}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Actions */}
-            {isLoggedIn ? (
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  disabled={accepting}
-                  onClick={handleAccept}
-                  className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  {accepting ? (
-                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                  ) : (
-                    <>
-                      <span>Terima Undangan & Gabung</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
-                <p className="text-[11px] text-muted-foreground">
-                  Dengan bergabung, Anda akan dapat mengakses tugas, catatan, dan dokumen proyek sesuai izin peran Anda.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-border text-xs text-muted-foreground space-y-1 text-left">
-                  <p className="font-bold text-foreground">Perlu Masuk Terlebih Dahulu</p>
-                  <p className="text-[11px]">
-                    Silakan masuk atau daftarkan akun Tuntas Anda untuk menautkan undangan ini ke profil Anda.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Link
-                    href={`/login?redirect=/invite/${token}`}
-                    className="h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    <span>Masuk</span>
-                  </Link>
-                  <Link
-                    href={`/register?redirect=/invite/${token}`}
-                    className="h-11 rounded-full border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-foreground text-xs font-bold flex items-center justify-center transition cursor-pointer"
-                  >
-                    <span>Daftar Akun</span>
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
+          <InvitePreviewCard
+            preview={preview}
+            isLoggedIn={isLoggedIn}
+            submitting={accepting}
+            onJoin={handleAccept}
+            actionLabel="Terima Undangan & Gabung"
+            redirectPath={`/invite/${token}`}
+            authPromptText="Silakan masuk atau daftarkan akun Tuntas Anda untuk menautkan undangan ini ke profil Anda."
+            footerHint="Dengan bergabung, Anda akan dapat mengakses tugas, catatan, dan dokumen proyek sesuai izin peran Anda."
+          />
         )}
 
         {/* Footer links */}

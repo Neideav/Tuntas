@@ -10,25 +10,10 @@ import {
   Table as TableIcon,
   List as ListIcon,
   Calendar as TimelineIcon,
-  MoreVertical,
-  Paperclip,
-  MessageSquare,
-  ListChecks,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
   X,
   Trash2,
-  ChevronDown,
-  Tag,
-  FileText,
-  Hourglass,
-  FileSearch,
   Check,
-  Lock,
-  Target,
   RefreshCw,
-  Folder,
   ExternalLink,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -46,21 +31,7 @@ import { KanbanView } from '@/components/tasks/KanbanView';
 import { TableView } from '@/components/tasks/TableView';
 import { ListView } from '@/components/tasks/ListView';
 import { TimelinesView } from '@/components/tasks/TimelinesView';
-import { Task, ProjectMilestoneItem, Subtask, TagItem, TaskDependency } from '@/components/tasks/types';
-
-const COLUMNS: {
-  id: Task['status'];
-  label: string;
-  badgeBg: string;
-  badgeText: string;
-  icon: any;
-  iconColor: string;
-}[] = [
-  { id: 'todo', label: 'To-Do', badgeBg: 'bg-neutral-900 text-white', badgeText: 'text-white', icon: FileText, iconColor: 'text-neutral-600 dark:text-neutral-400' },
-  { id: 'in_progress', label: 'On Progress', badgeBg: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', badgeText: 'text-white dark:text-neutral-900', icon: Hourglass, iconColor: 'text-neutral-500' },
-  { id: 'in_review', label: 'In Review', badgeBg: 'bg-amber-500', badgeText: 'text-white', icon: FileSearch, iconColor: 'text-amber-500' },
-  { id: 'completed', label: 'Completed', badgeBg: 'bg-emerald-500', badgeText: 'text-white', icon: CheckCircle2, iconColor: 'text-emerald-500' },
-];
+import { Task, ProjectMilestoneItem, Subtask, TagItem } from '@/components/tasks/types';
 
 export default function TasksPage() {
   const searchParams = useSearchParams();
@@ -118,9 +89,6 @@ export default function TasksPage() {
   const [selectedTaskIds, setSelectedTaskIds] = useState<number[]>([]);
   const [isBulkLoading, setIsBulkLoading] = useState(false);
 
-  // Drag and Drop active column highlight
-  const [dragOverColumn, setDragOverColumn] = useState<string | null>(null);
-
   // Referenced Resources for Dropdowns
   const [projectsList, setProjectsList] = useState<{ id: number; title: string }[]>([]);
   const [goalsList, setGoalsList] = useState<{ id: number; title: string }[]>([]);
@@ -137,7 +105,6 @@ export default function TasksPage() {
   const [formDueDate, setFormDueDate] = useState('');
   const [formProjectId, setFormProjectId] = useState<string>('');
   const [formGoalId, setFormGoalId] = useState<string>('');
-  const [formDependencies, setFormDependencies] = useState<number[]>([]);
   const [formIsRecurring, setFormIsRecurring] = useState(false);
   const [formRecurrencePattern, setFormRecurrencePattern] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [formRequiresReport, setFormRequiresReport] = useState(false);
@@ -163,7 +130,6 @@ export default function TasksPage() {
   const [savingEditTask, setSavingEditTask] = useState(false);
   const [taskRelatedNotes, setTaskRelatedNotes] = useState<any[]>([]);
   const [taskRelatedReports, setTaskRelatedReports] = useState<any[]>([]);
-  const [loadingTaskRelations, setLoadingTaskRelations] = useState(false);
 
   const openTaskDetail = async (task: Task) => {
     setSelectedTask(task);
@@ -182,7 +148,6 @@ export default function TasksPage() {
     setNewSubtaskTitle('');
 
     // Fetch related notes & reports
-    setLoadingTaskRelations(true);
     try {
       const [notesRes, reportsRes] = await Promise.allSettled([
         api.get('/notes', { params: { task_id: task.id } }),
@@ -200,8 +165,6 @@ export default function TasksPage() {
       }
     } catch {
       // silent
-    } finally {
-      setLoadingTaskRelations(false);
     }
   };
 
@@ -330,7 +293,6 @@ export default function TasksPage() {
         due_date: formDueDate || null,
         project_id: formProjectId ? Number(formProjectId) : null,
         goal_id: formGoalId ? Number(formGoalId) : null,
-        dependencies: formDependencies,
         is_recurring: formIsRecurring,
         recurrence_pattern: formIsRecurring ? formRecurrencePattern : null,
         requires_report: formRequiresReport,
@@ -348,7 +310,6 @@ export default function TasksPage() {
         setFormDueDate('');
         setFormProjectId('');
         setFormGoalId('');
-        setFormDependencies([]);
         setFormIsRecurring(false);
         setFormRequiresReport(false);
         setFormRequiresReview(false);
@@ -386,7 +347,6 @@ export default function TasksPage() {
 
   // Drag-and-drop status update with optimistic sync
   const handleDropStatus = async (taskId: number, newStatus: Task['status']) => {
-    setDragOverColumn(null);
     const targetTask = tasks.find((t) => t.id === taskId);
     if (!targetTask || targetTask.status === newStatus) return;
 

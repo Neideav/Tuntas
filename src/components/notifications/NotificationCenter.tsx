@@ -30,8 +30,6 @@ import {
   AlertCircle,
   XCircle,
   Shield,
-  Trash2,
-  Search,
   Filter,
 } from 'lucide-react';
 import api from '@/lib/api';
@@ -108,6 +106,7 @@ export function getSafeActionUrl(url: unknown): string | null {
     '/analytics',
     '/settings',
     '/categories',
+    '/invite',
     '/invitations',
     '/notifications',
   ];

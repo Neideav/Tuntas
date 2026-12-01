@@ -10,19 +10,10 @@ import {
   PasswordInput,
   GoogleAuthButton,
   AuthInteractionState,
+  EMAIL_REGEX,
+  sanitizeRedirectPath,
 } from '@/components/auth';
 import { AlertCircle } from 'lucide-react';
-
-const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
-
-function sanitizeRedirectPath(raw: string | null): string {
-  if (!raw) return '/dashboard';
-  const trimmed = raw.trim();
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('://')) {
-    return trimmed;
-  }
-  return '/dashboard';
-}
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -131,18 +122,12 @@ export default function RegisterPage() {
     } catch (err: any) {
       setInteractionState('error');
 
-      if (err?.code === 'ECONNABORTED' || err?.message?.toLowerCase().includes('timeout')) {
-        setServerError('Koneksi ke server timeout. Silakan periksa jaringan dan coba lagi.');
-      } else if (err?.response?.status >= 500) {
-        setServerError('Terjadi gangguan pada server (500). Silakan coba beberapa saat lagi.');
-      } else {
-        setServerError(
-          extractApiErrorMessage(
-            err,
-            'Pendaftaran akun gagal. Silakan periksa kembali data Anda.'
-          )
-        );
-      }
+      setServerError(
+        extractApiErrorMessage(
+          err,
+          'Pendaftaran akun gagal. Silakan periksa kembali data Anda.'
+        )
+      );
 
       setTimeout(() => {
         setInteractionState((curr) => (curr === 'error' ? 'idle' : curr));

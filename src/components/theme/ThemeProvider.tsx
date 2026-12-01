@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import api from '@/lib/api';
+import api, { getCachedData } from '@/lib/api';
 
 export type Theme = 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -60,23 +60,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Initial sync with backend if authenticated:
     // If local preference exists, ensure backend is synced; if not, adopt backend preference
     const token = localStorage.getItem('tuntas_token');
-    if (token) {
-      api.get('/settings')
-        .then((res) => {
-          const backendTheme = res.data?.data?.theme;
-          const hadLocal = stored === 'dark' || stored === 'light';
-          if (!hadLocal && (backendTheme === 'dark' || backendTheme === 'light')) {
-            setThemeState(backendTheme);
-            localStorage.setItem('tuntas_theme', backendTheme);
-            applyThemeToDOM(backendTheme);
-          } else if (hadLocal && backendTheme !== initialTheme) {
-            // Keep backend aligned with the client's explicit preference
-            api.put('/settings', { theme: initialTheme }).catch(() => {});
-          }
-        })
-        .catch(() => {
-          // Gracefully continue with local preference
-        });
+    const hasLocal = stored === 'dark' || stored === 'light';
+    if (token && !hasLocal) {
+      const cached = getCachedData<{ theme?: string }>('/settings');
+      if (cached?.theme === 'dark' || cached?.theme === 'light') {
+        setThemeState(cached.theme);
+        localStorage.setItem('tuntas_theme', cached.theme);
+        applyThemeToDOM(cached.theme);
+      } else {
+        api.get('/settings')
+          .then((res) => {
+            const backendTheme = res.data?.data?.theme;
+            if (backendTheme === 'dark' || backendTheme === 'light') {
+              setThemeState(backendTheme);
+              localStorage.setItem('tuntas_theme', backendTheme);
+              applyThemeToDOM(backendTheme);
+            }
+          })
+          .catch(() => {
+            // Gracefully continue with local preference
+          });
+      }
     }
   }, []);
 

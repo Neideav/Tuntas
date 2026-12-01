@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\Notification;
 use App\Models\Project;
-use App\Models\ProjectMember;
 use App\Models\ReportReview;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkReport;
 use App\Services\ContentSanitizerService;
+use App\Services\MentionService;
 use App\Services\NotificationService;
 use App\Services\PdfReportService;
 use App\Services\PermissionService;
@@ -25,6 +24,7 @@ class WorkReportController extends Controller
     public function __construct(
         protected PermissionService $permissionService,
         protected ContentSanitizerService $sanitizer,
+        protected MentionService $mentionService,
         protected NotificationService $notificationService,
         protected PdfReportService $pdfService
     ) {}
@@ -152,7 +152,6 @@ class WorkReportController extends Controller
         }
 
         // Summary counts for dashboard tabs
-        $countsQuery = clone $query;
         $allReportsForCounts = (clone $query)->get(['id', 'status']);
         $metrics = [
             'total' => $allReportsForCounts->count(),
@@ -294,7 +293,7 @@ class WorkReportController extends Controller
             }
         }
 
-        $cleanContent = $this->sanitizer->sanitizeHtml($validated['content']);
+        $cleanContent = $this->sanitizer->sanitize($validated['content']);
         $initialStatus = $validated['status'] ?? WorkReport::STATUS_SUBMITTED;
         $submittedAt = $initialStatus === WorkReport::STATUS_SUBMITTED ? Carbon::now() : null;
 
@@ -316,7 +315,15 @@ class WorkReportController extends Controller
             ]);
 
             // Mentions
-            $this->sanitizer->extractAndStoreMentions($user, $report, $cleanContent, $projectId);
+            $this->mentionService->processMentions(
+                $user,
+                $report,
+                $cleanContent,
+                'report',
+                $report->id,
+                $report->title,
+                $projectId
+            );
 
             // Audit Log
             AuditLog::log(
@@ -449,8 +456,16 @@ class WorkReportController extends Controller
             $oldReviewerId = $locked->reviewer_id;
 
             if (isset($validated['content'])) {
-                $validated['content'] = $this->sanitizer->sanitizeHtml($validated['content']);
-                $this->sanitizer->extractAndStoreMentions($user, $locked, $validated['content'], $locked->project_id);
+                $validated['content'] = $this->sanitizer->sanitize($validated['content']);
+                $this->mentionService->processMentions(
+                    $user,
+                    $locked,
+                    $validated['content'],
+                    'report',
+                    $locked->id,
+                    $validated['title'] ?? $locked->title,
+                    $locked->project_id
+                );
             }
 
             $locked->update($validated);
@@ -600,77 +615,18 @@ class WorkReportController extends Controller
      */
     public function requestRevision(Request $request, WorkReport $report)
     {
-        $user = $request->user();
-
-        // Review Rule: Author CANNOT review own report
-        if ($report->user_id === $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Penulis tidak dapat meminta revisi pada laporannya sendiri (Author cannot review their own report).',
-            ], 403);
-        }
-
-        if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.request_revision')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki izin untuk meminta revisi pada laporan ini.',
-            ], 403);
-        }
-
-        if (!in_array($report->status, [WorkReport::STATUS_SUBMITTED, WorkReport::STATUS_IN_REVIEW], true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Revisi hanya dapat diminta pada laporan yang submitted atau in_review.',
-            ], 422);
-        }
-
-        $validated = $request->validate([
-            'feedback' => 'required|string|min:3|max:2000',
-        ]);
-
-        DB::transaction(function () use ($report, $user, $validated) {
-            $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
-
-            $locked->update([
-                'status' => WorkReport::STATUS_REVISION_REQUESTED,
-                'reviewer_id' => $user->id,
-                'reviewed_at' => Carbon::now(),
-            ]);
-
-            ReportReview::create([
-                'work_report_id' => $locked->id,
-                'reviewer_id' => $user->id,
-                'status' => WorkReport::STATUS_REVISION_REQUESTED,
-                'feedback' => trim($validated['feedback']),
-                'version' => $locked->version,
-                'report_snapshot' => [
-                    'title' => $locked->title,
-                    'summary' => $locked->summary,
-                    'content' => $locked->content,
-                    'metrics' => $locked->metrics,
-                    'version' => $locked->version,
-                ],
-            ]);
-
-            AuditLog::log(
-                $user->id,
-                'report.revision_requested',
-                "Revisi diminta untuk laporan '{$locked->title}': {$validated['feedback']}",
-                $locked->project_id,
-                ['report_id' => $locked->id, 'version' => $locked->version]
-            );
-
-            // Notify author via NotificationService
-            $author = User::find($locked->user_id);
-            if ($author) {
-                $this->notificationService->notifyRevisionRequested($user, $author, $locked, trim($validated['feedback']));
-            }
-        });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Permintaan revisi berhasil dikirimkan kepada penulis.',
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
+        return $this->applyReviewDecision($request, $report, [
+            'status' => WorkReport::STATUS_REVISION_REQUESTED,
+            'permissions' => ['reports.request_revision'],
+            'own_message' => 'Penulis tidak dapat meminta revisi pada laporannya sendiri (Author cannot review their own report).',
+            'perm_message' => 'Anda tidak memiliki izin untuk meminta revisi pada laporan ini.',
+            'invalid_status_message' => 'Revisi hanya dapat diminta pada laporan yang submitted atau in_review.',
+            'feedback_rules' => 'required|string|min:3|max:2000',
+            'default_feedback' => '',
+            'audit_action' => 'report.revision_requested',
+            'audit_message' => fn ($locked, $feedback) => "Revisi diminta untuk laporan '{$locked->title}': {$feedback}",
+            'notify' => fn ($user, $author, $locked, $feedback) => $this->notificationService->notifyRevisionRequested($user, $author, $locked, $feedback),
+            'response_message' => 'Permintaan revisi berhasil dikirimkan kepada penulis.',
         ]);
     }
 
@@ -721,9 +677,17 @@ class WorkReportController extends Controller
                 $updateData['metrics'] = $validated['metrics'];
             }
             if (isset($validated['content'])) {
-                $cleanContent = $this->sanitizer->sanitizeHtml($validated['content']);
+                $cleanContent = $this->sanitizer->sanitize($validated['content']);
                 $updateData['content'] = $cleanContent;
-                $this->sanitizer->extractAndStoreMentions($user, $locked, $cleanContent, $locked->project_id);
+                $this->mentionService->processMentions(
+                    $user,
+                    $locked,
+                    $cleanContent,
+                    'report',
+                    $locked->id,
+                    $updateData['title'] ?? $locked->title,
+                    $locked->project_id
+                );
             }
 
             $locked->update($updateData);
@@ -758,77 +722,18 @@ class WorkReportController extends Controller
      */
     public function approve(Request $request, WorkReport $report)
     {
-        $user = $request->user();
-
-        // STRICT RULE: Author CANNOT approve own report
-        if ($report->user_id === $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Penulis tidak dapat menyetujui laporannya sendiri (Author cannot approve their own report).',
-            ], 403);
-        }
-
-        if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.approve')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki izin untuk menyetujui laporan ini.',
-            ], 403);
-        }
-
-        if (!in_array($report->status, [WorkReport::STATUS_SUBMITTED, WorkReport::STATUS_IN_REVIEW], true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Hanya laporan yang berstatus submitted atau in_review yang dapat disetujui.',
-            ], 422);
-        }
-
-        $validated = $request->validate([
-            'feedback' => 'nullable|string|max:2000',
-        ]);
-
-        DB::transaction(function () use ($report, $user, $validated) {
-            $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
-
-            $locked->update([
-                'status' => WorkReport::STATUS_APPROVED,
-                'reviewer_id' => $user->id,
-                'reviewed_at' => Carbon::now(),
-            ]);
-
-            ReportReview::create([
-                'work_report_id' => $locked->id,
-                'reviewer_id' => $user->id,
-                'status' => WorkReport::STATUS_APPROVED,
-                'feedback' => $validated['feedback'] ?? 'Laporan disetujui.',
-                'version' => $locked->version,
-                'report_snapshot' => [
-                    'title' => $locked->title,
-                    'summary' => $locked->summary,
-                    'content' => $locked->content,
-                    'metrics' => $locked->metrics,
-                    'version' => $locked->version,
-                ],
-            ]);
-
-            AuditLog::log(
-                $user->id,
-                'report.approved',
-                "Laporan '{$locked->title}' telah disetujui oleh {$user->name}.",
-                $locked->project_id,
-                ['report_id' => $locked->id, 'version' => $locked->version]
-            );
-
-            // Notify author via NotificationService
-            $author = User::find($locked->user_id);
-            if ($author) {
-                $this->notificationService->notifyReportApproved($user, $author, $locked);
-            }
-        });
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Laporan berhasil disetujui.',
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
+        return $this->applyReviewDecision($request, $report, [
+            'status' => WorkReport::STATUS_APPROVED,
+            'permissions' => ['reports.approve'],
+            'own_message' => 'Penulis tidak dapat menyetujui laporannya sendiri (Author cannot approve their own report).',
+            'perm_message' => 'Anda tidak memiliki izin untuk menyetujui laporan ini.',
+            'invalid_status_message' => 'Hanya laporan yang berstatus submitted atau in_review yang dapat disetujui.',
+            'feedback_rules' => 'nullable|string|max:2000',
+            'default_feedback' => 'Laporan disetujui.',
+            'audit_action' => 'report.approved',
+            'audit_message' => fn ($locked, $feedback, $user) => "Laporan '{$locked->title}' telah disetujui oleh {$user->name}.",
+            'notify' => fn ($user, $author, $locked) => $this->notificationService->notifyReportApproved($user, $author, $locked),
+            'response_message' => 'Laporan berhasil disetujui.',
         ]);
     }
 
@@ -837,40 +742,55 @@ class WorkReportController extends Controller
      */
     public function reject(Request $request, WorkReport $report)
     {
+        return $this->applyReviewDecision($request, $report, [
+            'status' => WorkReport::STATUS_REJECTED,
+            'permissions' => ['reports.approve', 'reports.review'],
+            'own_message' => 'Penulis tidak dapat menolak laporannya sendiri (Author cannot reject their own report).',
+            'perm_message' => 'Anda tidak memiliki izin untuk menolak laporan ini.',
+            'invalid_status_message' => 'Hanya laporan yang berstatus submitted atau in_review yang dapat ditolak.',
+            'feedback_rules' => 'required|string|min:3|max:2000',
+            'default_feedback' => '',
+            'audit_action' => 'report.rejected',
+            'audit_message' => fn ($locked, $feedback, $user) => "Laporan '{$locked->title}' ditolak oleh {$user->name}: {$feedback}",
+            'notify' => fn ($user, $author, $locked, $feedback) => $this->notificationService->notifyReportRejected($user, $author, $locked, $feedback),
+            'response_message' => 'Laporan telah ditolak.',
+        ]);
+    }
+
+    private function applyReviewDecision(Request $request, WorkReport $report, array $config)
+    {
         $user = $request->user();
 
-        // Review Rule: Author CANNOT review/reject own report
         if ($report->user_id === $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Penulis tidak dapat menolak laporannya sendiri (Author cannot reject their own report).',
-            ], 403);
+            return response()->json(['success' => false, 'message' => $config['own_message']], 403);
         }
 
-        if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.approve') &&
-            !$this->permissionService->userHasReportPermission($user, $report, 'reports.review')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki izin untuk menolak laporan ini.',
-            ], 403);
+        $hasPermission = false;
+        foreach ($config['permissions'] as $perm) {
+            if ($this->permissionService->userHasReportPermission($user, $report, $perm)) {
+                $hasPermission = true;
+                break;
+            }
+        }
+        if (!$hasPermission) {
+            return response()->json(['success' => false, 'message' => $config['perm_message']], 403);
         }
 
         if (!in_array($report->status, [WorkReport::STATUS_SUBMITTED, WorkReport::STATUS_IN_REVIEW], true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Hanya laporan yang berstatus submitted atau in_review yang dapat ditolak.',
-            ], 422);
+            return response()->json(['success' => false, 'message' => $config['invalid_status_message']], 422);
         }
 
-        $validated = $request->validate([
-            'feedback' => 'required|string|min:3|max:2000',
-        ]);
+        $validated = $request->validate(['feedback' => $config['feedback_rules']]);
+        $feedback = isset($validated['feedback']) ? trim($validated['feedback']) : $config['default_feedback'];
+        if ($feedback === '' && $config['default_feedback'] !== '') {
+            $feedback = $config['default_feedback'];
+        }
 
-        DB::transaction(function () use ($report, $user, $validated) {
+        DB::transaction(function () use ($report, $user, $config, $feedback) {
             $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
 
             $locked->update([
-                'status' => WorkReport::STATUS_REJECTED,
+                'status' => $config['status'],
                 'reviewer_id' => $user->id,
                 'reviewed_at' => Carbon::now(),
             ]);
@@ -878,8 +798,8 @@ class WorkReportController extends Controller
             ReportReview::create([
                 'work_report_id' => $locked->id,
                 'reviewer_id' => $user->id,
-                'status' => WorkReport::STATUS_REJECTED,
-                'feedback' => trim($validated['feedback']),
+                'status' => $config['status'],
+                'feedback' => $feedback,
                 'version' => $locked->version,
                 'report_snapshot' => [
                     'title' => $locked->title,
@@ -892,22 +812,21 @@ class WorkReportController extends Controller
 
             AuditLog::log(
                 $user->id,
-                'report.rejected',
-                "Laporan '{$locked->title}' ditolak oleh {$user->name}: {$validated['feedback']}",
+                $config['audit_action'],
+                $config['audit_message']($locked, $feedback, $user),
                 $locked->project_id,
                 ['report_id' => $locked->id, 'version' => $locked->version]
             );
 
-            // Notify author via NotificationService
             $author = User::find($locked->user_id);
             if ($author) {
-                $this->notificationService->notifyReportRejected($user, $author, $locked, trim($validated['feedback']));
+                $config['notify']($user, $author, $locked, $feedback);
             }
         });
 
         return response()->json([
             'success' => true,
-            'message' => 'Laporan telah ditolak.',
+            'message' => $config['response_message'],
             'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
         ]);
     }

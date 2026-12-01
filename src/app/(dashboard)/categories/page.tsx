@@ -6,7 +6,7 @@ import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { showToast } from '@/components/ui/Toast';
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -69,7 +69,7 @@ export default function CategoriesPage() {
         }
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal membuat kategori.'));
+      showToast(extractApiErrorMessage(err, 'Gagal membuat kategori.'), 'error');
       console.error(err);
     } finally {
       setSavingCat(false);
@@ -100,7 +100,7 @@ export default function CategoriesPage() {
         }
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal memperbarui kategori.'));
+      showToast(extractApiErrorMessage(err, 'Gagal memperbarui kategori.'), 'error');
       console.error(err);
     } finally {
       setSavingEditCat(false);
@@ -116,7 +116,7 @@ export default function CategoriesPage() {
         window.dispatchEvent(new Event('tuntas:categories-changed'));
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal menghapus kategori.'));
+      showToast(extractApiErrorMessage(err, 'Gagal menghapus kategori.'), 'error');
       console.error(err);
     }
   };
@@ -136,7 +136,7 @@ export default function CategoriesPage() {
         fetchData();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal membuat tag.'));
+      showToast(extractApiErrorMessage(err, 'Gagal membuat tag.'), 'error');
       console.error(err);
     } finally {
       setSavingTag(false);

@@ -7,7 +7,6 @@ import {
   Mail,
   Globe,
   Clock,
-  Shield,
   CheckCircle2,
   AlertCircle,
   Save,

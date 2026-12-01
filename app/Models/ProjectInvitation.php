@@ -109,9 +109,4 @@ class ProjectInvitation extends Model
     {
         return $this->status === 'exhausted' || ($this->max_uses > 0 && $this->current_uses >= $this->max_uses);
     }
-
-    public function canBeUsed(): bool
-    {
-        return !$this->isRevoked() && !$this->isExpired() && !$this->isExhausted();
-    }
 }

@@ -6,14 +6,8 @@ import {
   Calendar,
   Check,
   ChevronDown,
-  ChevronRight,
-  Clock,
-  Folder,
-  ListChecks,
   Plus,
   Trash2,
-  X,
-  User,
   ChevronsUpDown,
 } from 'lucide-react';
 import { Task, Subtask } from './types';

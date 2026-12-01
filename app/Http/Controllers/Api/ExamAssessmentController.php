@@ -259,17 +259,8 @@ class ExamAssessmentController extends Controller
 
         // Security: verify question ownership
         if (!empty($validated['question_ids'])) {
-            $validCount = Question::whereIn('id', $validated['question_ids'])
-                ->whereHas('questionBank', function ($q) use ($request) {
-                    $q->where('user_id', $request->user()->id);
-                })
-                ->count();
-
-            if ($validCount !== count(array_unique($validated['question_ids']))) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'One or more questions do not belong to your question banks.',
-                ], 403);
+            if ($resp = $this->verifyQuestionOwnership($validated['question_ids'], $request->user()->id)) {
+                return $resp;
             }
         }
 
@@ -384,18 +375,9 @@ class ExamAssessmentController extends Controller
         ]);
 
         // Security: verify question ownership
-        if (isset($validated['question_ids']) && !empty($validated['question_ids'])) {
-            $validCount = Question::whereIn('id', $validated['question_ids'])
-                ->whereHas('questionBank', function ($q) use ($request) {
-                    $q->where('user_id', $request->user()->id);
-                })
-                ->count();
-
-            if ($validCount !== count(array_unique($validated['question_ids']))) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'One or more questions do not belong to your question banks.',
-                ], 403);
+        if (!empty($validated['question_ids'])) {
+            if ($resp = $this->verifyQuestionOwnership($validated['question_ids'], $request->user()->id)) {
+                return $resp;
             }
         }
 
@@ -449,17 +431,8 @@ class ExamAssessmentController extends Controller
             'question_ids.*' => 'exists:questions,id',
         ]);
 
-        $validCount = Question::whereIn('id', $validated['question_ids'])
-            ->whereHas('questionBank', function ($q) use ($request) {
-                $q->where('user_id', $request->user()->id);
-            })
-            ->count();
-
-        if ($validCount !== count(array_unique($validated['question_ids']))) {
-            return response()->json([
-                'success' => false,
-                'message' => 'One or more questions do not belong to your question banks.',
-            ], 403);
+        if ($resp = $this->verifyQuestionOwnership($validated['question_ids'], $request->user()->id)) {
+            return $resp;
         }
 
         $maxOrder = $blueprint->questions()->max('exam_blueprint_questions.order') ?? 0;
@@ -664,5 +637,21 @@ class ExamAssessmentController extends Controller
         } catch (\DomainException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         }
+    }
+
+    private function verifyQuestionOwnership(array $questionIds, int $userId)
+    {
+        $validCount = Question::whereIn('id', $questionIds)
+            ->whereHas('questionBank', fn ($q) => $q->where('user_id', $userId))
+            ->count();
+
+        if ($validCount !== count(array_unique($questionIds))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'One or more questions do not belong to your question banks.',
+            ], 403);
+        }
+
+        return null;
     }
 }

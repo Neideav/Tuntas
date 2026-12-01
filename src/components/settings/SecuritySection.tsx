@@ -3,15 +3,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Lock,
   Eye,
   EyeOff,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
   KeyRound,
   Shield,
-  Server,
   Save,
   Laptop,
   Smartphone,
@@ -23,7 +20,6 @@ import {
 } from 'lucide-react';
 import api, { extractApiErrorMessage, getApiValidationErrors } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { showToast } from '@/components/ui/Toast';
 import { AuthSessionToken } from './types';

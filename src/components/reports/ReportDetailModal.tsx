@@ -9,7 +9,6 @@ import {
   Clock,
   RotateCcw,
   Send,
-  Eye,
   User,
   Calendar,
   FolderKanban,

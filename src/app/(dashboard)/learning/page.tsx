@@ -16,15 +16,14 @@ import {
   Layers,
   BarChart3,
   ExternalLink,
-  Award,
   Sparkles,
 } from 'lucide-react';
 import api, { getCachedData, extractApiErrorMessage } from '@/lib/api';
-import { showToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
+import { showToast } from '@/components/ui/Toast';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs } from '@/components/ui/Tabs';
 import { PomodoroTimer } from '@/components/learning/PomodoroTimer';
@@ -208,7 +207,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal membuat mata pelajaran / kursus.'));
+      showToast(extractApiErrorMessage(err, 'Gagal membuat mata pelajaran / kursus.'), 'error');
       console.error(err);
     } finally {
       setSavingCourse(false);
@@ -221,7 +220,7 @@ export default function LearningPage() {
       await api.delete(`/courses/${courseId}`);
       fetchData();
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal menghapus kursus.'));
+      showToast(extractApiErrorMessage(err, 'Gagal menghapus kursus.'), 'error');
       console.error(err);
     }
   };
@@ -242,7 +241,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal membuat modul.'));
+      showToast(extractApiErrorMessage(err, 'Gagal membuat modul.'), 'error');
       console.error(err);
     } finally {
       setSavingModule(false);
@@ -255,7 +254,7 @@ export default function LearningPage() {
       await api.delete(`/modules/${moduleId}`);
       fetchData();
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal menghapus modul.'));
+      showToast(extractApiErrorMessage(err, 'Gagal menghapus modul.'), 'error');
       console.error(err);
     }
   };
@@ -290,7 +289,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal membuat materi / pelajaran.'));
+      showToast(extractApiErrorMessage(err, 'Gagal membuat materi / pelajaran.'), 'error');
       console.error(err);
     } finally {
       setSavingLesson(false);
@@ -303,7 +302,7 @@ export default function LearningPage() {
       await api.delete(`/lessons/${lessonId}`);
       fetchData();
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal menghapus materi.'));
+      showToast(extractApiErrorMessage(err, 'Gagal menghapus materi.'), 'error');
       console.error(err);
     }
   };
@@ -331,7 +330,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal mencatat sesi belajar.'));
+      showToast(extractApiErrorMessage(err, 'Gagal mencatat sesi belajar.'), 'error');
       console.error(err);
     } finally {
       setSavingSession(false);

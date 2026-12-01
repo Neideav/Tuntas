@@ -10,14 +10,10 @@ import {
   History,
   MessageSquare,
   Trash2,
-  FolderKanban,
   Check,
   Tag,
   Palette,
-  Eye,
   Lock,
-  Globe,
-  Users,
   Paperclip,
   Download,
   Upload,
@@ -281,7 +277,7 @@ export function NoteEditorModal({
     try {
       setSaving(true);
       if (currentNoteId) {
-        await api.put(`/notes/${currentNoteId}`, {
+        const res = await api.put(`/notes/${currentNoteId}`, {
           title: title.trim() || 'Untitled Note',
           content,
           color,
@@ -291,6 +287,9 @@ export function NoteEditorModal({
           is_pinned: isPinned,
           version: currentVersion,
         });
+        if (res.data?.data?.version !== undefined) {
+          setCurrentVersion(res.data.data.version);
+        }
         showToast('Catatan berhasil diperbarui.', 'success');
       } else {
         const res = await api.post('/notes', {
@@ -307,8 +306,12 @@ export function NoteEditorModal({
         });
         showToast('Catatan baru berhasil disimpan.', 'success');
         setCurrentNoteId(res.data?.data?.id);
+        if (res.data?.data?.version !== undefined) {
+          setCurrentVersion(res.data.data.version);
+        }
       }
       onSuccess();
+      onClose();
     } catch (err: unknown) {
       if ((err as any)?.response?.status === 409) {
         showToast('Konflik versi terdeteksi! Dokumen telah diperbarui oleh pengguna lain. Silakan periksa perubahan terbaru.', 'error');
@@ -788,7 +791,7 @@ export function NoteEditorModal({
                 type="button"
                 disabled={saving}
                 onClick={handleManualSave}
-                className="px-5 py-2 rounded-xl bg-neutral-900 text-white hover:bg-black text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded-xl bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {saving ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

@@ -4,13 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\Mention;
 use App\Models\Note;
 use App\Models\NoteAttachment;
 use App\Models\NoteComment;
 use App\Models\NoteVersion;
 use App\Models\Project;
-use App\Models\ProjectRole;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\ContentSanitizerService;

@@ -11,13 +11,10 @@ import {
   Coffee,
   Brain,
   Sparkles,
-  BookOpen,
   CheckCircle2,
-  Clock,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
-import { SPRING_TRANSITIONS } from '@/lib/animations';
 
 interface PomodoroTimerProps {
   courses: Array<{ id: number; title: string }>;

@@ -212,46 +212,10 @@ class NotificationService
             title:          "Tugas Ditetapkan: {$task->title}",
             message:        "{$assigner->name} menugaskan Anda pada tugas \"{$task->title}\".",
             type:           'task_assigned',
-            actionUrl:      "/tasks/{$task->id}",
+            actionUrl:      "/tasks?id={$task->id}",
             idempotencyKey: "task.assigned.{$assignee->id}.{$task->id}.{$assigner->id}",
             meta:           ['task_id' => $task->id, 'assigner_id' => $assigner->id]
         );
-    }
-
-    /**
-     * Notify task owner/team when a task is completed.
-     */
-    public function notifyTaskCompleted(User $completedBy, Task $task): void
-    {
-        $recipientIds = collect();
-
-        // Notify project members (admin/owner) if project-scoped
-        if ($task->project_id) {
-            $admins = ProjectMember::where('project_id', $task->project_id)
-                ->whereIn('role', ['owner', 'admin'])
-                ->pluck('user_id');
-            $recipientIds = $recipientIds->merge($admins);
-        }
-
-        // Notify the task owner if different from completer
-        if ($task->user_id && $task->user_id !== $completedBy->id) {
-            $recipientIds->push($task->user_id);
-        }
-
-        foreach ($recipientIds->unique() as $uid) {
-            if ($uid === $completedBy->id) {
-                continue;
-            }
-            $this->createIdempotent(
-                userId:         $uid,
-                title:          "Tugas Selesai: {$task->title}",
-                message:        "{$completedBy->name} menyelesaikan tugas \"{$task->title}\".",
-                type:           'task_completed',
-                actionUrl:      "/tasks/{$task->id}",
-                idempotencyKey: "task.completed.{$uid}.{$task->id}",
-                meta:           ['task_id' => $task->id, 'completed_by' => $completedBy->id]
-            );
-        }
     }
 
     /**
@@ -264,7 +228,7 @@ class NotificationService
             title:          "Laporan Menunggu Review",
             message:        "{$author->name} telah mengirimkan laporan \"{$report->title}\" untuk direview.",
             type:           'report_submitted',
-            actionUrl:      "/reports/{$report->id}",
+            actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.submitted.{$reviewer->id}.{$report->id}.{$report->version}",
             meta:           ['report_id' => $report->id, 'author_id' => $author->id]
         );
@@ -280,7 +244,7 @@ class NotificationService
             title:          "Laporan Disetujui",
             message:        "{$reviewer->name} telah menyetujui laporan \"{$report->title}\" Anda.",
             type:           'report_approved',
-            actionUrl:      "/reports/{$report->id}",
+            actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.approved.{$author->id}.{$report->id}",
             meta:           ['report_id' => $report->id, 'reviewer_id' => $reviewer->id]
         );
@@ -296,7 +260,7 @@ class NotificationService
             title:          "Revisi Laporan Diminta",
             message:        "{$reviewer->name} meminta revisi laporan \"{$report->title}\": {$feedback}",
             type:           'revision_requested',
-            actionUrl:      "/reports/{$report->id}",
+            actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.revision.{$author->id}.{$report->id}.{$report->version}",
             meta:           ['report_id' => $report->id, 'reviewer_id' => $reviewer->id]
         );
@@ -312,7 +276,7 @@ class NotificationService
             title:          "Laporan Ditolak",
             message:        "{$reviewer->name} telah menolak laporan \"{$report->title}\": {$feedback}",
             type:           'report_rejected',
-            actionUrl:      "/reports/{$report->id}",
+            actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.rejected.{$author->id}.{$report->id}.{$report->version}",
             meta:           ['report_id' => $report->id, 'reviewer_id' => $reviewer->id]
         );
@@ -328,7 +292,7 @@ class NotificationService
             title:          "Undangan Proyek: {$project->title}",
             message:        "{$inviter->name} mengundang Anda untuk bergabung dengan proyek \"{$project->title}\".",
             type:           'project_invitation',
-            actionUrl:      "/invitations/{$token}",
+            actionUrl:      "/invite/{$token}",
             idempotencyKey: "invitation.{$invitee->id}.{$project->id}",
             meta:           ['project_id' => $project->id, 'inviter_id' => $inviter->id]
         );
@@ -352,7 +316,7 @@ class NotificationService
                 title:          "Anggota Baru Bergabung",
                 message:        "{$newMember->name} telah bergabung dengan proyek \"{$project->title}\".",
                 type:           'member_joined',
-                actionUrl:      "/projects/{$project->id}",
+                actionUrl:      "/projects?id={$project->id}",
                 idempotencyKey: "member.joined.{$uid}.{$newMember->id}.{$project->id}",
                 meta:           ['project_id' => $project->id, 'new_member_id' => $newMember->id]
             );
@@ -369,7 +333,7 @@ class NotificationService
             title:          "Peran Diubah",
             message:        "{$changedBy->name} mengubah peran Anda di proyek \"{$project->title}\" dari \"{$oldRole}\" menjadi \"{$newRole}\".",
             type:           'role_changed',
-            actionUrl:      "/projects/{$project->id}",
+            actionUrl:      "/projects?id={$project->id}",
             idempotencyKey: "role.changed.{$member->id}.{$project->id}.{$newRole}",
             meta:           ['project_id' => $project->id, 'old_role' => $oldRole, 'new_role' => $newRole]
         );
@@ -381,14 +345,15 @@ class NotificationService
     public function notifyNoteCommented(User $commenter, $note, string $excerpt): void
     {
         // Notify note owner if different from commenter
-        if ($note->owner_id && $note->owner_id !== $commenter->id) {
+        $ownerId = $note->user_id ?? $note->owner_id ?? null;
+        if ($ownerId && $ownerId !== $commenter->id) {
             $this->createIdempotent(
-                userId:         $note->owner_id,
+                userId:         $ownerId,
                 title:          "Komentar Baru pada Catatan",
                 message:        "{$commenter->name} berkomentar pada catatan \"{$note->title}\": {$excerpt}",
                 type:           'note_commented',
-                actionUrl:      "/notes/{$note->id}",
-                idempotencyKey: "note.comment.{$note->owner_id}.{$note->id}.{$commenter->id}",
+                actionUrl:      "/notes?id={$note->id}",
+                idempotencyKey: "note.comment.{$ownerId}.{$note->id}.{$commenter->id}",
                 meta:           ['note_id' => $note->id, 'commenter_id' => $commenter->id]
             );
         }

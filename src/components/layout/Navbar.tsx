@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -14,12 +14,10 @@ import {
   LogOut,
   Sun,
   Moon,
-  Monitor,
-  Check,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
-import api, { clearApiCache } from '@/lib/api';
+import { logoutSession } from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { dropdown } from '@/lib/animations';
 import { useSidebar } from './sidebar-context';
@@ -55,12 +53,18 @@ type DropdownType = 'notifications' | 'profile' | null;
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { toggleMobile, isSecondaryCollapsed, toggleSecondarySidebar } = useSidebar();
-  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
+  const {
+    toggleMobile,
+    isSecondaryCollapsed,
+    toggleSecondarySidebar,
+    currentUser,
+    setCurrentUser,
+  } = useSidebar();
+  const { theme, toggleTheme } = useTheme();
 
-  const [userName, setUserName] = useState('User');
-  const [userEmail, setUserEmail] = useState('');
-  const [userAvatar, setUserAvatar] = useState<string | null>(null);
+  const userName = currentUser.name;
+  const userEmail = currentUser.email;
+  const userAvatar = currentUser.avatar ?? null;
 
   // Single source of truth for mutual exclusion of dropdowns
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
@@ -75,54 +79,6 @@ export function Navbar() {
   const notifAnchorRef = useRef<HTMLDivElement>(null);
   const themeAnchorRef = useRef<HTMLDivElement>(null);
   const profileAnchorRef = useRef<HTMLDivElement>(null);
-
-  // Load real authenticated user profile
-  const loadUser = useCallback(async () => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('tuntas_user');
-      if (stored && stored !== 'undefined') {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.name) setUserName(parsed.name);
-            if (parsed.email) setUserEmail(parsed.email);
-            if (parsed.avatar !== undefined) setUserAvatar(parsed.avatar);
-          }
-        } catch {
-          // ignore
-        }
-      }
-    }
-
-    try {
-      const res = await api.get('/auth/me');
-      if (res.data?.success && res.data.data) {
-        const u = res.data.data;
-        if (u.name) setUserName(u.name);
-        if (u.email) setUserEmail(u.email);
-        if (u.avatar !== undefined) setUserAvatar(u.avatar);
-        localStorage.setItem('tuntas_user', JSON.stringify(u));
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    loadUser();
-
-    // Listen to profile update events dispatched from Settings
-    const handleProfileUpdated = (e: any) => {
-      if (e.detail?.name) setUserName(e.detail.name);
-      if (e.detail?.email) setUserEmail(e.detail.email);
-      if (e.detail?.avatar !== undefined) setUserAvatar(e.detail.avatar);
-    };
-
-    window.addEventListener('tuntas:profile-updated', handleProfileUpdated);
-    return () => {
-      window.removeEventListener('tuntas:profile-updated', handleProfileUpdated);
-    };
-  }, [loadUser]);
 
   // Click outside and Escape key handler for coordinated mutual exclusion
   useEffect(() => {
@@ -153,18 +109,7 @@ export function Navbar() {
     };
   }, [activeDropdown]);
 
-  const handleLogout = async () => {
-    try {
-      await api.post('/auth/logout');
-    } catch {
-      // ignore
-    } finally {
-      localStorage.removeItem('tuntas_token');
-      localStorage.removeItem('tuntas_user');
-      clearApiCache();
-      router.replace('/login');
-    }
-  };
+  const handleLogout = () => logoutSession(router.replace);
 
   // Determine title & breadcrumb parent from centralized config
   const cleanPath = pathname?.replace(/^\//, '') || 'dashboard';
@@ -307,7 +252,7 @@ export function Navbar() {
                     src={userAvatar}
                     alt={userName}
                     className="h-7 w-7 rounded-full object-cover shrink-0"
-                    onError={() => setUserAvatar(null)}
+                    onError={() => setCurrentUser((prev) => ({ ...prev, avatar: null }))}
                   />
                 ) : (
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-xs shrink-0">

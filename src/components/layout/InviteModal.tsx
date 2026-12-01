@@ -13,11 +13,7 @@ import {
   Trash2,
   RefreshCw,
   Send,
-  Users,
-  Clock,
-  Shield,
   ChevronDown,
-  AlertCircle,
   ExternalLink,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';

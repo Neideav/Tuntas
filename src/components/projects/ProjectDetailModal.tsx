@@ -14,14 +14,6 @@ import {
   Plus,
   ExternalLink,
   Loader2,
-  Calendar,
-  AlertCircle,
-  Clock,
-  ChevronRight,
-  Target,
-  Edit2,
-  Archive,
-  Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import api from '@/lib/api';

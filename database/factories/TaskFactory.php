@@ -22,4 +22,3 @@ class TaskFactory extends Factory
         ];
     }
 }
-

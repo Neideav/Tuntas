@@ -28,25 +28,11 @@ export const oruSpringConfig = {
   mass: 0.6,
 };
 
-// Deterministic intro entrance spring: smooth, damped, never overshoots wildly
-export const introSpringConfig = {
-  type: 'spring' as const,
-  stiffness: 200,
-  damping: 22,
-  mass: 0.8,
-};
-
 // Clean celebration spring
 export const celebrationSpring = {
   type: 'spring' as const,
   stiffness: 360,
   damping: 18,
-};
-
-export const snappySpring = {
-  type: 'spring' as const,
-  stiffness: 320,
-  damping: 24,
 };
 
 export const smoothStateTransition = {

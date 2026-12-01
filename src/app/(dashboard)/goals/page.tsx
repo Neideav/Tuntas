@@ -6,15 +6,10 @@ import {
   Target,
   Plus,
   Calendar,
-  CheckCircle2,
   Trash2,
-  ArrowRight,
-  TrendingUp,
-  Award,
   Edit2,
   Archive,
   RotateCcw,
-  Check,
   Folder,
   CheckSquare,
 } from 'lucide-react';
@@ -142,7 +137,7 @@ export default function GoalsPage() {
         fetchGoals();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal memperbarui target.'));
+      showToast(extractApiErrorMessage(err, 'Gagal memperbarui target.'), 'error');
       console.error(err);
     } finally {
       setSavingEditGoal(false);
@@ -245,7 +240,7 @@ export default function GoalsPage() {
         fetchGoals();
       }
     } catch (err) {
-      alert(extractApiErrorMessage(err, 'Gagal menghapus Key Result.'));
+      showToast(extractApiErrorMessage(err, 'Gagal menghapus Key Result.'), 'error');
     }
   };
 

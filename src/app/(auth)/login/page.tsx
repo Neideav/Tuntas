@@ -10,20 +10,10 @@ import {
   PasswordInput,
   GoogleAuthButton,
   AuthInteractionState,
+  EMAIL_REGEX,
+  sanitizeRedirectPath,
 } from '@/components/auth';
 import { AlertCircle, ArrowRight, UserPlus } from 'lucide-react';
-
-const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
-
-function sanitizeRedirectPath(raw: string | null): string {
-  if (!raw) return '/dashboard';
-  const trimmed = raw.trim();
-  // Allow only relative internal paths starting with a single '/' (prevent open redirects like '//evil.com' or 'https://...')
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('://')) {
-    return trimmed;
-  }
-  return '/dashboard';
-}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -119,11 +109,7 @@ export default function LoginPage() {
     } catch (err: any) {
       setInteractionState('error');
 
-      if (err?.code === 'ECONNABORTED' || err?.message?.toLowerCase().includes('timeout')) {
-        setServerError('Koneksi ke server timeout. Silakan periksa jaringan dan coba lagi.');
-      } else if (err?.response?.status >= 500) {
-        setServerError('Terjadi gangguan pada server (500). Silakan coba beberapa saat lagi.');
-      } else if (err?.response?.status === 401) {
+      if (err?.response?.status === 401) {
         setServerError('Email atau kata sandi salah. Silakan coba lagi.');
       } else {
         setServerError(

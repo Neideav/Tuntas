@@ -3,31 +3,25 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  BarChart3,
   CheckCircle2,
-  Clock,
   Flame,
   FolderKanban,
   GraduationCap,
   TrendingUp,
   AlertCircle,
   RefreshCw,
-  Calendar,
-  Layers,
   Award,
   BookOpen,
   Download,
   Lightbulb,
   AlertTriangle,
   Info,
-  Check,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
 import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
-import { AnimatedNumber, StaggerContainer, StaggerItem, FadeIn } from '@/components/animations';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { AnimatedNumber, StaggerContainer, StaggerItem } from '@/components/animations';
 
 export default function AnalyticsPage() {
   const [data, setData] = useState<any>(null);

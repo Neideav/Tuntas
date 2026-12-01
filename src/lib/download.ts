@@ -4,7 +4,7 @@ import { AxiosResponse } from 'axios';
  * Extracts a filename from the Content-Disposition HTTP response header.
  * Supports standard filename="..." and RFC 5987 filename*=UTF-8''... encoding.
  */
-export function extractFilenameFromHeader(
+function extractFilenameFromHeader(
   contentDisposition?: string | null,
   fallbackFilename: string = 'unduhan'
 ): string {

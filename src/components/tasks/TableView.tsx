@@ -5,24 +5,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowUpDown,
   ChevronDown,
-  ChevronRight,
-  Clock,
   Columns3,
   Edit2,
-  Lock,
-  MoreVertical,
   Plus,
   Trash2,
-  User,
-  Check,
-  CheckCircle2,
-  Folder,
-  SlidersHorizontal,
   X,
   Layers,
 } from 'lucide-react';
 import { Task, UserItem } from './types';
-import { Badge } from '@/components/ui/Badge';
 
 interface TableViewProps {
   tasks: Task[];

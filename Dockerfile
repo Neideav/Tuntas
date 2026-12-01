@@ -42,8 +42,8 @@ RUN npm install -g pnpm
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Copy frontend source files
-COPY next.config.mjs tsconfig.json postcss.config.mjs ./
+# Copy frontend config and source files
+COPY tsconfig.json postcss.config.mjs ./
 COPY src/ src/
 COPY public/ public/
 

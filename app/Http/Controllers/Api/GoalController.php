@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Goal\StoreGoalRequest;
-use App\Models\AuditLog;
 use App\Models\Goal;
 use App\Models\GoalMilestone;
 use App\Services\GoalService;

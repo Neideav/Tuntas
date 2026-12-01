@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import api, { clearApiCache } from '@/lib/api';
-import { Sidebar } from '@/components/layout/Sidebar';
+import api, { clearApiCache, type CurrentUser } from '@/lib/api';
+import { PrimarySidebar } from '@/components/layout/PrimarySidebar';
+import { SecondarySidebar } from '@/components/layout/SecondarySidebar';
 import { MobileDrawer } from '@/components/layout/MobileDrawer';
 import { Navbar } from '@/components/layout/Navbar';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
@@ -50,6 +51,7 @@ export default function DashboardLayout({
     return 'checking';
   });
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const verifiedTokenRef = useRef<string | null>(null);
 
   const handleLogout = useCallback(() => {
@@ -78,6 +80,10 @@ export default function DashboardLayout({
     try {
       const res = await api.get('/auth/me');
       if (res.data?.success) {
+        if (res.data.data) {
+          setCurrentUser(res.data.data);
+          localStorage.setItem('tuntas_user', JSON.stringify(res.data.data));
+        }
         verifiedTokenRef.current = token;
         setAuthStatus('authenticated');
       } else {
@@ -217,11 +223,14 @@ export default function DashboardLayout({
   // Authenticated Dashboard View
   return (
     <MotionProvider>
-      <SidebarProvider>
+      <SidebarProvider initialUser={currentUser}>
         <ToastProvider>
           <RouteProgressBar />
           <div className="min-h-screen bg-background text-foreground theme-transition">
-            <Sidebar />
+            <div className="hidden lg:contents">
+              <PrimarySidebar />
+              <SecondarySidebar />
+            </div>
             <MobileDrawer />
             <DashboardContent>{children}</DashboardContent>
           </div>

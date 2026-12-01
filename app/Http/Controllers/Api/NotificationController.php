@@ -99,15 +99,6 @@ class NotificationController extends Controller
     }
 
     /**
-     * Sanitize user input by removing executable scripts/styles and stripping HTML tags.
-     */
-    protected function sanitizeText(string $input): string
-    {
-        $cleaned = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', '', $input);
-        return strip_tags(trim($cleaned ?? $input));
-    }
-
-    /**
      * Store a newly created notification.
      */
     public function store(Request $request)
@@ -143,8 +134,8 @@ class NotificationController extends Controller
         $userId = $request->user()->id;
         $type = $validated['type'] ?? 'system';
         $actionUrl = $validated['action_url'] ?? null;
-        $cleanTitle = $this->sanitizeText($validated['title']);
-        $cleanMessage = $this->sanitizeText($validated['message']);
+        $cleanTitle = $this->notificationService->sanitizeText($validated['title']);
+        $cleanMessage = $this->notificationService->sanitizeText($validated['message']);
 
         // Duplicate prevention: avoid identical notification within the past 1 hour
         $recentDuplicate = Notification::where('user_id', $userId)
@@ -193,15 +184,10 @@ class NotificationController extends Controller
             'read_at' => Carbon::now(),
         ]);
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'data' => $notification,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -219,15 +205,10 @@ class NotificationController extends Controller
             'read_at' => null,
         ]);
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'data' => $notification,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -267,16 +248,11 @@ class NotificationController extends Controller
                 'read_at' => Carbon::now(),
             ]);
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'message' => "{$count} notifications marked as read",
             'affected' => $count,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -294,16 +270,11 @@ class NotificationController extends Controller
             'archived_at' => Carbon::now(),
         ]);
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'message' => 'Notification archived',
             'data' => $notification,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -324,16 +295,11 @@ class NotificationController extends Controller
                 'archived_at' => Carbon::now(),
             ]);
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'message' => "{$count} notifications archived",
             'affected' => $count,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -351,16 +317,11 @@ class NotificationController extends Controller
             'archived_at' => null,
         ]);
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'message' => 'Notification unarchived',
             'data' => $notification,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -375,15 +336,10 @@ class NotificationController extends Controller
 
         $notification->delete();
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'message' => 'Notification deleted successfully',
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -401,16 +357,11 @@ class NotificationController extends Controller
             ->whereIn('id', $validated['ids'])
             ->delete();
 
-        $unreadCount = Notification::where('user_id', $request->user()->id)
-            ->where('is_archived', false)
-            ->where('is_read', false)
-            ->count();
-
         return response()->json([
             'success' => true,
             'message' => "{$count} notifications deleted",
             'affected' => $count,
-            'unread_count' => $unreadCount,
+            'unread_count' => $this->unreadCountFor($request->user()->id),
         ]);
     }
 
@@ -493,5 +444,13 @@ class NotificationController extends Controller
                 'reminders_created' => $created,
             ],
         ]);
+    }
+
+    private function unreadCountFor(int $userId): int
+    {
+        return Notification::where('user_id', $userId)
+            ->where('is_archived', false)
+            ->where('is_read', false)
+            ->count();
     }
 }

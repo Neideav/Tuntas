@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { X, Folder, Check, AlertCircle } from 'lucide-react';
+import { Check, AlertCircle } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
+import { Modal } from '@/components/ui/Modal';
 
 interface CreateCategoryModalProps {
   isOpen: boolean;
@@ -32,8 +32,6 @@ export function CreateCategoryModal({
   const [color, setColor] = useState(CATEGORY_COLORS[0]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,47 +62,14 @@ export function CreateCategoryModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-xs cursor-pointer"
-      />
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 12 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="relative w-full max-w-md rounded-3xl bg-card text-foreground border border-border shadow-2xl p-6 space-y-5 z-10"
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div
-              style={{ backgroundColor: `${color}20`, borderColor: `${color}40`, color }}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl border transition-colors"
-            >
-              <Folder className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-base text-foreground">Buat Kategori Baru</h3>
-              <p className="text-xs text-muted-foreground">
-                Klasifikasikan tugas dan aktivitas dengan kategori berwarna
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-xl text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Buat Kategori Baru"
+      description="Klasifikasikan tugas dan aktivitas dengan kategori berwarna"
+      maxWidth="md"
+    >
+      <div className="space-y-4">
         {error && (
           <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-2 text-xs text-rose-600 dark:text-rose-400">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -173,8 +138,8 @@ export function CreateCategoryModal({
             </button>
           </div>
         </form>
-      </motion.div>
-    </div>
+      </div>
+    </Modal>
   );
 }
 

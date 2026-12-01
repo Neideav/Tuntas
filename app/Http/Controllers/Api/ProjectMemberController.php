@@ -13,7 +13,6 @@ use App\Services\InvitationService;
 use App\Services\NotificationService;
 use App\Services\PermissionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ProjectMemberController extends Controller
@@ -185,10 +184,23 @@ class ProjectMemberController extends Controller
      */
     public function createLinkInvitation(Request $request, Project $project)
     {
+        return $this->createTypedInvitation($request, $project, 'link');
+    }
+
+    /**
+     * Generate / configure Invitation Code (Method 3).
+     */
+    public function createCodeInvitation(Request $request, Project $project)
+    {
+        return $this->createTypedInvitation($request, $project, 'code');
+    }
+
+    private function createTypedInvitation(Request $request, Project $project, string $type)
+    {
         $user = $request->user();
 
         if (!$this->permissionService->canManageMember($user, $project, null, 'invite')) {
-            abort(403, 'Unauthorized to create invitation links.');
+            abort(403, $type === 'link' ? 'Unauthorized to create invitation links.' : 'Unauthorized to create invitation codes.');
         }
 
         $validated = $request->validate([
@@ -211,51 +223,13 @@ class ProjectMemberController extends Controller
         $days = isset($validated['expires_in_days']) ? (int) $validated['expires_in_days'] : 7;
         $maxUses = isset($validated['max_uses']) ? (int) $validated['max_uses'] : 10;
 
-        $data = $this->invitationService->createLinkInvitation($project, $user, $roleObj, $days, $maxUses);
+        $data = $type === 'link'
+            ? $this->invitationService->createLinkInvitation($project, $user, $roleObj, $days, $maxUses)
+            : $this->invitationService->createCodeInvitation($project, $user, $roleObj, $days, $maxUses);
 
         return response()->json([
             'success' => true,
-            'message' => 'Tautan undangan berhasil dibuat.',
-            'data' => $data,
-        ], 201);
-    }
-
-    /**
-     * Generate / configure Invitation Code (Method 3).
-     */
-    public function createCodeInvitation(Request $request, Project $project)
-    {
-        $user = $request->user();
-
-        if (!$this->permissionService->canManageMember($user, $project, null, 'invite')) {
-            abort(403, 'Unauthorized to create invitation codes.');
-        }
-
-        $validated = $request->validate([
-            'role_id' => [
-                'nullable',
-                Rule::exists('project_roles', 'id')->where('project_id', $project->id),
-            ],
-            'role' => 'nullable|string',
-            'expires_in_days' => 'nullable|integer|min:0|max:365',
-            'max_uses' => 'nullable|integer|min:0|max:1000',
-        ]);
-
-        $roleObj = $this->invitationService->resolveRole(
-            $project,
-            $user,
-            $validated['role_id'] ?? null,
-            $validated['role'] ?? 'member'
-        );
-
-        $days = isset($validated['expires_in_days']) ? (int) $validated['expires_in_days'] : 7;
-        $maxUses = isset($validated['max_uses']) ? (int) $validated['max_uses'] : 10;
-
-        $data = $this->invitationService->createCodeInvitation($project, $user, $roleObj, $days, $maxUses);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Kode undangan berhasil dibuat.',
+            'message' => $type === 'link' ? 'Tautan undangan berhasil dibuat.' : 'Kode undangan berhasil dibuat.',
             'data' => $data,
         ], 201);
     }
@@ -392,16 +366,7 @@ class ProjectMemberController extends Controller
      */
     public function previewInvitation(Request $request, string $token)
     {
-        $result = $this->invitationService->previewByToken($token);
-
-        return response()->json(
-            array_filter([
-                'success' => $result['success'],
-                'message' => $result['message'] ?? null,
-                'data' => $result['data'] ?? null,
-            ], fn ($val) => $val !== null),
-            $result['status_code']
-        );
+        return $this->invitationResultResponse($this->invitationService->previewByToken($token));
     }
 
     /**
@@ -413,16 +378,7 @@ class ProjectMemberController extends Controller
             'code' => 'required|string|max:32',
         ]);
 
-        $result = $this->invitationService->validateByCode($validated['code']);
-
-        return response()->json(
-            array_filter([
-                'success' => $result['success'],
-                'message' => $result['message'] ?? null,
-                'data' => $result['data'] ?? null,
-            ], fn ($val) => $val !== null),
-            $result['status_code']
-        );
+        return $this->invitationResultResponse($this->invitationService->validateByCode($validated['code']));
     }
 
     /**
@@ -434,16 +390,7 @@ class ProjectMemberController extends Controller
             'code' => 'required|string|max:32',
         ]);
 
-        $result = $this->invitationService->acceptByCode($request->user(), $validated['code']);
-
-        return response()->json(
-            array_filter([
-                'success' => $result['success'],
-                'message' => $result['message'] ?? null,
-                'data' => $result['data'] ?? null,
-            ], fn ($val) => $val !== null),
-            $result['status_code']
-        );
+        return $this->invitationResultResponse($this->invitationService->acceptByCode($request->user(), $validated['code']));
     }
 
     /**
@@ -452,8 +399,11 @@ class ProjectMemberController extends Controller
      */
     public function acceptInvitation(Request $request, string $token)
     {
-        $result = $this->invitationService->acceptByToken($request->user(), $token);
+        return $this->invitationResultResponse($this->invitationService->acceptByToken($request->user(), $token));
+    }
 
+    private function invitationResultResponse(array $result)
+    {
         return response()->json(
             array_filter([
                 'success' => $result['success'],
@@ -614,19 +564,8 @@ class ProjectMemberController extends Controller
      */
     private function ensureOwnerMember(Project $project): void
     {
-        $ownerRole = ProjectRole::firstOrCreate(
-            [
-                'project_id' => $project->id,
-                'slug' => ProjectRole::ROLE_OWNER,
-            ],
-            [
-                'name' => 'Owner',
-                'description' => 'Full administrative control over project, members, roles, and settings.',
-                'color' => '#6366F1',
-                'is_builtin' => true,
-                'permissions' => ['*'],
-            ]
-        );
+        $roles = ProjectRole::ensureBuiltinRolesForProject($project);
+        $ownerRole = $roles[ProjectRole::ROLE_OWNER];
 
         ProjectMember::firstOrCreate(
             [

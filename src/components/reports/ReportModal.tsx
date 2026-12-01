@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Save, AlertCircle, FileText, CheckCircle2, Loader2 } from 'lucide-react';
+import { X, Send, Save, AlertCircle, FileText, Loader2 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 

@@ -94,34 +94,9 @@ class Note extends Model
         });
     }
 
-    public function scopeForProject($query, $projectId)
-    {
-        return $query->where(function ($q) use ($projectId) {
-            $q->where(function ($sub) use ($projectId) {
-                $sub->where('context_type', self::CONTEXT_PROJECT)
-                    ->where('context_id', $projectId);
-            })->orWhere('project_id', $projectId);
-        });
-    }
-
-    public function scopeForTask($query, $taskId)
-    {
-        return $query->where(function ($q) use ($taskId) {
-            $q->where(function ($sub) use ($taskId) {
-                $sub->where('context_type', self::CONTEXT_TASK)
-                    ->where('context_id', $taskId);
-            })->orWhere('task_id', $taskId);
-        });
-    }
-
     public function scopeActive($query)
     {
         return $query->where('status', '!=', self::STATUS_ARCHIVED)
                      ->where('is_archived', false);
-    }
-
-    public function scopePinnedFirst($query)
-    {
-        return $query->orderBy('is_pinned', 'desc')->latest('updated_at');
     }
 }

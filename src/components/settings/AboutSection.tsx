@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Info,
   CheckCircle2,
   AlertCircle,
   RefreshCw,

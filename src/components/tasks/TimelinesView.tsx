@@ -1,19 +1,10 @@
 'use client';
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { motion } from 'motion/react';
 import {
-  Calendar,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  Lock,
-  Plus,
   AlertTriangle,
-  ZoomIn,
-  ZoomOut,
-  Layers,
-  Folder,
 } from 'lucide-react';
 import { Task, ProjectMilestoneItem } from './types';
 

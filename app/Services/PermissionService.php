@@ -469,14 +469,4 @@ class PermissionService
 
         return true;
     }
-
-    /**
-     * Ensure default built-in roles exist for a given project.
-     *
-     * @return array<string, ProjectRole>
-     */
-    public function ensureBuiltinRoles(Project $project): array
-    {
-        return ProjectRole::ensureBuiltinRolesForProject($project);
-    }
 }

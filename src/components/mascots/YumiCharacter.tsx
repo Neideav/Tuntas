@@ -5,7 +5,6 @@ import { motion, useSpring, useTransform } from 'motion/react';
 import { CharacterCommonProps } from './types';
 import {
   yumiSpringConfig,
-  introSpringConfig,
   celebrationSpring,
   smoothStateTransition,
 } from './motion-presets';

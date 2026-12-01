@@ -3,23 +3,18 @@
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
 import {
   Award,
-  CheckCircle2,
-  XCircle,
   ShieldCheck,
   ShieldAlert,
   ArrowLeft,
-  Calendar,
-  Clock,
   HelpCircle,
   Check,
   X,
 } from 'lucide-react';
-import api from '@/lib/api';
+import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
+import { showToast } from '@/components/ui/Toast';
 import { AnimatedNumber, FadeIn, StaggerContainer, StaggerItem } from '@/components/animations';
 
 export default function ExamReviewPage({
@@ -43,7 +38,7 @@ export default function ExamReviewPage({
           setReviewData(res.data.data);
         }
       } catch (err: any) {
-        alert(err.response?.data?.message || 'Could not load examination review.');
+        showToast(extractApiErrorMessage(err, 'Could not load examination review.'), 'error');
         router.push('/examinations');
       } finally {
         setLoading(false);

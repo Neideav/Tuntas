@@ -202,8 +202,7 @@ class DashboardController extends Controller
             'upcoming_exams_count' => $upcomingExams->count(),
         ];
 
-        $productivityData = $this->analyticsService->getProductivityAnalytics($request->user(), ['range' => 'this_week']);
-        $insights = $productivityData['insights'] ?? [];
+        $insights = $this->analyticsService->getProductivityInsights($request->user());
 
         return response()->json([
             'success' => true,

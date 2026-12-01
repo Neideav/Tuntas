@@ -2,8 +2,6 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  X,
-  History,
   Clock,
   Activity,
   CheckCircle2,
@@ -19,7 +17,6 @@ import {
   Filter,
   Search,
   ExternalLink,
-  ChevronDown,
 } from 'lucide-react';
 import Link from 'next/link';
 import api from '@/lib/api';

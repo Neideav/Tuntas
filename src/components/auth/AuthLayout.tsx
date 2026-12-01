@@ -1,8 +1,22 @@
 'use client';
 
 import React from 'react';
-import { AuthCharacters, AuthInteractionState } from './AuthCharacters';
+import { MascotScene, MascotState } from '@/components/mascots';
 import { TuntasLogo } from './TuntasLogo';
+
+export type AuthInteractionState = MascotState;
+
+export const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+export function sanitizeRedirectPath(raw: string | null): string {
+  if (!raw) return '/dashboard';
+  const trimmed = raw.trim();
+  // Allow only relative internal paths starting with a single '/' (prevent open redirects)
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('://')) {
+    return trimmed;
+  }
+  return '/dashboard';
+}
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -27,7 +41,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
       */}
       <div className="w-full lg:w-1/2 h-[220px] sm:h-[260px] lg:h-full bg-neutral-100 dark:bg-[#121212] relative overflow-hidden flex flex-col justify-end px-4 pt-4 pb-0 sm:px-6 sm:pt-6 sm:pb-0 lg:px-8 lg:pt-8 lg:pb-0 2xl:px-12 2xl:pt-12 2xl:pb-0 shrink-0 border-b lg:border-b-0 lg:border-r border-border select-none">
         <div className="w-full h-full flex-1 flex items-end justify-center z-10 min-h-0 pointer-events-none">
-          <AuthCharacters
+          <MascotScene
             state={interactionState}
             className="w-full h-full max-w-[640px] 2xl:max-w-[800px] max-h-[85%] 2xl:max-h-[90%] pointer-events-none"
           />

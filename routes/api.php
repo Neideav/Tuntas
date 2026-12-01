@@ -137,7 +137,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Authenticated Routes (Sanctum + rate limit)
-    Route::middleware(['auth:sanctum', 'throttle:60,1,api-auth'])->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:240,1,api-auth'])->group(function () {
         // Auth session & Profile (tidak perlu verified — user butuh akses untuk verifikasi)
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -231,7 +231,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/calendar/events', [CalendarController::class, 'index']);
 
         // Categories & Tags
-        Route::apiResource('categories', CategoryController::class);
+        Route::apiResource('categories', CategoryController::class)->except(['show']);
         Route::apiResource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // Notifications

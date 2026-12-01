@@ -17,7 +17,6 @@ import {
   Plus,
   AlertTriangle,
   Clock,
-  ChevronDown,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
