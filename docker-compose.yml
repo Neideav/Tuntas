@@ -19,6 +19,7 @@ services:
     volumes:
       - ./.env:/var/www/html/.env:ro
       - app-storage:/var/www/html/storage
+      - ./storage/logs:/var/www/html/storage/logs
       - app-bootstrap-cache:/var/www/html/bootstrap/cache
     healthcheck:
       test: ["CMD", "/usr/local/bin/container-healthcheck.sh"]

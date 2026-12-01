@@ -327,7 +327,7 @@ class InvitationService
         }
 
         $invitation = ProjectInvitation::with([
-            'project:id,title,description,color',
+            'project:id,title,description',
             'inviter:id,name,avatar',
             'projectRole:id,project_id,name,slug',
         ])->where('token', $cleanToken)->first();
@@ -362,7 +362,7 @@ class InvitationService
         }
 
         $invitation = ProjectInvitation::with([
-            'project:id,title,description,color',
+            'project:id,title,description',
             'inviter:id,name,avatar',
             'projectRole:id,project_id,name,slug',
         ])->where('code', $code)->first();
@@ -538,7 +538,7 @@ class InvitationService
             'project_id' => $invitation->project_id,
             'project_title' => $invitation->project->title ?? 'Workspace',
             'project_description' => $invitation->project->description ?? '',
-            'project_color' => $invitation->project->color ?? '#2563EB',
+            'project_color' => $invitation->project?->getAttribute('color') ?? '#2563EB',
             'inviter_name' => $invitation->inviter->name ?? 'Kolaborator',
             'role_id' => $invitation->role_id,
             'role' => $roleSlug,
