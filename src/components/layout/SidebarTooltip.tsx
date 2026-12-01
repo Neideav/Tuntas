@@ -15,7 +15,7 @@ interface SidebarTooltipProps {
 export function SidebarTooltip({
   label,
   children,
-  delayMs = 300,
+  delayMs = 200,
   shortcut,
   sideOffset = 12,
 }: SidebarTooltipProps) {
@@ -23,7 +23,7 @@ export function SidebarTooltip({
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
   const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -33,19 +33,25 @@ export function SidebarTooltip({
   }, []);
 
   const updateCoords = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
+    const wrapper = triggerRef.current;
+    if (!wrapper) return false;
+    const targetEl = (wrapper.firstElementChild as HTMLElement | null) || wrapper;
+    const rect = targetEl.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return false;
     setCoords({
       top: rect.top + rect.height / 2,
       left: rect.right + sideOffset,
     });
+    return true;
   }, [sideOffset]);
 
   const showTooltip = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
+    updateCoords();
     timerRef.current = setTimeout(() => {
-      updateCoords();
-      setIsVisible(true);
+      if (updateCoords()) {
+        setIsVisible(true);
+      }
     }, delayMs);
   }, [delayMs, updateCoords]);
 
@@ -54,15 +60,27 @@ export function SidebarTooltip({
     setIsVisible(false);
   }, []);
 
+  useEffect(() => {
+    if (!isVisible) return;
+    const handleScrollOrResize = () => updateCoords();
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
+    return () => {
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
+    };
+  }, [isVisible, updateCoords]);
+
   return (
     <>
       <div
         ref={triggerRef}
-        className="contents"
+        className="inline-flex items-center justify-center shrink-0"
         onMouseEnter={showTooltip}
         onMouseLeave={hideTooltip}
         onFocus={showTooltip}
         onBlur={hideTooltip}
+        onClick={hideTooltip}
       >
         {children}
       </div>
@@ -72,12 +90,7 @@ export function SidebarTooltip({
         createPortal(
           <AnimatePresence>
             {isVisible && coords && (
-              <motion.div
-                role="tooltip"
-                initial={{ opacity: 0, x: -6, scale: 0.96 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -4, scale: 0.96 }}
-                transition={{ duration: 0.15, ease: 'easeOut' }}
+              <div
                 style={{
                   position: 'fixed',
                   top: coords.top,
@@ -85,17 +98,26 @@ export function SidebarTooltip({
                   transform: 'translateY(-50%)',
                   zIndex: 9999,
                 }}
-                className="pointer-events-none select-none px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#252525] border border-[#E4E4E7] dark:border-[#383838] text-[#18181B] dark:text-[#F5F5F5] text-xs font-semibold tracking-tight shadow-md flex items-center gap-1.5 whitespace-nowrap"
+                className="pointer-events-none select-none"
               >
-                {/* Subtle Left Arrow Notch */}
-                <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-[#FFFFFF] dark:bg-[#252525] border-l border-b border-[#E4E4E7] dark:border-[#383838]" />
-                <span className="relative z-10">{label}</span>
-                {shortcut && (
-                  <span className="relative z-10 px-1 py-0.2 rounded text-[10px] bg-neutral-100 dark:bg-[#1A1A1A] text-neutral-500 dark:text-neutral-400 font-mono">
-                    {shortcut}
-                  </span>
-                )}
-              </motion.div>
+                <motion.div
+                  role="tooltip"
+                  initial={{ opacity: 0, x: -6, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -4, scale: 0.96 }}
+                  transition={{ duration: 0.15, ease: 'easeOut' }}
+                  className="relative px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#252525] border border-[#E4E4E7] dark:border-[#383838] text-[#18181B] dark:text-[#F5F5F5] text-xs font-semibold tracking-tight shadow-md flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  {/* Subtle Left Arrow Notch */}
+                  <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-[#FFFFFF] dark:bg-[#252525] border-l border-b border-[#E4E4E7] dark:border-[#383838]" />
+                  <span className="relative z-10">{label}</span>
+                  {shortcut && (
+                    <span className="relative z-10 px-1 py-0.2 rounded text-[10px] bg-neutral-100 dark:bg-[#1A1A1A] text-neutral-500 dark:text-neutral-400 font-mono">
+                      {shortcut}
+                    </span>
+                  )}
+                </motion.div>
+              </div>
             )}
           </AnimatePresence>,
           document.body
