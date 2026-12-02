@@ -1,21 +1,21 @@
-# 🚀 PANDUAN LENGKAP DEPLOYMENT PRODUKSI TUNTAS — AWS EC2 & AWS RDS MARIADB
+# Tuntas Production Deployment Guide — AWS EC2 & AWS RDS MariaDB
 
-Dokumen ini merupakan panduan resmi standar DevOps untuk men-deploy aplikasi **Tuntas** ke lingkungan produksi (AWS EC2 Ubuntu 22.04/24.04 LTS & AWS RDS MariaDB) menggunakan **Docker Compose**, **Nginx Reverse Proxy**, dan **Let's Encrypt SSL**.
+This document is the official DevOps guide for deploying **Tuntas** to production (AWS EC2 Ubuntu 22.04/24.04 LTS & AWS RDS MariaDB) using **Docker Compose**, **Nginx Reverse Proxy**, and **Let's Encrypt SSL**.
 
-Setelah deployment berhasil, aplikasi dapat diakses langsung tanpa menyertakan port `:3000` atau `:8000`:
-- **Akses Langsung via IP Publik EC2**: `http://IP_EC2`
-- **Akses Langsung via Domain / Subdomain**: `https://tuntas.id` atau `https://app.tuntas.id`
+Once deployed, the application is accessible directly without specifying port `:3000` or `:8000`:
+- **Direct Access via EC2 Public IP**: `http://EC2_PUBLIC_IP` or `https://EC2_PUBLIC_IP`
+- **Direct Access via Domain / Subdomain**: `https://tuntas.id` or `https://app.tuntas.id`
 
 ---
 
-## Ringkasan Arsitektur Container & Jaringan
+## Container & Network Architecture Overview
 
 ```
-                          Internet (Browser Klien)
+                          Internet (Client Browser)
                                      │
                                      ▼
                       ┌─────────────────────────────┐
-                      │    Port Publik: 80 & 443    │
+                      │     Public Ports: 80 & 443  │
                       └──────────────┬──────────────┘
                                      │
                       ┌──────────────▼──────────────┐
@@ -23,7 +23,7 @@ Setelah deployment berhasil, aplikasi dapat diakses langsung tanpa menyertakan p
                       │   (Reverse Proxy & SSL)     │
                       └──────┬───────────────┬──────┘
                              │               │
-            Routing Frontend │               │ Routing Backend FastCGI
+            Frontend Routing │               │ Backend FastCGI Routing
             location /       │               │ location /api/
                              ▼               ▼
                       ┌──────────────┐┌──────────────┐
@@ -34,7 +34,7 @@ Setelah deployment berhasil, aplikasi dapat diakses langsung tanpa menyertakan p
                        ▲              ▲
                        └──────┬───────┘
                               │ Bridge Network: tuntas-network
-                              │ (Port 3000 & 9000 TIDAK diekspos ke publik)
+                              │ (Ports 3000 & 9000 are NOT exposed publicly)
                               ▼
                       ┌─────────────────────────────┐
                       │ AWS RDS / MariaDB Database  │
@@ -42,68 +42,51 @@ Setelah deployment berhasil, aplikasi dapat diakses langsung tanpa menyertakan p
                       └─────────────────────────────┘
 ```
 
-- **Satu Gateway Publik**: Hanya service `tuntas-nginx` yang mempublikasikan port `80` (HTTP) dan `443` (HTTPS).
-- **Port Terisolasi**: Port Next.js `3000` dan PHP-FPM `9000` hanya terbuka di jaringan bridge internal Docker (`tuntas-network`).
-- **Akses Langsung via IP**: Request ke IP publik EC2 langsung dilayani via HTTP tanpa redirect keliru ke HTTPS.
-- **SSL / HTTPS Otomatis**: Request ke domain dengan SSL aktif otomatis dialihkan dari HTTP (80) ke HTTPS (443) dengan HTTP/2 dan TLS 1.2/1.3.
+- **Single Public Gateway**: Only `tuntas-nginx` exposes ports `80` (HTTP) and `443` (HTTPS).
+- **Isolated Ports**: Next.js (`3000`) and PHP-FPM (`9000`) are only accessible on the internal Docker bridge network (`tuntas-network`).
+- **Direct IP Access**: Requests to the EC2 public IP work over HTTP before SSL is enabled, and over HTTPS once the short-lived IP certificate is configured.
+- **Automatic SSL / HTTPS**: Requests with SSL enabled are served over HTTP/2 and TLS 1.2/1.3.
 
 ---
 
-## A. Persiapan AWS EC2
+## A. AWS EC2 Preparation
 
-1. **Luncurkan Instance EC2**:
-   - **AMI**: Ubuntu Server 24.04 LTS atau 22.04 LTS (64-bit x86_64).
-   - **Instance Type**: Minimum `t3.small` (2 vCPU, 2 GB RAM) atau direkomendasikan `t3.medium` (2 vCPU, 4 GB RAM) untuk kompilasi Next.js yang cepat.
-   - **Storage (EBS)**: 25–40 GB General Purpose SSD (gp3).
-   - **Key Pair**: Pilih atau buat key pair SSH baru (`.pem`).
+1. **Launch an EC2 Instance**:
+   - **AMI**: Ubuntu Server 24.04 LTS or 22.04 LTS (64-bit x86_64).
+   - **Instance Type**: Minimum `t3.small` (2 vCPU, 2 GB RAM) or recommended `t3.medium` (2 vCPU, 4 GB RAM) for faster Next.js builds.
+   - **Storage (EBS)**: 25–40 GB General Purpose SSD (`gp3`).
+   - **Key Pair**: Select or create an SSH key pair (`.pem`).
 
-2. **Hubungkan ke Server EC2 via SSH**:
+2. **Connect to the EC2 Server via SSH**:
    ```bash
-   ssh -i /path/ke/keypair.pem ubuntu@EC2_PUBLIC_IP
-   ```
-
-3. **Update Paket Sistem & Atur Zona Waktu**:
-   ```bash
-   sudo apt update && sudo apt upgrade -y
-   sudo timedatectl set-timezone Asia/Jakarta
+   ssh -i /path/to/keypair.pem ubuntu@EC2_PUBLIC_IP
    ```
 
 ---
 
-## B. Konfigurasi Security Group
+## B. Security Group Configuration
 
-Konfigurasikan AWS Security Group pada AWS Management Console untuk EC2 dan RDS.
+Configure AWS Security Groups in the AWS Management Console for EC2 and RDS.
 
-### 1. Inbound Rules pada Security Group EC2 (`sg-ec2-tuntas`):
-| Type | Protocol | Port Range | Source | Deskripsi |
+### 1. EC2 Security Group Inbound Rules (`sg-ec2-tuntas`):
+| Type | Protocol | Port Range | Source | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **SSH** | TCP | 22 | `IP_ADMIN_ANDA/32` | Akses terminal aman |
-| **HTTP** | TCP | 80 | `0.0.0.0/0` | Akses web publik & ACME challenge Certbot |
-| **HTTPS** | TCP | 443 | `0.0.0.0/0` | Akses web aman terenkripsi TLS |
+| **SSH** | TCP | 22 | `YOUR_ADMIN_IP/32` | Secure terminal access |
+| **HTTP** | TCP | 80 | `0.0.0.0/0` | Public web access & Certbot ACME challenge |
+| **HTTPS** | TCP | 443 | `0.0.0.0/0` | Encrypted TLS web access |
 
-> **PERINGATAN KEAMANAN**: Pastikan port `3000`, `8000`, dan `3306` **TIDAK** dibuka pada Inbound Rules EC2!
+> **SECURITY WARNING**: Ensure ports `3000`, `8000`, and `3306` are **NOT** opened in the EC2 Inbound Rules.
 
-### 2. Inbound Rules pada Security Group RDS (`sg-rds-tuntas`):
-| Type | Protocol | Port Range | Source | Deskripsi |
+### 2. RDS Security Group Inbound Rules (`sg-rds-tuntas`):
+| Type | Protocol | Port Range | Source | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **MySQL/Aurora** | TCP | 3306 | `sg-ec2-tuntas` (Security Group EC2) | Akses database hanya dari EC2 |
-
-### 3. Konfigurasi Firewall Lokal (UFW) di EC2:
-```bash
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
-sudo ufw allow 22/tcp
-sudo ufw allow 80/tcp
-sudo ufw allow 443/tcp
-sudo ufw --force enable
-sudo ufw status verbose
-```
+| **MySQL/Aurora** | TCP | 3306 | `sg-ec2-tuntas` (EC2 Security Group) | Database access restricted to EC2 only |
 
 ---
 
-## C. Persiapan Host & Add Docker Repo
+## C. Host Preparation & Add Docker Repo
 
-Jalankan perintah berikut pada host Ubuntu (sebagai `root` atau dengan `sudo`):
+Run the following commands on the Ubuntu host (as `root` or with `sudo`):
 
 ```bash
 apt update
@@ -140,31 +123,30 @@ usermod -aG docker $USER
 docker ps
 ```
 
-> Catatan: Jika menjalankan sebagai user non-root (misal `ubuntu`), jalankan `newgrp docker` atau login ulang setelah `usermod -aG docker $USER`.
+> **Note**: If running as a non-root user (such as `ubuntu`), run `newgrp docker` or log out and back in after `usermod -aG docker $USER`.
 
 ---
 
-## E. Membuat Database AWS RDS
+## E. Create AWS RDS Database
 
-1. **Uji Konektivitas Jaringan ke AWS RDS**:
+1. **Test Network Connectivity to AWS RDS**:
    ```bash
    nc -zv YOUR_RDS_ENDPOINT.rds.amazonaws.com 3306
    ```
 
-2. **Buat Skema Database `tuntas`**:
-   Hubungi instance RDS dari host EC2:
+2. **Create the `tuntas` Database Schema**:
    ```bash
    mariadb -h YOUR_RDS_ENDPOINT.rds.amazonaws.com -P 3306 -u admin -p -e "CREATE DATABASE IF NOT EXISTS tuntas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
    ```
 
-3. **Verifikasi Database**:
+3. **Verify Database**:
    ```bash
    mariadb -h YOUR_RDS_ENDPOINT.rds.amazonaws.com -P 3306 -u admin -p -e "SHOW DATABASES LIKE 'tuntas';"
    ```
 
 ---
 
-## F. Clone Repo GitHub and Configure
+## F. Clone GitHub Repository & Configure `.env`
 
 ```bash
 mkdir -p /var/www
@@ -175,7 +157,7 @@ cp .env.example .env
 nano .env
 ```
 
-### Konfigurasi Wajib Produksi:
+### Required Production `.env` Settings:
 ```env
 APP_NAME="Tuntas"
 APP_ENV=production
@@ -185,20 +167,20 @@ APP_TIMEZONE=Asia/Jakarta
 # =============================================================================
 # URL & SESSION MODE
 # =============================================================================
-# --- MODE 1: Akses Langsung via IP Publik EC2 (HTTP) ---
+# --- MODE 1: Direct Access via EC2 Public IP (HTTP) ---
 APP_URL=http://EC2_PUBLIC_IP
 FRONTEND_URL=http://EC2_PUBLIC_IP
 CORS_ALLOWED_ORIGINS=http://EC2_PUBLIC_IP
 SANCTUM_STATEFUL_DOMAINS=EC2_PUBLIC_IP,localhost,127.0.0.1
-SESSION_SECURE_COOKIE=false  # Wajib false agar cookie session tidak ditolak browser di HTTP
+SESSION_SECURE_COOKIE=false  # Must be false over plain HTTP so browsers accept session cookies
 
-# --- MODE 2: Akses via Domain Resmi dengan SSL (HTTPS) ---
-# Aktifkan setelah menjalankan ./scripts/setup-ssl.sh tuntas.id admin@tuntas.id:
-# APP_URL=https://tuntas.id
-# FRONTEND_URL=https://tuntas.id
-# CORS_ALLOWED_ORIGINS=https://tuntas.id,https://www.tuntas.id
-# SANCTUM_STATEFUL_DOMAINS=tuntas.id,www.tuntas.id,localhost,127.0.0.1
-# SESSION_SECURE_COOKIE=true   # Wajib true untuk proteksi Secure Cookie di HTTPS
+# --- MODE 2: HTTPS Access (via IP SSL or Domain SSL) ---
+# Enable after configuring SSL in Nginx:
+# APP_URL=https://EC2_PUBLIC_IP
+# FRONTEND_URL=https://EC2_PUBLIC_IP
+# CORS_ALLOWED_ORIGINS=https://EC2_PUBLIC_IP
+# SANCTUM_STATEFUL_DOMAINS=EC2_PUBLIC_IP,localhost,127.0.0.1
+# SESSION_SECURE_COOKIE=true   # Must be true over HTTPS for Secure Cookie protection
 
 # Next.js Build Variables
 NEXT_PUBLIC_APP_NAME="Tuntas"
@@ -206,7 +188,7 @@ NEXT_PUBLIC_APP_ENV=production
 NEXT_PUBLIC_API_URL=/api/v1
 INTERNAL_API_URL=http://127.0.0.1:8000/api/v1
 
-# Koneksi Database AWS RDS MariaDB
+# AWS RDS MariaDB Connection
 DB_CONNECTION=mariadb
 DB_HOST=YOUR_RDS_ENDPOINT.rds.amazonaws.com
 DB_PORT=3306
@@ -232,12 +214,11 @@ TRUSTED_PROXIES=*
 
 ---
 
-## H. Menghasilkan `APP_KEY` Secara Permanen
+## G. Generate Persistent `APP_KEY`
 
-Kunci enkripsi `APP_KEY` **harus dibuat satu kali pada file `.env` di host** sebelum container berjalan. Ini memastikan user session dan token enkripsi tidak hangus saat container restart:
+The `APP_KEY` encryption key **should be generated once in the host `.env` file** before starting containers so user sessions and encrypted tokens remain valid across container restarts:
 
 ```bash
-# Jalankan helper php sekali pakai melalui Docker untuk mengisi APP_KEY di .env host
 docker run --rm -v $(pwd):/app -w /app composer:2 php -r '
   $key = "base64:" . base64_encode(random_bytes(32));
   $envFile = ".env";
@@ -252,11 +233,11 @@ docker run --rm -v $(pwd):/app -w /app composer:2 php -r '
 '
 ```
 
-Atau gunakan skrip otomatis `deploy.sh` yang secara otomatis mendeteksi dan meng-generate `APP_KEY` jika belum ada.
+Alternatively, `deploy.sh` automatically detects and generates `APP_KEY` if missing.
 
 ---
 
-## I. Build App & Run Docker Compose
+## H. Build App & Start Docker Compose
 
 ```bash
 docker compose build
@@ -264,20 +245,20 @@ docker compose up -d
 docker compose ps
 ```
 
-Container yang berjalan:
-1. `tuntas` (`app`): Container aplikasi terpadu dengan process supervisor Supervisord (PID 1):
-   - **PHP-FPM 8.3**: Port internal `9000` (FastCGI pool dinamis, RAM ~40MB/worker).
-   - **Next.js 15 Web**: Port internal `3000` (Node.js SSR runtime, RAM ~180-250MB).
-   - **Queue Worker Daemon**: Auto-restarting worker dengan driver database (`--sleep=3 --tries=3 --max-time=3600`, RAM ~60-80MB).
-   - **Laravel Scheduler Daemon**: Menjalankan cron tasks (`reminders:generate`) tiap menit dengan flock eksklusif, mencatat log rotasi otomatis Supervisor ke `/var/www/html/storage/logs/scheduler.log`, dan memperbarui heartbeat `/var/www/html/storage/framework/scheduler_heartbeat.txt`.
-   - **Graceful Shutdown**: Menangani sinyal `SIGTERM`/`SIGINT`, memanggil `queue:restart`, dan menunggu seluruh proses anak berhenti dengan aman tanpa meninggalkan orphan process (`stopasgroup=true`, `killasgroup=true`).
-   - **Manajemen Memori (RAM Budgeting)**: Pada EC2 `t3.small` (2 GB RAM), batas aman PHP-FPM adalah `pm.max_children = 12` (atau 16), yang dapat dikonfigurasi melalui variabel `PHP_FPM_MAX_CHILDREN` di `.env`. Ini mencegah OOM Killer mematikan proses Next.js atau PHP-FPM di bawah beban tinggi.
-2. `tuntas-nginx` (`nginx`): Reverse proxy pada port publik `80` dan `443` (FastCGI routing ke `app:9000` dan frontend proxy ke `app:3000`).
-3. `tuntas-certbot` (`certbot`): Menangani penerbitan dan renewal sertifikat SSL.
+Running containers:
+1. `tuntas` (`app`): Unified application container managed by Supervisord (PID 1):
+   - **PHP-FPM 8.3**: Internal port `9000` (dynamic FastCGI pool, ~40MB RAM/worker).
+   - **Next.js 15 Web**: Internal port `3000` (Node.js SSR runtime, ~180-250MB RAM).
+   - **Queue Worker Daemon**: Auto-restarting database queue worker (`--sleep=3 --tries=3 --max-time=3600`, ~60-80MB RAM).
+   - **Laravel Scheduler Daemon**: Runs scheduled tasks (`reminders:generate`) every minute with an exclusive `flock`, logs to `/var/www/html/storage/logs/scheduler.log`, and updates `/var/www/html/storage/framework/scheduler_heartbeat.txt`.
+   - **Graceful Shutdown**: Handles `SIGTERM`/`SIGINT`, invokes `queue:restart`, and waits for child processes (`stopasgroup=true`, `killasgroup=true`).
+   - **Memory Budgeting**: On EC2 `t3.small` (2 GB RAM), configure `PHP_FPM_MAX_CHILDREN` (e.g., `12`–`16`) in `.env` to avoid OOM kills under load.
+2. `tuntas-nginx` (`nginx`): Reverse proxy on public ports `80` and `443` (FastCGI routing to `app:9000` and frontend proxy to `app:3000`).
+3. `tuntas-certbot` (`certbot`): Handles SSL certificate issuance and renewal.
 
 ---
 
-## J. Migrate Services & Cache Laravel
+## I. Migrate Services & Cache Laravel
 
 ```bash
 docker compose exec app php artisan key:generate --show
@@ -289,67 +270,46 @@ docker compose restart
 docker ps
 ```
 
-> **Catatan**: Gunakan `migrate:fresh --force` hanya saat instalasi awal/database kosong. Untuk update pada database yang sudah berisi data produksi, gunakan `php artisan migrate --force`.
+> **Note**: Use `migrate:fresh --force` only during initial setup on an empty database. For updates on an existing production database, use `php artisan migrate --force`.
 
 ---
 
-## M. Menguji Akses Frontend
+## J. Verify Frontend & Backend Health
 
-Buka browser atau gunakan `curl` dari terminal host:
+1. **Test Frontend Access**:
+   ```bash
+   curl -I http://localhost
+   # Or from your local machine:
+   curl -I http://EC2_PUBLIC_IP
+   ```
+   Expected output: `HTTP/1.1 200 OK` with `X-Powered-By: Next.js`.
 
-```bash
-# Uji HTTP Status Code Frontend
-curl -I http://localhost
-# Atau dari komputer lokal Anda:
-curl -I http://EC2_PUBLIC_IP
-```
-**Ekspektasi Output**: `HTTP/1.1 200 OK` dengan header `X-Powered-By: Next.js`.
-
----
-
-## N. Menguji Akses Backend & Health Check
-
-Uji endpoint API melalui reverse proxy port 80:
-
-```bash
-curl -i http://localhost/api/v1/health
-```
-
-**Respon Sukses (HTTP 200 OK)**:
-```json
-{
-  "status": "ok",
-  "health": "healthy",
-  "system": "Tuntas API",
-  "version": "2.0.0",
-  "environment": "production",
-  "timestamp": "2026-11-24T12:00:00Z",
-  "services": {
-    "database": "connected",
-    "scheduler": "active",
-    "queue": "active"
-  },
-  "details": {
-    "scheduler": {
-      "status": "active",
-      "last_heartbeat": "2026-11-24T12:00:00Z",
-      "age_seconds": 12
-    },
-    "queue": {
-      "driver": "database",
-      "status": "active",
-      "last_heartbeat": "2026-11-24T12:00:00Z",
-      "age_seconds": 5
-    }
-  }
-}
-```
+2. **Test Backend Health Check**:
+   ```bash
+   curl -i http://localhost/api/v1/health
+   ```
+   Expected JSON response (`HTTP 200 OK`):
+   ```json
+   {
+     "status": "ok",
+     "health": "healthy",
+     "system": "Tuntas API",
+     "version": "2.0.0",
+     "environment": "production",
+     "timestamp": "2026-11-24T12:00:00Z",
+     "services": {
+       "database": "connected",
+       "scheduler": "active",
+       "queue": "active"
+     }
+   }
+   ```
 
 ---
 
-## O. SSL (UFW, Nginx & Certbot Shortlived IP Certificate)
+## K. SSL Setup (UFW, Nginx & Certbot Short-Lived IP Certificate)
 
-1. **Aktifkan Port Firewall (UFW)**:
+1. **Enable Firewall Ports (UFW)**:
    ```bash
    ufw status
    ufw enable
@@ -357,14 +317,14 @@ curl -i http://localhost/api/v1/health
    ufw allow 443/tcp
    ```
 
-2. **Verifikasi & Restart Konfigurasi HTTP Nginx**:
+2. **Verify & Restart HTTP Nginx Configuration**:
    ```bash
    nano docker/nginx/conf.d/default.conf
    docker compose exec nginx nginx -t
    docker compose restart nginx
    ```
 
-3. **Terbitkan Sertifikat SSL via Certbot** (ganti `IP` dengan IP publik EC2 Anda):
+3. **Issue SSL Certificate via Certbot** (replace `IP` with your EC2 public IP address):
    ```bash
    docker compose run --rm --entrypoint certbot certbot certonly \
      --webroot \
@@ -376,7 +336,7 @@ curl -i http://localhost/api/v1/health
      -m nvaldymaulana@gmail.com
    ```
 
-4. **Aktifkan Konfigurasi HTTPS Nginx & Refresh Config Laravel**:
+4. **Enable HTTPS Nginx Configuration & Refresh Laravel Config**:
    ```bash
    docker compose run --rm --entrypoint certbot certbot certificates
    cp docker/nginx/conf.d/ssl.conf.example docker/nginx/conf.d/ssl.conf
@@ -389,82 +349,81 @@ curl -i http://localhost/api/v1/health
 
 ---
 
-## P. Panduan Troubleshooting Masalah Produksi
+## L. Production Troubleshooting Guide
 
 ### 1. Database Connection Timeout / Refused
-- **Gejala**: `Failed to connect to database at ... after 30 attempts. Aborting startup.`
-- **Penyebab**: Security group RDS tidak mengizinkan port 3306 dari Security Group EC2, atau credential database salah.
-- **Solusi**:
-  1. Periksa inbound rule Security Group RDS: pastikan type `MySQL/Aurora` port 3306 mengizinkan source `sg-ec2-tuntas`.
-  2. Tes koneksi dari host EC2: `mariadb -h YOUR_RDS_ENDPOINT -u admin -p`.
-  3. Periksa file `.env` dan pastikan variabel `DB_*` sudah tepat.
+- **Symptom**: `Failed to connect to database at ... after 30 attempts. Aborting startup.`
+- **Cause**: RDS Security Group does not allow port `3306` from the EC2 Security Group, or database credentials are incorrect.
+- **Resolution**:
+  1. Verify RDS Security Group inbound rules allow `MySQL/Aurora` (`3306`) from `sg-ec2-tuntas`.
+  2. Test connection from the EC2 host: `mariadb -h YOUR_RDS_ENDPOINT -u admin -p`.
+  3. Verify `DB_*` variables in `.env`.
 
 ### 2. RDS SSL Certificate Verification Failure
-- **Gejala**: `SQLSTATE[HY000] [2002] ... SSL certificate validation failed`.
-- **Penyebab**: File sertifikat CA tidak ditemukan atau salah konfigurasi.
-- **Solusi**:
-  1. Image Docker Tuntas telah memuat Amazon Root CA bundle di `/etc/ssl/certs/global-bundle.pem`.
-  2. Pastikan file `.env` memuat:
+- **Symptom**: `SQLSTATE[HY000] [2002] ... SSL certificate validation failed`.
+- **Cause**: Missing or misconfigured CA certificate path.
+- **Resolution**:
+  1. The Tuntas Docker image bundles the Amazon Root CA at `/etc/ssl/certs/global-bundle.pem`.
+  2. Ensure `.env` includes:
      ```env
      MYSQL_ATTR_SSL_CA=/etc/ssl/certs/global-bundle.pem
      DB_SSL_VERIFY_CERT=true
      ```
 
-### 3. Migration Lock Terhambat (`Isolated migration lock`)
-- **Gejala**: Log startup menampilkan peringatan lock migrasi sedang berjalan.
-- **Penyebab**: Container dimatikan mendadak saat migrasi sedang aktif.
-- **Solusi**:
+### 3. Stuck Migration Lock (`Isolated migration lock`)
+- **Symptom**: Startup logs show an active migration lock warning.
+- **Cause**: Container was stopped abruptly during an active migration.
+- **Resolution**:
   ```bash
   docker compose exec app php artisan cache:forget "illuminate:migrations"
   docker compose exec app php artisan migrate --force
   ```
 
-### 4. Permission Denied pada Folder Storage / Logs
-- **Gejala**: `The stream or file ".../storage/logs/laravel.log" could not be opened: Permission denied`.
-- **Solusi**:
-  Pastikan folder storage dimiliki oleh `www-data` dengan permission `775`:
+### 4. Permission Denied on Storage / Logs
+- **Symptom**: `The stream or file ".../storage/logs/laravel.log" could not be opened: Permission denied`.
+- **Resolution**:
   ```bash
   docker compose exec -u root app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
   docker compose exec -u root app chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
   ```
 
-### 5. Memeriksa Log Aplikasi Secara Real-Time
+### 5. Inspect Application Logs in Real Time
 ```bash
-# Log seluruh stack
+# All stack logs
 docker compose logs -f
 
-# Log Laravel saja
+# Laravel logs only
 docker compose exec app tail -n 100 /var/www/html/storage/logs/laravel.log
 
-# Log Nginx reverse proxy
+# Nginx reverse proxy logs
 docker compose logs -f nginx
 ```
 
 ---
 
-## Q. Prosedur Rollback Aman (Safe Rollback)
+## M. Safe Rollback Procedure
 
-Jika rilis versi baru mengalami kendala pada produksi:
+If a new release introduces issues in production:
 
-1. **Revert Kode ke Commit Sebelumnya**:
+1. **Revert Code to Previous Commit**:
    ```bash
    git log --oneline -n 5
-   git checkout <COMMIT_HASH_SEBELUMNYA>
+   git checkout <PREVIOUS_COMMIT_HASH>
    ```
 
-2. **Rollback Database (Jika Diperlukan)**:
+2. **Roll Back Database (If Required)**:
    ```bash
    docker compose exec app php artisan migrate:rollback --step=1 --force
    ```
 
-3. **Rebuild & Jalankan Ulang Container**:
+3. **Rebuild & Restart Containers**:
    ```bash
    docker compose down
    docker compose build --no-cache
    docker compose up -d
    ```
 
-4. **Verifikasi Health Check**:
+4. **Verify Health Check**:
    ```bash
    docker compose ps
    curl -i http://localhost/api/v1/health
