@@ -108,7 +108,7 @@ export function PrimarySidebar() {
           <Link
             href="/dashboard"
             aria-label={t('sidebar.platformHomeAria')}
-            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2563EB] text-white shadow-xs hover:bg-blue-700 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs hover:opacity-90 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:focus:ring-neutral-500"
           >
             <Compass className="h-6 w-6 transition-transform group-hover:rotate-45 duration-300" />
           </Link>
@@ -131,11 +131,11 @@ export function PrimarySidebar() {
 
                 return (
                   <div key={item.id} className="relative w-full flex items-center justify-center">
-                    {/* Active vertical blue indicator bar on the start edge */}
+                    {/* Active vertical indicator bar on the start edge */}
                     {active && (
                       <motion.div
                         layoutId="primary-active-indicator"
-                        className="absolute start-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-e bg-[#2563EB]"
+                        className="absolute start-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-e bg-neutral-900 dark:bg-white"
                         transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                       />
                     )}
@@ -146,9 +146,9 @@ export function PrimarySidebar() {
                         onClick={handleItemClick}
                         aria-current={active ? 'page' : undefined}
                         aria-label={itemLabel}
-                        className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
+                        className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:focus:ring-neutral-500 ${
                           active
-                            ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
+                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold shadow-2xs'
                             : 'text-[#737373] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F5F5F5] hover:bg-neutral-200/70 dark:hover:bg-[#252525]'
                         }`}
                       >
@@ -169,7 +169,7 @@ export function PrimarySidebar() {
           {isSettingsActive && (
             <motion.div
               layoutId="primary-active-indicator"
-              className="absolute start-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-e bg-[#2563EB]"
+              className="absolute start-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-e bg-neutral-900 dark:bg-white"
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
             />
           )}
@@ -180,9 +180,9 @@ export function PrimarySidebar() {
               onClick={handleItemClick}
               aria-current={isSettingsActive ? 'page' : undefined}
               aria-label={t('sidebar.settingsAccount')}
-              className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
+              className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:focus:ring-neutral-500 ${
                 isSettingsActive
-                  ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
+                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold shadow-2xs'
                   : 'text-[#737373] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F5F5F5] hover:bg-neutral-200/70 dark:hover:bg-[#252525]'
               }`}
             >
