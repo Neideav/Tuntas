@@ -13,6 +13,8 @@ import {
   PanelLeftClose,
   Zap,
   Kanban,
+  Table,
+  List,
   Layers,
   ListTodo,
   FileText,
@@ -581,8 +583,9 @@ export function SecondarySidebar() {
                         .filter((p) => p.title.toLowerCase().includes(searchFilter.toLowerCase()))
                         .map((project) => {
                           const isExpanded = expandedProjectIds.includes(project.id);
+                          const urlProjId = searchParams?.get('project_id') || searchParams?.get('project');
                           const isProjectTasksActive =
-                            pathname === '/tasks' && searchParams?.get('project_id') === String(project.id);
+                            pathname === '/tasks' && urlProjId === String(project.id);
                           const activeView = searchParams?.get('view') || 'kanban';
                           const initial = (project.title || 'P').trim()[0].toUpperCase();
 
@@ -641,86 +644,29 @@ export function SecondarySidebar() {
                                     transition={{ duration: 0.15 }}
                                     className="ps-6 space-y-0.5 overflow-hidden"
                                   >
-                                    {/* Sprints Submenu */}
-                                    <div className="flex items-center justify-between group rounded-xl">
-                                      <Link
-                                        href={`/tasks?project_id=${project.id}&view=timelines`}
-                                        className={`flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                                          isProjectTasksActive && activeView === 'timelines'
-                                            ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold border border-[#2563EB]/40'
-                                            : 'text-neutral-600 dark:text-[#A1A1AA] hover:bg-neutral-200/50 dark:hover:bg-[#252525]'
-                                        }`}
-                                      >
-                                        <Zap className="h-3.5 w-3.5 text-amber-500" />
-                                        <span>{t('sidebar.secondary.sprints')}</span>
-                                      </Link>
-                                      {/* Functional (+) button opening CreateSprintModal */}
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleOpenSprintModal(project);
-                                        }}
-                                        title={t('sidebar.secondary.createSprintFor', { title: project.title })}
-                                        className="p-1 rounded-lg text-neutral-400 hover:text-amber-500 hover:bg-amber-500/10 transition cursor-pointer shrink-0"
-                                      >
-                                        <Plus className="h-3 w-3" />
-                                      </button>
-                                    </div>
-
-                                    {/* Kanban Submenu */}
-                                    <div className="flex items-center justify-between group rounded-xl">
-                                      <Link
-                                        href={`/tasks?project_id=${project.id}&view=kanban`}
-                                        className={`flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                                          isProjectTasksActive && activeView === 'kanban'
-                                            ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold border border-[#2563EB]/40'
-                                            : 'text-neutral-600 dark:text-[#A1A1AA] hover:bg-neutral-200/50 dark:hover:bg-[#252525]'
-                                        }`}
-                                      >
-                                        <Kanban className="h-3.5 w-3.5 text-[#2563EB]" />
-                                        <span>{t('sidebar.secondary.kanban')}</span>
-                                      </Link>
-                                      {/* Functional (+) button opening Task Creation for Kanban */}
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          router.push(`/tasks?action=create&project_id=${project.id}&status=todo`);
-                                        }}
-                                        title={t('sidebar.secondary.addTaskKanbanFor', { title: project.title })}
-                                        className="p-1 rounded-lg text-neutral-400 hover:text-blue-500 hover:bg-blue-500/10 transition cursor-pointer shrink-0"
-                                      >
-                                        <Plus className="h-3 w-3" />
-                                      </button>
-                                    </div>
-
-                                    {/* Backlog Submenu */}
-                                    <div className="flex items-center justify-between group rounded-xl">
-                                      <Link
-                                        href={`/tasks?project_id=${project.id}&view=table`}
-                                        className={`flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                                          isProjectTasksActive && activeView === 'table'
-                                            ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold border border-[#2563EB]/40'
-                                            : 'text-neutral-600 dark:text-[#A1A1AA] hover:bg-neutral-200/50 dark:hover:bg-[#252525]'
-                                        }`}
-                                      >
-                                        <Layers className="h-3.5 w-3.5 text-purple-500" />
-                                        <span>{t('sidebar.secondary.backlog')}</span>
-                                      </Link>
-                                      {/* Functional (+) button opening Task Creation for Backlog */}
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          router.push(`/tasks?action=create&project_id=${project.id}`);
-                                        }}
-                                        title={t('sidebar.secondary.addTaskBacklogFor', { title: project.title })}
-                                        className="p-1 rounded-lg text-neutral-400 hover:text-purple-500 hover:bg-purple-500/10 transition cursor-pointer shrink-0"
-                                      >
-                                        <Plus className="h-3 w-3" />
-                                      </button>
-                                    </div>
+                                    {[
+                                      { id: 'kanban', labelKey: 'tasks.tabs.kanban', Icon: Kanban },
+                                      { id: 'table', labelKey: 'tasks.tabs.table', Icon: Table },
+                                      { id: 'list', labelKey: 'tasks.tabs.list', Icon: List },
+                                      { id: 'timelines', labelKey: 'tasks.tabs.timelines', Icon: Calendar },
+                                    ].map(({ id, labelKey, Icon }) => {
+                                      const isActiveView = isProjectTasksActive && activeView === id;
+                                      return (
+                                        <Link
+                                          key={id}
+                                          href={`/tasks?project_id=${project.id}&view=${id}`}
+                                          aria-current={isActiveView ? 'page' : undefined}
+                                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs transition ${
+                                            isActiveView
+                                              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold shadow-2xs'
+                                              : 'font-semibold text-neutral-600 dark:text-[#A1A1AA] hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-[#252525]'
+                                          }`}
+                                        >
+                                          <Icon className="h-3.5 w-3.5 shrink-0" />
+                                          <span className="truncate">{t(labelKey)}</span>
+                                        </Link>
+                                      );
+                                    })}
                                   </motion.div>
                                 )}
                               </AnimatePresence>

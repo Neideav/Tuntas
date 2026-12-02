@@ -7,10 +7,6 @@ import {
   Search,
   SlidersHorizontal,
   Plus,
-  Kanban as KanbanIcon,
-  Table as TableIcon,
-  List as ListIcon,
-  Calendar as TimelineIcon,
   X,
   Trash2,
   Check,
@@ -27,7 +23,6 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TaskBoardSkeleton } from '@/components/ui/Skeleton';
 import { KanbanView } from '@/components/tasks/KanbanView';
@@ -69,6 +64,8 @@ export default function TasksPage() {
     const v = searchParams.get('view');
     if (v === 'kanban' || v === 'table' || v === 'list' || v === 'timelines') {
       setViewMode(v);
+    } else {
+      setViewMode('kanban');
     }
 
     // Action sync from URL (e.g. ?action=create&project_id=1)
@@ -646,13 +643,6 @@ export default function TasksPage() {
     ].filter((b) => b.tasks.length > 0);
   }, [filteredTasks, t]);
 
-  const viewTabs = [
-    { id: 'kanban', label: t('tasks.tabs.kanban'), icon: <KanbanIcon className="h-4 w-4" /> },
-    { id: 'table', label: t('tasks.tabs.table'), icon: <TableIcon className="h-4 w-4" /> },
-    { id: 'list', label: t('tasks.tabs.list'), icon: <ListIcon className="h-4 w-4" /> },
-    { id: 'timelines', label: t('tasks.tabs.timelines'), icon: <TimelineIcon className="h-4 w-4" /> },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Search and Action Bar */}
@@ -783,14 +773,6 @@ export default function TasksPage() {
           </button>
         </div>
       </div>
-
-      {/* View Switcher Tabs */}
-      <Tabs
-        tabs={viewTabs}
-        activeTab={viewMode}
-        onChange={(id) => setViewMode(id as any)}
-        className="pt-1"
-      />
 
       {/* Main Content Area */}
       {loading && tasks.length === 0 ? (
