@@ -56,8 +56,8 @@ export function QuickCreateMenu({
   const items = [
     {
       id: 'task',
-      label: 'Tugas Baru',
-      desc: 'Tambahkan tugas ke Kanban atau backlog',
+      label: 'New Task',
+      desc: 'Add a task to Kanban or backlog',
       icon: CheckSquare,
       color: 'text-blue-500 bg-blue-500/10',
       action: () =>
@@ -69,8 +69,8 @@ export function QuickCreateMenu({
     },
     {
       id: 'project',
-      label: 'Proyek Baru',
-      desc: 'Inisialisasi proyek baru dalam workspace',
+      label: 'New Project',
+      desc: 'Initialize a new project in your workspace',
       icon: FolderKanban,
       color: 'text-emerald-500 bg-emerald-500/10',
       action: () => handleAction('/projects?action=create'),
@@ -78,7 +78,7 @@ export function QuickCreateMenu({
     {
       id: 'sprint',
       label: 'Sprint / Milestone',
-      desc: 'Buat target siklus sprint proyek',
+      desc: 'Create a project sprint cycle target',
       icon: Zap,
       color: 'text-amber-500 bg-amber-500/10',
       action: () => {
@@ -88,8 +88,8 @@ export function QuickCreateMenu({
     },
     {
       id: 'category',
-      label: 'Kategori Baru',
-      desc: 'Kelompokkan tugas berdasarkan bidang',
+      label: 'New Category',
+      desc: 'Group tasks by category',
       icon: Folder,
       color: 'text-cyan-500 bg-cyan-500/10',
       action: () => {
@@ -99,16 +99,16 @@ export function QuickCreateMenu({
     },
     {
       id: 'note',
-      label: 'Catatan Dokumen',
-      desc: 'Tulis spesifikasi atau dokumentasi',
+      label: 'New Note',
+      desc: 'Write specifications or documentation',
       icon: FileText,
       color: 'text-purple-500 bg-purple-500/10',
       action: () => handleAction('/notes?action=create'),
     },
     {
       id: 'report',
-      label: 'Laporan Progres',
-      desc: 'Kirim laporan tugas untuk direview',
+      label: 'Work Report',
+      desc: 'Submit a task progress report for review',
       icon: ClipboardCheck,
       color: 'text-rose-500 bg-rose-500/10',
       action: () => handleAction('/reports?action=create'),

@@ -247,12 +247,12 @@ class HabitService
         try {
             $parsedDate = Carbon::parse($date)->startOfDay();
         } catch (\Exception $e) {
-            throw new \InvalidArgumentException('Format tanggal tidak valid.');
+            throw new \InvalidArgumentException('Invalid date format.');
         }
 
         $today = Carbon::today();
         if ($parsedDate->greaterThan($today)) {
-            throw new \InvalidArgumentException('Token pembeku (freeze token) tidak dapat digunakan untuk tanggal di masa depan.');
+            throw new \InvalidArgumentException('Freeze tokens cannot be used for future dates.');
         }
 
         $formattedDate = $parsedDate->toDateString();
@@ -262,7 +262,7 @@ class HabitService
             $lockedHabit = Habit::where('id', $habit->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedHabit->freeze_tokens <= 0) {
-                throw new \RuntimeException('Tidak ada token pembeku (freeze tokens) yang tersedia untuk habit ini.');
+                throw new \RuntimeException('No freeze tokens remaining for this habit.');
             }
 
             // Check previous log for this date with locking
@@ -273,10 +273,10 @@ class HabitService
 
             if ($existingLog) {
                 if ($existingLog->used_freeze) {
-                    throw new \RuntimeException('Token pembeku sudah pernah digunakan untuk tanggal ini.');
+                    throw new \RuntimeException('A freeze token has already been used for this date.');
                 }
                 if ($existingLog->is_completed) {
-                    throw new \RuntimeException('Habit sudah berhasil diselesaikan pada tanggal ini, token pembeku tidak diperlukan.');
+                    throw new \RuntimeException('This habit is already completed on this date; no freeze token is needed.');
                 }
             }
 

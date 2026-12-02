@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { KeyRound, Check, AlertCircle, Search } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { INVITE_MESSAGES } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { InvitePreviewCard, type InvitePreviewData } from '@/components/auth';
 
@@ -56,7 +57,7 @@ export default function JoinByCodePage() {
   const validateInvitationCode = async (codeToValidate: string) => {
     const trimmed = codeToValidate.trim().toUpperCase();
     if (!trimmed) {
-      setError('Silakan masukkan kode undangan.');
+      setError(INVITE_MESSAGES.codeRequired);
       return;
     }
 
@@ -72,11 +73,11 @@ export default function JoinByCodePage() {
         const valid = Boolean(data.is_valid ?? data.can_join);
         setPreview({ ...data, is_valid: valid });
         if (!valid) {
-          setError(data.error_reason || 'Kode undangan tidak dapat digunakan.');
+          setError(data.error_reason || 'This invitation code cannot be used.');
         }
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Kode undangan tidak valid atau tidak ditemukan.'));
+      setError(extractApiErrorMessage(err, INVITE_MESSAGES.invalidCode));
     } finally {
       setValidating(false);
     }
@@ -94,9 +95,9 @@ export default function JoinByCodePage() {
 
       if (res.data?.success) {
         setSuccess(true);
-        const title = res.data.data?.project_title || preview?.project_title || 'Proyek';
+        const title = res.data.data?.project_title || preview?.project_title || 'Project';
         setProjectName(title);
-        showToast(res.data.message || 'Berhasil bergabung dengan proyek!', 'success');
+        showToast(res.data.message || 'Successfully joined the project!', 'success');
         setTimeout(() => {
           router.push('/projects');
         }, 1500);
@@ -107,9 +108,9 @@ export default function JoinByCodePage() {
         localStorage.removeItem('tuntas_token');
         localStorage.removeItem('tuntas_user');
         setIsLoggedIn(false);
-        setError('Sesi login Anda telah berakhir. Silakan masuk kembali untuk bergabung menggunakan kode.');
+        setError(INVITE_MESSAGES.sessionExpiredForInvite);
       } else {
-        setError(extractApiErrorMessage(err, 'Gagal bergabung dengan proyek menggunakan kode.'));
+        setError(extractApiErrorMessage(err, INVITE_MESSAGES.joinFailed));
       }
     } finally {
       setJoining(false);
@@ -131,9 +132,9 @@ export default function JoinByCodePage() {
 
         {/* Title */}
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-foreground">Gabung dengan Kode Undangan</h2>
+          <h2 className="text-xl font-bold text-foreground">Join with Invitation Code</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Masukkan kode undangan 12 karakter yang dibagikan oleh pemilik proyek (contoh: TNT-7K9P-X2MW).
+            Enter the 12-character invitation code shared by the project owner (e.g. TNT-7K9P-X2MW).
           </p>
         </div>
 
@@ -141,9 +142,9 @@ export default function JoinByCodePage() {
         {success ? (
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-5 space-y-2 text-emerald-800 dark:text-emerald-300">
             <Check className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
-            <h4 className="font-bold text-sm">Selamat Bergabung!</h4>
+            <h4 className="font-bold text-sm">Welcome Aboard!</h4>
             <p className="text-xs text-muted-foreground">
-              Anda kini telah terdaftar sebagai anggota di proyek <strong className="text-foreground">{projectName}</strong>. Mengarahkan Anda ke workspace...
+              You are now a member of <strong className="text-foreground">{projectName}</strong>. Redirecting to your workspace...
             </p>
           </div>
         ) : (
@@ -183,7 +184,7 @@ export default function JoinByCodePage() {
                   ) : (
                     <>
                       <Search className="h-4 w-4" />
-                      <span>Periksa Kode</span>
+                      <span>Verify Code</span>
                     </>
                   )}
                 </button>
@@ -206,10 +207,10 @@ export default function JoinByCodePage() {
                   isLoggedIn={isLoggedIn}
                   submitting={joining}
                   onJoin={handleJoin}
-                  actionLabel="Gabung Sekarang ke Proyek"
+                  actionLabel="Join Project Now"
                   actionClassName="bg-blue-600 hover:bg-blue-700 text-white"
                   redirectPath={`/invite?code=${preview.code}`}
-                  authPromptText="Silakan masuk untuk menautkan keanggotaan proyek ini ke akun Anda."
+                  authPromptText="Please sign in to link this project membership to your account."
                 />
               </motion.div>
             )}
@@ -222,7 +223,7 @@ export default function JoinByCodePage() {
             href="/dashboard"
             className="hover:text-foreground font-medium transition"
           >
-            Kembali ke Beranda
+            Back to Home
           </Link>
         </div>
       </motion.div>

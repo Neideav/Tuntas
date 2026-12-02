@@ -313,7 +313,7 @@ const rawGet = api.get.bind(api);
 /**
  * Extract a human-readable error message from an API error response.
  */
-export function extractApiErrorMessage(err: unknown, fallback = 'Terjadi kesalahan pada server.'): string {
+export function extractApiErrorMessage(err: unknown, fallback = 'A server error occurred.'): string {
   if (!err) return fallback;
   const axiosErr = err as AxiosError<ApiErrorResponse>;
 
@@ -330,27 +330,27 @@ export function extractApiErrorMessage(err: unknown, fallback = 'Terjadi kesalah
   }
 
   if (axiosErr.message === 'Network Error') {
-    return 'Gagal terhubung ke server. Periksa koneksi backend Anda.';
+    return 'Unable to connect to the server. Please check your network connection.';
   }
 
   if (axiosErr.code === 'ECONNABORTED') {
-    return 'Permintaan ke server kehabisan waktu (timeout). Silakan coba lagi.';
+    return 'The server request timed out. Please try again.';
   }
 
   if (axiosErr.response?.status === 403) {
-    return 'Anda tidak memiliki akses untuk melakukan tindakan ini.';
+    return 'You do not have permission to perform this action.';
   }
 
   if (axiosErr.response?.status === 404) {
-    return 'Data yang diminta tidak ditemukan.';
+    return 'The requested resource was not found.';
   }
 
   if (axiosErr.response?.status === 429) {
-    return 'Terlalu banyak permintaan. Silakan tunggu beberapa saat lagi.';
+    return 'Too many requests. Please wait a moment and try again.';
   }
 
   if (axiosErr.response && axiosErr.response.status >= 500) {
-    return 'Server sedang mengalami gangguan internal. Silakan coba kembali nanti.';
+    return 'The server encountered an internal error. Please try again later.';
   }
 
   return axiosErr.message || fallback;

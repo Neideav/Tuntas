@@ -183,7 +183,7 @@ export function ProjectMembersModal({
   const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inviteEmail.trim()) {
-      showToast('Masukkan alamat email untuk mengundang.', 'error');
+      showToast('Please enter an email address to invite.', 'error');
       return;
     }
 
@@ -195,12 +195,12 @@ export function ProjectMembersModal({
       });
 
       if (res.data?.success) {
-        showToast(res.data.message || 'Undangan berhasil dikirim!', 'success');
+        showToast(res.data.message || 'Invitation sent successfully!', 'success');
         setInviteEmail('');
         fetchInvitations();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengirim undangan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to send invitation.'), 'error');
     } finally {
       setInviting(false);
     }
@@ -209,10 +209,10 @@ export function ProjectMembersModal({
   const handleCancelInvite = async (invitationId: number) => {
     try {
       await api.delete(`/projects/${projectId}/invitations/${invitationId}`);
-      showToast('Undangan berhasil dibatalkan.', 'info');
+      showToast('Invitation cancelled.', 'info');
       setInvitations((prev) => prev.filter((i) => i.id !== invitationId));
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal membatalkan undangan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to cancel invitation.'), 'error');
     }
   };
 
@@ -221,7 +221,7 @@ export function ProjectMembersModal({
       const url = `${window.location.origin}/invite/${token}`;
       navigator.clipboard.writeText(url);
       setCopiedToken(token);
-      showToast('Tautan undangan disalin ke clipboard!', 'info');
+      showToast('Invitation link copied to clipboard!', 'info');
       setTimeout(() => setCopiedToken(null), 2500);
     }
   };
@@ -231,11 +231,11 @@ export function ProjectMembersModal({
     try {
       setRemovingMember(true);
       await api.delete(`/projects/${projectId}/members/${memberToRemove.user_id}`);
-      showToast(`Anggota '${memberToRemove.name}' telah dikeluarkan dari proyek.`, 'info');
+      showToast(`Member '${memberToRemove.name}' has been removed from the project.`, 'info');
       setMembers((prev) => prev.filter((m) => m.id !== memberToRemove.id));
       setMemberToRemove(null);
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengeluarkan anggota.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to remove member.'), 'error');
     } finally {
       setRemovingMember(false);
     }
@@ -255,25 +255,25 @@ export function ProjectMembersModal({
       );
 
       if (res.data?.success) {
-        showToast('Peran anggota berhasil diperbarui.', 'success');
+        showToast('Member role updated successfully.', 'success');
         fetchMembersAndCurrentUser();
         setMemberToChangeRole(null);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memperbarui peran anggota.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update member role.'), 'error');
     } finally {
       setChangingRole(false);
     }
   };
 
   const handleDeleteRole = async (roleObj: RoleData) => {
-    if (!confirm(`Hapus peran '${roleObj.name}'? Peran tidak dapat dipulihkan.`)) return;
+    if (!confirm(`Delete role '${roleObj.name}'? This action cannot be undone.`)) return;
     try {
       await api.delete(`/projects/${projectId}/roles/${roleObj.id}`);
-      showToast(`Peran '${roleObj.name}' berhasil dihapus.`, 'info');
+      showToast(`Role '${roleObj.name}' deleted successfully.`, 'info');
       setRoles((prev) => prev.filter((r) => r.id !== roleObj.id));
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus peran.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete role.'), 'error');
     }
   };
 
@@ -354,7 +354,7 @@ export function ProjectMembersModal({
                   </span>
                 </div>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Kelola anggota tim, undang kolaborator, dan atur matriks izin peran
+                  Manage team members, invite collaborators, and configure role permission matrices
                 </p>
               </div>
             </div>
@@ -380,7 +380,7 @@ export function ProjectMembersModal({
               }`}
             >
               <Users className="h-4 w-4" />
-              <span>Anggota Tim</span>
+              <span>Team Members</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
                 {members.length}
               </span>
@@ -396,7 +396,7 @@ export function ProjectMembersModal({
               }`}
             >
               <Mail className="h-4 w-4" />
-              <span>Undangan</span>
+              <span>Invitations</span>
               {invitations.length > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground">
                   {invitations.length}
@@ -414,7 +414,7 @@ export function ProjectMembersModal({
               }`}
             >
               <Shield className="h-4 w-4" />
-              <span>Peran & Izin</span>
+              <span>Roles & Permissions</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
                 {roles.length}
               </span>
@@ -426,7 +426,7 @@ export function ProjectMembersModal({
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-3">
                 <div className="h-8 w-8 animate-spin rounded-full border-3 border-neutral-900 dark:border-white border-t-transparent" />
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Memuat data keanggotaan...</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Loading membership data...</p>
               </div>
             ) : (
               <>
@@ -441,7 +441,7 @@ export function ProjectMembersModal({
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Cari anggota berdasarkan nama atau email..."
+                          placeholder="Search members by name or email..."
                           className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                         />
                       </div>
@@ -453,7 +453,7 @@ export function ProjectMembersModal({
                           className="h-10 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                         >
                           <UserPlus className="h-4 w-4" />
-                          <span>Undang Anggota</span>
+                          <span>Invite Member</span>
                         </button>
                       )}
                     </div>
@@ -462,7 +462,7 @@ export function ProjectMembersModal({
                     <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-card">
                       {filteredMembers.length === 0 ? (
                         <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                          Tidak ada anggota yang cocok dengan pencarian.
+                          No members match your search.
                         </div>
                       ) : (
                         filteredMembers.map((member) => (
@@ -515,7 +515,7 @@ export function ProjectMembersModal({
                                         setNewSelectedRole(member.role);
                                       }}
                                       className="p-2 rounded-xl text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
-                                      title="Ubah Peran Anggota"
+                                      title="Change Member Role"
                                     >
                                       <Edit2 className="h-3.5 w-3.5" />
                                     </button>
@@ -526,7 +526,7 @@ export function ProjectMembersModal({
                                       type="button"
                                       onClick={() => setMemberToRemove(member)}
                                       className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
-                                      title="Keluarkan dari Proyek"
+                                      title="Remove from Project"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -549,7 +549,7 @@ export function ProjectMembersModal({
                       <div className="p-4 rounded-2xl bg-surface border border-neutral-200 dark:border-neutral-800 space-y-3">
                         <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                           <UserPlus className="h-4 w-4 text-foreground" />
-                          <span>Kirim Undangan Baru</span>
+                          <span>Send New Invitation</span>
                         </div>
 
                         <form
@@ -562,7 +562,7 @@ export function ProjectMembersModal({
                               type="email"
                               value={inviteEmail}
                               onChange={(e) => setInviteEmail(e.target.value)}
-                              placeholder="nama@email.com"
+                              placeholder="name@email.com"
                               className="w-full h-10 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                               required
                             />
@@ -592,7 +592,7 @@ export function ProjectMembersModal({
                             {inviting ? (
                               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                             ) : (
-                              <span>Undang</span>
+                              <span>Invite</span>
                             )}
                           </button>
                         </form>
@@ -603,13 +603,13 @@ export function ProjectMembersModal({
                     <div className="space-y-3">
                       <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                         <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                        <span>Undangan Aktif ({invitations.length})</span>
+                        <span>Active Invitations ({invitations.length})</span>
                       </h4>
 
                       <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-card">
                         {invitations.length === 0 ? (
                           <div className="py-10 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                            Tidak ada undangan yang sedang aktif saat ini.
+                            No active invitations at the moment.
                           </div>
                         ) : (
                           invitations.map((inv) => (
@@ -627,8 +627,8 @@ export function ProjectMembersModal({
                                   </span>
                                 </div>
                                 <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">
-                                  Peran: <strong className="text-neutral-700 dark:text-neutral-300 font-semibold">{inv.project_role?.name || inv.role}</strong>{' '}
-                                  • Diundang oleh {inv.inviter?.name || 'Admin'}
+                                  Role: <strong className="text-neutral-700 dark:text-neutral-300 font-semibold">{inv.project_role?.name || inv.role}</strong>{' '}
+                                  • Invited by {inv.inviter?.name || 'Admin'}
                                 </p>
                               </div>
 
@@ -641,12 +641,12 @@ export function ProjectMembersModal({
                                   {copiedToken === inv.token ? (
                                     <>
                                       <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                      <span className="text-emerald-700 font-bold">Tersalin</span>
+                                      <span className="text-emerald-700 font-bold">Copied</span>
                                     </>
                                   ) : (
                                     <>
                                       <Copy className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
-                                      <span>Salin Tautan</span>
+                                      <span>Copy Link</span>
                                     </>
                                   )}
                                 </button>
@@ -656,7 +656,7 @@ export function ProjectMembersModal({
                                     type="button"
                                     onClick={() => handleCancelInvite(inv.id)}
                                     className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
-                                    title="Batalkan Undangan"
+                                    title="Cancel Invitation"
                                   >
                                     <X className="h-4 w-4" />
                                   </button>
@@ -676,10 +676,10 @@ export function ProjectMembersModal({
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                          Daftar Peran Proyek
+                          Project Roles
                         </h4>
                         <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          Peran bawaan sistem memiliki set izin dasar, sementara peran kustom dapat diatur sepenuhnya.
+                          Built-in system roles include a default permission set, while custom roles can be fully configured.
                         </p>
                       </div>
 
@@ -693,7 +693,7 @@ export function ProjectMembersModal({
                           className="h-9 px-3.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer"
                         >
                           <Plus className="h-4 w-4" />
-                          <span>Buat Peran Kustom</span>
+                          <span>Create Custom Role</span>
                         </button>
                       )}
                     </div>
@@ -726,20 +726,20 @@ export function ProjectMembersModal({
                                       : 'bg-neutral-200 dark:bg-neutral-700 text-foreground border border-neutral-300 dark:border-neutral-600'
                                   }`}
                                 >
-                                  {isRoleBuiltin ? 'Bawaan' : 'Kustom'}
+                                  {isRoleBuiltin ? 'Built-in' : 'Custom'}
                                 </span>
                               </div>
 
                               <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed mt-1 line-clamp-2">
-                                {r.description || 'Tidak ada deskripsi'}
+                                {r.description || 'No description'}
                               </p>
                             </div>
 
                             <div className="flex items-center justify-between pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px]">
                               <span className="font-semibold text-neutral-500 dark:text-neutral-400">
                                 {r.permissions?.includes('*')
-                                  ? 'Akses Penuh (*)'
-                                  : `${r.permissions?.length || 0} Izin`}
+                                  ? 'Full Access (*)'
+                                  : `${r.permissions?.length || 0} Permissions`}
                               </span>
 
                               <div className="flex items-center gap-1.5">
@@ -751,7 +751,7 @@ export function ProjectMembersModal({
                                   }}
                                   className="text-foreground hover:underline font-semibold px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                                 >
-                                  {isRoleOwner ? 'Lihat Izin' : can('roles.update') ? 'Ubah' : 'Lihat'}
+                                  {isRoleOwner ? 'View Permissions' : can('roles.update') ? 'Edit' : 'View'}
                                 </button>
 
                                 {!isRoleBuiltin && can('roles.delete') && (
@@ -759,7 +759,7 @@ export function ProjectMembersModal({
                                     type="button"
                                     onClick={() => handleDeleteRole(r)}
                                     className="text-rose-500 hover:text-rose-700 p-1 rounded-md hover:bg-rose-50 transition cursor-pointer"
-                                    title="Hapus Peran"
+                                    title="Delete Role"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -779,7 +779,7 @@ export function ProjectMembersModal({
           {/* Footer */}
           <div className="px-6 py-3 border-t border-neutral-200 dark:border-neutral-800 bg-surface flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 shrink-0">
             <span>
-              Peran Anda saat ini:{' '}
+              Your current role:{' '}
               <strong className="text-foreground font-bold capitalize">
                 {currentUserData.is_owner ? 'Owner' : currentUserData.role}
               </strong>
@@ -789,7 +789,7 @@ export function ProjectMembersModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold hover:opacity-90 transition cursor-pointer"
             >
-              Selesai
+              Done
             </button>
           </div>
 
@@ -802,9 +802,9 @@ export function ProjectMembersModal({
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-foreground">Keluarkan Anggota?</h4>
+                    <h4 className="font-bold text-sm text-foreground">Remove Member?</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Keluarkan <strong className="text-foreground">{memberToRemove.name}</strong> dari proyek ini? Akses ke tugas dan laporan proyek akan segera dicabut.
+                      Remove <strong className="text-foreground">{memberToRemove.name}</strong> from this project? Access to project tasks and reports will be revoked immediately.
                     </p>
                   </div>
                 </div>
@@ -815,7 +815,7 @@ export function ProjectMembersModal({
                     onClick={() => setMemberToRemove(null)}
                     className="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
                   >
-                    Batal
+                    Cancel
                   </button>
                   <button
                     type="button"
@@ -823,7 +823,7 @@ export function ProjectMembersModal({
                     onClick={handleConfirmRemoveMember}
                     className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
                   >
-                    {removingMember ? 'Mengeluarkan...' : 'Keluarkan'}
+                    {removingMember ? 'Removing...' : 'Remove'}
                   </button>
                 </div>
               </div>
@@ -839,16 +839,16 @@ export function ProjectMembersModal({
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-foreground">Ubah Peran Anggota</h4>
+                    <h4 className="font-bold text-sm text-foreground">Change Member Role</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Pilih peran baru untuk <strong className="text-foreground">{memberToChangeRole.name}</strong>
+                      Select a new role for <strong className="text-foreground">{memberToChangeRole.name}</strong>
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider block">
-                    Pilih Peran
+                    Select Role
                   </label>
                   <select
                     value={newSelectedRole}
@@ -859,7 +859,7 @@ export function ProjectMembersModal({
                       .filter((r) => r.slug !== 'owner' || currentUserData.is_owner)
                       .map((r) => (
                         <option key={r.id} value={r.slug}>
-                          {r.name} {r.is_builtin ? '(Bawaan)' : '(Kustom)'}
+                          {r.name} {r.is_builtin ? '(Built-in)' : '(Custom)'}
                         </option>
                       ))}
                   </select>
@@ -871,7 +871,7 @@ export function ProjectMembersModal({
                     onClick={() => setMemberToChangeRole(null)}
                     className="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
                   >
-                    Batal
+                    Cancel
                   </button>
                   <button
                     type="button"
@@ -879,7 +879,7 @@ export function ProjectMembersModal({
                     onClick={handleConfirmChangeRole}
                     className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:opacity-60"
                   >
-                    {changingRole ? 'Menyimpan...' : 'Terapkan Peran'}
+                    {changingRole ? 'Saving...' : 'Apply Role'}
                   </button>
                 </div>
               </div>

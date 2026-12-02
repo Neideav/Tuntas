@@ -39,7 +39,7 @@ class CategoryController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Kategori berhasil dibuat',
+            'message' => 'Category created successfully.',
             'data' => $category,
         ], 201);
     }
@@ -61,7 +61,7 @@ class CategoryController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Kategori berhasil diperbarui',
+            'message' => 'Category updated successfully.',
             'data' => $category,
         ]);
     }
@@ -76,7 +76,7 @@ class CategoryController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Kategori berhasil dihapus',
+            'message' => 'Category deleted successfully.',
         ]);
     }
 }

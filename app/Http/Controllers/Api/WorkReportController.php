@@ -211,39 +211,39 @@ class WorkReportController extends Controller
             if ($projectId !== null || $taskId !== null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Laporan berkonteks workspace tidak boleh terhubung dengan project_id atau task_id.',
+                    'message' => 'Workspace reports cannot be linked to a project_id or task_id.',
                 ], 422);
             }
         } elseif ($contextType === WorkReport::CONTEXT_PROJECT) {
             if (!$projectId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Laporan berkonteks project wajib menentukan project_id.',
+                    'message' => 'Project reports require a project_id.',
                 ], 422);
             }
             if ($taskId !== null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Laporan berkonteks project tidak boleh menentukan task_id (gunakan konteks task).',
+                    'message' => 'Project reports cannot specify a task_id (use task context instead).',
                 ], 422);
             }
         } elseif ($contextType === WorkReport::CONTEXT_TASK) {
             if (!$taskId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Laporan berkonteks task wajib menentukan task_id.',
+                    'message' => 'Task reports require a task_id.',
                 ], 422);
             }
             $task = Task::find($taskId);
             if (!$task) {
-                return response()->json(['success' => false, 'message' => 'Tugas tidak ditemukan.'], 404);
+                return response()->json(['success' => false, 'message' => 'Task not found.'], 404);
             }
 
             if ($task->project_id) {
                 if ($projectId !== null && (int) $projectId !== (int) $task->project_id) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Konteks proyek dan tugas tidak sesuai: tugas ini terikat pada proyek lain.',
+                        'message' => 'Project and task context mismatch: this task belongs to another project.',
                     ], 422);
                 }
                 $projectId = $task->project_id;
@@ -251,7 +251,7 @@ class WorkReportController extends Controller
                 if ($projectId !== null) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Tugas personal tidak dapat dihubungkan dengan proyek.',
+                        'message' => 'Personal tasks cannot be linked to a project.',
                     ], 422);
                 }
                 $projectId = null;
@@ -260,7 +260,7 @@ class WorkReportController extends Controller
                 if ($task->user_id !== $user->id && $task->assigned_to !== $user->id) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Anda tidak memiliki otorisasi untuk membuat laporan pada tugas personal ini.',
+                        'message' => 'You are not authorized to create a report for this personal task.',
                     ], 403);
                 }
             }
@@ -288,7 +288,7 @@ class WorkReportController extends Controller
             if (!$project || !$this->permissionService->userHasProjectPermission($user, $project, 'reports.submit')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda tidak memiliki izin untuk mengirimkan laporan pada proyek ini (Unauthorized to submit reports in this project).',
+                    'message' => 'Unauthorized to submit reports in this project.',
                 ], 403);
             }
         }
@@ -329,7 +329,7 @@ class WorkReportController extends Controller
             AuditLog::log(
                 $user->id,
                 $initialStatus === WorkReport::STATUS_SUBMITTED ? 'report.submitted' : 'report.draft_created',
-                "Laporan '{$report->title}' dibuat dengan status {$initialStatus}.",
+                "Report '{$report->title}' created with status {$initialStatus}.",
                 $projectId,
                 ['report_id' => $report->id, 'context' => $contextType, 'type' => $report->type]
             );
@@ -347,7 +347,7 @@ class WorkReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $initialStatus === WorkReport::STATUS_DRAFT ? 'Draft laporan berhasil disimpan.' : 'Laporan berhasil dikirimkan untuk direview.',
+            'message' => $initialStatus === WorkReport::STATUS_DRAFT ? 'Report draft saved successfully.' : 'Report submitted for review.',
             'data' => $report->load(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
         ], 201);
     }
@@ -362,7 +362,7 @@ class WorkReportController extends Controller
         if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.view')) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda tidak memiliki akses untuk melihat laporan ini.',
+                'message' => 'You do not have permission to view this report.',
             ], 403);
         }
 
@@ -393,7 +393,7 @@ class WorkReportController extends Controller
         if ($report->status === WorkReport::STATUS_APPROVED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Laporan yang telah disetujui tidak dapat diubah (Approved reports cannot be modified).',
+                'message' => 'Approved reports cannot be modified.',
             ], 422);
         }
 
@@ -401,7 +401,7 @@ class WorkReportController extends Controller
         if ($report->status === WorkReport::STATUS_IN_REVIEW) {
             return response()->json([
                 'success' => false,
-                'message' => 'Laporan sedang dalam proses review dan tidak dapat disunting saat ini.',
+                'message' => 'This report is currently under review and cannot be edited right now.',
             ], 422);
         }
 
@@ -409,7 +409,7 @@ class WorkReportController extends Controller
         if ($report->user_id !== $user->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya penulis yang dapat mengubah konten laporan ini.',
+                'message' => 'Only the author can edit this report\'s content.',
             ], 403);
         }
 
@@ -447,7 +447,7 @@ class WorkReportController extends Controller
                 return response()->json([
                     'success' => false,
                     'conflict' => true,
-                    'message' => 'Konflik versi terdeteksi. Laporan telah diperbarui di sesi lain.',
+                    'message' => 'Version conflict detected. This report was updated in another session.',
                     'server_version' => $locked->version,
                     'server_data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email']),
                 ], 409);
@@ -474,7 +474,7 @@ class WorkReportController extends Controller
                 AuditLog::log(
                     $user->id,
                     'report.reviewer_changed',
-                    "Reviewer laporan '{$locked->title}' diubah dari #{$oldReviewerId} ke #{$locked->reviewer_id}.",
+                    "Reviewer for report '{$locked->title}' changed from #{$oldReviewerId} to #{$locked->reviewer_id}.",
                     $locked->project_id,
                     ['report_id' => $locked->id, 'old_reviewer_id' => $oldReviewerId, 'new_reviewer_id' => $locked->reviewer_id]
                 );
@@ -482,7 +482,7 @@ class WorkReportController extends Controller
                 AuditLog::log(
                     $user->id,
                     'report.updated',
-                    "Laporan '{$locked->title}' diperbarui.",
+                    "Report '{$locked->title}' updated.",
                     $locked->project_id,
                     ['report_id' => $locked->id, 'version' => $locked->version]
                 );
@@ -490,7 +490,7 @@ class WorkReportController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Laporan berhasil diperbarui.',
+                'message' => 'Report updated successfully.',
                 'data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
             ]);
         });
@@ -506,14 +506,14 @@ class WorkReportController extends Controller
         if ($report->user_id !== $user->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya penulis yang dapat mengirimkan laporan ini.',
+                'message' => 'Only the author can submit this report.',
             ], 403);
         }
 
         if ($report->status !== WorkReport::STATUS_DRAFT) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya draft laporan yang dapat dikirimkan untuk review.',
+                'message' => 'Only draft reports can be submitted for review.',
             ], 422);
         }
 
@@ -528,7 +528,7 @@ class WorkReportController extends Controller
             AuditLog::log(
                 $user->id,
                 'report.submitted',
-                "Laporan '{$locked->title}' telah dikirimkan untuk review.",
+                "Report '{$locked->title}' has been submitted for review.",
                 $locked->project_id,
                 ['report_id' => $locked->id]
             );
@@ -543,7 +543,7 @@ class WorkReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Laporan berhasil dikirimkan untuk review.',
+            'message' => 'Report submitted for review.',
             'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
         ]);
     }
@@ -559,21 +559,21 @@ class WorkReportController extends Controller
         if ($report->user_id === $user->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Penulis tidak dapat mereview laporannya sendiri (Author cannot review their own report).',
+                'message' => 'Author cannot review their own report.',
             ], 403);
         }
 
         if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.review')) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda tidak memiliki izin untuk mereview laporan ini.',
+                'message' => 'You do not have permission to review this report.',
             ], 403);
         }
 
         if ($report->status !== WorkReport::STATUS_SUBMITTED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya laporan dengan status submitted yang dapat diproses ke in_review.',
+                'message' => 'Only submitted reports can transition to in_review.',
             ], 422);
         }
 
@@ -585,7 +585,7 @@ class WorkReportController extends Controller
             if ($locked->status !== WorkReport::STATUS_SUBMITTED) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Laporan ini telah diproses atau sedang direview oleh reviewer lain.',
+                    'message' => 'This report has already been processed or is being reviewed by another reviewer.',
                 ], 409);
             }
 
@@ -597,14 +597,14 @@ class WorkReportController extends Controller
             AuditLog::log(
                 $user->id,
                 'report.in_review',
-                "Laporan '{$locked->title}' sedang direview oleh {$user->name}.",
+                "Report '{$locked->title}' is now under review by {$user->name}.",
                 $locked->project_id,
                 ['report_id' => $locked->id]
             );
 
             return response()->json([
                 'success' => true,
-                'message' => 'Review laporan telah dimulai.',
+                'message' => 'Report review started.',
                 'data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
             ]);
         });
@@ -618,15 +618,15 @@ class WorkReportController extends Controller
         return $this->applyReviewDecision($request, $report, [
             'status' => WorkReport::STATUS_REVISION_REQUESTED,
             'permissions' => ['reports.request_revision'],
-            'own_message' => 'Penulis tidak dapat meminta revisi pada laporannya sendiri (Author cannot review their own report).',
-            'perm_message' => 'Anda tidak memiliki izin untuk meminta revisi pada laporan ini.',
-            'invalid_status_message' => 'Revisi hanya dapat diminta pada laporan yang submitted atau in_review.',
+            'own_message' => 'Author cannot request revisions on their own report.',
+            'perm_message' => 'You do not have permission to request revisions on this report.',
+            'invalid_status_message' => 'Revisions can only be requested for submitted or in-review reports.',
             'feedback_rules' => 'required|string|min:3|max:2000',
             'default_feedback' => '',
             'audit_action' => 'report.revision_requested',
-            'audit_message' => fn ($locked, $feedback) => "Revisi diminta untuk laporan '{$locked->title}': {$feedback}",
+            'audit_message' => fn ($locked, $feedback) => "Revision requested for report '{$locked->title}': {$feedback}",
             'notify' => fn ($user, $author, $locked, $feedback) => $this->notificationService->notifyRevisionRequested($user, $author, $locked, $feedback),
-            'response_message' => 'Permintaan revisi berhasil dikirimkan kepada penulis.',
+            'response_message' => 'Revision request sent to the author.',
         ]);
     }
 
@@ -640,14 +640,14 @@ class WorkReportController extends Controller
         if ($report->user_id !== $user->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya penulis yang dapat mengirimkan kembali laporan revisi.',
+                'message' => 'Only the author can resubmit a revised report.',
             ], 403);
         }
 
         if ($report->status !== WorkReport::STATUS_REVISION_REQUESTED) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya laporan dengan status revision_requested yang dapat di-resubmit.',
+                'message' => 'Only reports with revision_requested status can be resubmitted.',
             ], 422);
         }
 
@@ -695,7 +695,7 @@ class WorkReportController extends Controller
             AuditLog::log(
                 $user->id,
                 'report.resubmitted',
-                "Laporan '{$locked->title}' versi {$locked->version} berhasil dikirim kembali.",
+                "Report '{$locked->title}' version {$locked->version} resubmitted.",
                 $locked->project_id,
                 ['report_id' => $locked->id, 'version' => $locked->version]
             );
@@ -711,7 +711,7 @@ class WorkReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Laporan revisi versi {$report->fresh()->version} berhasil dikirimkan untuk review ulang.",
+            'message' => "Revised report version {$report->fresh()->version} submitted for re-review.",
             'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
         ]);
     }
@@ -725,15 +725,15 @@ class WorkReportController extends Controller
         return $this->applyReviewDecision($request, $report, [
             'status' => WorkReport::STATUS_APPROVED,
             'permissions' => ['reports.approve'],
-            'own_message' => 'Penulis tidak dapat menyetujui laporannya sendiri (Author cannot approve their own report).',
-            'perm_message' => 'Anda tidak memiliki izin untuk menyetujui laporan ini.',
-            'invalid_status_message' => 'Hanya laporan yang berstatus submitted atau in_review yang dapat disetujui.',
+            'own_message' => 'Author cannot approve their own report.',
+            'perm_message' => 'You do not have permission to approve this report.',
+            'invalid_status_message' => 'Only submitted or in-review reports can be approved.',
             'feedback_rules' => 'nullable|string|max:2000',
-            'default_feedback' => 'Laporan disetujui.',
+            'default_feedback' => 'Report approved.',
             'audit_action' => 'report.approved',
-            'audit_message' => fn ($locked, $feedback, $user) => "Laporan '{$locked->title}' telah disetujui oleh {$user->name}.",
+            'audit_message' => fn ($locked, $feedback, $user) => "Report '{$locked->title}' was approved by {$user->name}.",
             'notify' => fn ($user, $author, $locked) => $this->notificationService->notifyReportApproved($user, $author, $locked),
-            'response_message' => 'Laporan berhasil disetujui.',
+            'response_message' => 'Report approved successfully.',
         ]);
     }
 
@@ -745,15 +745,15 @@ class WorkReportController extends Controller
         return $this->applyReviewDecision($request, $report, [
             'status' => WorkReport::STATUS_REJECTED,
             'permissions' => ['reports.approve', 'reports.review'],
-            'own_message' => 'Penulis tidak dapat menolak laporannya sendiri (Author cannot reject their own report).',
-            'perm_message' => 'Anda tidak memiliki izin untuk menolak laporan ini.',
-            'invalid_status_message' => 'Hanya laporan yang berstatus submitted atau in_review yang dapat ditolak.',
+            'own_message' => 'Author cannot reject their own report.',
+            'perm_message' => 'You do not have permission to reject this report.',
+            'invalid_status_message' => 'Only submitted or in-review reports can be rejected.',
             'feedback_rules' => 'required|string|min:3|max:2000',
             'default_feedback' => '',
             'audit_action' => 'report.rejected',
-            'audit_message' => fn ($locked, $feedback, $user) => "Laporan '{$locked->title}' ditolak oleh {$user->name}: {$feedback}",
+            'audit_message' => fn ($locked, $feedback, $user) => "Report '{$locked->title}' was rejected by {$user->name}: {$feedback}",
             'notify' => fn ($user, $author, $locked, $feedback) => $this->notificationService->notifyReportRejected($user, $author, $locked, $feedback),
-            'response_message' => 'Laporan telah ditolak.',
+            'response_message' => 'Report has been rejected.',
         ]);
     }
 
@@ -844,7 +844,7 @@ class WorkReportController extends Controller
         if (!$this->permissionService->userHasReportPermission($user, $report, 'reports.view')) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda tidak memiliki otorisasi untuk mengekspor laporan ini.',
+                'message' => 'You are not authorized to export this report.',
             ], 403);
         }
 
@@ -856,14 +856,14 @@ class WorkReportController extends Controller
         if ($title === '' && $content === '' && $summary === '') {
             return response()->json([
                 'success' => false,
-                'message' => 'Laporan tidak memiliki konten yang valid untuk diekspor ke PDF.',
+                'message' => 'Report does not have valid content to export to PDF.',
             ], 422);
         }
 
         // 3. Format dynamic clean filename
-        $cleanTitle = Str::slug($report->title) ?: 'laporan';
+        $cleanTitle = Str::slug($report->title) ?: 'report';
         $reportDate = $report->submitted_at ? Carbon::parse($report->submitted_at)->format('Y-m-d') : ($report->created_at ? Carbon::parse($report->created_at)->format('Y-m-d') : date('Y-m-d'));
-        $filename = "Laporan-{$cleanTitle}-{$reportDate}.pdf";
+        $filename = "Report-{$cleanTitle}-{$reportDate}.pdf";
 
         // 4. Generate A4 PDF Binary
         $pdfContent = $this->pdfService->generate($report);
@@ -872,7 +872,7 @@ class WorkReportController extends Controller
         AuditLog::log(
             $user->id,
             'report.exported_pdf',
-            "Pengguna {$user->name} mengekspor laporan '{$report->title}' (v{$report->version}) ke format PDF.",
+            "User {$user->name} exported report '{$report->title}' (v{$report->version}) to PDF.",
             $report->project_id,
             ['report_id' => $report->id, 'version' => $report->version]
         );
@@ -910,7 +910,7 @@ class WorkReportController extends Controller
         if (!$canDelete) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda tidak memiliki izin untuk menghapus laporan ini.',
+                'message' => 'You do not have permission to delete this report.',
             ], 403);
         }
 
@@ -918,7 +918,7 @@ class WorkReportController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Laporan berhasil dihapus.',
+            'message' => 'Report deleted successfully.',
         ]);
     }
 }

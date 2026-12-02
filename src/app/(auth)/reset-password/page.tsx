@@ -4,6 +4,7 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { AUTH_MESSAGES } from '@/lib/locale';
 import {
   AuthLayout,
   AuthUnderlineInput,
@@ -31,17 +32,17 @@ function ResetPasswordForm() {
     setStatusMsg(null);
 
     if (!token.trim()) {
-      setError('Token pemulihan kata sandi diperlukan. Silakan gunakan tautan dari email Anda.');
+      setError('A password recovery token is required. Please use the link from your email.');
       return;
     }
 
     if (password.length < 8) {
-      setError('Kata sandi baru minimal harus 8 karakter.');
+      setError('New password must be at least 8 characters.');
       return;
     }
 
     if (password !== passwordConfirmation) {
-      setError('Konfirmasi kata sandi tidak cocok.');
+      setError(AUTH_MESSAGES.passwordMismatch);
       return;
     }
 
@@ -57,7 +58,7 @@ function ResetPasswordForm() {
 
       if (response.data?.success) {
         setInteractionState('success');
-        setStatusMsg(response.data.message || 'Kata sandi berhasil diperbarui.');
+        setStatusMsg(response.data.message || 'Password updated successfully.');
         setTimeout(() => {
           router.push('/login');
         }, 2000);
@@ -67,7 +68,7 @@ function ResetPasswordForm() {
       setError(
         extractApiErrorMessage(
           err,
-          'Gagal memperbarui kata sandi. Pastikan token pemulihan masih berlaku.'
+          'Failed to update password. Please ensure your recovery token is still valid.'
         )
       );
       setTimeout(() => {
@@ -81,8 +82,8 @@ function ResetPasswordForm() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Atur Ulang Kata Sandi"
-      subtitle="Masukkan token pemulihan dan buat kata sandi baru Anda"
+      title="Reset Password"
+      subtitle="Enter your recovery token and create a new password"
     >
       <div className="space-y-5">
         {/* Success Alert */}
@@ -91,9 +92,9 @@ function ResetPasswordForm() {
             <div className="flex items-start gap-2.5 text-xs text-foreground font-semibold leading-relaxed">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground mt-0.5" />
               <div>
-                <p className="font-bold text-foreground">Kata Sandi Berhasil Diperbarui!</p>
+                <p className="font-bold text-foreground">Password Updated!</p>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
-                  {statusMsg} Mengalihkan ke halaman login...
+                  {statusMsg} Redirecting to sign in...
                 </p>
               </div>
             </div>
@@ -110,9 +111,9 @@ function ResetPasswordForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <AuthUnderlineInput
-            label="Alamat Email"
+            label="Email Address"
             type="email"
-            placeholder="nama@email.com"
+            placeholder="name@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onFocus={() => setInteractionState('emailFocus')}
@@ -124,17 +125,17 @@ function ResetPasswordForm() {
           />
 
           <AuthUnderlineInput
-            label="Token Pemulihan"
+            label="Recovery Token"
             type="text"
-            placeholder="Tempel token pemulihan di sini"
+            placeholder="Paste your recovery token here"
             value={token}
             onChange={(e) => setToken(e.target.value)}
             required
           />
 
           <PasswordInput
-            label="Kata Sandi Baru"
-            placeholder="Minimal 8 karakter"
+            label="New Password"
+            placeholder="At least 8 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onFocus={() => setInteractionState('passwordFocus')}
@@ -146,8 +147,8 @@ function ResetPasswordForm() {
           />
 
           <PasswordInput
-            label="Konfirmasi Kata Sandi Baru"
-            placeholder="Ulangi kata sandi baru"
+            label="Confirm New Password"
+            placeholder="Re-enter your new password"
             value={passwordConfirmation}
             onChange={(e) => setPasswordConfirmation(e.target.value)}
             onFocus={() => setInteractionState('passwordFocus')}
@@ -166,12 +167,12 @@ function ResetPasswordForm() {
             {loading ? (
               <span className="flex items-center gap-2">
                 <span className="h-3.5 w-3.5 border-2 border-white/40 border-t-white dark:border-neutral-900/40 dark:border-t-neutral-900 rounded-full animate-spin" />
-                Memperbarui Kata Sandi...
+                Updating Password...
               </span>
             ) : (
               <span className="flex items-center gap-2">
                 <KeyRound className="h-4 w-4" />
-                Simpan Kata Sandi Baru
+                Save New Password
               </span>
             )}
           </button>
@@ -183,7 +184,7 @@ function ResetPasswordForm() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Kembali ke Halaman Masuk
+            Back to Sign In
           </Link>
         </div>
       </div>

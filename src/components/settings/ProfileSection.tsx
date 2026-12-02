@@ -17,6 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import api, { extractApiErrorMessage, getApiValidationErrors, invalidateApiCache } from '@/lib/api';
+import { APP_LOCALE } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
@@ -67,12 +68,12 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
     .join('') || 'U';
 
   const formattedDate = user.created_at
-    ? new Date(user.created_at).toLocaleDateString('id-ID', {
+    ? new Date(user.created_at).toLocaleDateString(APP_LOCALE, {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
       })
-    : 'Member sejak 2026';
+    : 'Member since 2026';
 
   // Handle avatar file selection & upload
   const handleAvatarFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,13 +86,13 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
     // Validate MIME type & file extension client-side
     const validMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
     if (!validMimes.includes(file.type.toLowerCase())) {
-      showToast('Format berkas tidak diizinkan. Hanya JPEG, PNG, dan WebP yang didukung.', 'error');
+      showToast('Invalid file format. Only JPEG, PNG, and WebP are supported.', 'error');
       return;
     }
 
     // Validate size (max 2MB = 2 * 1024 * 1024 bytes)
     if (file.size > 2 * 1024 * 1024) {
-      showToast('Ukuran foto profil tidak boleh melebihi 2MB.', 'error');
+      showToast('Profile photo size must not exceed 2MB.', 'error');
       return;
     }
 
@@ -137,10 +138,10 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
         }
 
         onUserUpdated(updatedUser, preferences);
-        showToast('Foto profil berhasil diunggah.', 'success');
+        showToast('Profile photo uploaded successfully.', 'success');
       }
     } catch (err: any) {
-      const msg = extractApiErrorMessage(err, 'Gagal mengunggah foto profil.');
+      const msg = extractApiErrorMessage(err, 'Failed to upload profile photo.');
       showToast(msg, 'error');
     } finally {
       setUploadingAvatar(false);
@@ -182,10 +183,10 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
         }
 
         onUserUpdated(updatedUser, preferences);
-        showToast('Foto profil berhasil dihapus.', 'info');
+        showToast('Profile photo removed.', 'info');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus foto profil.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to remove profile photo.'), 'error');
     } finally {
       setDeletingAvatar(false);
     }
@@ -250,8 +251,8 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
         }
 
         onUserUpdated(updatedUser, updatedPrefs);
-        setStatusMsg('Profil dan preferensi akun berhasil diperbarui.');
-        showToast('Profil akun berhasil disimpan', 'success');
+        setStatusMsg('Profile and account preferences updated successfully.');
+        showToast('Account profile saved', 'success');
         setTimeout(() => setStatusMsg(null), 4000);
       }
     } catch (err: any) {
@@ -259,7 +260,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
       if (errors) {
         setFieldErrors(errors);
       }
-      const msg = extractApiErrorMessage(err, 'Gagal memperbarui profil akun. Periksa input Anda.');
+      const msg = extractApiErrorMessage(err, 'Failed to update account profile. Please check your input.');
       setErrorMsg(msg);
       showToast(msg, 'error');
     } finally {
@@ -306,11 +307,11 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    title="Ganti foto profil"
+                    title="Change profile photo"
                     className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity cursor-pointer"
                   >
                     <Camera className="h-5 w-5" />
-                    <span className="text-[10px] font-semibold mt-0.5">Ubah</span>
+                    <span className="text-[10px] font-semibold mt-0.5">Change</span>
                   </button>
                 )}
               </motion.div>
@@ -328,7 +329,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-lg font-bold text-foreground tracking-tight">
-                  {name || 'Pengguna Tuntas'}
+                  {name || 'Tuntas User'}
                 </h3>
                 <Badge variant={user.role === 'admin' ? 'in_progress' : 'default'} size="sm">
                   {user.role ? user.role.toUpperCase() : 'MEMBER'}
@@ -340,7 +341,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
               </p>
               <p className="text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-1.5">
                 <Calendar className="h-3 w-3" />
-                Terdaftar: {formattedDate}
+                Joined: {formattedDate}
               </p>
 
               {/* Avatar Action Buttons */}
@@ -353,7 +354,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                   leftIcon={<Upload className="h-3 w-3" />}
                   className="text-xs h-7 px-2.5"
                 >
-                  Unggah Foto
+                  Upload Photo
                 </Button>
 
                 {avatar && (
@@ -365,7 +366,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                     leftIcon={<Trash2 className="h-3 w-3 text-rose-500" />}
                     className="text-xs h-7 px-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                   >
-                    Hapus
+                    Remove
                   </Button>
                 )}
               </div>
@@ -405,10 +406,10 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Input
-                label="Nama Lengkap"
+                label="Full Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Contoh: Budi Santoso"
+                placeholder="e.g. Alex Morgan"
                 leftIcon={<User className="h-4 w-4" />}
                 required
               />
@@ -419,11 +420,11 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
 
             <div>
               <Input
-                label="Alamat Email Akun"
+                label="Account Email Address"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@perusahaan.com"
+                placeholder="name@company.com"
                 leftIcon={<Mail className="h-4 w-4" />}
                 required
               />
@@ -436,7 +437,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Zona Waktu (IANA Standard)
+                Timezone (IANA Standard)
               </label>
               <div className="relative">
                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
@@ -458,13 +459,13 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                 <p className="mt-1 text-xs text-rose-600">{fieldErrors.timezone[0]}</p>
               )}
               <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                Jadwal tugas, log aktivitas, dan pengingat disinkronkan ke zona waktu ini.
+                Task schedules, activity logs, and reminders are synced to this timezone.
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Bahasa Tampilan
+                Display Language
               </label>
               <div className="relative">
                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
@@ -475,12 +476,12 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                   onChange={(e) => setLanguage(e.target.value as 'id' | 'en')}
                   className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
                 >
-                  <option value="id">Bahasa Indonesia</option>
+                  <option value="id">Indonesian (Bahasa Indonesia)</option>
                   <option value="en">English (US)</option>
                 </select>
               </div>
               <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                Pilihan bahasa preferensi antarmuka pengguna Tuntas.
+                Preferred interface language for Tuntas.
               </p>
             </div>
           </div>
@@ -491,7 +492,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
               loading={saving}
               leftIcon={<Save className="h-4 w-4" />}
             >
-              Simpan Perubahan Profil
+              Save Profile Changes
             </Button>
           </div>
         </form>

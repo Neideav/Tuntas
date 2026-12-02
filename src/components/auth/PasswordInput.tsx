@@ -90,7 +90,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             onMouseDown={(e) => e.preventDefault()}
             onClick={toggleVisibility}
             disabled={disabled}
-            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
             className="absolute right-0 text-neutral-400 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-white transition p-2 cursor-pointer focus:outline-hidden disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {showPassword ? (

@@ -176,9 +176,9 @@ export default function ProjectsPage() {
 
       setIsModalOpen(false);
       fetchProjects();
-      showToast(editingProject ? 'Proyek berhasil diperbarui' : 'Proyek berhasil dibuat', 'success');
+      showToast(editingProject ? 'Project updated successfully' : 'Project created successfully', 'success');
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal menyimpan proyek.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to save project.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -243,7 +243,7 @@ export default function ProjectsPage() {
         );
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus milestone.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete milestone.'), 'error');
     }
   };
 
@@ -281,9 +281,9 @@ export default function ProjectsPage() {
     try {
       await api.delete(`/projects/${id}`);
       setProjects((prev) => prev.filter((p) => p.id !== id));
-      showToast('Proyek berhasil dihapus', 'info');
+      showToast('Project deleted successfully', 'info');
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus proyek.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete project.'), 'error');
       console.error(err);
     }
   };
@@ -444,7 +444,7 @@ export default function ProjectsPage() {
                       <button
                         onClick={() => setMembersModalProject(project)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
-                        title="Kelola Tim & Peran"
+                        title="Manage Team & Roles"
                       >
                         <Users className="h-3.5 w-3.5" />
                       </button>
@@ -596,7 +596,7 @@ export default function ProjectsPage() {
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
                     >
                       <Users className="h-3 w-3" />
-                      <span>{project.members_count || 1} anggota</span>
+                      <span>{project.members_count || 1} {(project.members_count || 1) === 1 ? 'member' : 'members'}</span>
                     </button>
                   </div>
 

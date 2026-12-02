@@ -47,11 +47,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
       if (res.data?.success) {
         onPreferencesUpdated(updatedPrefs);
         setSavedSuccess(true);
-        showToast('Pengaturan tampilan berhasil disimpan.', 'success');
+        showToast('Appearance settings saved successfully.', 'success');
         setTimeout(() => setSavedSuccess(false), 3000);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menyimpan tampilan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to save appearance settings.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -63,15 +63,15 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
       <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
         <div>
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Mode Tema Tampilan
+            Display Theme Mode
           </h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Pilih tema antarmuka visual monokrom. Sistem dirancang konsisten antara mode Terang dan Gelap.
+            Choose a monochrome visual interface theme. Designed for consistency across Light and Dark modes.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          {/* Light Theme (Putih) */}
+          {/* Light Theme */}
           <button
             type="button"
             onClick={() => setTheme('light')}
@@ -103,18 +103,18 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             <div className="flex items-center gap-2">
               <Sun className="h-4 w-4 text-foreground" />
               <span className="text-sm font-bold text-foreground">
-                Light (Putih Dominan)
+                Light Mode
               </span>
               <span className="text-[10px] font-bold text-neutral-800 dark:text-neutral-200 bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded-md">
-                Bawaan
+                Default
               </span>
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Background putih bersih (#FFFFFF), surface abu terang (#FAFAFA), teks hitam pekat (#111111).
+              Crisp white background (#FFFFFF), light gray surface (#FAFAFA), deep black text (#111111).
             </p>
           </button>
 
-          {/* Dark Theme (Gelap) */}
+          {/* Dark Theme */}
           <button
             type="button"
             onClick={() => setTheme('dark')}
@@ -146,11 +146,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             <div className="flex items-center gap-2">
               <Moon className="h-4 w-4 text-foreground" />
               <span className="text-sm font-bold text-foreground">
-                Dark (Hitam Dominan)
+                Dark Mode
               </span>
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Background hitam absolut (#000000), card gelap (#171717), border (#292929), teks putih (#FFFFFF).
+              Pure black background (#000000), dark cards (#171717), border (#292929), white text (#FFFFFF).
             </p>
           </button>
         </div>
@@ -163,7 +163,7 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-foreground" />
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-              Kepadatan Tampilan (Interface Density)
+              Interface Density
             </h4>
           </div>
 
@@ -178,10 +178,10 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
               }`}
             >
               <div className="font-bold text-xs text-foreground">
-                Nyaman (Comfortable)
+                Comfortable
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-                Padding standar, jarak lapang antar item, optimal untuk kenyamanan membaca.
+                Standard padding with generous spacing between items, optimal for reading comfort.
               </p>
             </button>
 
@@ -195,10 +195,10 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
               }`}
             >
               <div className="font-bold text-xs text-foreground">
-                Kompak (Compact)
+                Compact
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-                Tinggi baris dan padding lebih rapat, menampilkan lebih banyak data dalam satu layar.
+                Tighter row heights and padding to display more data on a single screen.
               </p>
             </button>
           </div>
@@ -209,10 +209,10 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-surface">
             <div className="space-y-0.5 pr-4">
               <span className="text-xs font-bold text-foreground">
-                Kurangi Gerakan Animasi (Reduced Motion)
+                Reduce Motion
               </span>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Menonaktifkan efek transisi dan pegas dinamis untuk performa maksimal dan aksesibilitas.
+                Disables dynamic spring and transition effects for maximum performance and accessibility.
               </p>
             </div>
             <AnimatedToggle
@@ -226,7 +226,7 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
         {/* Live Preview Card */}
         <div className="pt-4 border-t border-border space-y-2">
           <div className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
-            Pratinjau Langsung (Live Preview)
+            Live Preview
           </div>
           <div
             className={`rounded-xl border transition-all ${
@@ -239,11 +239,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
                 <span className="text-xs font-bold text-foreground">Tuntas Monochrome Workspace</span>
               </div>
               <Badge variant="completed" size="sm">
-                AKTIF
+                ACTIVE
               </Badge>
             </div>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              Pratinjau tampilan: Tema {theme.toUpperCase()}, Kepadatan {density === 'comfortable' ? 'Comfortable' : 'Compact'}, Reduced Motion {reducedMotion ? 'Aktif' : 'Nonaktif'}.
+              Preview: Theme {theme.toUpperCase()}, Density {density === 'comfortable' ? 'Comfortable' : 'Compact'}, Reduced Motion {reducedMotion ? 'Enabled' : 'Disabled'}.
             </p>
           </div>
         </div>
@@ -253,11 +253,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           {savedSuccess && (
             <span className="text-xs font-semibold text-neutral-900 dark:text-white flex items-center gap-1">
               <CheckCircle2 className="h-4 w-4" />
-              Tersimpan
+              Saved
             </span>
           )}
           <Button onClick={handleSave} loading={saving}>
-            Terapkan & Simpan Tampilan
+            Apply & Save Appearance
           </Button>
         </div>
       </div>

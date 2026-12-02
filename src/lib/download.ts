@@ -6,7 +6,7 @@ import { AxiosResponse } from 'axios';
  */
 function extractFilenameFromHeader(
   contentDisposition?: string | null,
-  fallbackFilename: string = 'unduhan'
+  fallbackFilename: string = 'download'
 ): string {
   if (!contentDisposition) return fallbackFilename;
 
@@ -44,10 +44,10 @@ export async function downloadBlobResponse(
     const errorText = await data.text();
     try {
       const errorJson = JSON.parse(errorText);
-      throw new Error(errorJson.message || 'Gagal memproses file unduhan.');
+      throw new Error(errorJson.message || 'Failed to process the downloaded file.');
     } catch (parseErr) {
-      if (parseErr instanceof Error && parseErr.message !== 'Gagal memproses file unduhan.') {
-        throw new Error(errorText || 'Gagal memproses file unduhan.');
+      if (parseErr instanceof Error && parseErr.message !== 'Failed to process the downloaded file.') {
+        throw new Error(errorText || 'Failed to process the downloaded file.');
       }
       throw parseErr;
     }
@@ -86,7 +86,7 @@ export async function downloadBlobResponse(
  */
 export async function parseBlobErrorMessage(
   error: any,
-  fallbackMessage: string = 'Terjadi kesalahan saat mengunduh berkas.'
+  fallbackMessage: string = 'An error occurred while downloading the file.'
 ): Promise<string> {
   if (!error) return fallbackMessage;
 

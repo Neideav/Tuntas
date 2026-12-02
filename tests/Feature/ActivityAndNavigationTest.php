@@ -52,7 +52,7 @@ class ActivityAndNavigationTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['email'])
-            ->assertJsonPath('errors.email.0', 'Email belum terdaftar. Silakan buat akun terlebih dahulu.');
+            ->assertJsonPath('errors.email.0', 'This email is not registered yet. Please create an account first.');
     }
 
     public function test_login_with_wrong_password_shows_password_error(): void
@@ -64,7 +64,7 @@ class ActivityAndNavigationTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['password'])
-            ->assertJsonPath('errors.password.0', 'Kata sandi yang Anda masukkan salah. Silakan coba lagi.');
+            ->assertJsonPath('errors.password.0', 'The password you entered is incorrect. Please try again.');
     }
 
     public function test_forgot_password_endpoint(): void

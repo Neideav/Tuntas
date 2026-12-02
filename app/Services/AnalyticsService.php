@@ -656,16 +656,16 @@ class AnalyticsService
             $insights[] = [
                 'id' => 'overdue_increase',
                 'type' => 'warning',
-                'title' => 'Peningkatan Task Terlambat',
-                'message' => "Terdapat {$overdue} task terlambat (+{$diff} dibandingkan periode sebelumnya). Segera jadwalkan ulang atau tuntaskan prioritas utama.",
+                'title' => 'Overdue Tasks Increasing',
+                'message' => "There are {$overdue} overdue tasks (+{$diff} compared to the previous period). Reschedule or prioritize top items soon.",
                 'metric' => 'overdue_tasks',
             ];
         } elseif ($overdue === 0 && $prevOverdue > 0) {
             $insights[] = [
                 'id' => 'overdue_resolved',
                 'type' => 'success',
-                'title' => 'Semua Task Tepat Waktu',
-                'message' => 'Luar biasa! Tidak ada task yang melewati tenggat waktu pada periode ini.',
+                'title' => 'All Tasks On Schedule',
+                'message' => 'Great job! No tasks are past their due date during this period.',
                 'metric' => 'overdue_tasks',
             ];
         }
@@ -674,22 +674,22 @@ class AnalyticsService
         $consistency = $context['habit_consistency'] ?? 0.0;
         $prevConsistency = $context['prev_habit_consistency'] ?? 0.0;
         $maxStreak = $context['max_habit_streak'] ?? 0;
-        $bestHabit = $context['best_habit_title'] ?? 'Habit Utama';
+        $bestHabit = $context['best_habit_title'] ?? 'Top Habit';
 
         if ($maxStreak >= 7) {
             $insights[] = [
                 'id' => 'habit_momentum',
                 'type' => 'success',
-                'title' => 'Momentum Kebiasaan Kuat',
-                'message' => "Streak '{$bestHabit}' telah mencapai {$maxStreak} hari berturut-turut. Pertahankan rutinitas harian Anda!",
+                'title' => 'Strong Habit Momentum',
+                'message' => "Your '{$bestHabit}' streak has reached {$maxStreak} consecutive days. Keep up your daily routine!",
                 'metric' => 'habit_streak',
             ];
         } elseif ($prevConsistency > 0 && ($prevConsistency - $consistency) >= 15.0) {
             $insights[] = [
                 'id' => 'habit_slump',
                 'type' => 'info',
-                'title' => 'Konsistensi Kebiasaan Menurun',
-                'message' => "Kepatuhan jadwal kebiasaan Anda tercatat {$consistency}%, turun dari {$prevConsistency}%. Gunakan Freeze Token jika diperlukan.",
+                'title' => 'Habit Consistency Dropping',
+                'message' => "Your habit schedule adherence is at {$consistency}%, down from {$prevConsistency}%. Use a Freeze Token if needed.",
                 'metric' => 'habit_consistency',
             ];
         }
@@ -700,8 +700,8 @@ class AnalyticsService
             $insights[] = [
                 'id' => 'project_delayed',
                 'type' => 'warning',
-                'title' => 'Proyek Melewati Deadline',
-                'message' => "{$delayedProjects} proyek aktif telah melewati tanggal deadline yang direncanakan. Evaluasi kembali alokasi milestone.",
+                'title' => 'Projects Past Deadline',
+                'message' => "{$delayedProjects} active projects have passed their planned deadline. Re-evaluate milestone allocations.",
                 'metric' => 'delayed_projects',
             ];
         }
@@ -712,8 +712,8 @@ class AnalyticsService
             $insights[] = [
                 'id' => 'goal_near_completion',
                 'type' => 'success',
-                'title' => 'Target Hampir Tuntas',
-                'message' => "Target '{$g->title}' sudah mencapai {$g->progress}%. Sedikit lagi untuk mencapai pencapaian 100%!",
+                'title' => 'Goal Almost Complete',
+                'message' => "Goal '{$g->title}' has reached {$g->progress}%. Just a bit more to hit 100% completion!",
                 'metric' => 'goal_progress',
             ];
         }
@@ -724,8 +724,8 @@ class AnalyticsService
             $insights[] = [
                 'id' => 'study_milestone',
                 'type' => 'info',
-                'title' => 'Dedikasi Belajar Tinggi',
-                'message' => "Anda telah mencatat {$studyHours} jam sesi belajar terfokus pada platform Tuntas.",
+                'title' => 'High Study Dedication',
+                'message' => "You have logged {$studyHours} hours of focused study sessions on Tuntas.",
                 'metric' => 'study_hours',
             ];
         }

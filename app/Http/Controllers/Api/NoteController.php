@@ -191,7 +191,7 @@ class NoteController extends Controller
             if ($projectId !== null || $taskId !== null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catatan konteks workspace tidak boleh terhubung ke project_id atau task_id.',
+                    'message' => 'Workspace notes cannot be linked to a project_id or task_id.',
                 ], 422);
             }
             $contextId = null;
@@ -199,20 +199,20 @@ class NoteController extends Controller
             if (!$projectId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catatan konteks project wajib menentukan project_id.',
+                    'message' => 'Project notes require a project_id.',
                 ], 422);
             }
             if ($taskId !== null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catatan konteks project tidak boleh memiliki task_id terpisah.',
+                    'message' => 'Project notes cannot specify a separate task_id.',
                 ], 422);
             }
             $project = Project::find($projectId);
             if (!$project) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Proyek tidak ditemukan.',
+                    'message' => 'Project not found.',
                 ], 404);
             }
             if (!$this->permissionService->userHasProjectPermission($user, $project, 'notes.create')) {
@@ -223,14 +223,14 @@ class NoteController extends Controller
             if (!$taskId) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catatan konteks task wajib menentukan task_id.',
+                    'message' => 'Task notes require a task_id.',
                 ], 422);
             }
             $task = Task::find($taskId);
             if (!$task) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Tugas tidak ditemukan.',
+                    'message' => 'Task not found.',
                 ], 404);
             }
             if (!$this->permissionService->userHasTaskPermission($user, $task, 'notes.create')) {
@@ -240,7 +240,7 @@ class NoteController extends Controller
                 if ($projectId !== null && (int) $projectId !== (int) $task->project_id) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Konteks proyek dan tugas tidak sesuai: tugas ini terikat pada proyek lain.',
+                        'message' => 'Project and task context mismatch: this task belongs to another project.',
                     ], 422);
                 }
                 $projectId = $task->project_id;
@@ -248,7 +248,7 @@ class NoteController extends Controller
                 if ($projectId !== null) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Tugas personal tidak dapat dihubungkan dengan proyek.',
+                        'message' => 'Personal tasks cannot be linked to a project.',
                     ], 422);
                 }
                 $projectId = null;
@@ -308,7 +308,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Catatan berhasil dibuat.',
+            'message' => 'Note created successfully.',
             'data' => $note->load(['user:id,name,email', 'project:id,title', 'task:id,title']),
         ], 201);
     }
@@ -364,7 +364,7 @@ class NoteController extends Controller
         return DB::transaction(function () use ($note, $user, $validated) {
             $lockedNote = Note::where('id', $note->id)->lockForUpdate()->first();
             if (!$lockedNote) {
-                abort(404, 'Catatan tidak ditemukan.');
+                abort(404, 'Note not found.');
             }
 
             // Optimistic locking / Version conflict detection
@@ -372,7 +372,7 @@ class NoteController extends Controller
                 return response()->json([
                     'success' => false,
                     'conflict' => true,
-                    'message' => 'Konflik versi terdeteksi. Catatan ini telah diperbarui oleh pengguna lain saat Anda sedang mengedit.',
+                    'message' => 'Version conflict detected. This note was updated by another user while you were editing.',
                     'server_version' => $lockedNote->version,
                     'server_data' => $lockedNote->fresh(['user:id,name,email', 'project:id,title', 'task:id,title']),
                 ], 409);
@@ -429,7 +429,7 @@ class NoteController extends Controller
                     'version' => $newVersion,
                     'title' => $updateData['title'] ?? $lockedNote->title,
                     'content' => $updateData['content'] ?? $lockedNote->content,
-                    'summary' => $validated['summary'] ?? ($contentChanged ? 'Konten diperbarui' : 'Judul diperbarui'),
+                    'summary' => $validated['summary'] ?? ($contentChanged ? 'Content updated' : 'Title updated'),
                 ]);
 
                 // Update mentions if content was modified
@@ -470,7 +470,7 @@ class NoteController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Catatan berhasil disimpan.',
+                'message' => 'Note saved successfully.',
                 'data' => $lockedNote->fresh(['user:id,name,email', 'project:id,title', 'task:id,title']),
             ]);
         });
@@ -505,7 +505,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Catatan berhasil dihapus.',
+            'message' => 'Note deleted successfully.',
         ]);
     }
 
@@ -541,7 +541,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $note->is_pinned ? 'Catatan disematkan.' : 'Sematkan catatan dilepas.',
+            'message' => $note->is_pinned ? 'Note pinned.' : 'Note unpinned.',
             'data' => $note->fresh(),
         ]);
     }
@@ -569,14 +569,14 @@ class NoteController extends Controller
         return DB::transaction(function () use ($note, $user) {
             $lockedNote = Note::where('id', $note->id)->lockForUpdate()->first();
             if (!$lockedNote) {
-                abort(404, 'Catatan tidak ditemukan.');
+                abort(404, 'Note not found.');
             }
 
             // Check if note has already been converted to an existing task
             if ($lockedNote->task_id && Task::where('id', $lockedNote->task_id)->exists()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Catatan ini sudah pernah dikonversi menjadi tugas.',
+                    'message' => 'This note has already been converted to a task.',
                 ], 422);
             }
 
@@ -611,7 +611,7 @@ class NoteController extends Controller
                 'version' => $newVersion,
                 'title' => $lockedNote->title,
                 'content' => $lockedNote->content,
-                'summary' => "Catatan dikonversi menjadi Tugas #{$task->id}",
+                'summary' => "Note converted to Task #{$task->id}",
             ]);
 
             AuditLog::create([
@@ -634,7 +634,7 @@ class NoteController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Catatan berhasil dikonversi menjadi tugas.',
+                'message' => 'Note converted to task successfully.',
                 'data' => [
                     'task' => $task->load(['project', 'category']),
                     'note' => $lockedNote->fresh(),
@@ -651,7 +651,7 @@ class NoteController extends Controller
         $user = $request->user();
 
         if ((int)$version->note_id !== (int)$note->id) {
-            abort(404, 'Versi tidak ditemukan pada catatan ini.');
+            abort(404, 'Version not found on this note.');
         }
 
         if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.update')) {
@@ -661,7 +661,7 @@ class NoteController extends Controller
         return DB::transaction(function () use ($note, $version, $user) {
             $lockedNote = Note::where('id', $note->id)->lockForUpdate()->first();
             if (!$lockedNote) {
-                abort(404, 'Catatan tidak ditemukan.');
+                abort(404, 'Note not found.');
             }
 
             $maxVersion = max((int) $lockedNote->version, (int) (NoteVersion::where('note_id', $lockedNote->id)->max('version') ?? 0));
@@ -673,7 +673,7 @@ class NoteController extends Controller
                 'version' => $newVerNum,
                 'title' => $version->title,
                 'content' => $version->content,
-                'summary' => "Dipulihkan dari versi {$version->version}",
+                'summary' => "Restored from version {$version->version}",
             ]);
 
             $lockedNote->update([
@@ -702,7 +702,7 @@ class NoteController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "Catatan berhasil dipulihkan ke versi {$version->version}.",
+                'message' => "Note restored to version {$version->version} successfully.",
                 'data' => $lockedNote->fresh(['versions.user:id,name']),
             ]);
         });
@@ -732,7 +732,7 @@ class NoteController extends Controller
             if (!$parentComment) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Parent komentar tidak valid atau bukan milik catatan ini.',
+                    'message' => 'Parent comment is invalid or does not belong to this note.',
                 ], 422);
             }
         }
@@ -754,7 +754,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Komentar berhasil ditambahkan.',
+            'message' => 'Comment added successfully.',
             'data' => $comment->load('user:id,name,email'),
         ], 201);
     }
@@ -767,7 +767,7 @@ class NoteController extends Controller
         $user = $request->user();
 
         if ((int)$comment->note_id !== (int)$note->id) {
-            abort(404, 'Komentar tidak ditemukan pada catatan ini.');
+            abort(404, 'Comment not found on this note.');
         }
 
         // Only comment author OR note owner OR project admin can delete comment
@@ -783,7 +783,7 @@ class NoteController extends Controller
         // Tombstone if comment has replies to preserve thread hierarchy
         if ($comment->replies()->exists()) {
             $comment->update([
-                'content' => '[Komentar ini telah dihapus oleh penulis atau moderator]',
+                'content' => '[This comment has been deleted by the author or moderator]',
             ]);
         } else {
             $comment->delete();
@@ -791,7 +791,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Komentar berhasil dihapus.',
+            'message' => 'Comment deleted successfully.',
         ]);
     }
 
@@ -840,7 +840,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Lampiran berhasil diunggah.',
+            'message' => 'Attachment uploaded successfully.',
             'data' => $attachment,
         ], 201);
     }
@@ -853,7 +853,7 @@ class NoteController extends Controller
         $user = $request->user();
 
         if ((int)$attachment->note_id !== (int)$note->id) {
-            abort(404, 'Lampiran tidak ditemukan pada catatan ini.');
+            abort(404, 'Attachment not found on this note.');
         }
 
         if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.view')) {
@@ -871,7 +871,7 @@ class NoteController extends Controller
             return Storage::disk('public')->download($relativePublic, $attachment->file_name);
         }
 
-        abort(404, 'File lampiran tidak ditemukan di penyimpanan server.');
+        abort(404, 'Attachment file not found on server storage.');
     }
 
     /**
@@ -882,7 +882,7 @@ class NoteController extends Controller
         $user = $request->user();
 
         if ((int)$attachment->note_id !== (int)$note->id) {
-            abort(404, 'Lampiran tidak ditemukan.');
+            abort(404, 'Attachment not found.');
         }
 
         if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.update')) {
@@ -904,7 +904,7 @@ class NoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Lampiran berhasil dihapus.',
+            'message' => 'Attachment deleted successfully.',
         ]);
     }
 
@@ -998,8 +998,8 @@ class NoteController extends Controller
 
         $contextType = $mentionable instanceof NoteComment ? 'comment' : 'note';
         $contextTitle = $mentionable instanceof NoteComment
-            ? ($mentionable->note?->title ?? 'Komentar Catatan')
-            : ($mentionable->title ?? 'Catatan');
+            ? ($mentionable->note?->title ?? 'Note Comment')
+            : ($mentionable->title ?? 'Note');
 
         $this->mentionService->processMentions(
             $mentioner,

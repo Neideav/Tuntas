@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import api from '@/lib/api';
+import { APP_LOCALE } from '@/lib/locale';
 
 export interface AuditItem {
   id: number;
@@ -190,57 +191,57 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
 
     switch (act) {
       case 'project.created':
-        return `membuat proyek "${title || 'Baru'}"`;
+        return `created project "${title || 'New'}"`;
       case 'project.updated':
-        return `memperbarui proyek "${title || ''}"`;
+        return `updated project "${title || ''}"`;
       case 'project.archived':
-        return `mengarsipkan proyek "${title || ''}"`;
+        return `archived project "${title || ''}"`;
       case 'members.invited':
-        return `mengundang ${payload.email || 'anggota'} ke proyek`;
+        return `invited ${payload.email || 'a member'} to the project`;
       case 'members.joined':
-        return `bergabung ke proyek`;
+        return `joined the project`;
       case 'members.removed':
-        return `mengeluarkan anggota dari proyek`;
+        return `removed a member from the project`;
       case 'members.role_updated':
-        return `mengubah peran anggota menjadi ${payload.new_role || 'baru'}`;
+        return `updated a member's role to ${payload.new_role || 'new role'}`;
       case 'task.created':
-        return `membuat tugas "${title || ''}"`;
+        return `created task "${title || ''}"`;
       case 'task.assigned':
-        return `menugaskan tugas "${title || ''}"`;
+        return `assigned task "${title || ''}"`;
       case 'task.updated':
-        return `memperbarui tugas "${title || ''}"`;
+        return `updated task "${title || ''}"`;
       case 'task.completed':
-        return `menyelesaikan tugas "${title || ''}"`;
+        return `completed task "${title || ''}"`;
       case 'notes.created':
-        return `membuat catatan "${title || ''}"`;
+        return `created note "${title || ''}"`;
       case 'notes.updated':
-        return `memperbarui catatan "${title || ''}"`;
+        return `updated note "${title || ''}"`;
       case 'notes.published':
-        return `menerbitkan catatan "${title || ''}"`;
+        return `published note "${title || ''}"`;
       case 'notes.archived':
-        return `mengarsipkan catatan "${title || ''}"`;
+        return `archived note "${title || ''}"`;
       case 'notes.pinned':
-        return `menyematkan catatan "${title || ''}"`;
+        return `pinned note "${title || ''}"`;
       case 'notes.unpinned':
-        return `melepas sematan catatan "${title || ''}"`;
+        return `unpinned note "${title || ''}"`;
       case 'report.submitted':
-        return `mengirimkan laporan "${title || ''}"`;
+        return `submitted report "${title || ''}"`;
       case 'report.in_review':
-        return `memulai review laporan "${title || ''}"`;
+        return `started reviewing report "${title || ''}"`;
       case 'report.revision_requested':
-        return `meminta revisi untuk laporan "${title || ''}"`;
+        return `requested revision for report "${title || ''}"`;
       case 'report.resubmitted':
-        return `mengirimkan kembali revisi laporan "${title || ''}"`;
+        return `resubmitted revised report "${title || ''}"`;
       case 'report.approved':
-        return `menyetujui laporan "${title || ''}"`;
+        return `approved report "${title || ''}"`;
       case 'report.rejected':
-        return `menolak laporan "${title || ''}"`;
+        return `rejected report "${title || ''}"`;
       case 'roles.created':
-        return `membuat peran "${title || ''}"`;
+        return `created role "${title || ''}"`;
       case 'roles.updated':
-        return `memperbarui izin peran "${title || ''}"`;
+        return `updated permissions for role "${title || ''}"`;
       case 'roles.deleted':
-        return `menghapus peran "${title || ''}"`;
+        return `deleted role "${title || ''}"`;
       default:
         return meta.description || payload.description || act.replace('.', ' ');
     }
@@ -267,12 +268,12 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
           {/* Category Tabs */}
           <div className="flex items-center gap-1 overflow-x-auto text-xs py-0.5">
             {[
-              { id: 'all', label: 'Semua' },
-              { id: 'task', label: 'Tugas' },
-              { id: 'notes', label: 'Catatan' },
-              { id: 'report', label: 'Laporan' },
-              { id: 'members', label: 'Anggota' },
-              { id: 'roles', label: 'Peran' },
+              { id: 'all', label: 'All' },
+              { id: 'task', label: 'Tasks' },
+              { id: 'notes', label: 'Notes' },
+              { id: 'report', label: 'Reports' },
+              { id: 'members', label: 'Members' },
+              { id: 'roles', label: 'Roles' },
             ].map((cat) => (
               <button
                 key={cat.id}
@@ -298,7 +299,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                   ? 'bg-neutral-200 dark:bg-neutral-700/70 border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200'
                   : 'bg-white border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30'
               }`}
-              title="Filter tambahan"
+              title="Additional filters"
             >
               <Filter className="h-3.5 w-3.5" />
             </button>
@@ -320,7 +321,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
               <Search className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 absolute left-2.5 top-2.5" />
               <input
                 type="text"
-                placeholder="Cari aktivitas..."
+                placeholder="Search activity..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-8 pr-2.5 py-1.5 bg-surface text-foreground border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
@@ -355,13 +356,13 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         ) : activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-center p-4">
             <Clock className="h-8 w-8 text-neutral-300 dark:text-neutral-600 mb-2" />
-            <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Tidak ada riwayat aktivitas</p>
-            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Aktivitas yang tercatat akan ditampilkan di sini.</p>
+            <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">No activity history</p>
+            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Recorded activities will appear here.</p>
           </div>
         ) : (
           activities.map((item) => {
             const badge = getActionBadge(item.action);
-            const actorName = item.actor?.name || 'Sistem';
+            const actorName = item.actor?.name || 'System';
             const resourceLink = getResourceLink(item);
 
             return (
@@ -386,7 +387,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                       </span>
                     </div>
                     <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium shrink-0">
-                      {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(item.created_at).toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
 
@@ -402,7 +403,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                     )}
                     <span>•</span>
                     <span>
-                      {new Date(item.created_at).toLocaleDateString([], {
+                      {new Date(item.created_at).toLocaleDateString(APP_LOCALE, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
@@ -413,7 +414,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                         href={resourceLink}
                         className="ml-auto inline-flex items-center gap-0.5 text-foreground hover:opacity-80 transition font-semibold"
                       >
-                        Buka <ExternalLink className="h-2.5 w-2.5" />
+                        Open <ExternalLink className="h-2.5 w-2.5" />
                       </Link>
                     )}
                   </div>
@@ -432,7 +433,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
               disabled={loading}
               className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white hover:bg-neutral-50 dark:bg-neutral-800/30 text-xs font-semibold text-neutral-700 dark:text-neutral-300 transition cursor-pointer"
             >
-              {loading ? 'Memuat...' : 'Muat Lebih Banyak'}
+              {loading ? 'Loading...' : 'Load More'}
             </button>
           </div>
         )}

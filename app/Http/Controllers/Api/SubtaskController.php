@@ -37,7 +37,7 @@ class SubtaskController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Subtask ditambahkan',
+            'message' => 'Subtask added',
             'data' => $subtask,
         ], 201);
     }
@@ -78,7 +78,7 @@ class SubtaskController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Subtask dihapus',
+            'message' => 'Subtask deleted',
         ]);
     }
 }

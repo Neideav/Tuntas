@@ -272,7 +272,7 @@ export function SecondarySidebar() {
           <div className="flex flex-col items-center justify-between h-full w-full py-3">
             <div className="flex flex-col items-center space-y-2 w-full overflow-y-auto no-scrollbar px-1">
               {/* White [+] Create Button with SidebarTooltip */}
-              <SidebarTooltip label="Buat Baru (+)">
+              <SidebarTooltip label="Create New (+)">
                 <button
                   type="button"
                   onClick={() => setIsQuickCreateOpen((prev) => !prev)}
@@ -284,7 +284,7 @@ export function SecondarySidebar() {
               </SidebarTooltip>
 
               {/* Search Icon button */}
-              <SidebarTooltip label="Buka Pencarian Modul">
+              <SidebarTooltip label="Search Module">
                 <button
                   type="button"
                   onClick={() => setSecondaryMode('expanded')}
@@ -301,10 +301,10 @@ export function SecondarySidebar() {
               {/* General Tasks Group */}
               <div className="flex flex-col items-center space-y-1.5 w-full">
                 {/* My Task */}
-                <SidebarTooltip label="Tugas Saya (My Task)">
+                <SidebarTooltip label="My Tasks">
                   <Link
                     href="/tasks?filter=my"
-                    aria-label="My Task"
+                    aria-label="My Tasks"
                     className={`flex items-center justify-center h-8.5 w-8.5 rounded-xl transition ${
                       pathname === '/tasks' && searchParams?.get('filter') === 'my'
                         ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
@@ -315,11 +315,11 @@ export function SecondarySidebar() {
                   </Link>
                 </SidebarTooltip>
 
-                {/* Pengajuan Task */}
-                <SidebarTooltip label="Pengajuan Task & Laporan">
+                {/* Task Submissions */}
+                <SidebarTooltip label="Task Submissions & Reports">
                   <Link
                     href="/reports?tab=queue"
-                    aria-label="Pengajuan Task"
+                    aria-label="Task Submissions"
                     className={`flex items-center justify-center h-8.5 w-8.5 rounded-xl transition ${
                       pathname.startsWith('/reports') && searchParams?.get('tab') === 'queue'
                         ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
@@ -339,7 +339,7 @@ export function SecondarySidebar() {
                 <div className="flex flex-col items-center space-y-2 w-full">
                   <div className="w-11.5 py-2 px-1 rounded-2xl bg-neutral-200/90 dark:bg-[#252525] border border-neutral-300 dark:border-[#383838] flex flex-col items-center space-y-2.5 shadow-2xs">
                     {/* [H] Badge */}
-                    <SidebarTooltip label={`Proyek: ${activeProj.title}`}>
+                    <SidebarTooltip label={`Project: ${activeProj.title}`}>
                       <button
                         type="button"
                         onClick={() => {
@@ -355,7 +355,7 @@ export function SecondarySidebar() {
                     </SidebarTooltip>
 
                     {/* Sprints (Orange Zap) */}
-                    <SidebarTooltip label="Sprints & Timeline Proyek">
+                    <SidebarTooltip label="Project Sprints & Timelines">
                       <Link
                         href={`/tasks?project_id=${activeProj.id}&view=timelines`}
                         aria-label="Sprints"
@@ -372,7 +372,7 @@ export function SecondarySidebar() {
                     </SidebarTooltip>
 
                     {/* Kanban (Blue Columns) */}
-                    <SidebarTooltip label="Kanban Board Proyek">
+                    <SidebarTooltip label="Project Kanban Board">
                       <Link
                         href={`/tasks?project_id=${activeProj.id}&view=kanban`}
                         aria-label="Kanban"
@@ -389,7 +389,7 @@ export function SecondarySidebar() {
                     </SidebarTooltip>
 
                     {/* Backlog (Purple Layers) */}
-                    <SidebarTooltip label="Backlog & Daftar Tugas">
+                    <SidebarTooltip label="Backlog & Task List">
                       <Link
                         href={`/tasks?project_id=${activeProj.id}&view=table`}
                         aria-label="Backlog"
@@ -412,7 +412,7 @@ export function SecondarySidebar() {
                       .filter((p) => p.id !== activeProj.id)
                       .slice(0, 5)
                       .map((p) => (
-                        <SidebarTooltip key={p.id} label={`Pindah ke ${p.title}`}>
+                        <SidebarTooltip key={p.id} label={`Switch to ${p.title}`}>
                           <button
                             type="button"
                             onClick={() => {
@@ -434,7 +434,7 @@ export function SecondarySidebar() {
 
             {/* Bottom Expand Button */}
             <div className="w-full flex flex-col items-center pt-2 border-t border-[#E4E4E7] dark:border-[#303030]">
-              <SidebarTooltip label="Buka Panel Penuh">
+              <SidebarTooltip label="Expand Full Panel">
                 <button
                   type="button"
                   onClick={() => setSecondaryMode('expanded')}
@@ -456,7 +456,7 @@ export function SecondarySidebar() {
               <Link
                 href={moduleHomeRoute}
                 className="flex items-center gap-1.5 min-w-0 group hover:opacity-80 transition cursor-pointer"
-                title={`Kembali ke ${moduleHeaderTitle}`}
+                title={`Back to ${moduleHeaderTitle}`}
               >
                 <Home className="h-4 w-4 text-[#737373] dark:text-[#A1A1AA] group-hover:text-foreground shrink-0" />
                 <span className="font-bold text-sm text-[#18181B] dark:text-[#F5F5F5] truncate tracking-tight">
@@ -469,7 +469,7 @@ export function SecondarySidebar() {
                 <button
                   type="button"
                   onClick={() => setIsQuickCreateOpen((prev) => !prev)}
-                  title="Buat Item Baru"
+                  title="Create New Item"
                   className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white text-black hover:bg-neutral-100 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-95 text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -506,7 +506,7 @@ export function SecondarySidebar() {
                 <Search className="absolute left-2.5 h-3.5 w-3.5 text-neutral-400 dark:text-[#A1A1AA]" />
                 <input
                   type="text"
-                  placeholder="Cari dalam modul... (Enter)"
+                  placeholder="Search in module... (Enter)"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
@@ -542,11 +542,11 @@ export function SecondarySidebar() {
                     >
                       <div className="flex items-center gap-2">
                         <ListTodo className="h-4 w-4" />
-                        <span>My Task</span>
+                        <span>My Tasks</span>
                       </div>
                     </Link>
 
-                    {/* Pengajuan Task */}
+                    {/* Task Submissions */}
                     <Link
                       href="/reports?tab=queue"
                       className={`flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
@@ -557,7 +557,7 @@ export function SecondarySidebar() {
                     >
                       <div className="flex items-center gap-2">
                         <FileCheck className="h-4 w-4" />
-                        <span>Pengajuan Task</span>
+                        <span>Task Submissions</span>
                       </div>
                     </Link>
                   </div>
@@ -611,7 +611,7 @@ export function SecondarySidebar() {
                                   type="button"
                                   onClick={(e) => handleToggleMinimize(e, project.id)}
                                   aria-label={isExpanded ? `Minimize menu ${project.title}` : `Expand menu ${project.title}`}
-                                  title={isExpanded ? "Tutup / Minimize sub-menu" : "Buka sub-menu"}
+                                  title={isExpanded ? "Collapse sub-menu" : "Expand sub-menu"}
                                   className="p-1 -mr-1 rounded-lg text-neutral-400 hover:text-foreground hover:bg-neutral-300/60 dark:hover:bg-[#333333] transition-colors cursor-pointer flex items-center justify-center shrink-0"
                                 >
                                   <ChevronDown
@@ -652,7 +652,7 @@ export function SecondarySidebar() {
                                           e.stopPropagation();
                                           handleOpenSprintModal(project);
                                         }}
-                                        title={`Buat Sprint Baru untuk ${project.title}`}
+                                        title={`Create New Sprint for ${project.title}`}
                                         className="p-1 rounded-lg text-neutral-400 hover:text-amber-500 hover:bg-amber-500/10 transition cursor-pointer shrink-0"
                                       >
                                         <Plus className="h-3 w-3" />
@@ -679,7 +679,7 @@ export function SecondarySidebar() {
                                           e.stopPropagation();
                                           router.push(`/tasks?action=create&project_id=${project.id}&status=todo`);
                                         }}
-                                        title={`Tambah Tugas ke Kanban Board ${project.title}`}
+                                        title={`Add Task to ${project.title} Kanban Board`}
                                         className="p-1 rounded-lg text-neutral-400 hover:text-blue-500 hover:bg-blue-500/10 transition cursor-pointer shrink-0"
                                       >
                                         <Plus className="h-3 w-3" />
@@ -706,7 +706,7 @@ export function SecondarySidebar() {
                                           e.stopPropagation();
                                           router.push(`/tasks?action=create&project_id=${project.id}`);
                                         }}
-                                        title={`Tambah Tugas ke Backlog ${project.title}`}
+                                        title={`Add Task to ${project.title} Backlog`}
                                         className="p-1 rounded-lg text-neutral-400 hover:text-purple-500 hover:bg-purple-500/10 transition cursor-pointer shrink-0"
                                       >
                                         <Plus className="h-3 w-3" />
@@ -721,7 +721,7 @@ export function SecondarySidebar() {
 
                       {projects.length === 0 && (
                         <div className="p-3 text-center text-xs text-muted-foreground">
-                          Belum ada proyek aktif.
+                          No active projects yet.
                         </div>
                       )}
                     </div>
@@ -735,7 +735,7 @@ export function SecondarySidebar() {
                       <button
                         type="button"
                         onClick={() => setIsCategoryModalOpen(true)}
-                        title="Buat Kategori Baru"
+                        title="Create New Category"
                         className="p-0.5 rounded-md hover:text-foreground text-[10px] font-semibold transition cursor-pointer flex items-center gap-0.5"
                       >
                         <Plus className="h-3 w-3" />
@@ -771,7 +771,7 @@ export function SecondarySidebar() {
 
                       {categories.length === 0 && (
                         <div className="px-3 py-2 text-xs text-muted-foreground">
-                          Belum ada kategori.
+                          No categories yet.
                         </div>
                       )}
                     </div>
@@ -844,7 +844,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Clock className="h-4 w-4 text-neutral-400" />
-                    <span>Review Queue (Pengajuan)</span>
+                    <span>Review Queue</span>
                   </Link>
 
                   <Link

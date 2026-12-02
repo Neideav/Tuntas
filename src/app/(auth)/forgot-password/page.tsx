@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
                     href={`/reset-password?email=${encodeURIComponent(email)}`}
                     className="text-[11px] font-bold text-foreground underline hover:opacity-80 inline-flex items-center gap-1"
                   >
-                    Sudah memiliki token? Masukkan token di sini &rarr;
+                    Already have a token? Enter it here &rarr;
                   </Link>
                 </div>
               </div>
@@ -124,7 +124,7 @@ export default function ForgotPasswordPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Log In</span>
+            <span>Back to Sign In</span>
           </Link>
         </div>
       </div>

@@ -69,7 +69,7 @@ export default function CategoriesPage() {
         }
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat kategori.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create category.'), 'error');
       console.error(err);
     } finally {
       setSavingCat(false);
@@ -100,7 +100,7 @@ export default function CategoriesPage() {
         }
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal memperbarui kategori.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update category.'), 'error');
       console.error(err);
     } finally {
       setSavingEditCat(false);
@@ -116,7 +116,7 @@ export default function CategoriesPage() {
         window.dispatchEvent(new Event('tuntas:categories-changed'));
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus kategori.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete category.'), 'error');
       console.error(err);
     }
   };
@@ -136,7 +136,7 @@ export default function CategoriesPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat tag.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create tag.'), 'error');
       console.error(err);
     } finally {
       setSavingTag(false);

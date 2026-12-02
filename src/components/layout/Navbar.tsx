@@ -141,9 +141,9 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleMobile}
-              aria-label="Buka Menu Navigasi"
+              aria-label="Open Navigation Menu"
               className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
-              title="Buka Navigasi"
+              title="Open Navigation"
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
@@ -152,7 +152,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleSecondarySidebar}
-              title={isSecondaryCollapsed ? 'Buka Panel Kontekstual' : 'Ciutkan Panel Kontekstual'}
+              title={isSecondaryCollapsed ? 'Expand Contextual Panel' : 'Collapse Contextual Panel'}
               aria-label="Toggle Secondary Navigation"
               className="hidden lg:inline-flex items-center justify-center h-8.5 w-8.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
             >
@@ -181,8 +181,8 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsInviteOpen(true)}
-              title="Undang Rekan Tim (Invite People)"
-              aria-label="Undang Rekan Tim"
+              title="Invite Members"
+              aria-label="Invite Members"
               className="p-2 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-opacity hover:opacity-80 rounded-lg cursor-pointer select-none"
             >
               <UserPlus className="h-4.5 w-4.5 stroke-[1.75]" />
@@ -212,8 +212,8 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              title={`Ganti ke mode ${theme === 'dark' ? 'Terang (Putih)' : 'Gelap'}`}
-              aria-label="Ganti Mode Tema Terang/Gelap"
+              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+              aria-label="Toggle Light/Dark Theme"
               className="p-2 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-lg cursor-pointer select-none"
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -240,8 +240,8 @@ export function Navbar() {
                 onClick={() =>
                   setActiveDropdown((prev) => (prev === 'profile' ? null : 'profile'))
                 }
-                title={userName ? `Profil (${userName})` : 'Menu Pengguna'}
-                aria-label="Menu Pengguna"
+                title={userName ? `Profile (${userName})` : 'User Menu'}
+                aria-label="User Menu"
                 aria-haspopup="menu"
                 aria-expanded={activeDropdown === 'profile'}
                 className="flex items-center gap-2 p-1 text-neutral-800 dark:text-neutral-200 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-lg cursor-pointer select-none"
@@ -344,7 +344,7 @@ export function Navbar() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer text-left font-semibold"
                       >
                         <LogOut className="h-4 w-4" />
-                        <span>Log Out</span>
+                        <span>Sign Out</span>
                       </button>
                     </div>
                   </motion.div>

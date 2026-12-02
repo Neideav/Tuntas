@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Send, Trash2, CornerDownRight } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { APP_LOCALE } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
 
@@ -50,31 +51,33 @@ export function NoteCommentsModal({
       });
 
       if (res.data?.success) {
-        showToast('Komentar berhasil ditambahkan.', 'success');
+        showToast('Comment added successfully.', 'success');
         setNewComment('');
         setReplyParentId(null);
         onCommentAdded();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menambahkan komentar.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to add comment.'), 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteComment = async (commentId: number) => {
-    if (!confirm('Hapus komentar ini?')) return;
+    if (!confirm('Delete this comment?')) return;
     try {
       await api.delete(`/notes/${noteId}/comments/${commentId}`);
-      showToast('Komentar berhasil dihapus.', 'info');
+      showToast('Comment deleted.', 'info');
       onCommentAdded();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus komentar.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete comment.'), 'error');
     }
   };
 
   const renderCommentThread = (item: CommentItem, isReply = false) => {
-    const isDeletedTombstone = item.content === '[Komentar ini telah dihapus oleh penulis atau moderator]';
+    const isDeletedTombstone =
+      item.content === '[Komentar ini telah dihapus oleh penulis atau moderator]' ||
+      item.content === '[This comment has been deleted by the author or moderator]';
 
     return (
       <div
@@ -92,10 +95,10 @@ export function NoteCommentsModal({
             </div>
             <div>
               <h5 className={`font-bold text-xs ${isDeletedTombstone ? 'text-neutral-400 dark:text-neutral-500' : 'text-foreground'}`}>
-                {item.user?.name || 'Pengguna'}
+                {item.user?.name || 'User'}
               </h5>
               <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                {new Date(item.created_at).toLocaleString()}
+                {new Date(item.created_at).toLocaleString(APP_LOCALE)}
               </p>
             </div>
           </div>
@@ -108,14 +111,14 @@ export function NoteCommentsModal({
                   onClick={() => setReplyParentId(item.id)}
                   className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline px-2 py-0.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
-                  Balas
+                  Reply
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => handleDeleteComment(item.id)}
                 className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                title="Hapus Komentar"
+                title="Delete Comment"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -142,8 +145,8 @@ export function NoteCommentsModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Diskusi: ${noteTitle || 'Catatan'}`}
-      description={`${comments.length} utas komentar pada catatan ini`}
+      title={`Discussion: ${noteTitle || 'Note'}`}
+      description={`${comments.length} comment ${comments.length === 1 ? 'thread' : 'threads'} on this note`}
       maxWidth="lg"
       footer={
         <div className="w-full space-y-2">
@@ -151,14 +154,14 @@ export function NoteCommentsModal({
             <div className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-between text-xs text-foreground">
               <span className="flex items-center gap-1 font-semibold">
                 <CornerDownRight className="h-3.5 w-3.5 text-foreground" />
-                <span>Membalas komentar...</span>
+                <span>Replying to comment...</span>
               </span>
               <button
                 type="button"
                 onClick={() => setReplyParentId(null)}
                 className="text-neutral-900 dark:text-white hover:underline text-[11px] font-bold cursor-pointer"
               >
-                Batal Balas
+                Cancel Reply
               </button>
             </div>
           )}
@@ -167,7 +170,7 @@ export function NoteCommentsModal({
               type="text"
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
-              placeholder={replyParentId ? 'Tuliskan balasan...' : 'Tulis komentar atau sebut @anggota...'}
+              placeholder={replyParentId ? 'Write a reply...' : 'Write a comment or @mention a member...'}
               className="flex-1 h-11 px-3.5 rounded-xl border border-border bg-card text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-foreground"
             />
             <button
@@ -180,7 +183,7 @@ export function NoteCommentsModal({
               ) : (
                 <>
                   <Send className="h-3.5 w-3.5" />
-                  <span>Kirim</span>
+                  <span>Send</span>
                 </>
               )}
             </button>
@@ -191,7 +194,7 @@ export function NoteCommentsModal({
       <div className="space-y-3">
         {comments.length === 0 ? (
           <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500 italic">
-            Belum ada komentar pada catatan ini. Mulai diskusi di bawah!
+            No comments on this note yet. Start the discussion below!
           </div>
         ) : (
           comments.map((c) => renderCommentThread(c, false))

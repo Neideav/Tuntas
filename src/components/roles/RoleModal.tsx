@@ -143,12 +143,12 @@ export function RoleModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      showToast('Nama peran wajib diisi.', 'error');
+      showToast('Role name is required.', 'error');
       return;
     }
 
     if (isOwner) {
-      showToast('Peran Pemilik dilindungi oleh sistem.', 'error');
+      showToast('The Owner role is protected by the system.', 'error');
       return;
     }
 
@@ -161,7 +161,7 @@ export function RoleModal({
           color,
           permissions: selectedPermissions,
         });
-        showToast(`Peran '${name}' berhasil diperbarui.`, 'success');
+        showToast(`Role '${name}' updated successfully.`, 'success');
       } else {
         await api.post(`/projects/${projectId}/roles`, {
           name: name.trim(),
@@ -170,11 +170,11 @@ export function RoleModal({
           color,
           permissions: selectedPermissions,
         });
-        showToast(`Peran baru '${name}' berhasil dibuat.`, 'success');
+        showToast(`New role '${name}' created successfully.`, 'success');
       }
       onSuccess();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menyimpan konfigurasi peran.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to save role configuration.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -238,12 +238,12 @@ export function RoleModal({
               </div>
               <div>
                 <h3 className="font-bold text-base text-foreground">
-                  {isEditing ? `Ubah Peran: ${role?.name}` : 'Buat Peran Kustom'}
+                  {isEditing ? `Edit Role: ${role?.name}` : 'Create Custom Role'}
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {isEditing
-                    ? 'Sesuaikan matriks izin dan atribut peran proyek'
-                    : 'Definisikan peran baru beserta tingkat akses anggota'}
+                    ? 'Customize permission matrix and project role attributes'
+                    : 'Define a new role along with member access levels'}
                 </p>
               </div>
             </div>
@@ -263,9 +263,9 @@ export function RoleModal({
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-900 font-medium">
                 <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-sm">Peran Pemilik Dilindungi</p>
+                  <p className="font-bold text-sm">Protected Owner Role</p>
                   <p className="text-amber-800 text-xs mt-0.5">
-                    Peran Pemilik (Owner) memiliki hak akses penuh (*) ke seluruh modul proyek dan tidak dapat dibatasi demi menjaga integritas kepemilikan proyek.
+                    The Owner role has full access (*) to all project modules and cannot be restricted to preserve project ownership integrity.
                   </p>
                 </div>
               </div>
@@ -276,7 +276,7 @@ export function RoleModal({
               {/* Role Name */}
               <div>
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Nama Peran <span className="text-rose-500">*</span>
+                  Role Name <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -292,7 +292,7 @@ export function RoleModal({
               {/* Role Slug */}
               <div>
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Slug Identifikasi
+                  Identifier Slug
                 </label>
                 <input
                   type="text"
@@ -309,21 +309,21 @@ export function RoleModal({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Deskripsi Peran
+                  Role Description
                 </label>
                 <textarea
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isOwner}
-                  placeholder="Jelaskan ruang lingkup tanggung jawab peran ini..."
+                  placeholder="Describe the scope of responsibilities for this role..."
                   className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white resize-none disabled:opacity-50"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Warna Label
+                  Badge Color
                 </label>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {PRESET_COLORS.map((c) => (
@@ -352,11 +352,11 @@ export function RoleModal({
               <div className="flex items-center justify-between pb-3">
                 <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                   <Shield className="h-4 w-4 text-foreground" />
-                  <span>Matriks Izin Modul</span>
+                  <span>Module Permission Matrix</span>
                 </h4>
                 {isOwner && (
                   <span className="text-[11px] font-semibold text-amber-600">
-                    Semua Izin Aktif Otomatis
+                    All Permissions Automatically Enabled
                   </span>
                 )}
               </div>
@@ -376,7 +376,7 @@ export function RoleModal({
                 onClick={handleRequestClose}
                 className="px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
               >
-                Batal
+                Cancel
               </button>
 
               {!isOwner && (
@@ -388,7 +388,7 @@ export function RoleModal({
                   {saving ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
                   ) : (
-                    <span>{isEditing ? 'Simpan Perubahan' : 'Buat Peran'}</span>
+                    <span>{isEditing ? 'Save Changes' : 'Create Role'}</span>
                   )}
                 </button>
               )}
@@ -404,9 +404,9 @@ export function RoleModal({
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-foreground">Perubahan Belum Disimpan</h4>
+                    <h4 className="font-bold text-sm text-foreground">Unsaved Changes</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Anda memiliki perubahan izin yang belum disimpan. Yakin ingin keluar?
+                      You have unsaved permission changes. Are you sure you want to leave?
                     </p>
                   </div>
                 </div>
@@ -417,7 +417,7 @@ export function RoleModal({
                     onClick={() => setShowUnsavedConfirm(false)}
                     className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
                   >
-                    Lanjut Mengedit
+                    Keep Editing
                   </button>
                   <button
                     type="button"
@@ -427,7 +427,7 @@ export function RoleModal({
                     }}
                     className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition cursor-pointer"
                   >
-                    Tinggalkan Perubahan
+                    Discard Changes
                   </button>
                 </div>
               </div>

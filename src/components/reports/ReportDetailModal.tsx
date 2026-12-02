@@ -20,6 +20,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { APP_LOCALE } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReviewActionModal } from './ReviewActionModal';
@@ -88,7 +89,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         setReport(res.data.data);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal memuat detail laporan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to load report details.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -106,22 +107,22 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   const handleStartReview = async () => {
     try {
       await api.post(`/reports/${report.id}/start-review`);
-      showToast('Review laporan telah dimulai.', 'success');
+      showToast('Report review started.', 'success');
       fetchReportDetails();
       onRefresh();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal memulai review.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to start review.'), 'error');
     }
   };
 
   const handleSubmitDraft = async () => {
     try {
       await api.post(`/reports/${report.id}/submit`);
-      showToast('Laporan berhasil dikirimkan untuk review!', 'success');
+      showToast('Report submitted for review!', 'success');
       fetchReportDetails();
       onRefresh();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengirim laporan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to submit report.'), 'error');
     }
   };
 
@@ -133,7 +134,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
     const summary = (report.summary || '').replace(/<[^>]*>/g, '').trim();
 
     if (!title && !content && !summary) {
-      showToast('Laporan tidak memiliki konten yang valid untuk diekspor ke PDF.', 'error');
+      showToast('Report does not have valid content to export to PDF.', 'error');
       return;
     }
 
@@ -143,14 +144,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         responseType: 'blob',
       });
 
-      const cleanTitle = (report.title || 'laporan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const cleanTitle = (report.title || 'report').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const dateStr = (report.submitted_at || report.created_at || new Date().toISOString()).slice(0, 10);
-      const defaultFilename = `Laporan-${cleanTitle}-${dateStr}.pdf`;
+      const defaultFilename = `Report-${cleanTitle}-${dateStr}.pdf`;
 
       const filename = await downloadBlobResponse(res, defaultFilename);
-      showToast(`Dokumen PDF "${filename}" berhasil diunduh.`, 'success');
+      showToast(`PDF document "${filename}" downloaded successfully.`, 'success');
     } catch (err) {
-      const msg = await parseBlobErrorMessage(err, 'Gagal mengekspor dokumen PDF laporan.');
+      const msg = await parseBlobErrorMessage(err, 'Failed to export report PDF document.');
       showToast(msg, 'error');
     } finally {
       setExportingPdf(false);
@@ -198,7 +199,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 {report && getStatusBadge(report.status)}
               </div>
               <h2 className="text-lg font-bold text-foreground line-clamp-1 mt-0.5">
-                {report?.title || 'Memuat...'}
+                {report?.title || 'Loading...'}
               </h2>
             </div>
           </div>
@@ -209,18 +210,19 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 onClick={handleExportPdf}
                 disabled={exportingPdf}
                 className="px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-surface-elevated hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-border shadow-2xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                title="Ekspor dokumen resmi ke format PDF"
+                title="Export official document as PDF"
               >
                 {exportingPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Download className="h-3.5 w-3.5" />
                 )}
-                <span className="hidden sm:inline">{exportingPdf ? 'Mengekspor...' : 'Ekspor PDF'}</span>
+                <span className="hidden sm:inline">{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
               </button>
             )}
             <button
               onClick={onClose}
+              aria-label="Close modal"
               className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -232,14 +234,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6">
           {loading ? (
             <div className="py-12 flex justify-center text-xs text-neutral-400 dark:text-neutral-500 animate-pulse">
-              Memuat data laporan...
+              Loading report data...
             </div>
           ) : report ? (
             <>
               {/* Meta Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-xs">
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Penulis</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Author</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                     <User className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     {report.user?.name || '-'}
@@ -249,11 +251,11 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Reviewer</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                     <User className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                    {report.reviewer?.name || 'Belum ditugaskan'}
+                    {report.reviewer?.name || 'Unassigned'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Konteks</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Context</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5 capitalize">
                     {report.project ? (
                       <span className="text-neutral-900 dark:text-white font-medium flex items-center gap-1">
@@ -271,11 +273,11 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Tanggal Submit</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Submitted On</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                     <Calendar className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     {report.submitted_at
-                      ? new Date(report.submitted_at).toLocaleDateString('id-ID', {
+                      ? new Date(report.submitted_at).toLocaleDateString(APP_LOCALE, {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric',
@@ -291,15 +293,15 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   <div className="flex items-center gap-2">
                     <CheckSquare className="h-4 w-4 text-foreground shrink-0" />
                     <div>
-                      <span className="font-bold">Terkait Tugas: {report.task.title}</span>
+                      <span className="font-bold">Linked Task: {report.task.title}</span>
                       <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200">
-                        Status Tugas: {report.task.status}
+                        Task Status: {report.task.status}
                       </span>
                     </div>
                   </div>
                   {isApproved && (
                     <span className="text-[11px] font-bold text-neutral-900 dark:text-white bg-neutral-200 dark:bg-neutral-700 px-2 py-0.5 rounded-md">
-                      Syarat Laporan Terpenuhi
+                      Report Requirement Met
                     </span>
                   )}
                 </div>
@@ -308,14 +310,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               {/* Executive Summary */}
               {report.summary && (
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-800">
-                  <h4 className="text-xs font-bold text-foreground mb-1">Ringkasan Eksekutif</h4>
+                  <h4 className="text-xs font-bold text-foreground mb-1">Executive Summary</h4>
                   <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">{report.summary}</p>
                 </div>
               )}
 
               {/* Content Box */}
               <div>
-                <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">Konten Laporan</h4>
+                <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">Report Content</h4>
                 <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap font-mono">
                   {report.content}
                 </div>
@@ -324,17 +326,17 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               {/* Metrics */}
               {report.metrics && (
                 <div className="p-4 rounded-xl border border-border bg-card space-y-2">
-                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Metrik & Deliverable</h4>
+                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Metrics & Deliverables</h4>
                   <div className="flex flex-wrap gap-4 text-xs text-neutral-700 dark:text-neutral-300">
                     {report.metrics.hours_spent !== undefined && (
                       <div className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-medium">
-                        Jam Kerja: <strong className="text-foreground">{report.metrics.hours_spent} jam</strong>
+                        Hours Spent: <strong className="text-foreground">{report.metrics.hours_spent} hrs</strong>
                       </div>
                     )}
                   </div>
                   {Array.isArray(report.metrics.deliverables) && report.metrics.deliverables.length > 0 && (
                     <div className="pt-2">
-                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold block mb-1">Daftar Deliverable:</span>
+                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold block mb-1">Deliverables List:</span>
                       <ul className="list-disc list-inside space-y-1 text-xs text-neutral-700 dark:text-neutral-300">
                         {report.metrics.deliverables.map((d: string, idx: number) => (
                           <li key={idx}>{d}</li>
@@ -349,7 +351,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               <div className="pt-2">
                 <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-3 flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-foreground" />
-                  <span>Riwayat Audit Review & Keputusan ({report.reviews?.length || 0})</span>
+                  <span>Review & Decision Audit History ({report.reviews?.length || 0})</span>
                 </h4>
 
                 {report.reviews && report.reviews.length > 0 ? (
@@ -363,11 +365,11 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                           <div className="flex items-center gap-2">
                             {getStatusBadge(rev.status)}
                             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                              oleh <strong>{rev.reviewer?.name || 'Reviewer'}</strong> (Versi {rev.version})
+                              by <strong>{rev.reviewer?.name || 'Reviewer'}</strong> (Version {rev.version})
                             </span>
                           </div>
                           <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                            {new Date(rev.created_at).toLocaleString('id-ID')}
+                            {new Date(rev.created_at).toLocaleString(APP_LOCALE)}
                           </span>
                         </div>
 
@@ -386,21 +388,21 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                             >
                               {expandedSnapshots[rev.id] ? (
                                 <>
-                                  <ChevronUp className="h-3 w-3" /> Sembunyikan Snapshot Konten Saat Review
+                                  <ChevronUp className="h-3 w-3" /> Hide Content Snapshot at Review
                                 </>
                               ) : (
                                 <>
-                                  <ChevronDown className="h-3 w-3" /> Lihat Snapshot Konten Saat Review
+                                  <ChevronDown className="h-3 w-3" /> View Content Snapshot at Review
                                 </>
                               )}
                             </button>
                             {expandedSnapshots[rev.id] && (
                               <div className="mt-2 p-3 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-[11px] font-mono whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">
                                 <p className="font-bold text-foreground mb-1">
-                                  Judul: {rev.report_snapshot.title}
+                                  Title: {rev.report_snapshot.title}
                                 </p>
                                 <p className="mb-1 text-neutral-800 dark:text-neutral-200">
-                                  {rev.report_snapshot.summary || 'Tanpa ringkasan'}
+                                  {rev.report_snapshot.summary || 'No summary'}
                                 </p>
                                 <hr className="my-2 border-neutral-300 dark:border-neutral-700" />
                                 {rev.report_snapshot.content}
@@ -412,7 +414,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">Belum ada riwayat review pada laporan ini.</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No review history for this report yet.</p>
                 )}
               </div>
             </>
@@ -427,7 +429,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer"
             >
-              Tutup
+              Close
             </button>
             {report && (
               <button
@@ -435,14 +437,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 onClick={handleExportPdf}
                 disabled={exportingPdf}
                 className="px-3.5 py-2 text-xs font-semibold text-foreground bg-surface hover:bg-surface-elevated border border-border rounded-xl shadow-2xs transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
-                title="Ekspor dokumen laporan ke format PDF A4"
+                title="Export report document as A4 PDF"
               >
                 {exportingPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Download className="h-3.5 w-3.5" />
                 )}
-                <span>{exportingPdf ? 'Mengekspor PDF...' : 'Ekspor PDF'}</span>
+                <span>{exportingPdf ? 'Exporting PDF...' : 'Export PDF'}</span>
               </button>
             )}
           </div>
@@ -456,7 +458,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 className="px-4 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <Send className="h-3.5 w-3.5" />
-                <span>Kirim untuk Review</span>
+                <span>Submit for Review</span>
               </button>
             )}
 
@@ -467,7 +469,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 className="px-4 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Kirim Ulang Revisi</span>
+                <span>Resubmit Revision</span>
               </button>
             )}
 
@@ -481,7 +483,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     className="px-3.5 py-2 text-xs font-semibold text-foreground bg-surface hover:bg-surface-elevated border border-border rounded-xl transition cursor-pointer flex items-center gap-1.5"
                   >
                     <Clock className="h-3.5 w-3.5" />
-                    <span>Mulai Review</span>
+                    <span>Start Review</span>
                   </button>
                 )}
 
@@ -491,7 +493,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   className="px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition cursor-pointer flex items-center gap-1.5"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  <span>Minta Revisi</span>
+                  <span>Request Revision</span>
                 </button>
 
                 <button
@@ -500,7 +502,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer flex items-center gap-1.5"
                 >
                   <XCircle className="h-3.5 w-3.5" />
-                  <span>Tolak</span>
+                  <span>Reject</span>
                 </button>
 
                 <button
@@ -509,7 +511,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Setujui Laporan</span>
+                  <span>Approve Report</span>
                 </button>
               </>
             )}

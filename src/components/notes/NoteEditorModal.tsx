@@ -72,13 +72,13 @@ interface NoteEditorModalProps {
 }
 
 const NOTE_COLORS = [
-  { label: 'Putih', hex: '#ffffff' },
-  { label: 'Kuning', hex: '#fef9c3' },
-  { label: 'Hijau', hex: '#dcfce7' },
-  { label: 'Biru', hex: '#e0f2fe' },
-  { label: 'Merah Muda', hex: '#fce7f3' },
-  { label: 'Ungu', hex: '#f3e8ff' },
-  { label: 'Abu-abu', hex: '#f1f5f9' },
+  { label: 'White', hex: '#ffffff' },
+  { label: 'Yellow', hex: '#fef9c3' },
+  { label: 'Green', hex: '#dcfce7' },
+  { label: 'Blue', hex: '#e0f2fe' },
+  { label: 'Pink', hex: '#fce7f3' },
+  { label: 'Purple', hex: '#f3e8ff' },
+  { label: 'Gray', hex: '#f1f5f9' },
 ];
 
 export function NoteEditorModal({
@@ -261,7 +261,7 @@ export function NoteEditorModal({
       }
     } catch (err: any) {
       if (err.response?.status === 409) {
-        showToast('Konflik versi terdeteksi! Catatan telah diperbarui di sesi lain.', 'error');
+        showToast('Version conflict detected! This note was updated in another session.', 'error');
       }
       return false;
     }
@@ -270,7 +270,7 @@ export function NoteEditorModal({
 
   const handleManualSave = async () => {
     if (!content.trim()) {
-      showToast('Konten catatan tidak boleh kosong.', 'error');
+      showToast('Note content cannot be empty.', 'error');
       return;
     }
 
@@ -290,7 +290,7 @@ export function NoteEditorModal({
         if (res.data?.data?.version !== undefined) {
           setCurrentVersion(res.data.data.version);
         }
-        showToast('Catatan berhasil diperbarui.', 'success');
+        showToast('Note updated successfully.', 'success');
       } else {
         const res = await api.post('/notes', {
           title: title.trim() || 'Untitled Note',
@@ -304,7 +304,7 @@ export function NoteEditorModal({
           tags,
           is_pinned: isPinned,
         });
-        showToast('Catatan baru berhasil disimpan.', 'success');
+        showToast('New note saved successfully.', 'success');
         setCurrentNoteId(res.data?.data?.id);
         if (res.data?.data?.version !== undefined) {
           setCurrentVersion(res.data.data.version);
@@ -314,10 +314,10 @@ export function NoteEditorModal({
       onClose();
     } catch (err: unknown) {
       if ((err as any)?.response?.status === 409) {
-        showToast('Konflik versi terdeteksi! Dokumen telah diperbarui oleh pengguna lain. Silakan periksa perubahan terbaru.', 'error');
+        showToast('Version conflict detected! This document was updated by another user. Please review the latest changes.', 'error');
         refreshNoteDetails();
       } else {
-        showToast(extractApiErrorMessage(err, 'Gagal menyimpan catatan.'), 'error');
+        showToast(extractApiErrorMessage(err, 'Failed to save note.'), 'error');
       }
     } finally {
       setSaving(false);
@@ -337,11 +337,11 @@ export function NoteEditorModal({
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (res.data?.success) {
-        showToast('Lampiran berhasil diunggah.', 'success');
+        showToast('Attachment uploaded successfully.', 'success');
         refreshNoteDetails();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengunggah lampiran.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to upload attachment.'), 'error');
     } finally {
       setUploadingAttachment(false);
       e.target.value = '';
@@ -363,38 +363,38 @@ export function NoteEditorModal({
       link.remove();
       window.URL.revokeObjectURL(blobUrl);
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengunduh lampiran.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to download attachment.'), 'error');
     }
   };
 
   const handleDeleteAttachment = async (attId: number) => {
-    if (!currentNoteId || !confirm('Hapus lampiran ini?')) return;
+    if (!currentNoteId || !confirm('Delete this attachment?')) return;
     try {
       await api.delete(`/notes/${currentNoteId}/attachments/${attId}`);
-      showToast('Lampiran berhasil dihapus.', 'info');
+      showToast('Attachment deleted.', 'info');
       refreshNoteDetails();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus lampiran.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete attachment.'), 'error');
     }
   };
 
   const handleConvertToTask = async () => {
     if (!currentNoteId) {
-      showToast('Simpan catatan terlebih dahulu sebelum mengonversi ke tugas.', 'info');
+      showToast('Save the note first before converting it to a task.', 'info');
       return;
     }
 
-    if (!confirm('Konversi catatan ini menjadi tugas? Dokumen asli tetap akan disimpan dan ditautkan.')) return;
+    if (!confirm('Convert this note into a task? The original document will be kept and linked.')) return;
 
     try {
       const res = await api.post(`/notes/${currentNoteId}/convert-to-task`);
       if (res.data?.success) {
-        showToast(res.data.message || 'Catatan berhasil dikonversi menjadi tugas!', 'success');
+        showToast(res.data.message || 'Note converted to task successfully!', 'success');
         refreshNoteDetails();
         onSuccess();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengonversi catatan ke tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to convert note to task.'), 'error');
     }
   };
 
@@ -408,25 +408,25 @@ export function NoteEditorModal({
       const res = await api.patch(`/notes/${currentNoteId}/pin`);
       if (res.data?.success) {
         setIsPinned(res.data.data.is_pinned);
-        showToast(res.data.message || 'Status sematan diperbarui.', 'info');
+        showToast(res.data.message || 'Pin status updated.', 'info');
         onSuccess();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengubah sematan catatan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update pin status.'), 'error');
     }
   };
 
   const handleDelete = async () => {
     if (!currentNoteId) return;
-    if (!confirm('Hapus catatan ini? Catatan akan dipindahkan ke arsip sampah.')) return;
+    if (!confirm('Delete this note? It will be moved to the trash archive.')) return;
 
     try {
       await api.delete(`/notes/${currentNoteId}`);
-      showToast('Catatan berhasil dihapus.', 'info');
+      showToast('Note deleted.', 'info');
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus catatan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete note.'), 'error');
     }
   };
 
@@ -473,10 +473,10 @@ export function NoteEditorModal({
               </div>
               <div>
                 <h3 className="font-bold text-sm text-foreground">
-                  {isEditing ? 'Sunting Catatan & Dokumentasi' : 'Buat Catatan Baru'}
+                  {isEditing ? 'Edit Note & Documentation' : 'Create New Note'}
                 </h3>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {currentNoteId ? `Versi ${currentVersion} • Tersimpan di Tuntas Cloud` : 'Draf baru'}
+                  {currentNoteId ? `Version ${currentVersion} • Saved in Tuntas Cloud` : 'New draft'}
                 </p>
               </div>
             </div>
@@ -493,7 +493,7 @@ export function NoteEditorModal({
                         ? 'bg-amber-100 text-amber-700 shadow-xs'
                         : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800'
                     }`}
-                    title={isPinned ? 'Lepas Sematan' : 'Sematkan di Atas'}
+                    title={isPinned ? 'Unpin Note' : 'Pin to Top'}
                   >
                     <Pin className="h-4 w-4" />
                   </button>
@@ -502,17 +502,17 @@ export function NoteEditorModal({
                     type="button"
                     onClick={handleConvertToTask}
                     className="h-8 px-3 rounded-xl border border-border bg-card hover:bg-neutral-200 dark:hover:bg-neutral-800 text-foreground text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
-                    title="Konversi catatan ini menjadi tugas kolaboratif"
+                    title="Convert this note into a collaborative task"
                   >
                     <CheckSquare className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Jadikan Tugas</span>
+                    <span className="hidden sm:inline">Convert to Task</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setVersionModalOpen(true)}
                     className="p-2 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
-                    title="Riwayat Versi"
+                    title="Version History"
                   >
                     <History className="h-4 w-4" />
                   </button>
@@ -521,7 +521,7 @@ export function NoteEditorModal({
                     type="button"
                     onClick={() => setCommentsModalOpen(true)}
                     className="p-2 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer relative"
-                    title="Komentar & Diskusi"
+                    title="Comments & Discussion"
                   >
                     <MessageSquare className="h-4 w-4" />
                     {commentsList.length > 0 && (
@@ -535,7 +535,7 @@ export function NoteEditorModal({
                     type="button"
                     onClick={handleDelete}
                     className="p-2 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                    title="Hapus Catatan"
+                    title="Delete Note"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -545,6 +545,7 @@ export function NoteEditorModal({
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Close modal"
                 className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
               >
                 <X className="h-5 w-5" />
@@ -560,7 +561,7 @@ export function NoteEditorModal({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Judul Catatan..."
+                placeholder="Note Title..."
                 className="flex-1 text-base sm:text-lg font-bold text-foreground placeholder:text-neutral-400 dark:text-neutral-500 bg-transparent focus:outline-none"
               />
 
@@ -588,16 +589,16 @@ export function NoteEditorModal({
               {/* Context Type */}
               <div>
                 <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
-                  Konteks Catatan
+                  Note Context
                 </label>
                 <select
                   value={contextType}
                   onChange={(e) => setContextType(e.target.value as any)}
                   className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none"
                 >
-                  <option value="workspace">Workspace Pribadi</option>
-                  <option value="project">Proyek Tim</option>
-                  <option value="task">Terkait Tugas</option>
+                  <option value="workspace">Personal Workspace</option>
+                  <option value="project">Team Project</option>
+                  <option value="task">Linked to Task</option>
                 </select>
               </div>
 
@@ -605,14 +606,14 @@ export function NoteEditorModal({
               {contextType === 'project' && (
                 <div>
                   <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
-                    Pilih Proyek
+                    Select Project
                   </label>
                   <select
                     value={projectId || ''}
                     onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
                     className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none truncate"
                   >
-                    <option value="">-- Pilih Proyek --</option>
+                    <option value="">-- Select Project --</option>
                     {projectsList.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.title}
@@ -625,32 +626,32 @@ export function NoteEditorModal({
               {/* Status Selector */}
               <div>
                 <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
-                  Status Publikasi
+                  Publication Status
                 </label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
                   className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none"
                 >
-                  <option value="published">Diterbitkan (Published)</option>
-                  <option value="draft">Draf (Draft)</option>
-                  <option value="archived">Diarsipkan (Archived)</option>
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                  <option value="archived">Archived</option>
                 </select>
               </div>
 
               {/* Visibility */}
               <div>
                 <label className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-1">
-                  Visibilitas Akses
+                  Access Visibility
                 </label>
                 <select
                   value={visibility}
                   onChange={(e) => setVisibility(e.target.value as any)}
                   className="w-full h-8 px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface-elevated font-semibold text-foreground focus:outline-none"
                 >
-                  <option value="team">Tim (Sesuai Izin Proyek)</option>
-                  <option value="private">Pribadi (Hanya Saya)</option>
-                  <option value="public">Publik</option>
+                  <option value="team">Team (Follows Project Permissions)</option>
+                  <option value="private">Private (Only Me)</option>
+                  <option value="public">Public</option>
                 </select>
               </div>
             </div>
@@ -659,7 +660,7 @@ export function NoteEditorModal({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1">
                 <Tag className="h-3 w-3" />
-                <span>Tag:</span>
+                <span>Tags:</span>
               </span>
 
               {tags.map((t) => (
@@ -688,7 +689,7 @@ export function NoteEditorModal({
                     handleAddTag();
                   }
                 }}
-                placeholder="+ Tambah tag..."
+                placeholder="+ Add tag..."
                 className="h-7 px-2 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800/80 bg-surface text-foreground focus:outline-none focus:bg-surface-elevated"
               />
             </div>
@@ -699,7 +700,7 @@ export function NoteEditorModal({
               onChange={setContent}
               onAutosave={handleAutosave}
               minHeight="340px"
-              placeholder="Tuliskan dokumentasi, catatan teknis, atau ide Anda..."
+              placeholder="Write your documentation, technical notes, or ideas..."
             />
 
             {/* Attachments Section */}
@@ -708,12 +709,12 @@ export function NoteEditorModal({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <Paperclip className="h-3.5 w-3.5 text-foreground" />
-                    <span>Lampiran & Berkas Pendukung ({attachmentsList.length})</span>
+                    <span>Attachments & Supporting Files ({attachmentsList.length})</span>
                   </span>
 
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-neutral-200 dark:hover:bg-neutral-800 text-foreground text-xs font-semibold cursor-pointer transition">
                     <Upload className="h-3 w-3" />
-                    <span>{uploadingAttachment ? 'Mengunggah...' : 'Unggah Berkas'}</span>
+                    <span>{uploadingAttachment ? 'Uploading...' : 'Upload File'}</span>
                     <input
                       type="file"
                       disabled={uploadingAttachment}
@@ -748,7 +749,7 @@ export function NoteEditorModal({
                             type="button"
                             onClick={() => handleDownloadAttachment(att)}
                             className="p-1.5 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
-                            title="Unduh Lampiran"
+                            title="Download Attachment"
                           >
                             <Download className="h-3.5 w-3.5" />
                           </button>
@@ -756,7 +757,7 @@ export function NoteEditorModal({
                             type="button"
                             onClick={() => handleDeleteAttachment(att.id)}
                             className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                            title="Hapus Lampiran"
+                            title="Delete Attachment"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -766,7 +767,7 @@ export function NoteEditorModal({
                   </div>
                 ) : (
                   <p className="text-[11px] text-neutral-400 dark:text-neutral-500 italic">
-                    Belum ada lampiran. Dokumen pendukung dapat diunggah maksimal 10MB.
+                    No attachments yet. Supporting files can be uploaded up to 10MB.
                   </p>
                 )}
               </div>
@@ -776,7 +777,7 @@ export function NoteEditorModal({
           {/* Footer Save & Close */}
           <div className="px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-surface-elevated flex items-center justify-between shrink-0">
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
-              {currentNoteId ? `ID: #${currentNoteId}` : 'Catatan baru'}
+              {currentNoteId ? `ID: #${currentNoteId}` : 'New note'}
             </span>
 
             <div className="flex items-center gap-2">
@@ -785,7 +786,7 @@ export function NoteEditorModal({
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
               >
-                Tutup
+                Close
               </button>
               <button
                 type="button"
@@ -796,7 +797,7 @@ export function NoteEditorModal({
                 {saving ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 ) : (
-                  <span>Simpan Catatan</span>
+                  <span>Save Note</span>
                 )}
               </button>
             </div>

@@ -63,7 +63,7 @@ export function ListView({
       await api.patch(`/subtasks/${subtask.id}/toggle`);
       onRefreshTasks();
     } catch {
-      showToast('Gagal mengubah status subtask', 'error');
+      showToast('Failed to update subtask status', 'error');
     }
   };
 
@@ -72,10 +72,10 @@ export function ListView({
     e.stopPropagation();
     try {
       await api.delete(`/subtasks/${subtaskId}`);
-      showToast('Subtask dihapus', 'success');
+      showToast('Subtask deleted', 'success');
       onRefreshTasks();
     } catch {
-      showToast('Gagal menghapus subtask', 'error');
+      showToast('Failed to delete subtask', 'error');
     }
   };
 
@@ -96,9 +96,9 @@ export function ListView({
         setExpandedTaskIds((prev) => [...prev, taskId]);
       }
       onRefreshTasks();
-      showToast('Subtask berhasil ditambahkan', 'success');
+      showToast('Subtask added successfully', 'success');
     } catch {
-      showToast('Gagal menambahkan subtask', 'error');
+      showToast('Failed to add subtask', 'error');
     } finally {
       setIsSubmittingSubtask(false);
     }
@@ -136,7 +136,7 @@ export function ListView({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
           >
             <ChevronsUpDown className="h-3.5 w-3.5" />
-            <span>{expandedTaskIds.length > 0 ? 'Tutup Semua' : 'Buka Semua'}</span>
+            <span>{expandedTaskIds.length > 0 ? 'Collapse All' : 'Expand All'}</span>
           </button>
 
           <button
@@ -145,7 +145,7 @@ export function ListView({
             className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-            <span>Tambah Tugas</span>
+            <span>Add Task</span>
           </button>
         </div>
       </div>
@@ -156,7 +156,7 @@ export function ListView({
           <input
             type="text"
             autoFocus
-            placeholder="Ketik judul tugas baru... (Enter)"
+            placeholder="Type new task title... (Enter)"
             value={newParentTitle}
             onChange={(e) => setNewParentTitle(e.target.value)}
             onKeyDown={(e) => {
@@ -180,14 +180,14 @@ export function ListView({
             }}
             className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 cursor-pointer"
           >
-            Simpan
+            Save
           </button>
           <button
             type="button"
             onClick={() => setIsAddingParent(false)}
             className="px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
           >
-            Batal
+            Cancel
           </button>
         </div>
       )}
@@ -230,7 +230,7 @@ export function ListView({
                       ? 'bg-neutral-900 border-neutral-900 dark:bg-white dark:border-white text-white dark:text-neutral-900 shadow-2xs'
                       : `${priorityRing} hover:scale-110 bg-transparent`
                   }`}
-                  title={isCompleted ? 'Tandai belum selesai' : 'Tandai selesai'}
+                  title={isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
                 >
                   {isCompleted && <Check className="h-3 w-3 stroke-[3]" />}
                 </button>
@@ -290,14 +290,14 @@ export function ListView({
                       className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 ml-1 cursor-pointer"
                     >
                       <Plus className="h-3 w-3" />
-                      <span>Tambah subtask</span>
+                      <span>Add subtask</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onDeleteTask(task.id)}
                       className="text-muted-foreground hover:text-rose-600 text-xs p-1 ml-auto transition cursor-pointer"
-                      title="Hapus tugas"
+                      title="Delete task"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -342,7 +342,7 @@ export function ListView({
                           type="button"
                           onClick={(e) => handleDeleteSubtask(e, sub.id)}
                           className="opacity-0 group-hover/sub:opacity-100 p-1 text-muted-foreground hover:text-rose-600 rounded transition cursor-pointer"
-                          title="Hapus subtask"
+                          title="Delete subtask"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -355,7 +355,7 @@ export function ListView({
                         <input
                           type="text"
                           autoFocus
-                          placeholder="Nama subtask baru... (Enter)"
+                          placeholder="New subtask title... (Enter)"
                           value={subtaskTitle}
                           onChange={(e) => setSubtaskTitle(e.target.value)}
                           onKeyDown={(e) => {
@@ -370,14 +370,14 @@ export function ListView({
                           onClick={() => handleCreateSubtask(task.id)}
                           className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white cursor-pointer hover:bg-blue-700"
                         >
-                          Simpan
+                          Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setAddingSubtaskForId(null)}
                           className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                         >
-                          Batal
+                          Cancel
                         </button>
                       </div>
                     )}

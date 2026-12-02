@@ -23,6 +23,7 @@ import { ActivityTimeline } from '@/components/activity/ActivityTimeline';
 import { PermissionMatrix, PermissionGroup } from '@/components/roles/PermissionMatrix';
 import { RoleModal } from '@/components/roles/RoleModal';
 import { showToast } from '@/components/ui/Toast';
+import { APP_LOCALE } from '@/lib/locale';
 
 interface Milestone {
   id: number;
@@ -160,11 +161,11 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
         priority: settingsPriority,
       });
       if (res.data?.success) {
-        showToast('Pengaturan proyek berhasil disimpan.', 'success');
+        showToast('Project settings saved successfully.', 'success');
         onProjectUpdated?.();
       }
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'Gagal menyimpan pengaturan.', 'error');
+      showToast(err.response?.data?.message || 'Failed to save settings.', 'error');
     } finally {
       setIsSavingSettings(false);
     }
@@ -195,7 +196,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 <h2 className="text-base font-bold text-foreground truncate">{project.title}</h2>
                 <Badge variant={project.status}>{project.status.replace('_', ' ')}</Badge>
               </div>
-              <p className="text-xs text-neutral-400 dark:text-neutral-500 truncate mt-0.5">{project.description || 'Proyek kolaboratif'}</p>
+              <p className="text-xs text-neutral-400 dark:text-neutral-500 truncate mt-0.5">{project.description || 'Collaborative project'}</p>
             </div>
           </div>
           <button
@@ -236,10 +237,10 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               {/* Progress & Health Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-4 rounded-xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs">
-                  <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Progres Keseluruhan</span>
+                  <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Overall Progress</span>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-2xl font-bold text-foreground">{project.progress_percentage}%</span>
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">selesai</span>
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400">completed</span>
                   </div>
                   <div className="w-full bg-neutral-100 dark:bg-neutral-800 h-2 rounded-full overflow-hidden mt-3">
                     <div
@@ -250,25 +251,25 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                 </div>
 
                 <div className="p-4 rounded-xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs">
-                  <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Kesehatan Proyek</span>
+                  <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Project Health</span>
                   <p className="text-base font-bold text-neutral-800 dark:text-neutral-200 mt-1 capitalize">
                     {project.health?.replace('_', ' ') || 'On Track'}
                   </p>
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">Prioritas: <span className="font-semibold text-neutral-700 dark:text-neutral-300 capitalize">{project.priority}</span></p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">Priority: <span className="font-semibold text-neutral-700 dark:text-neutral-300 capitalize">{project.priority}</span></p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs">
-                  <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Tenggat Waktu</span>
+                  <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Deadline</span>
                   <p className="text-base font-bold text-neutral-800 dark:text-neutral-200 mt-1">
-                    {project.deadline ? new Date(project.deadline).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : 'Tidak ada'}
+                    {project.deadline ? new Date(project.deadline).toLocaleDateString(APP_LOCALE, { month: 'short', day: 'numeric', year: 'numeric' }) : 'None'}
                   </p>
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">Mulai: {project.start_date || '-'}</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">Start: {project.start_date || '-'}</p>
                 </div>
               </div>
 
               {/* Milestones List */}
               <div className="p-5 rounded-2xl bg-surface-elevated border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-3">
-                <h3 className="text-sm font-bold text-foreground">Milestone Proyek</h3>
+                <h3 className="text-sm font-bold text-foreground">Project Milestones</h3>
                 {project.milestones && project.milestones.length > 0 ? (
                   <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
                     {project.milestones.map((m) => (
@@ -289,7 +290,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Belum ada milestone pada proyek ini.</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">No milestones in this project yet.</p>
                 )}
               </div>
             </div>
@@ -299,25 +300,25 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
           {activeTab === 'tasks' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-foreground">Tugas Proyek ({tasks.length})</h3>
+                <h3 className="text-sm font-bold text-foreground">Project Tasks ({tasks.length})</h3>
                 <Link
                   href={`/tasks?project_id=${project.id}`}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-white hover:underline"
                 >
-                  Kelola di Halaman Tasks <ExternalLink className="h-3 w-3" />
+                  Manage in Tasks Page <ExternalLink className="h-3 w-3" />
                 </Link>
               </div>
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : tasks.length === 0 ? (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada tugas pada proyek ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">No tasks in this project yet.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {tasks.map((t) => (
                     <div key={t.id} className="p-3 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs flex items-start justify-between gap-2">
                       <div>
                         <h4 className="text-xs font-bold text-foreground">{t.title}</h4>
-                        <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-1 mt-0.5">{t.description || 'Tidak ada deskripsi'}</p>
+                        <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-1 mt-0.5">{t.description || 'No description'}</p>
                         <div className="flex items-center gap-2 mt-2">
                           <Badge variant={t.status}>{t.status}</Badge>
                           {t.due_date && <span className="text-[10px] text-neutral-400 dark:text-neutral-500">📅 {t.due_date}</span>}
@@ -334,7 +335,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
           {activeTab === 'members' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-foreground">Anggota Tim ({members.length})</h3>
+                <h3 className="text-sm font-bold text-foreground">Team Members ({members.length})</h3>
               </div>
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
@@ -366,8 +367,8 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-foreground">Peran & Matriks Hak Akses</h3>
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Konfigurasi peran dan hak akses pada proyek ini.</p>
+                  <h3 className="text-sm font-bold text-foreground">Roles & Permission Matrix</h3>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Configure roles and permissions for this project.</p>
                 </div>
                 <Button
                   size="sm"
@@ -375,7 +376,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   leftIcon={<Plus className="h-3.5 w-3.5" />}
                   className="bg-neutral-900 text-white hover:bg-black"
                 >
-                  Tambah Peran
+                  Add Role
                 </Button>
               </div>
 
@@ -387,18 +388,18 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                         <span className="h-3 w-3 rounded-full" style={{ backgroundColor: r.color || '#6366f1' }} />
                         <span className="font-bold text-xs text-foreground">{r.name}</span>
                       </div>
-                      {r.is_builtin && <span className="text-[10px] bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold px-1.5 py-0.5 rounded">Bawaan</span>}
+                      {r.is_builtin && <span className="text-[10px] bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold px-1.5 py-0.5 rounded">Built-in</span>}
                     </div>
-                    <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-2">{r.description || 'Tidak ada deskripsi'}</p>
+                    <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-2">{r.description || 'No description'}</p>
                     <div className="pt-1 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-                      <span>{r.members_count ?? 0} anggota</span>
+                      <span>{r.members_count ?? 0} {r.members_count === 1 ? 'member' : 'members'}</span>
                       {!r.is_builtin && (
                         <button
                           type="button"
                           onClick={() => { setEditingRole(r); setIsRoleModalOpen(true); }}
                           className="text-foreground hover:opacity-80 font-semibold cursor-pointer"
                         >
-                          Ubah
+                          Edit
                         </button>
                       )}
                     </div>
@@ -408,7 +409,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
 
               {/* Permission Matrix */}
               <div className="mt-6 bg-surface-elevated p-4 rounded-xl border border-neutral-200 dark:border-neutral-800">
-                <h4 className="text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-3">Matriks Hak Akses Proyek</h4>
+                <h4 className="text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-3">Project Permission Matrix</h4>
                 {catalog && Object.keys(catalog).length > 0 ? (
                   <PermissionMatrix
                     catalog={catalog}
@@ -417,7 +418,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                     readOnly
                   />
                 ) : (
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Memuat matriks izin...</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Loading permission matrix...</p>
                 )}
               </div>
             </div>
@@ -427,28 +428,28 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
           {activeTab === 'notes' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-foreground">Catatan & Dokumentasi Proyek ({notes.length})</h3>
+                <h3 className="text-sm font-bold text-foreground">Project Notes & Documentation ({notes.length})</h3>
                 <Link
                   href={`/notes?project_id=${project.id}`}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-white hover:underline"
                 >
-                  Buka Modul Catatan <ExternalLink className="h-3 w-3" />
+                  Open Notes Module <ExternalLink className="h-3 w-3" />
                 </Link>
               </div>
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : notes.length === 0 ? (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada catatan untuk proyek ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">No notes for this project yet.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {notes.map((n) => (
                     <div key={n.id} className="p-3.5 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800/80 shadow-2xs space-y-1">
                       <div className="flex items-center justify-between">
                         <h4 className="text-xs font-bold text-foreground truncate">{n.title}</h4>
-                        {n.is_pinned && <span className="text-[10px] text-amber-600 font-bold">📌 Disematkan</span>}
+                        {n.is_pinned && <span className="text-[10px] text-amber-600 font-bold">📌 Pinned</span>}
                       </div>
-                      <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-2">{n.content?.substring(0, 100) || 'Kosong'}</p>
-                      <span className="text-[10px] text-neutral-400 dark:text-neutral-500 inline-block mt-2">Versi {n.version || 1} • {n.status}</span>
+                      <p className="text-[11px] text-neutral-400 dark:text-neutral-500 line-clamp-2">{n.content?.substring(0, 100) || 'Empty'}</p>
+                      <span className="text-[10px] text-neutral-400 dark:text-neutral-500 inline-block mt-2">Version {n.version || 1} • {n.status}</span>
                     </div>
                   ))}
                 </div>
@@ -460,25 +461,25 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
           {activeTab === 'reports' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-foreground">Laporan Proyek ({reports.length})</h3>
+                <h3 className="text-sm font-bold text-foreground">Project Reports ({reports.length})</h3>
                 <Link
                   href={`/reports?project_id=${project.id}`}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-900 dark:text-white hover:underline"
                 >
-                  Buka Modul Laporan <ExternalLink className="h-3 w-3" />
+                  Open Reports Module <ExternalLink className="h-3 w-3" />
                 </Link>
               </div>
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-neutral-400 dark:text-neutral-500" /></div>
               ) : reports.length === 0 ? (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">Belum ada laporan untuk proyek ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-8 text-center bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800">No reports for this project yet.</p>
               ) : (
                 <div className="divide-y divide-neutral-100 dark:divide-neutral-800 bg-surface-elevated rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-2xs overflow-hidden">
                   {reports.map((r) => (
                     <div key={r.id} className="p-3.5 flex items-center justify-between text-xs">
                       <div>
                         <p className="font-bold text-foreground">{r.title}</p>
-                        <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">{r.type} • Penulis: {r.user?.name || 'User'}</p>
+                        <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">{r.type} • Author: {r.user?.name || 'User'}</p>
                       </div>
                       <Badge variant={r.status}>{r.status}</Badge>
                     </div>
@@ -498,9 +499,9 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
           {/* TAB 8: SETTINGS */}
           {activeTab === 'settings' && (
             <form onSubmit={handleSaveSettings} className="space-y-4 max-w-xl bg-surface-elevated p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
-              <h3 className="text-sm font-bold text-foreground border-b border-neutral-200 dark:border-neutral-800 pb-2">Pengaturan Proyek</h3>
+              <h3 className="text-sm font-bold text-foreground border-b border-neutral-200 dark:border-neutral-800 pb-2">Project Settings</h3>
               <div>
-                <label htmlFor="project-settings-title" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Nama Proyek</label>
+                <label htmlFor="project-settings-title" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Project Name</label>
                 <input
                   id="project-settings-title"
                   type="text"
@@ -512,7 +513,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
               </div>
 
               <div>
-                <label htmlFor="project-settings-desc" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Deskripsi</label>
+                <label htmlFor="project-settings-desc" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Description</label>
                 <textarea
                   id="project-settings-desc"
                   rows={3}
@@ -538,7 +539,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="project-settings-health" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Kesehatan</label>
+                  <label htmlFor="project-settings-health" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Health</label>
                   <select
                     id="project-settings-health"
                     value={settingsHealth}
@@ -551,7 +552,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="project-settings-priority" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Prioritas</label>
+                  <label htmlFor="project-settings-priority" className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 mb-1">Priority</label>
                   <select
                     id="project-settings-priority"
                     value={settingsPriority}
@@ -573,7 +574,7 @@ export function ProjectDetailModal({ project, isOpen, onClose, onProjectUpdated 
                   loading={isSavingSettings}
                   className="bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
-                  Simpan Perubahan
+                  Save Changes
                 </Button>
               </div>
             </form>

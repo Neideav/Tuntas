@@ -171,12 +171,12 @@ export function PrimarySidebar() {
             />
           )}
 
-          <SidebarTooltip label="Pengaturan & Akun">
+          <SidebarTooltip label="Settings & Account">
             <Link
               href="/settings"
               onClick={() => handleItemClick({ id: 'settings', name: 'Settings', href: '/settings', icon: Settings })}
               aria-current={isSettingsActive ? 'page' : undefined}
-              aria-label="Pengaturan & Akun"
+              aria-label="Settings & Account"
               className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                 isSettingsActive
                   ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'

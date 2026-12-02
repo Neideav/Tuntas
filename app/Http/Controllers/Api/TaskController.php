@@ -563,7 +563,7 @@ class TaskController extends Controller
                 $failures[] = [
                     'id' => $tid,
                     'title' => null,
-                    'reason' => 'Tugas tidak ditemukan.',
+                    'reason' => 'Task not found.',
                 ];
                 continue;
             }
@@ -573,7 +573,7 @@ class TaskController extends Controller
                 $failures[] = [
                     'id' => $task->id,
                     'title' => $task->title,
-                    'reason' => "Tidak memiliki izin '{$requiredPerm}' pada tugas ini.",
+                    'reason' => "You do not have '{$requiredPerm}' permission on this task.",
                 ];
                 continue;
             }
@@ -693,7 +693,7 @@ class TaskController extends Controller
 
         return response()->json([
             'success' => $affectedCount > 0 || $failedCount === 0,
-            'message' => "Operasi bulk '{$validated['action']}' selesai: {$affectedCount} berhasil, {$failedCount} gagal.",
+            'message' => "Bulk '{$validated['action']}' operation completed: {$affectedCount} succeeded, {$failedCount} failed.",
             'affected_count' => $affectedCount,
             'failed_count' => $failedCount,
             'succeeded_ids' => $succeededIds,

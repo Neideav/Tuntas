@@ -253,7 +253,7 @@ class TaskEngineAndCompletionLogicTest extends TestCase
             'dependencies' => [$taskA->id],
         ]);
         $directCycleRes->assertStatus(422)
-            ->assertJsonPath('message', 'Terdeteksi circular dependency (ketergantungan berulang). Tugas tidak dapat saling bergantung secara langsung atau tidak langsung.');
+            ->assertJsonPath('message', 'Circular dependency detected. Tasks cannot directly or indirectly depend on each other.');
 
         // Setup chain: B depends on C (Chain: A -> B -> C)
         $taskB->dependencies()->sync([$taskC->id]);
@@ -263,7 +263,7 @@ class TaskEngineAndCompletionLogicTest extends TestCase
             'dependencies' => [$taskA->id],
         ]);
         $indirectCycleRes->assertStatus(422)
-            ->assertJsonPath('message', 'Terdeteksi circular dependency (ketergantungan berulang). Tugas tidak dapat saling bergantung secara langsung atau tidak langsung.');
+            ->assertJsonPath('message', 'Circular dependency detected. Tasks cannot directly or indirectly depend on each other.');
     }
 
     /**
@@ -325,7 +325,7 @@ class TaskEngineAndCompletionLogicTest extends TestCase
         // Attempt completion without approved report -> rejected 422
         $failToggle = $this->actingAs($this->owner, 'sanctum')->patchJson("/api/v1/tasks/{$task->id}/toggle");
         $failToggle->assertStatus(422)
-            ->assertJsonPath('message', 'Tugas ini memerlukan laporan yang telah disetujui (approved report) sebelum dapat diselesaikan.');
+            ->assertJsonPath('message', 'This task requires an approved report before it can be completed.');
 
         // Create an approved work report for this task
         WorkReport::create([
@@ -362,7 +362,7 @@ class TaskEngineAndCompletionLogicTest extends TestCase
         // Attempt completion without review -> rejected 422
         $failToggle = $this->actingAs($this->owner, 'sanctum')->patchJson("/api/v1/tasks/{$task->id}/toggle");
         $failToggle->assertStatus(422)
-            ->assertJsonPath('message', 'Tugas ini memerlukan proses review yang telah disetujui sebelum dapat diselesaikan.');
+            ->assertJsonPath('message', 'This task requires an approved review before it can be completed.');
 
         // Pass review via completion_conditions reviewed flag
         $task->update([
@@ -405,7 +405,7 @@ class TaskEngineAndCompletionLogicTest extends TestCase
         // 8A. Uncompleted subtask blocks completion -> 422
         $res1 = $this->actingAs($this->owner, 'sanctum')->patchJson("/api/v1/tasks/{$task->id}/toggle");
         $res1->assertStatus(422)
-            ->assertJsonPath('message', 'Terdapat 1 subtask yang belum diselesaikan.');
+            ->assertJsonPath('message', '1 subtask(s) remain incomplete.');
 
         // Complete the subtask
         $sub1->update(['is_completed' => true]);
@@ -413,7 +413,7 @@ class TaskEngineAndCompletionLogicTest extends TestCase
         // 8B. Incomplete checklist item blocks completion -> 422
         $res2 = $this->actingAs($this->owner, 'sanctum')->patchJson("/api/v1/tasks/{$task->id}/toggle");
         $res2->assertStatus(422)
-            ->assertJsonPath('message', "Item kondisi penyelesaian 'Design QA' belum terpenuhi.");
+            ->assertJsonPath('message', "Completion condition 'Design QA' has not been met.");
 
         // Fulfill checklist item
         $task->update([

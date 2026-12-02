@@ -92,7 +92,7 @@ export function AboutSection() {
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-foreground" />
               <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                Diagnostik Kesehatan Sistem Langsung (Live Diagnostics)
+                Live System Health Diagnostics
               </h4>
             </div>
 
@@ -104,7 +104,7 @@ export function AboutSection() {
               leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
               className="text-xs"
             >
-              Uji Ulang
+              Re-run Check
             </Button>
           </div>
 
@@ -112,21 +112,21 @@ export function AboutSection() {
             {/* Overall Status */}
             <div className="p-3.5 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                Status API Backend
+                Backend API Status
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 {isHealthy ? (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-foreground" />
                     <span className="text-xs font-bold text-foreground">
-                      Operasional Normal
+                      Operational
                     </span>
                   </>
                 ) : (
                   <>
                     <AlertCircle className="h-4 w-4 text-neutral-500" />
                     <span className="text-xs font-bold text-foreground">
-                      Terdegradasi / Sandbox
+                      Degraded / Sandbox
                     </span>
                   </>
                 )}
@@ -136,12 +136,12 @@ export function AboutSection() {
             {/* Database Connection */}
             <div className="p-3.5 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                Basis Data MariaDB/MySQL
+                MariaDB/MySQL Database
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 <CheckCircle2 className="h-4 w-4 text-foreground" />
                 <span className="text-xs font-bold text-foreground">
-                  Terhubung Aktif
+                  Connected
                 </span>
               </div>
             </div>
@@ -149,11 +149,11 @@ export function AboutSection() {
             {/* Response Latency */}
             <div className="p-3.5 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                Latensi Permintaan
+                Request Latency
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 <span className="text-xs font-bold text-foreground">
-                  {latency !== null ? `${latency} ms` : 'Mengukur...'}
+                  {latency !== null ? `${latency} ms` : 'Measuring...'}
                 </span>
               </div>
             </div>
@@ -166,7 +166,7 @@ export function AboutSection() {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Cpu className="h-4 w-4 text-foreground" />
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Fondasi Teknologi & Komponen
+            Technology Stack & Components
           </h3>
         </div>
 
@@ -206,10 +206,10 @@ export function AboutSection() {
       <div className="bg-card rounded-2xl border border-border p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-0.5">
           <div className="text-xs font-bold text-foreground">
-            Dokumentasi & Repositori Resmi
+            Official Documentation & Repository
           </div>
           <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-            Hak Cipta © 2026 Tuntas Suite. Seluruh hak cipta dilindungi undang-undang.
+            Copyright © 2026 Tuntas Suite. All rights reserved.
           </p>
         </div>
 

@@ -253,18 +253,18 @@ class PermissionService
         }
 
         if ((int) $reviewerId === (int) $author->id) {
-            return 'Penulis tidak dapat ditugaskan sebagai reviewer untuk laporannya sendiri.';
+            return 'The author cannot be assigned as the reviewer for their own report.';
         }
 
         $reviewer = User::find($reviewerId);
         if (!$reviewer) {
-            return 'Reviewer tidak ditemukan.';
+            return 'Reviewer not found.';
         }
 
         if ($projectId) {
             $project = Project::find($projectId);
             if (!$project) {
-                return 'Proyek tidak ditemukan.';
+                return 'Project not found.';
             }
 
             // Project owner has all review permissions
@@ -277,7 +277,7 @@ class PermissionService
                        $this->userHasProjectPermission($reviewer, $project, 'reports.approve');
 
             if (!$hasPerm) {
-                return 'Pengguna yang dipilih bukan anggota aktif proyek atau tidak memiliki izin review laporan.';
+                return 'The selected user is not an active project member or lacks report review permission.';
             }
 
             return null;
@@ -285,7 +285,7 @@ class PermissionService
 
         // Workspace context: reviewer must share an active project with author
         if (!$this->userSharesActiveProjectWith($reviewer, $author->id)) {
-            return 'Reviewer laporan workspace harus merupakan anggota tim aktif dalam proyek bersama.';
+            return 'A workspace report reviewer must be an active team member in a shared project.';
         }
 
         return null;

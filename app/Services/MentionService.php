@@ -295,8 +295,8 @@ class MentionService
 
             $notification = $this->notificationService->createIdempotent(
                 userId:          $userId,
-                title:           "{$mentioner->name} menandai Anda",
-                message:         "{$mentioner->name} menyebut Anda dalam {$this->contextLabel($contextType)} \"{$contextTitle}\".",
+                title:           "{$mentioner->name} mentioned you",
+                message:         "{$mentioner->name} mentioned you in {$this->contextLabel($contextType)} \"{$contextTitle}\".",
                 type:            'user_mentioned',
                 actionUrl:       $actionUrl,
                 idempotencyKey:  $idempotencyKey,
@@ -371,8 +371,8 @@ class MentionService
 
                 $notification = $this->notificationService->createIdempotent(
                     userId:         $user->id,
-                    title:          "{$mentioner->name} menyebut @{$role->name}",
-                    message:        "{$mentioner->name} menyebut peran \"{$role->name}\" dalam {$this->contextLabel($contextType)} \"{$contextTitle}\".",
+                    title:          "{$mentioner->name} mentioned @{$role->name}",
+                    message:        "{$mentioner->name} mentioned the \"{$role->name}\" role in {$this->contextLabel($contextType)} \"{$contextTitle}\".",
                     type:           'role_mentioned',
                     actionUrl:      $actionUrl,
                     idempotencyKey: $idempotencyKey,
@@ -436,12 +436,12 @@ class MentionService
     private function contextLabel(string $contextType): string
     {
         return match ($contextType) {
-            'task'    => 'tugas',
-            'project' => 'proyek',
-            'note'    => 'catatan',
-            'report'  => 'laporan',
-            'comment' => 'komentar',
-            default   => 'konten',
+            'task'    => 'task',
+            'project' => 'project',
+            'note'    => 'note',
+            'report'  => 'report',
+            'comment' => 'comment',
+            default   => 'content',
         };
     }
 

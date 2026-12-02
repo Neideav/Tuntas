@@ -86,9 +86,9 @@ export default function AnalyticsPage() {
 
       const defaultFilename = `tuntas-${type}-report-${new Date().toISOString().split('T')[0]}.csv`;
       const filename = await downloadBlobResponse(response, defaultFilename);
-      showToast(`Ekspor CSV "${filename}" berhasil diunduh.`, 'success');
+      showToast(`CSV export "${filename}" downloaded successfully.`, 'success');
     } catch (err) {
-      const msg = await parseBlobErrorMessage(err, 'Gagal mengekspor data CSV analitik.');
+      const msg = await parseBlobErrorMessage(err, 'Failed to export analytics CSV data.');
       showToast(msg, 'error');
     } finally {
       setExporting(false);
@@ -100,7 +100,7 @@ export default function AnalyticsPage() {
       <div className="flex h-96 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-900 dark:border-white border-t-transparent" />
-          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Menghitung telemetri analitik terverifikasi...</p>
+          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Calculating verified analytics telemetry...</p>
         </div>
       </div>
     );
@@ -112,10 +112,10 @@ export default function AnalyticsPage() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
           <AlertCircle className="h-6 w-6" />
         </div>
-        <h3 className="text-base font-bold text-foreground">Analitik Tidak Tersedia</h3>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto">{error || 'Gagal memuat kalkulasi data.'}</p>
+        <h3 className="text-base font-bold text-foreground">Analytics Unavailable</h3>
+        <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto">{error || 'Failed to load analytics data.'}</p>
         <Button onClick={fetchAnalytics} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
-          Coba Lagi
+          Try Again
         </Button>
       </div>
     );
@@ -150,7 +150,7 @@ export default function AnalyticsPage() {
         <div>
           <h1 className="text-xl font-bold text-foreground tracking-tight">Cross-Domain Analytics</h1>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Telemetri data aktual dan transparan meliputi Tasks, Projects, Habits, LMS, dan Asesmen Ujian.
+            Real-time, transparent telemetry across Tasks, Projects, Habits, LMS, and Examinations.
           </p>
         </div>
 
@@ -170,14 +170,14 @@ export default function AnalyticsPage() {
                 }`}
               >
                 {r === 'today'
-                  ? 'Hari Ini'
+                  ? 'Today'
                   : r === 'this_week'
-                  ? 'Minggu Ini'
+                  ? 'This Week'
                   : r === 'this_month'
-                  ? 'Bulan Ini'
+                  ? 'This Month'
                   : r === 'last_30_days'
-                  ? '30 Hari'
-                  : 'Kustom'}
+                  ? '30 Days'
+                  : 'Custom'}
               </button>
             ))}
           </div>
@@ -189,11 +189,11 @@ export default function AnalyticsPage() {
               onChange={(e) => setExportType(e.target.value as any)}
               className="h-9 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-xs font-semibold text-neutral-700 dark:text-neutral-300"
             >
-              <option value="productivity">Ekspor Produktivitas</option>
-              <option value="tasks">Ekspor Task</option>
-              <option value="projects">Ekspor Proyek</option>
-              <option value="learning">Ekspor Belajar</option>
-              <option value="exams">Ekspor Ujian</option>
+              <option value="productivity">Export Productivity</option>
+              <option value="tasks">Export Tasks</option>
+              <option value="projects">Export Projects</option>
+              <option value="learning">Export Learning</option>
+              <option value="exams">Export Exams</option>
             </select>
             <Button
               variant="outline"
@@ -225,7 +225,7 @@ export default function AnalyticsPage() {
           className="bg-card p-4 rounded-2xl border border-border flex flex-wrap items-center gap-4 text-xs font-semibold"
         >
           <div className="flex items-center gap-2">
-            <span className="text-neutral-500 dark:text-neutral-400">Dari:</span>
+            <span className="text-neutral-500 dark:text-neutral-400">From:</span>
             <input
               type="date"
               value={startDate}
@@ -234,7 +234,7 @@ export default function AnalyticsPage() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-neutral-500 dark:text-neutral-400">Sampai:</span>
+            <span className="text-neutral-500 dark:text-neutral-400">To:</span>
             <input
               type="date"
               value={endDate}
@@ -243,7 +243,7 @@ export default function AnalyticsPage() {
             />
           </div>
           <Button size="sm" onClick={fetchAnalytics}>
-            Terapkan Filter
+            Apply Filter
           </Button>
         </motion.div>
       )}
@@ -253,7 +253,7 @@ export default function AnalyticsPage() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-foreground uppercase tracking-wider">
             <Lightbulb className="h-4 w-4 text-amber-500" />
-            <span>Insight & Rekomendasi Terukur (Rule-Based)</span>
+            <span>Actionable Insights & Recommendations (Rule-Based)</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {insights.map((ins: any) => (
@@ -285,70 +285,70 @@ export default function AnalyticsPage() {
         {/* Total Tasks */}
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-            <span className="text-xs font-semibold">Total Task</span>
+            <span className="text-xs font-semibold">Total Tasks</span>
             <CheckCircle2 className="h-4 w-4 text-foreground" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={tasks.total || 0} />
           </div>
           <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-            {tasks.completed || 0} tuntas ({tasks.completion_rate || 0}%)
+            {tasks.completed || 0} completed ({tasks.completion_rate || 0}%)
           </p>
         </StaggerItem>
 
         {/* Active Projects */}
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-            <span className="text-xs font-semibold">Proyek Aktif</span>
+            <span className="text-xs font-semibold">Active Projects</span>
             <FolderKanban className="h-4 w-4 text-foreground" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={projects.active || 0} />
           </div>
           <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-            Rata-rata {projects.avg_progress || 0}% progres
+            Average {projects.avg_progress || 0}% progress
           </p>
         </StaggerItem>
 
         {/* Habit Consistency */}
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-            <span className="text-xs font-semibold">Konsistensi Kebiasaan</span>
+            <span className="text-xs font-semibold">Habit Consistency</span>
             <Flame className="h-4 w-4 text-amber-500" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={habits.completion_rate_30_days || 0} suffix="%" />
           </div>
           <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-            {habits.active_streaks || 0} streak aktif
+            {habits.active_streaks || 0} active streaks
           </p>
         </StaggerItem>
 
         {/* Focus Study Duration */}
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-            <span className="text-xs font-semibold">Waktu Belajar</span>
+            <span className="text-xs font-semibold">Study Time</span>
             <BookOpen className="h-4 w-4 text-foreground" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={learning.total_hours || 0} suffix="h" />
           </div>
           <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-            {learning.total_sessions || 0} sesi belajar
+            {learning.total_sessions || 0} study sessions
           </p>
         </StaggerItem>
 
         {/* Exam Average Score */}
         <StaggerItem className="p-5 rounded-2xl bg-card border border-border shadow-xs space-y-1">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-            <span className="text-xs font-semibold">Rata-rata Ujian</span>
+            <span className="text-xs font-semibold">Exam Average</span>
             <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="text-2xl font-black text-foreground">
             <AnimatedNumber value={exams.avg_score || 0} suffix="%" />
           </div>
           <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-            {exams.pass_rate || 0}% pass rate ({exams.total_attempts || 0} attempt)
+            {exams.pass_rate || 0}% pass rate ({exams.total_attempts || 0} attempts)
           </p>
         </StaggerItem>
       </StaggerContainer>
@@ -359,18 +359,18 @@ export default function AnalyticsPage() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-              Distribusi Status & Prioritas Task
+              Task Status & Priority Distribution
             </h3>
             {tasks.overdue > 0 && (
               <span className="flex items-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-md">
-                <AlertCircle className="h-3 w-3" /> {tasks.overdue} Terlambat
+                <AlertCircle className="h-3 w-3" /> {tasks.overdue} Overdue
               </span>
             )}
           </div>
 
           {/* Status Progress Bars */}
           <div className="space-y-3">
-            <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400">Distribusi Berdasarkan Status</p>
+            <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400">Distribution by Status</p>
             {['todo', 'in_progress', 'in_review', 'completed'].map((st) => {
               const count = tasks.by_status?.[st] || 0;
               const pct = tasks.total > 0 ? Math.round((count / tasks.total) * 100) : 0;
@@ -399,7 +399,7 @@ export default function AnalyticsPage() {
 
           {/* Priority Distribution */}
           <div className="pt-2 border-t border-border space-y-3">
-            <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400">Distribusi Berdasarkan Prioritas</p>
+            <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400">Distribution by Priority</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {['urgent', 'high', 'medium', 'low'].map((p) => {
                 const count = tasks.by_priority?.[p] || 0;
@@ -419,9 +419,9 @@ export default function AnalyticsPage() {
           <div>
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                Kecepatan Penyelesaian (7 Hari Terakhir)
+                Completion Velocity (Last 7 Days)
               </h3>
-              <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Tren Task Tuntas</span>
+              <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">Completed Tasks Trend</span>
             </div>
 
             {/* Weekly Bars Chart */}
@@ -453,9 +453,9 @@ export default function AnalyticsPage() {
           <div className="p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020]/60 border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 flex items-center justify-between text-xs text-foreground">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
-              <span className="font-semibold">Kalkulasi Database Terverifikasi</span>
+              <span className="font-semibold">Verified Database Calculations</span>
             </div>
-            <span className="text-[11px] text-neutral-600 dark:text-neutral-400 font-bold">100% Data Aktual</span>
+            <span className="text-[11px] text-neutral-600 dark:text-neutral-400 font-bold">100% Real Data</span>
           </div>
         </div>
       </div>
@@ -466,25 +466,25 @@ export default function AnalyticsPage() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
             <FolderKanban className="h-4 w-4 text-foreground" />
-            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Portofolio Proyek</h4>
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Project Portfolio</h4>
           </div>
 
           <div className="space-y-3">
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Total Proyek</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Total Projects</span>
               <span className="font-bold text-foreground">{projects.total || 0}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Proyek Aktif</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Active Projects</span>
               <span className="font-bold text-foreground">{projects.active || 0}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Proyek Tuntas</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Completed Projects</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400">{projects.completed || 0}</span>
             </div>
             <div className="space-y-1 pt-2">
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-neutral-600 dark:text-neutral-400">Rata-rata Progres Portofolio</span>
+                <span className="text-neutral-600 dark:text-neutral-400">Average Portfolio Progress</span>
                 <span className="text-foreground">{projects.avg_progress || 0}%</span>
               </div>
               <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] overflow-hidden">
@@ -502,21 +502,21 @@ export default function AnalyticsPage() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
             <Flame className="h-4 w-4 text-amber-500" />
-            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Formasi Kebiasaan</h4>
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Habit Formation</h4>
           </div>
 
           <div className="space-y-3">
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Total Kebiasaan Terlacak</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Total Tracked Habits</span>
               <span className="font-bold text-foreground">{habits.total || 0}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Streak Aktif</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Active Streaks</span>
               <span className="font-bold text-amber-600 dark:text-amber-400">{habits.active_streaks || 0}</span>
             </div>
             <div className="space-y-1 pt-2">
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-neutral-600 dark:text-neutral-400">Kepatuhan Jadwal 30 Hari</span>
+                <span className="text-neutral-600 dark:text-neutral-400">30-Day Adherence</span>
                 <span className="text-foreground">{habits.completion_rate_30_days || 0}%</span>
               </div>
               <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] overflow-hidden">
@@ -534,21 +534,21 @@ export default function AnalyticsPage() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-3">
             <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Hasil Asesmen Ujian</h4>
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Examination Results</h4>
           </div>
 
           <div className="space-y-3">
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Total Percobaan Ujian</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Total Exam Attempts</span>
               <span className="font-bold text-foreground">{exams.total_attempts || 0}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-neutral-600 dark:text-neutral-400">Rata-rata Skor</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Average Score</span>
               <span className="font-bold text-foreground">{exams.avg_score || 0}%</span>
             </div>
             <div className="space-y-1 pt-2">
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-neutral-600 dark:text-neutral-400">Tingkat Kelulusan (Pass Rate)</span>
+                <span className="text-neutral-600 dark:text-neutral-400">Pass Rate</span>
                 <span className="text-emerald-700 dark:text-emerald-400">{exams.pass_rate || 0}%</span>
               </div>
               <div className="h-2 w-full rounded-full bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] overflow-hidden">

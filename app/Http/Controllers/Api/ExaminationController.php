@@ -106,7 +106,7 @@ class ExaminationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Ujian berhasil dijadwalkan',
+            'message' => 'Examination scheduled successfully.',
             'data' => $exam->load(['category', 'preparations']),
         ], 201);
     }
@@ -156,7 +156,7 @@ class ExaminationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Ujian berhasil diperbarui',
+            'message' => 'Examination updated successfully.',
             'data' => $examination->load(['category', 'preparations']),
         ]);
     }
@@ -172,7 +172,7 @@ class ExaminationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Ujian berhasil dihapus',
+            'message' => 'Examination deleted successfully.',
         ]);
     }
 
@@ -199,7 +199,7 @@ class ExaminationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Persiapan ujian ditambahkan',
+            'message' => 'Examination preparation item added.',
             'data' => $prep,
         ], 201);
     }
@@ -226,7 +226,7 @@ class ExaminationController extends Controller
     private function authorizeOwner(Request $request, Examination $examination): void
     {
         if ($examination->user_id !== $request->user()->id) {
-            abort(403, 'Akses ditolak.');
+            abort(403, 'Access denied.');
         }
     }
 }

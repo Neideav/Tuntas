@@ -7,6 +7,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { Task, ProjectMilestoneItem } from './types';
+import { APP_LOCALE } from '@/lib/locale';
 
 interface TimelinesViewProps {
   tasks: Task[];
@@ -77,8 +78,8 @@ export function TimelinesView({
       const curDate = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
       intervalList.push({
         date: curDate,
-        label: curDate.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }),
-        subLabel: curDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+        label: curDate.toLocaleDateString(APP_LOCALE, { month: 'short', year: 'numeric' }),
+        subLabel: curDate.toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' }),
         leftPx: i * pxPerDay,
       });
     }
@@ -283,7 +284,7 @@ export function TimelinesView({
             type="button"
             onClick={() => shiftTimeline(-14)}
             className="p-1.5 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-muted-foreground hover:text-foreground transition cursor-pointer"
-            title="Geser mundur"
+            title="Shift backward"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -292,19 +293,19 @@ export function TimelinesView({
             onClick={jumpToToday}
             className="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition cursor-pointer"
           >
-            Hari Ini
+            Today
           </button>
           <button
             type="button"
             onClick={() => shiftTimeline(14)}
             className="p-1.5 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-muted-foreground hover:text-foreground transition cursor-pointer"
-            title="Geser maju"
+            title="Shift forward"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
 
           <span className="text-xs font-bold text-foreground ml-2">
-            {baseDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+            {baseDate.toLocaleDateString(APP_LOCALE, { month: 'long', year: 'numeric' })}
           </span>
         </div>
 
@@ -322,14 +323,14 @@ export function TimelinesView({
               }`}
               title={
                 lvl === 'D'
-                  ? 'Tampilan Harian'
+                  ? 'Daily View'
                   : lvl === 'W'
-                  ? 'Tampilan Mingguan'
+                  ? 'Weekly View'
                   : lvl === 'M'
-                  ? 'Tampilan Bulanan'
+                  ? 'Monthly View'
                   : lvl === 'Q'
-                  ? 'Tampilan Kuartal'
-                  : 'Tampilan Tahunan'
+                  ? 'Quarterly View'
+                  : 'Yearly View'
               }
             >
               {lvl}
@@ -480,7 +481,7 @@ export function TimelinesView({
                     <div
                       onMouseDown={(e) => handleMouseDown(e, task.id, 'resize-start', row.sDate, row.dDate)}
                       className="absolute left-0 top-0 bottom-0 w-2.5 cursor-ew-resize hover:bg-white/30 rounded-l-xl"
-                      title="Ubah Tanggal Mulai"
+                      title="Change Start Date"
                     />
 
                     {/* Task Title & Details */}
@@ -509,7 +510,7 @@ export function TimelinesView({
                     <div
                       onMouseDown={(e) => handleMouseDown(e, task.id, 'resize-due', row.sDate, row.dDate)}
                       className="absolute right-0 top-0 bottom-0 w-2.5 cursor-ew-resize hover:bg-white/30 rounded-r-xl"
-                      title="Ubah Tanggal Batas Waktu"
+                      title="Change Due Date"
                     />
                   </div>
                 );
@@ -528,10 +529,10 @@ export function TimelinesView({
 
           <div className="flex items-center gap-3 text-[11px]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" /> Sedang Dikerjakan
+              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" /> In Progress
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Konflik Jadwal
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Schedule Conflict
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-amber-500 rotate-45" /> Milestone

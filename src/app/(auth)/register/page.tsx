@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { AUTH_MESSAGES } from '@/lib/locale';
 import {
   AuthLayout,
   AuthUnderlineInput,
@@ -54,32 +55,32 @@ export default function RegisterPage() {
     setConfirmError(null);
 
     if (!name.trim()) {
-      setNameError('Silakan masukkan nama lengkap Anda.');
+      setNameError(AUTH_MESSAGES.nameRequired);
       isValid = false;
     }
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setEmailError('Silakan masukkan alamat email Anda.');
+      setEmailError(AUTH_MESSAGES.emailRequired);
       isValid = false;
     } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setEmailError('Format email tidak valid (contoh: user@domain.com).');
+      setEmailError(AUTH_MESSAGES.emailInvalid);
       isValid = false;
     }
 
     if (!password) {
-      setPasswordError('Silakan masukkan kata sandi Anda.');
+      setPasswordError(AUTH_MESSAGES.passwordRequired);
       isValid = false;
     } else if (password.length < 8) {
-      setPasswordError('Kata sandi minimal harus 8 karakter.');
+      setPasswordError(AUTH_MESSAGES.passwordMinLength);
       isValid = false;
     }
 
     if (!passwordConfirmation) {
-      setConfirmError('Silakan konfirmasi kata sandi Anda.');
+      setConfirmError('Please confirm your password.');
       isValid = false;
     } else if (password !== passwordConfirmation) {
-      setConfirmError('Konfirmasi kata sandi tidak cocok.');
+      setConfirmError(AUTH_MESSAGES.passwordMismatch);
       isValid = false;
     }
 
@@ -125,7 +126,7 @@ export default function RegisterPage() {
       setServerError(
         extractApiErrorMessage(
           err,
-          'Pendaftaran akun gagal. Silakan periksa kembali data Anda.'
+          'Account registration failed. Please check your details and try again.'
         )
       );
 
@@ -140,8 +141,8 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Daftar Akun Baru"
-      subtitle="Mulai perjalanan produktivitas Anda bersama Tuntas"
+      title="Create Your Account"
+      subtitle="Start your productivity journey with Tuntas"
     >
       <div className="space-y-4">
         {/* Global Error Alert */}
@@ -157,9 +158,9 @@ export default function RegisterPage() {
           <AuthUnderlineInput
             id="register-name"
             name="name"
-            label="Nama Lengkap"
+            label="Full Name"
             type="text"
-            placeholder="Muhammad Pratama"
+            placeholder="Alex Morgan"
             value={name}
             error={nameError || undefined}
             onChange={(e) => {
@@ -175,9 +176,9 @@ export default function RegisterPage() {
           <AuthUnderlineInput
             id="register-email"
             name="email"
-            label="Alamat Email"
+            label="Email Address"
             type="email"
-            placeholder="pratama@email.com"
+            placeholder="name@email.com"
             value={email}
             error={emailError || undefined}
             onChange={(e) => {
@@ -196,7 +197,7 @@ export default function RegisterPage() {
           <PasswordInput
             id="register-password"
             name="password"
-            label="Kata Sandi (Min. 8 Karakter)"
+            label="Password (Min. 8 Characters)"
             placeholder="••••••••••••"
             value={password}
             error={passwordError || undefined}
@@ -221,7 +222,7 @@ export default function RegisterPage() {
           <PasswordInput
             id="register-password-confirm"
             name="password_confirmation"
-            label="Ulangi Kata Sandi"
+            label="Confirm Password"
             placeholder="••••••••••••"
             value={passwordConfirmation}
             error={confirmError || undefined}
@@ -241,7 +242,7 @@ export default function RegisterPage() {
 
           {/* Terms & Privacy Notice */}
           <p className="text-[11px] text-neutral-500 dark:text-neutral-400 pt-1 leading-relaxed">
-            Dengan mendaftar, Anda menyetujui Ketentuan Layanan dan Kebijakan Privasi platform Tuntas.
+            By signing up, you agree to the Tuntas Terms of Service and Privacy Policy.
           </p>
 
           {/* Submit Button */}
@@ -253,22 +254,22 @@ export default function RegisterPage() {
             {loading ? (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
-              <span>Buat Akun Tuntas</span>
+              <span>Create Tuntas Account</span>
             )}
           </button>
 
           {/* Google OAuth Button */}
-          <GoogleAuthButton label="Daftar dengan Google" disabled={loading} />
+          <GoogleAuthButton label="Sign up with Google" disabled={loading} />
         </form>
 
         {/* Footer Link to Login */}
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-2">
-          Sudah memiliki akun?{' '}
+          Already have an account?{' '}
           <Link
             href="/login"
             className="font-bold text-foreground hover:underline transition"
           >
-            Masuk Sekarang
+            Sign In
           </Link>
         </p>
       </div>

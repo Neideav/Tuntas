@@ -182,7 +182,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Tutup Dialog"
+                  aria-label="Close dialog"
                   className="rounded-lg p-1 text-text-secondary hover:text-foreground hover:bg-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-ring transition cursor-pointer shrink-0"
                 >
                   <X className="h-4.5 w-4.5" />

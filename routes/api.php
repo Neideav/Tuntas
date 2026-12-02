@@ -138,7 +138,7 @@ Route::prefix('v1')->group(function () {
 
     // Authenticated Routes (Sanctum + rate limit)
     Route::middleware(['auth:sanctum', 'throttle:240,1,api-auth'])->group(function () {
-        // Auth session & Profile (tidak perlu verified — user butuh akses untuk verifikasi)
+        // Auth session & Profile (unverified access allowed so user can complete verification)
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
@@ -155,7 +155,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/activity', [\App\Http\Controllers\Api\ActivityController::class, 'index']);
 
-        // Routes berikut memerlukan autentikasi
+        // Protected routes requiring authentication
         // Dashboard Metrics
         Route::get('/dashboard', [DashboardController::class, 'index']);
 

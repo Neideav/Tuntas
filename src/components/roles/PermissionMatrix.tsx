@@ -101,9 +101,9 @@ export function PermissionMatrix({
           <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 font-medium">
             <Shield className="h-4 w-4 text-neutral-800 dark:text-neutral-200" />
             <span>
-              Izin Terpilih:{' '}
+              Selected Permissions:{' '}
               <strong className="text-foreground font-bold">
-                {isWildcard ? 'Semua Akses (*)' : `${selectedPermissions.length} dari ${allSelectableKeys.length}`}
+                {isWildcard ? 'Full Access (*)' : `${selectedPermissions.length} of ${allSelectableKeys.length}`}
               </strong>
             </span>
           </div>
@@ -114,7 +114,7 @@ export function PermissionMatrix({
               onClick={handleSelectAllGlobal}
               className="px-2.5 py-1 text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline rounded-lg transition cursor-pointer"
             >
-              Pilih Semua
+              Select All
             </button>
             <span className="text-neutral-300 dark:text-neutral-600">|</span>
             <button
@@ -122,7 +122,7 @@ export function PermissionMatrix({
               onClick={handleClearAllGlobal}
               className="px-2.5 py-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:bg-neutral-700/60 rounded-lg transition cursor-pointer"
             >
-              Hapus Semua
+              Clear All
             </button>
           </div>
         </div>
@@ -165,7 +165,7 @@ export function PermissionMatrix({
                       }
                       className="text-neutral-900 dark:text-white hover:underline font-semibold px-2 py-0.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                     >
-                      {isAllGroupSelected ? 'Batal' : 'Pilih Semua'}
+                      {isAllGroupSelected ? 'Clear' : 'Select All'}
                     </button>
                   </div>
                 )}
@@ -212,7 +212,7 @@ export function PermissionMatrix({
                           {isProtected && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
                               <Lock className="h-2.5 w-2.5" />
-                              Khusus Owner
+                              Owner Only
                             </span>
                           )}
                         </div>

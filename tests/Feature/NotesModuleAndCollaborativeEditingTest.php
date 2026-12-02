@@ -342,7 +342,7 @@ class NotesModuleAndCollaborativeEditingTest extends TestCase
 
         $res->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Parent komentar tidak valid atau bukan milik catatan ini.');
+            ->assertJsonPath('message', 'Parent comment is invalid or does not belong to this note.');
     }
 
     /**
@@ -468,7 +468,7 @@ class NotesModuleAndCollaborativeEditingTest extends TestCase
         $res2 = $this->actingAs($this->alice)->postJson("/api/v1/notes/{$note->id}/convert-to-task");
         $res2->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Catatan ini sudah pernah dikonversi menjadi tugas.');
+            ->assertJsonPath('message', 'This note has already been converted to a task.');
     }
 
     /**

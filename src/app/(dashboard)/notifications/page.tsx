@@ -47,17 +47,17 @@ interface CategoryFilterOption {
 }
 
 const CATEGORY_OPTIONS: CategoryFilterOption[] = [
-  { id: 'all', label: 'Semua Kategori', typeQuery: 'all' },
-  { id: 'tasks', label: 'Tugas & Batas Waktu', typeQuery: 'task_assigned,task_completed,deadline' },
-  { id: 'projects', label: 'Proyek & Tim', typeQuery: 'project_invitation,member_joined,role_changed' },
-  { id: 'mentions', label: 'Sebutan (@Mention)', typeQuery: 'user_mentioned,role_mentioned,mention' },
-  { id: 'reports', label: 'Laporan & Review', typeQuery: 'report_submitted,report_approved,report_rejected,revision_requested' },
-  { id: 'notes', label: 'Catatan', typeQuery: 'note_commented' },
-  { id: 'exams', label: 'Ujian', typeQuery: 'exam' },
-  { id: 'habits', label: 'Kebiasaan', typeQuery: 'habit' },
-  { id: 'goals', label: 'Target / OKR', typeQuery: 'goal' },
-  { id: 'learning', label: 'Pembelajaran', typeQuery: 'learning' },
-  { id: 'system', label: 'Sistem', typeQuery: 'system' },
+  { id: 'all', label: 'All Categories', typeQuery: 'all' },
+  { id: 'tasks', label: 'Tasks & Deadlines', typeQuery: 'task_assigned,task_completed,deadline' },
+  { id: 'projects', label: 'Projects & Team', typeQuery: 'project_invitation,member_joined,role_changed' },
+  { id: 'mentions', label: 'Mentions (@Mention)', typeQuery: 'user_mentioned,role_mentioned,mention' },
+  { id: 'reports', label: 'Reports & Reviews', typeQuery: 'report_submitted,report_approved,report_rejected,revision_requested' },
+  { id: 'notes', label: 'Notes', typeQuery: 'note_commented' },
+  { id: 'exams', label: 'Examinations', typeQuery: 'exam' },
+  { id: 'habits', label: 'Habits', typeQuery: 'habit' },
+  { id: 'goals', label: 'Goals / OKRs', typeQuery: 'goal' },
+  { id: 'learning', label: 'Learning', typeQuery: 'learning' },
+  { id: 'system', label: 'System', typeQuery: 'system' },
 ];
 
 export default function NotificationsPage() {
@@ -161,7 +161,7 @@ export default function NotificationsPage() {
         setSelectedIds(new Set());
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memuat notifikasi'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to load notifications'), 'error');
     } finally {
       setLoading(false);
     }
@@ -219,12 +219,12 @@ export default function NotificationsPage() {
       setScanning(true);
       const res = await api.post('/notifications/check-reminders');
       if (res.data?.success) {
-        showToast(res.data.message || 'Pemeriksaan pengingat selesai!', 'success');
+        showToast(res.data.message || 'Reminder scan completed!', 'success');
         fetchNotifications();
         notifyNotificationStateChanged();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memindai jadwal'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to scan schedule'), 'error');
     } finally {
       setScanning(false);
     }
@@ -237,9 +237,9 @@ export default function NotificationsPage() {
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
       notifyNotificationStateChanged();
-      showToast('Semua notifikasi ditandai telah dibaca', 'success');
+      showToast('All notifications marked as read', 'success');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menandai semua dibaca'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to mark all as read'), 'error');
     }
   };
 
@@ -260,7 +260,7 @@ export default function NotificationsPage() {
         notifyNotificationStateChanged();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memperbarui status dibaca'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update read status'), 'error');
     }
   };
 
@@ -272,9 +272,9 @@ export default function NotificationsPage() {
       setUnreadCount((c) => Math.max(0, c - 1));
       setArchivedCount((c) => c + 1);
       notifyNotificationStateChanged();
-      showToast('Notifikasi berhasil diarsipkan', 'info');
+      showToast('Notification archived', 'info');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengarsipkan notifikasi'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to archive notification'), 'error');
     }
   };
 
@@ -285,9 +285,9 @@ export default function NotificationsPage() {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       setArchivedCount((c) => Math.max(0, c - 1));
       notifyNotificationStateChanged();
-      showToast('Notifikasi dikembalikan dari arsip', 'success');
+      showToast('Notification restored from archive', 'success');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal membatalkan arsip notifikasi'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to unarchive notification'), 'error');
     }
   };
 
@@ -298,9 +298,9 @@ export default function NotificationsPage() {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       setTotalItems((t) => Math.max(0, t - 1));
       notifyNotificationStateChanged();
-      showToast('Notifikasi berhasil dihapus', 'info');
+      showToast('Notification deleted', 'info');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus notifikasi'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete notification'), 'error');
     } finally {
       setDeleteModal({ isOpen: false, mode: 'single' });
     }
@@ -364,10 +364,10 @@ export default function NotificationsPage() {
         }
         setSelectedIds(new Set());
         notifyNotificationStateChanged();
-        showToast(`${res.data.affected ?? ids.length} notifikasi ditandai dibaca`, 'success');
+        showToast(`${res.data.affected ?? ids.length} notifications marked as read`, 'success');
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memproses bulk read'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to process bulk read'), 'error');
     } finally {
       setBulkActionLoading(false);
     }
@@ -384,10 +384,10 @@ export default function NotificationsPage() {
         setNotifications((prev) => prev.filter((n) => !selectedIds.has(n.id)));
         setSelectedIds(new Set());
         notifyNotificationStateChanged();
-        showToast(`${res.data.affected ?? ids.length} notifikasi berhasil diarsipkan`, 'info');
+        showToast(`${res.data.affected ?? ids.length} notifications archived`, 'info');
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memproses bulk archive'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to process bulk archive'), 'error');
     } finally {
       setBulkActionLoading(false);
     }
@@ -405,10 +405,10 @@ export default function NotificationsPage() {
         setTotalItems((t) => Math.max(0, t - ids.length));
         setSelectedIds(new Set());
         notifyNotificationStateChanged();
-        showToast(`${res.data.affected ?? ids.length} notifikasi berhasil dihapus`, 'info');
+        showToast(`${res.data.affected ?? ids.length} notifications deleted`, 'info');
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal memproses bulk delete'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to process bulk delete'), 'error');
     } finally {
       setBulkActionLoading(false);
       setDeleteModal({ isOpen: false, mode: 'bulk' });
@@ -440,16 +440,16 @@ export default function NotificationsPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-              Pusat Notifikasi
+              Notification Center
             </h2>
             {unreadCount > 0 && (
               <span className="flex h-5 items-center justify-center rounded-full bg-rose-500 px-2 text-[10px] font-bold text-white shadow-xs">
-                {unreadCount} Baru
+                {unreadCount} New
               </span>
             )}
           </div>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Kelola seluruh pembaruan tugas, laporan, sebutan, jadwal ujian, dan peringatan batas waktu kerja Anda.
+            Manage all updates for your tasks, reports, mentions, exam schedules, and deadline alerts.
           </p>
         </div>
 
@@ -457,7 +457,7 @@ export default function NotificationsPage() {
           {/* Notification Preferences Link */}
           <Link href="/settings?tab=notifications">
             <Button size="sm" variant="outline" leftIcon={<Settings className="h-3.5 w-3.5" />}>
-              Pengaturan
+              Settings
             </Button>
           </Link>
 
@@ -469,7 +469,7 @@ export default function NotificationsPage() {
             onClick={handleCheckReminders}
             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
           >
-            Pindai Jadwal
+            Scan Schedule
           </Button>
 
           {/* Mark All Read */}
@@ -480,7 +480,7 @@ export default function NotificationsPage() {
               onClick={handleMarkAllRead}
               leftIcon={<CheckCheck className="h-3.5 w-3.5" />}
             >
-              Semua Dibaca
+              Mark All Read
             </Button>
           )}
         </div>
@@ -492,14 +492,14 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-2.5">
             <Moon className="h-4 w-4 text-foreground shrink-0" />
             <span>
-              <strong>Jam Hening Sedang Berlangsung:</strong> Notifikasi baru tidak akan memicu suara atau popup hingga pukul {quietHoursEnd}.
+              <strong>Quiet Hours Active:</strong> New notifications will not trigger sounds or popups until {quietHoursEnd}.
             </span>
           </div>
           <Link
             href="/settings?tab=notifications"
             className="text-xs font-semibold text-foreground hover:underline shrink-0"
           >
-            Ubah Pengaturan
+            Change Settings
           </Link>
         </div>
       )}
@@ -511,10 +511,10 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-1.5 p-1 bg-neutral-100 dark:bg-neutral-800 dark:bg-neutral-800 rounded-2xl w-fit">
             {(
               [
-                { id: 'all', label: 'Semua', count: undefined },
-                { id: 'unread', label: 'Belum Dibaca', count: unreadCount },
-                { id: 'read', label: 'Sudah Dibaca', count: readCount },
-                { id: 'archived', label: 'Diarsipkan', count: archivedCount },
+                { id: 'all', label: 'All', count: undefined },
+                { id: 'unread', label: 'Unread', count: unreadCount },
+                { id: 'read', label: 'Read', count: readCount },
+                { id: 'archived', label: 'Archived', count: archivedCount },
               ] as const
             ).map((tab) => (
               <button
@@ -551,7 +551,7 @@ export default function NotificationsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
             <input
               type="text"
-              placeholder="Cari judul atau isi notifikasi..."
+              placeholder="Search notification title or message..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-9 pl-9 pr-8 rounded-xl border border-border bg-card text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white transition shadow-2xs"
@@ -608,7 +608,7 @@ export default function NotificationsPage() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-neutral-900 text-[11px] font-bold">
                 {selectedIds.size}
               </span>
-              <span>notifikasi dipilih</span>
+              <span>{selectedIds.size === 1 ? 'notification selected' : 'notifications selected'}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -619,7 +619,7 @@ export default function NotificationsPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="h-3.5 w-3.5 text-white" />
-                <span>Tandai Dibaca</span>
+                <span>Mark Read</span>
               </button>
 
               <button
@@ -629,7 +629,7 @@ export default function NotificationsPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
                 <Archive className="h-3.5 w-3.5 text-amber-400" />
-                <span>Arsipkan</span>
+                <span>Archive</span>
               </button>
 
               <button
@@ -645,14 +645,14 @@ export default function NotificationsPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                <span>Hapus</span>
+                <span>Delete</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
                 className="p-1.5 rounded-xl hover:bg-neutral-800 text-neutral-400 dark:text-neutral-500 hover:text-white transition cursor-pointer"
-                title="Batal pilihan"
+                title="Clear selection"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -671,7 +671,7 @@ export default function NotificationsPage() {
               onClick={toggleSelectAll}
               disabled={loading || notifications.length === 0}
               className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground transition cursor-pointer disabled:opacity-40"
-              title={isAllSelected ? 'Batalkan pilihan semua' : 'Pilih semua'}
+              title={isAllSelected ? 'Deselect all' : 'Select all'}
             >
               {isAllSelected ? (
                 <CheckSquare className="h-4 w-4 text-neutral-500" />
@@ -681,12 +681,12 @@ export default function NotificationsPage() {
                 <Square className="h-4 w-4" />
               )}
             </button>
-            <span>Daftar Notifikasi</span>
+            <span>Notification List</span>
           </div>
 
           <div className="flex items-center gap-2">
             <span>
-              Menampilkan {notifications.length} dari {totalItems} item
+              Showing {notifications.length} of {totalItems} items
             </span>
           </div>
         </div>
@@ -711,15 +711,15 @@ export default function NotificationsPage() {
               icon={Bell}
               title={
                 statusTab === 'archived'
-                  ? 'Tidak ada notifikasi yang diarsipkan'
+                  ? 'No archived notifications'
                   : statusTab === 'unread'
-                  ? 'Semua notifikasi telah dibaca'
-                  : 'Tidak ada notifikasi aktif'
+                  ? 'All notifications read'
+                  : 'No active notifications'
               }
               description={
                 debouncedSearch
-                  ? `Tidak ditemukan notifikasi dengan kata kunci "${debouncedSearch}".`
-                  : 'Semua jadwal dan aktivitas Anda dalam kondisi terkini. Peringatan baru akan otomatis muncul di sini.'
+                  ? `No notifications found matching "${debouncedSearch}".`
+                  : 'Your schedules and activities are all up to date. New alerts will appear here automatically.'
               }
             />
           </div>
@@ -805,7 +805,7 @@ export default function NotificationsPage() {
 
                         {safeUrl && (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground group-hover:underline">
-                            <span>Buka Halaman Terkait</span>
+                            <span>Open Related Page</span>
                             <ExternalLink className="h-2.5 w-2.5" />
                           </span>
                         )}
@@ -818,7 +818,7 @@ export default function NotificationsPage() {
                       <button
                         type="button"
                         onClick={() => handleToggleRead(notif.id, notif.is_read)}
-                        title={notif.is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca'}
+                        title={notif.is_read ? 'Mark as unread' : 'Mark as read'}
                         className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                       >
                         {notif.is_read ? (
@@ -833,7 +833,7 @@ export default function NotificationsPage() {
                         <button
                           type="button"
                           onClick={() => handleUnarchive(notif.id)}
-                          title="Kembalikan dari arsip"
+                          title="Restore from archive"
                           className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <RotateCcw className="h-4 w-4 text-emerald-500" />
@@ -842,7 +842,7 @@ export default function NotificationsPage() {
                         <button
                           type="button"
                           onClick={() => handleArchive(notif.id)}
-                          title="Arsipkan notifikasi"
+                          title="Archive notification"
                           className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <Archive className="h-4 w-4" />
@@ -859,7 +859,7 @@ export default function NotificationsPage() {
                             targetId: notif.id,
                           })
                         }
-                        title="Hapus notifikasi"
+                        title="Delete notification"
                         className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -876,7 +876,7 @@ export default function NotificationsPage() {
         {!loading && totalItems > 0 && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-t border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-black/60 text-xs text-neutral-500 dark:text-neutral-400">
             <div className="flex items-center gap-2">
-              <span>Baris per halaman:</span>
+              <span>Rows per page:</span>
               <select
                 value={perPage}
                 onChange={(e) => {
@@ -893,7 +893,7 @@ export default function NotificationsPage() {
 
             <div className="flex items-center gap-2 self-end sm:self-auto">
               <span>
-                Halaman {page} dari {lastPage || 1}
+                Page {page} of {lastPage || 1}
               </span>
 
               <div className="flex items-center gap-1">
@@ -902,7 +902,7 @@ export default function NotificationsPage() {
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="p-1.5 rounded-lg border border-border bg-card text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 disabled:opacity-40 transition cursor-pointer"
-                  title="Halaman sebelumnya"
+                  title="Previous page"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -911,7 +911,7 @@ export default function NotificationsPage() {
                   disabled={page >= lastPage}
                   onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
                   className="p-1.5 rounded-lg border border-border bg-card text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 disabled:opacity-40 transition cursor-pointer"
-                  title="Halaman berikutnya"
+                  title="Next page"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -944,18 +944,18 @@ export default function NotificationsPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-foreground">
-                    Konfirmasi Hapus Notifikasi
+                    Confirm Delete Notification
                   </h3>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Tindakan ini tidak dapat dibatalkan.
+                    This action cannot be undone.
                   </p>
                 </div>
               </div>
 
               <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
                 {deleteModal.mode === 'bulk'
-                  ? `Apakah Anda yakin ingin menghapus permanen ${deleteModal.count} notifikasi yang dipilih?`
-                  : 'Apakah Anda yakin ingin menghapus permanen notifikasi ini?'}
+                  ? `Are you sure you want to permanently delete ${deleteModal.count} selected notifications?`
+                  : 'Are you sure you want to permanently delete this notification?'}
               </p>
 
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -964,7 +964,7 @@ export default function NotificationsPage() {
                   onClick={() => setDeleteModal({ isOpen: false, mode: 'single' })}
                   className="px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -977,7 +977,7 @@ export default function NotificationsPage() {
                   }}
                   className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
                 >
-                  Hapus Permanen
+                  Delete Permanently
                 </button>
               </div>
             </motion.div>

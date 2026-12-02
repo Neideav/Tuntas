@@ -190,10 +190,10 @@ export default function TasksPage() {
       if (res.data?.success) {
         fetchTasks();
         setSelectedTask(null);
-        showToast('Tugas berhasil diperbarui', 'success');
+        showToast('Task updated successfully', 'success');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal menyimpan perubahan tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to save task changes.'), 'error');
     } finally {
       setSavingEditTask(false);
     }
@@ -316,10 +316,10 @@ export default function TasksPage() {
         setFormTags('');
         setFormSubtasks(['']);
         fetchTasks();
-        showToast('Tugas berhasil dibuat', 'success');
+        showToast('Task created successfully', 'success');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create task.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -351,7 +351,7 @@ export default function TasksPage() {
     if (!targetTask || targetTask.status === newStatus) return;
 
     if (newStatus === 'completed' && targetTask.dependencies?.some((d) => d.status !== 'completed')) {
-      showToast('Tugas tidak dapat diselesaikan karena ada tugas prasyarat yang belum selesai.', 'warning');
+      showToast('Task cannot be completed because prerequisite tasks are still incomplete.', 'warning');
       return;
     }
 
@@ -368,7 +368,7 @@ export default function TasksPage() {
         );
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal memindahkan tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to move task.'), 'error');
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, status: previousStatus } : t))
       );
@@ -379,7 +379,7 @@ export default function TasksPage() {
     const newStatus: Task['status'] = task.status === 'completed' ? 'todo' : 'completed';
 
     if (newStatus === 'completed' && task.dependencies?.some((d) => d.status !== 'completed')) {
-      showToast('Tugas tidak dapat diselesaikan karena ada tugas prasyarat yang belum selesai.', 'warning');
+      showToast('Task cannot be completed because prerequisite tasks are still incomplete.', 'warning');
       return;
     }
 
@@ -394,7 +394,7 @@ export default function TasksPage() {
         );
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengubah status tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update task status.'), 'error');
       setTasks((prev) =>
         prev.map((t) => (t.id === task.id ? { ...t, status: task.status } : t))
       );
@@ -422,7 +422,7 @@ export default function TasksPage() {
         );
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal memperbarui tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update task.'), 'error');
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? prevTask : t))
       );
@@ -431,7 +431,7 @@ export default function TasksPage() {
 
   const handleUpdateTaskDates = async (taskId: number, startDate: string, dueDate: string) => {
     await handleUpdateTask(taskId, { start_date: startDate, due_date: dueDate });
-    showToast('Jadwal tugas berhasil diperbarui.', 'success');
+    showToast('Task schedule updated successfully.', 'success');
   };
 
   const handleQuickAddTask = async (defaults?: Partial<Task>) => {
@@ -446,7 +446,7 @@ export default function TasksPage() {
         const res = await api.post('/tasks', payload);
         if (res.data?.success && res.data.data) {
           setTasks((prev) => [res.data.data, ...prev]);
-          showToast('Tugas baru berhasil dibuat.', 'success');
+          showToast('New task created successfully.', 'success');
           return;
         }
       } catch {
@@ -469,9 +469,9 @@ export default function TasksPage() {
       if (selectedTask?.id === taskId) {
         setSelectedTask(null);
       }
-      showToast('Tugas berhasil dihapus', 'info');
+      showToast('Task deleted successfully', 'info');
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus tugas.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete task.'), 'error');
       console.error(err);
     }
   };
@@ -484,7 +484,7 @@ export default function TasksPage() {
   ) => {
     const ids = targetIds || selectedTaskIds;
     if (ids.length === 0) return;
-    if (action === 'delete' && !confirm(`Hapus ${ids.length} tugas yang dipilih?`)) return;
+    if (action === 'delete' && !confirm(`Delete ${ids.length} selected tasks?`)) return;
 
     try {
       setIsBulkLoading(true);
@@ -517,17 +517,17 @@ export default function TasksPage() {
         if (res.data?.failures && res.data.failures.length > 0) {
           const firstFail = res.data.failures[0];
           showToast(
-            `${res.data.affected_count || 0} berhasil, ${res.data.failures.length} gagal: ${firstFail.reason}`,
+            `${res.data.affected_count || 0} succeeded, ${res.data.failures.length} failed: ${firstFail.reason}`,
             'warning'
           );
         } else {
-          showToast(res.data?.message || 'Aksi massal berhasil diproses.', 'success');
+          showToast(res.data?.message || 'Bulk action completed successfully.', 'success');
         }
         setSelectedTaskIds([]);
         fetchTasks();
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal memproses aksi massal.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to process bulk action.'), 'error');
     } finally {
       setIsBulkLoading(false);
     }
@@ -914,7 +914,7 @@ export default function TasksPage() {
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
                 <option value="todo">To-Do</option>
-                <option value="in_progress">On Progress</option>
+                <option value="in_progress">In Progress</option>
                 <option value="in_review">In Review</option>
                 <option value="completed">Completed</option>
               </select>
@@ -997,7 +997,7 @@ export default function TasksPage() {
 
           {/* Completion Requirement Gatekeeping */}
           <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 space-y-2">
-            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 block">Kriteria Penyelesaian</span>
+            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 block">Completion Criteria</span>
             <div className="space-y-2 pt-1">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1006,7 +1006,7 @@ export default function TasksPage() {
                   onChange={(e) => setFormRequiresReport(e.target.checked)}
                   className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
-                <span className="text-xs text-neutral-700 dark:text-neutral-300">Wajib Laporan Kerja Disetujui (Approved Report)</span>
+                <span className="text-xs text-neutral-700 dark:text-neutral-300">Requires Approved Work Report</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1015,7 +1015,7 @@ export default function TasksPage() {
                   onChange={(e) => setFormRequiresReview(e.target.checked)}
                   className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
-                <span className="text-xs text-neutral-700 dark:text-neutral-300">Wajib Proses Review (Requires Review)</span>
+                <span className="text-xs text-neutral-700 dark:text-neutral-300">Requires Review</span>
               </label>
             </div>
           </div>
@@ -1126,7 +1126,7 @@ export default function TasksPage() {
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
                   <option value="todo">To-Do</option>
-                  <option value="in_progress">On Progress</option>
+                  <option value="in_progress">In Progress</option>
                   <option value="in_review">In Review</option>
                   <option value="completed">Completed</option>
                 </select>
@@ -1204,8 +1204,8 @@ export default function TasksPage() {
                   className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Perlu Laporan & Persetujuan (Gatekeeping)</span>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Tugas tidak dapat diselesaikan sebelum laporan penyelesaian disetujui reviewer.</p>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Requires Report & Approval (Gatekeeping)</span>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Task cannot be completed until a completion report is approved by a reviewer.</p>
                 </div>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
@@ -1216,8 +1216,8 @@ export default function TasksPage() {
                   className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Perlu Proses Review (Requires Review)</span>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Tugas tidak dapat diselesaikan sebelum proses review disetujui.</p>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Requires Review</span>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Task cannot be completed until the review process is approved.</p>
                 </div>
               </label>
             </div>
@@ -1226,13 +1226,13 @@ export default function TasksPage() {
             <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                  Catatan Terkait ({taskRelatedNotes.length})
+                  Linked Notes ({taskRelatedNotes.length})
                 </label>
                 <Link
                   href={`/notes?task_id=${selectedTask.id}`}
                   className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline inline-flex items-center gap-0.5"
                 >
-                  Buka Catatan <ExternalLink className="h-2.5 w-2.5" />
+                  Open Notes <ExternalLink className="h-2.5 w-2.5" />
                 </Link>
               </div>
               {taskRelatedNotes.length > 0 ? (
@@ -1245,18 +1245,18 @@ export default function TasksPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">Belum ada catatan tertaut ke tugas ini.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No notes linked to this task yet.</p>
               )}
 
               <div className="flex items-center justify-between pt-2">
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                  Laporan Kerja & Approval ({taskRelatedReports.length})
+                  Work Reports & Approval ({taskRelatedReports.length})
                 </label>
                 <Link
                   href={`/reports?task_id=${selectedTask.id}`}
                   className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline inline-flex items-center gap-0.5"
                 >
-                  Buka Laporan <ExternalLink className="h-2.5 w-2.5" />
+                  Open Reports <ExternalLink className="h-2.5 w-2.5" />
                 </Link>
               </div>
               {taskRelatedReports.length > 0 ? (
@@ -1265,14 +1265,14 @@ export default function TasksPage() {
                     <div key={r.id} className="p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 flex items-center justify-between text-xs">
                       <div>
                         <p className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">{r.title}</p>
-                        <p className="text-[10px] text-neutral-400 dark:text-neutral-500">Versi {r.version || 1}</p>
+                        <p className="text-[10px] text-neutral-400 dark:text-neutral-500">Version {r.version || 1}</p>
                       </div>
                       <Badge variant={r.status}>{r.status}</Badge>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">Belum ada laporan penyelesaian yang dikirimkan.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No completion reports submitted yet.</p>
               )}
             </div>
 

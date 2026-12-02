@@ -61,11 +61,11 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
       if (res.data?.success) {
         onPreferencesUpdated(updatedPrefs);
         setSavedSuccess(true);
-        showToast('Preferensi ruang kerja berhasil disimpan.', 'success');
+        showToast('Workspace preferences saved successfully.', 'success');
         setTimeout(() => setSavedSuccess(false), 3000);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menyimpan preferensi ruang kerja.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to save workspace preferences.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -78,18 +78,18 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
           <div className="flex items-center gap-2">
             <Sliders className="h-4 w-4 text-foreground" />
             <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-              Preferensi Ruang Kerja (Workspace Defaults)
+              Workspace Defaults
             </h3>
           </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Sesuaikan perilaku standar tampilan tugas, kalender, dan navigasi aplikasi Tuntas.
+            Customize default behavior for task views, calendar, and Tuntas navigation.
           </p>
         </div>
 
         {/* Default Task View */}
         <div className="space-y-3 pt-2">
           <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-            Tampilan Standar Tugas (Default Task View)
+            Default Task View
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -106,10 +106,10 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
-                  Daftar (List View)
+                  List View
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Tampilan tabular berurutan dengan informasi tenggat dan tag yang rapi.
+                  Sequential tabular layout with clean due dates and tags.
                 </p>
               </div>
             </button>
@@ -128,10 +128,10 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
-                  Papan Kanban (Board View)
+                  Kanban Board View
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Kolom visual interaktif berdasarkan status (Pending, In Progress, Review, Completed).
+                  Interactive visual columns organized by status (Pending, In Progress, Review, Completed).
                 </p>
               </div>
             </button>
@@ -141,7 +141,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
         {/* Sidebar Default State */}
         <div className="pt-4 border-t border-border space-y-3">
           <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-            Posisi Standar Sidebar Desktop
+            Default Desktop Sidebar State
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -158,10 +158,10 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
-                  Terbuka Penuh (Expanded)
+                  Expanded
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Menampilkan seluruh teks menu navigasi dan grup kategori.
+                  Displays full navigation menu labels and category groups.
                 </p>
               </div>
             </button>
@@ -180,10 +180,10 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
-                  Kompak Terlipat (Collapsed)
+                  Collapsed
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Hanya menampilkan ikon navigasi, memberikan area kerja yang lebih luas.
+                  Displays navigation icons only, providing a wider workspace area.
                 </p>
               </div>
             </button>
@@ -195,7 +195,7 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Hari Mulai Kalender
+                Calendar Start Day
               </label>
               <div className="relative">
                 <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
@@ -204,15 +204,15 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
                   onChange={(e) => setCalendarStartDay(e.target.value as 'monday' | 'sunday')}
                   className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none cursor-pointer"
                 >
-                  <option value="monday">Senin (Monday - Standar ISO)</option>
-                  <option value="sunday">Minggu (Sunday)</option>
+                  <option value="monday">Monday (ISO Standard)</option>
+                  <option value="sunday">Sunday</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Format Tanggal
+                Date Format
               </label>
               <select
                 value={dateFormat}
@@ -221,15 +221,15 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
                 }
                 className="w-full h-10 px-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none cursor-pointer"
               >
-                <option value="DD/MM/YYYY">DD/MM/YYYY (Contoh: 29/11/2026)</option>
-                <option value="YYYY-MM-DD">YYYY-MM-DD (ISO - Contoh: 2026-11-29)</option>
-                <option value="MM/DD/YYYY">MM/DD/YYYY (US - Contoh: 11/29/2026)</option>
+                <option value="DD/MM/YYYY">DD/MM/YYYY (e.g. 29/11/2026)</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD (ISO - e.g. 2026-11-29)</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY (US - e.g. 11/29/2026)</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Format Waktu
+                Time Format
               </label>
               <div className="relative">
                 <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
@@ -238,8 +238,8 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
                   onChange={(e) => setTimeFormat(e.target.value as '24h' | '12h')}
                   className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none cursor-pointer"
                 >
-                  <option value="24h">24 Jam (Contoh: 14:30)</option>
-                  <option value="12h">12 Jam (Contoh: 02:30 PM)</option>
+                  <option value="24h">24-hour (e.g. 14:30)</option>
+                  <option value="12h">12-hour (e.g. 02:30 PM)</option>
                 </select>
               </div>
             </div>
@@ -251,11 +251,11 @@ export function WorkspaceSection({ preferences, onPreferencesUpdated }: Workspac
           {savedSuccess && (
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
               <CheckCircle2 className="h-4 w-4" />
-              Tersimpan
+              Saved
             </span>
           )}
           <Button onClick={handleSave} loading={saving} leftIcon={<Save className="h-4 w-4" />}>
-            Simpan Preferensi Ruang Kerja
+            Save Workspace Preferences
           </Button>
         </div>
       </div>

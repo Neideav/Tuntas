@@ -33,6 +33,7 @@ import {
   Filter,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { APP_LOCALE } from '@/lib/locale';
 import { dropdown, SPRING_TRANSITIONS } from '@/lib/animations';
 import { showToast } from '@/components/ui/Toast';
 
@@ -136,21 +137,21 @@ export function getNotificationMeta(type: string): TypeMeta {
     // Tasks
     task_assigned: {
       icon: <UserCheck className="h-4 w-4" />,
-      label: 'Tugas Ditetapkan',
+      label: 'Task Assigned',
       color: 'text-foreground',
       bg: 'bg-neutral-100',
       darkBg: 'dark:bg-neutral-800',
     },
     task_completed: {
       icon: <Check className="h-4 w-4" />,
-      label: 'Tugas Selesai',
+      label: 'Task Completed',
       color: 'text-emerald-600 dark:text-emerald-400',
       bg: 'bg-emerald-50',
       darkBg: 'dark:bg-emerald-950/50',
     },
     deadline: {
       icon: <Clock className="h-4 w-4" />,
-      label: 'Tenggat Waktu',
+      label: 'Deadline',
       color: 'text-rose-600 dark:text-rose-400',
       bg: 'bg-rose-50',
       darkBg: 'dark:bg-rose-950/50',
@@ -159,21 +160,21 @@ export function getNotificationMeta(type: string): TypeMeta {
     // Projects & Collaborations
     project_invitation: {
       icon: <UserPlus className="h-4 w-4" />,
-      label: 'Undangan Proyek',
+      label: 'Project Invitation',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
     },
     member_joined: {
       icon: <Users className="h-4 w-4" />,
-      label: 'Anggota Bergabung',
+      label: 'Member Joined',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
     },
     role_changed: {
       icon: <Shield className="h-4 w-4" />,
-      label: 'Peran Diubah',
+      label: 'Role Changed',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
@@ -182,21 +183,21 @@ export function getNotificationMeta(type: string): TypeMeta {
     // Mentions
     mention: {
       icon: <AtSign className="h-4 w-4" />,
-      label: 'Sebutan (@Mention)',
+      label: 'Mention (@Mention)',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
     },
     user_mentioned: {
       icon: <AtSign className="h-4 w-4" />,
-      label: 'Sebutan Pengguna',
+      label: 'User Mention',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
     },
     role_mentioned: {
       icon: <Users className="h-4 w-4" />,
-      label: 'Sebutan Peran Tim',
+      label: 'Team Role Mention',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
@@ -205,28 +206,28 @@ export function getNotificationMeta(type: string): TypeMeta {
     // Reports
     report_submitted: {
       icon: <FileText className="h-4 w-4" />,
-      label: 'Laporan Masuk',
+      label: 'Report Submitted',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
     },
     report_approved: {
       icon: <ClipboardCheck className="h-4 w-4" />,
-      label: 'Laporan Disetujui',
+      label: 'Report Approved',
       color: 'text-emerald-600 dark:text-emerald-400',
       bg: 'bg-emerald-50',
       darkBg: 'dark:bg-emerald-950/50',
     },
     revision_requested: {
       icon: <AlertCircle className="h-4 w-4" />,
-      label: 'Permintaan Revisi',
+      label: 'Revision Requested',
       color: 'text-amber-600 dark:text-amber-400',
       bg: 'bg-amber-50',
       darkBg: 'dark:bg-amber-950/50',
     },
     report_rejected: {
       icon: <XCircle className="h-4 w-4" />,
-      label: 'Laporan Ditolak',
+      label: 'Report Rejected',
       color: 'text-rose-600 dark:text-rose-400',
       bg: 'bg-rose-50',
       darkBg: 'dark:bg-rose-950/50',
@@ -235,7 +236,7 @@ export function getNotificationMeta(type: string): TypeMeta {
     // Notes
     note_commented: {
       icon: <StickyNote className="h-4 w-4" />,
-      label: 'Komentar Catatan',
+      label: 'Note Comment',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
@@ -244,28 +245,28 @@ export function getNotificationMeta(type: string): TypeMeta {
     // Academic & Self-development
     exam: {
       icon: <GraduationCap className="h-4 w-4" />,
-      label: 'Jadwal Ujian',
+      label: 'Exam Schedule',
       color: 'text-foreground',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-neutral-800',
     },
     habit: {
       icon: <Sparkles className="h-4 w-4" />,
-      label: 'Kebiasaan Harian',
+      label: 'Daily Habit',
       color: 'text-amber-500 dark:text-amber-400',
       bg: 'bg-amber-50',
       darkBg: 'dark:bg-amber-950/50',
     },
     goal: {
       icon: <Target className="h-4 w-4" />,
-      label: 'Target & Milestone',
+      label: 'Goals & Milestones',
       color: 'text-pink-600 dark:text-pink-400',
       bg: 'bg-pink-50',
       darkBg: 'dark:bg-pink-950/50',
     },
     learning: {
       icon: <BookOpen className="h-4 w-4" />,
-      label: 'Pembelajaran',
+      label: 'Learning',
       color: 'text-teal-600 dark:text-teal-400',
       bg: 'bg-teal-50',
       darkBg: 'dark:bg-teal-950/50',
@@ -274,7 +275,7 @@ export function getNotificationMeta(type: string): TypeMeta {
     // System
     system: {
       icon: <Bell className="h-4 w-4" />,
-      label: 'Sistem Tuntas',
+      label: 'Tuntas System',
       color: 'text-neutral-600 dark:text-neutral-400',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-[#202020]',
@@ -284,7 +285,7 @@ export function getNotificationMeta(type: string): TypeMeta {
   return (
     map[type] ?? {
       icon: <Bell className="h-4 w-4" />,
-      label: 'Notifikasi',
+      label: 'Notification',
       color: 'text-neutral-600 dark:text-neutral-400',
       bg: 'bg-neutral-100 dark:bg-neutral-800',
       darkBg: 'dark:bg-[#202020]',
@@ -296,13 +297,13 @@ export function timeAgo(dateStr: string): string {
   if (!dateStr) return '';
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Baru saja';
-  if (mins < 60) return `${mins} mnt lalu`;
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} jam lalu`;
+  if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days} hari lalu`;
-  return new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  if (days < 7) return `${days}d ago`;
+  return new Date(dateStr).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -330,8 +331,8 @@ export function NotificationBell({ onClick, unreadCount, ariaExpanded }: Notific
     <button
       type="button"
       onClick={onClick}
-      title={unreadCount > 0 ? `${unreadCount} notifikasi baru` : 'Pusat Notifikasi'}
-      aria-label={`Pusat Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
+      title={unreadCount > 0 ? `${unreadCount} unread ${unreadCount === 1 ? 'notification' : 'notifications'}` : 'Notification Center'}
+      aria-label={`Notification Center${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
       aria-haspopup="menu"
       aria-expanded={ariaExpanded}
       className="relative p-2 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-lg cursor-pointer select-none"
@@ -441,7 +442,7 @@ export function NotificationDropdown({
       }
       notifyNotificationStateChanged();
     } catch {
-      showToast('Gagal menandai notifikasi dibaca', 'error');
+      showToast('Failed to mark notification as read', 'error');
     }
   };
 
@@ -457,7 +458,7 @@ export function NotificationDropdown({
       }
       notifyNotificationStateChanged();
     } catch {
-      showToast('Gagal mengubah status notifikasi', 'error');
+      showToast('Failed to update notification status', 'error');
     }
   };
 
@@ -468,9 +469,9 @@ export function NotificationDropdown({
       setItems((prev) => prev.filter((n) => n.id !== id));
       setUnread((u) => Math.max(0, u - 1));
       notifyNotificationStateChanged();
-      showToast('Notifikasi diarsipkan', 'info');
+      showToast('Notification archived', 'info');
     } catch {
-      showToast('Gagal mengarsipkan notifikasi', 'error');
+      showToast('Failed to archive notification', 'error');
     }
   };
 
@@ -480,9 +481,9 @@ export function NotificationDropdown({
       setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnread(0);
       notifyNotificationStateChanged();
-      showToast('Semua notifikasi ditandai dibaca', 'success');
+      showToast('All notifications marked as read', 'success');
     } catch {
-      showToast('Gagal menandai semua dibaca', 'error');
+      showToast('Failed to mark all as read', 'error');
     }
   };
 
@@ -503,7 +504,7 @@ export function NotificationDropdown({
         <motion.div
           ref={dropRef}
           role="menu"
-          aria-label="Pusat Notifikasi Cepat"
+          aria-label="Quick Notification Center"
           variants={dropdown}
           initial="initial"
           animate="animate"
@@ -513,10 +514,10 @@ export function NotificationDropdown({
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground">Notifikasi</span>
+              <span className="text-xs font-bold text-foreground">Notifications</span>
               {unread > 0 && (
                 <span className="rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[10px] font-bold px-2 py-0.5">
-                  {unread} baru
+                  {unread} new
                 </span>
               )}
             </div>
@@ -526,18 +527,18 @@ export function NotificationDropdown({
                 <button
                   type="button"
                   onClick={markAllRead}
-                  title="Tandai semua telah dibaca"
+                  title="Mark all as read"
                   className="inline-flex items-center gap-1 text-[11px] text-foreground font-semibold px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
-                  <span>Semua Dibaca</span>
+                  <span>Mark All Read</span>
                 </button>
               )}
 
               <Link
                 href="/settings?tab=notifications"
                 onClick={onClose}
-                title="Pengaturan Notifikasi"
+                title="Notification Settings"
                 className="p-1.5 text-neutral-400 hover:text-foreground rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
               >
                 <Settings className="h-3.5 w-3.5" />
@@ -550,7 +551,7 @@ export function NotificationDropdown({
             {loading && (
               <div className="flex flex-col items-center justify-center py-10 space-y-2">
                 <Loader2 className="h-5 w-5 text-neutral-500 animate-spin" />
-                <span className="text-xs text-neutral-400 dark:text-neutral-500">Memuat notifikasi...</span>
+                <span className="text-xs text-neutral-400 dark:text-neutral-500">Loading notifications...</span>
               </div>
             )}
 
@@ -559,9 +560,9 @@ export function NotificationDropdown({
                 <div className="h-10 w-10 mx-auto mb-2 rounded-2xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] flex items-center justify-center text-neutral-400 dark:text-neutral-500">
                   <BellOff className="h-5 w-5" />
                 </div>
-                <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Belum ada notifikasi baru</p>
+                <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">No new notifications</p>
                 <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">
-                  Peringatan tugas dan aktivitas tim akan muncul di sini.
+                  Task alerts and team activity will appear here.
                 </p>
               </div>
             )}
@@ -611,7 +612,7 @@ export function NotificationDropdown({
                         {safeUrl && (
                           <div className="pt-0.5">
                             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground group-hover:underline">
-                              Lihat Detail <ExternalLink className="h-2.5 w-2.5" />
+                              View Details <ExternalLink className="h-2.5 w-2.5" />
                             </span>
                           </div>
                         )}
@@ -620,7 +621,7 @@ export function NotificationDropdown({
                       {/* Quick Hover Actions & Unread Indicator */}
                       <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
                         {!n.is_read && (
-                          <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white shadow-xs" title="Belum dibaca" />
+                          <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white shadow-xs" title="Unread" />
                         )}
 
                         <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
@@ -628,7 +629,7 @@ export function NotificationDropdown({
                             <button
                               type="button"
                               onClick={(e) => markUnread(n.id, e)}
-                              title="Tandai belum dibaca"
+                              title="Mark as unread"
                               className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
                             >
                               <RotateCcw className="h-3 w-3" />
@@ -637,7 +638,7 @@ export function NotificationDropdown({
                             <button
                               type="button"
                               onClick={(e) => markRead(n.id, e)}
-                              title="Tandai dibaca"
+                              title="Mark as read"
                               className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
                             >
                               <Check className="h-3 w-3" />
@@ -647,7 +648,7 @@ export function NotificationDropdown({
                           <button
                             type="button"
                             onClick={(e) => archiveItem(n.id, e)}
-                            title="Arsipkan"
+                            title="Archive"
                             className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
                           >
                             <Archive className="h-3 w-3" />
@@ -667,7 +668,7 @@ export function NotificationDropdown({
               onClick={onClose}
               className="flex-1 flex items-center justify-center gap-1 text-xs font-semibold text-foreground hover:underline py-1.5 rounded-xl transition"
             >
-              <span>Buka Kotak Masuk Notifikasi Penuh</span>
+              <span>Open Full Notification Inbox</span>
               <ExternalLink className="h-3 w-3" />
             </Link>
 
@@ -676,7 +677,7 @@ export function NotificationDropdown({
               onClick={onClose}
               className="px-2.5 py-1 text-[11px] font-semibold text-neutral-500 hover:text-foreground rounded-lg transition"
             >
-              Tutup
+              Close
             </button>
           </div>
         </motion.div>
@@ -781,10 +782,10 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
               </div>
               <div>
                 <h2 id="notification-center-title" className="text-base font-bold text-foreground">
-                  Pusat Notifikasi
+                  Notification Center
                 </h2>
                 <p className="text-xs text-neutral-400 dark:text-neutral-500">
-                  {unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua notifikasi terkelola'}
+                  {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
                 </p>
               </div>
             </div>
@@ -795,12 +796,13 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
                 onClick={onClose}
                 className="text-xs font-semibold text-foreground hover:underline flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
               >
-                <span>Halaman Penuh</span>
+                <span>Full Page</span>
                 <ExternalLink className="h-3 w-3" />
               </Link>
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Close notification center"
                 className="p-1.5 text-neutral-400 dark:text-neutral-500 hover:text-foreground rounded-xl hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition"
               >
                 <X className="h-4 w-4" />
@@ -821,7 +823,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
                     : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800'
                 }`}
               >
-                {tab === 'all' ? 'Semua' : tab === 'unread' ? 'Belum Dibaca' : 'Diarsipkan'}
+                {tab === 'all' ? 'All' : tab === 'unread' ? 'Unread' : 'Archived'}
               </button>
             ))}
           </div>
@@ -835,7 +837,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterModalP
             ) : items.length === 0 ? (
               <div className="py-12 text-center text-neutral-400 dark:text-neutral-500">
                 <BellOff className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-xs">Tidak ada notifikasi dalam kategori ini.</p>
+                <p className="text-xs">No notifications in this category.</p>
               </div>
             ) : (
               items.map((n) => {

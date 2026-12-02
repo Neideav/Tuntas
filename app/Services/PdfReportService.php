@@ -102,10 +102,10 @@ class PdfReportService
     protected function renderHeaderSection(WorkReport $report): void
     {
         $typeLabel = match ($report->type) {
-            WorkReport::TYPE_TASK_REPORT => 'LAPORAN TUGAS KERJA',
-            WorkReport::TYPE_PROGRESS_REPORT => 'LAPORAN KEMAJUAN (PROGRESS REPORT)',
-            WorkReport::TYPE_COMPLETION_REPORT => 'LAPORAN AKHIR PENYELESAIAN',
-            default => 'LAPORAN RESMI KERJA',
+            WorkReport::TYPE_TASK_REPORT => 'TASK WORK REPORT',
+            WorkReport::TYPE_PROGRESS_REPORT => 'PROGRESS REPORT',
+            WorkReport::TYPE_COMPLETION_REPORT => 'FINAL COMPLETION REPORT',
+            default => 'OFFICIAL WORK REPORT',
         };
 
         // Type badge (pill)
@@ -120,7 +120,7 @@ class PdfReportService
         $this->currentY -= 28;
 
         // Title (wrapped if long)
-        $title = trim($report->title ?: 'Tanpa Judul Laporan');
+        $title = trim($report->title ?: 'Untitled Report');
         $titleLines = $this->wrapText($title, $this->contentWidth, 16, true);
         foreach ($titleLines as $line) {
             $this->checkPageBreak(24);
@@ -145,8 +145,8 @@ class PdfReportService
         $row2Y = $this->currentY - 36;
         $row3Y = $this->currentY - 54;
 
-        // Row 1: Penulis & Status
-        $this->drawText('Penulis:', $col1X, $row1Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
+        // Row 1: Author & Status
+        $this->drawText('Author:', $col1X, $row1Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
         $authorName = $report->user ? "{$report->user->name} ({$report->user->email})" : '-';
         $this->drawText($this->truncateString($authorName, 220, 8.5), $col1X + 50, $row1Y, 'F1', 8.5, [0.1, 0.1, 0.1]);
 
@@ -157,27 +157,27 @@ class PdfReportService
         $this->drawRect($col2X + 50, $row1Y - 3, $badgeWidth, 13, $statusInfo['bg'], $statusInfo['border'], 0.5);
         $this->drawText($badgeText, $col2X + 56, $row1Y, 'F2', 7.5, $statusInfo['text']);
 
-        // Row 2: Reviewer & Tanggal Submit
+        // Row 2: Reviewer & Submitted Date
         $this->drawText('Reviewer:', $col1X, $row2Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
-        $reviewerName = $report->reviewer ? "{$report->reviewer->name} ({$report->reviewer->email})" : 'Belum Ditugaskan';
+        $reviewerName = $report->reviewer ? "{$report->reviewer->name} ({$report->reviewer->email})" : 'Unassigned';
         $this->drawText($this->truncateString($reviewerName, 220, 8.5), $col1X + 50, $row2Y, 'F1', 8.5, [0.1, 0.1, 0.1]);
 
-        $this->drawText('Diajukan:', $col2X, $row2Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
-        $submittedDate = $report->submitted_at ? Carbon::parse($report->submitted_at)->translatedFormat('d M Y, H:i') : ($report->created_at ? Carbon::parse($report->created_at)->translatedFormat('d M Y, H:i') : '-');
+        $this->drawText('Submitted:', $col2X, $row2Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
+        $submittedDate = $report->submitted_at ? Carbon::parse($report->submitted_at)->locale('en')->translatedFormat('d M Y, H:i') : ($report->created_at ? Carbon::parse($report->created_at)->locale('en')->translatedFormat('d M Y, H:i') : '-');
         $this->drawText($submittedDate, $col2X + 50, $row2Y, 'F1', 8.5, [0.1, 0.1, 0.1]);
 
-        // Row 3: Konteks & Terakhir Diupdate
-        $this->drawText('Konteks:', $col1X, $row3Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
-        $contextLabel = 'Workspace Personal';
+        // Row 3: Context & Reviewed Date
+        $this->drawText('Context:', $col1X, $row3Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
+        $contextLabel = 'Personal Workspace';
         if ($report->project) {
-            $contextLabel = 'Proyek: ' . $report->project->title;
+            $contextLabel = 'Project: ' . $report->project->title;
         } elseif ($report->task) {
-            $contextLabel = 'Tugas: ' . $report->task->title;
+            $contextLabel = 'Task: ' . $report->task->title;
         }
         $this->drawText($this->truncateString($contextLabel, 220, 8.5), $col1X + 50, $row3Y, 'F1', 8.5, [0.1, 0.1, 0.1]);
 
-        $this->drawText('Diperiksa:', $col2X, $row3Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
-        $reviewedDate = $report->reviewed_at ? Carbon::parse($report->reviewed_at)->translatedFormat('d M Y, H:i') : '-';
+        $this->drawText('Reviewed:', $col2X, $row3Y, 'F2', 8.5, [0.45, 0.45, 0.45]);
+        $reviewedDate = $report->reviewed_at ? Carbon::parse($report->reviewed_at)->locale('en')->translatedFormat('d M Y, H:i') : '-';
         $this->drawText($reviewedDate, $col2X + 50, $row3Y, 'F1', 8.5, [0.1, 0.1, 0.1]);
 
         $this->currentY -= ($boxHeight + 20);
@@ -185,7 +185,7 @@ class PdfReportService
 
     protected function renderSummarySection(string $summary): void
     {
-        $this->renderSectionHeading('1. RINGKASAN EKSEKUTIF');
+        $this->renderSectionHeading('1. EXECUTIVE SUMMARY');
 
         $cleanSummary = strip_tags($summary);
         $lines = $this->wrapText($cleanSummary, $this->contentWidth - 24, 9.5, false);
@@ -208,7 +208,7 @@ class PdfReportService
 
     protected function renderContentSection(string $rawContent): void
     {
-        $this->renderSectionHeading('2. RINCIAN PEKERJAAN & LAPORAN');
+        $this->renderSectionHeading('2. WORK DETAILS & REPORT BODY');
 
         // Parse content into structured blocks
         $blocks = $this->parseContentToBlocks($rawContent);
@@ -267,7 +267,7 @@ class PdfReportService
 
     protected function renderMetricsSection(array $metrics): void
     {
-        $this->renderSectionHeading('3. METRIK & INDIKATOR KINERJA');
+        $this->renderSectionHeading('3. METRICS & PERFORMANCE INDICATORS');
 
         $rowHeight = 22.0;
         $totalRows = count($metrics);
@@ -280,8 +280,8 @@ class PdfReportService
 
         // Table Header
         $this->drawRect($this->marginLeft, $this->currentY - $rowHeight, $this->contentWidth, $rowHeight, [0.15, 0.15, 0.15], null);
-        $this->drawText('INDIKATOR / PARAMETER', $this->marginLeft + 10, $this->currentY - 15, 'F2', 8.5, [1, 1, 1]);
-        $this->drawText('CAPAIAN / NILAI', $this->marginLeft + $col1W + 10, $this->currentY - 15, 'F2', 8.5, [1, 1, 1]);
+        $this->drawText('INDICATOR / PARAMETER', $this->marginLeft + 10, $this->currentY - 15, 'F2', 8.5, [1, 1, 1]);
+        $this->drawText('ACHIEVEMENT / VALUE', $this->marginLeft + $col1W + 10, $this->currentY - 15, 'F2', 8.5, [1, 1, 1]);
         $this->currentY -= $rowHeight;
 
         // Table Rows
@@ -306,10 +306,10 @@ class PdfReportService
 
     protected function renderReviewHistorySection(WorkReport $report): void
     {
-        $this->renderSectionHeading('4. RIWAYAT REVIEW & EVALUASI RESMI');
+        $this->renderSectionHeading('4. REVIEW HISTORY & OFFICIAL EVALUATION');
 
         foreach ($report->reviews as $review) {
-            $feedbackText = trim($review->feedback ?: 'Tidak ada catatan tertulis.');
+            $feedbackText = trim($review->feedback ?: 'No written comments provided.');
             $feedbackLines = $this->wrapText($feedbackText, $this->contentWidth - 24, 8.5, false);
             $cardHeight = 44 + (count($feedbackLines) * 12);
 
@@ -320,13 +320,13 @@ class PdfReportService
 
             // Reviewer & Decision
             $revName = $review->reviewer ? $review->reviewer->name : 'Reviewer';
-            $dateStr = $review->created_at ? Carbon::parse($review->created_at)->translatedFormat('d M Y, H:i') : '-';
+            $dateStr = $review->created_at ? Carbon::parse($review->created_at)->locale('en')->translatedFormat('d M Y, H:i') : '-';
             $this->drawText("Reviewer: {$revName}", $this->marginLeft + 10, $this->currentY - 15, 'F2', 8.5, [0.1, 0.1, 0.1]);
             $this->drawText($dateStr, $this->marginLeft + $this->contentWidth - 110, $this->currentY - 15, 'F1', 8, [0.5, 0.5, 0.5]);
 
             // Status tag
             $revStatus = strtoupper(str_replace('_', ' ', $review->status));
-            $this->drawText("Keputusan: {$revStatus}", $this->marginLeft + 10, $this->currentY - 28, 'F2', 8, [0.3, 0.3, 0.3]);
+            $this->drawText("Decision: {$revStatus}", $this->marginLeft + 10, $this->currentY - 28, 'F2', 8, [0.3, 0.3, 0.3]);
 
             // Feedback lines
             $textY = $this->currentY - 40;
@@ -350,23 +350,23 @@ class PdfReportService
         $box1X = $this->marginLeft;
         $box2X = $this->marginLeft + $boxWidth + 16;
 
-        // Box 1: Penulis
+        // Box 1: Author
         $this->drawRect($box1X, $this->currentY - $boxHeight, $boxWidth, $boxHeight, [0.99, 0.99, 0.99], [0.85, 0.85, 0.85], 0.5);
-        $this->drawText('DISUSUN OLEH (PENULIS)', $box1X + 10, $this->currentY - 14, 'F2', 7.5, [0.4, 0.4, 0.4]);
+        $this->drawText('PREPARED BY (AUTHOR)', $box1X + 10, $this->currentY - 14, 'F2', 7.5, [0.4, 0.4, 0.4]);
         $authorName = $report->user ? $report->user->name : '-';
         $this->drawText($authorName, $box1X + 10, $this->currentY - 38, 'F2', 9, [0.1, 0.1, 0.1]);
-        $subDate = $report->submitted_at ? Carbon::parse($report->submitted_at)->translatedFormat('d F Y') : Carbon::now()->translatedFormat('d F Y');
-        $this->drawText("Tanggal: {$subDate}", $box1X + 10, $this->currentY - 52, 'F1', 7.5, [0.5, 0.5, 0.5]);
-        $this->drawText("[ Ditandatangani secara digital ]", $box1X + 10, $this->currentY - 64, 'F3', 7, [0.6, 0.6, 0.6]);
+        $subDate = $report->submitted_at ? Carbon::parse($report->submitted_at)->locale('en')->translatedFormat('d F Y') : Carbon::now()->locale('en')->translatedFormat('d F Y');
+        $this->drawText("Date: {$subDate}", $box1X + 10, $this->currentY - 52, 'F1', 7.5, [0.5, 0.5, 0.5]);
+        $this->drawText("[ Digitally signed ]", $box1X + 10, $this->currentY - 64, 'F3', 7, [0.6, 0.6, 0.6]);
 
         // Box 2: Reviewer
         $this->drawRect($box2X, $this->currentY - $boxHeight, $boxWidth, $boxHeight, [0.99, 0.99, 0.99], [0.85, 0.85, 0.85], 0.5);
-        $this->drawText('DIPERIKSA & DISETUJUI OLEH', $box2X + 10, $this->currentY - 14, 'F2', 7.5, [0.4, 0.4, 0.4]);
-        $reviewerName = $report->reviewer ? $report->reviewer->name : 'Belum Ditugaskan';
+        $this->drawText('REVIEWED & APPROVED BY', $box2X + 10, $this->currentY - 14, 'F2', 7.5, [0.4, 0.4, 0.4]);
+        $reviewerName = $report->reviewer ? $report->reviewer->name : 'Unassigned';
         $this->drawText($reviewerName, $box2X + 10, $this->currentY - 38, 'F2', 9, [0.1, 0.1, 0.1]);
-        $revDate = $report->reviewed_at ? Carbon::parse($report->reviewed_at)->translatedFormat('d F Y') : ($report->status === WorkReport::STATUS_APPROVED ? Carbon::now()->translatedFormat('d F Y') : '-');
-        $this->drawText("Tanggal: {$revDate}", $box2X + 10, $this->currentY - 52, 'F1', 7.5, [0.5, 0.5, 0.5]);
-        $statusSign = $report->status === WorkReport::STATUS_APPROVED ? '[ Disetujui Secara Resmi ]' : '[ Verifikasi Berjalan ]';
+        $revDate = $report->reviewed_at ? Carbon::parse($report->reviewed_at)->locale('en')->translatedFormat('d F Y') : ($report->status === WorkReport::STATUS_APPROVED ? Carbon::now()->locale('en')->translatedFormat('d F Y') : '-');
+        $this->drawText("Date: {$revDate}", $box2X + 10, $this->currentY - 52, 'F1', 7.5, [0.5, 0.5, 0.5]);
+        $statusSign = $report->status === WorkReport::STATUS_APPROVED ? '[ Officially Approved ]' : '[ Verification In Progress ]';
         $this->drawText($statusSign, $box2X + 10, $this->currentY - 64, 'F3', 7, [0.6, 0.6, 0.6]);
 
         $this->currentY -= ($boxHeight + 15);
@@ -388,10 +388,10 @@ class PdfReportService
         $stream = "q\n";
 
         // Top running header
-        $context = $report->project ? "[PROYEK: " . $report->project->title . "]" : "[WORKSPACE]";
-        $headerLeft = "TUNTAS  |  LAPORAN RESMI KERJA {$context}";
+        $context = $report->project ? "[PROJECT: " . $report->project->title . "]" : "[WORKSPACE]";
+        $headerLeft = "TUNTAS  |  OFFICIAL WORK REPORT {$context}";
         $stream .= $this->createPdfText($headerLeft, $this->marginLeft, $headerY, 'F2', 7.5, [0.4, 0.4, 0.4]);
-        $dateStr = Carbon::now()->translatedFormat('d M Y');
+        $dateStr = Carbon::now()->locale('en')->translatedFormat('d M Y');
         $stream .= $this->createPdfText($dateStr, $this->pageWidth - $this->marginRight - 55, $headerY, 'F1', 7.5, [0.5, 0.5, 0.5]);
         // Top divider line
         $stream .= $this->createPdfLine($this->marginLeft, $headerY - 8, $this->pageWidth - $this->marginRight, $headerY - 8, [0.88, 0.88, 0.88], 0.5);
@@ -399,9 +399,9 @@ class PdfReportService
         // Bottom running footer
         // Bottom divider line
         $stream .= $this->createPdfLine($this->marginLeft, $footerY + 14, $this->pageWidth - $this->marginRight, $footerY + 14, [0.88, 0.88, 0.88], 0.5);
-        $footerLeft = "Dicetak melalui Tuntas System  •  Dokumen Resmi Terverifikasi";
+        $footerLeft = "Generated via Tuntas System  •  Officially Verified Document";
         $stream .= $this->createPdfText($footerLeft, $this->marginLeft, $footerY, 'F1', 7.5, [0.5, 0.5, 0.5]);
-        $pageStr = "Halaman " . ($pageIndex + 1) . " dari {$totalPages}";
+        $pageStr = "Page " . ($pageIndex + 1) . " of {$totalPages}";
         $pageStrW = $this->getStringWidth($pageStr, 7.5, false);
         $stream .= $this->createPdfText($pageStr, $this->pageWidth - $this->marginRight - $pageStrW, $footerY, 'F2', 7.5, [0.35, 0.35, 0.35]);
 

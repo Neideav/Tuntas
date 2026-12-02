@@ -98,11 +98,11 @@ export default function DashboardLayout({
       } else if (status === 403) {
         // Forbidden: account disabled or access denied
         setAuthStatus('forbidden');
-        setErrorMessage(err?.response?.data?.message || 'Akses ke workspace ini ditolak.');
+        setErrorMessage(err?.response?.data?.message || 'Access to this workspace is denied.');
       } else if (status >= 500) {
         // Server 5xx: display error view with retry option
         setAuthStatus('server_error');
-        setErrorMessage('Terjadi gangguan pada server (500). Mohon coba beberapa saat lagi.');
+        setErrorMessage('A server error occurred (500). Please try again in a moment.');
       } else {
         // Transient network error or timeout: DO NOT delete token!
         // Allow session to continue with cached user data
@@ -110,7 +110,7 @@ export default function DashboardLayout({
           setAuthStatus('authenticated');
         } else {
           setAuthStatus('server_error');
-          setErrorMessage('Koneksi ke server terputus. Silakan periksa jaringan dan coba lagi.');
+          setErrorMessage('Connection to the server was lost. Please check your network and try again.');
         }
       }
     }
@@ -126,7 +126,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground select-none">
         <div className="flex flex-col items-center gap-3">
           <div className="h-9 w-9 animate-spin rounded-full border-3 border-foreground border-t-transparent" />
-          <p className="text-xs text-neutral-500 font-medium tracking-wide">Memverifikasi sesi...</p>
+          <p className="text-xs text-neutral-500 font-medium tracking-wide">Verifying session...</p>
         </div>
       </div>
     );
@@ -138,7 +138,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground select-none">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-3 border-foreground border-t-transparent" />
-          <p className="text-xs text-neutral-500 font-medium">Mengarahkan ke halaman masuk...</p>
+          <p className="text-xs text-neutral-500 font-medium">Redirecting to sign in...</p>
         </div>
       </div>
     );
@@ -153,9 +153,9 @@ export default function DashboardLayout({
             <ShieldAlert className="h-7 w-7" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold text-foreground">Akses Ditolak (403)</h2>
+            <h2 className="text-xl font-bold text-foreground">Access Denied (403)</h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              {errorMessage || 'Anda tidak memiliki hak akses yang cukup untuk membuka ruang kerja ini.'}
+              {errorMessage || 'You do not have sufficient permissions to open this workspace.'}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -165,7 +165,7 @@ export default function DashboardLayout({
               className="px-4 py-2 text-xs font-bold rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center gap-2 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Coba Lagi</span>
+              <span>Try Again</span>
             </button>
             <button
               type="button"
@@ -173,7 +173,7 @@ export default function DashboardLayout({
               className="px-4 py-2 text-xs font-bold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 transition flex items-center gap-2 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Keluar Akun</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -190,9 +190,9 @@ export default function DashboardLayout({
             <ServerCrash className="h-7 w-7" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold text-foreground">Gangguan Server Sementara</h2>
+            <h2 className="text-xl font-bold text-foreground">Temporary Server Error</h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              {errorMessage || 'Sistem sedang mengalami kendala saat menghubungkan ke database server.'}
+              {errorMessage || 'The system encountered an issue connecting to the database server.'}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -205,14 +205,14 @@ export default function DashboardLayout({
               className="px-5 py-2.5 text-xs font-bold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 transition flex items-center gap-2 cursor-pointer shadow-xs"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Muat Ulang Halaman</span>
+              <span>Reload Page</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
               className="px-4 py-2.5 text-xs font-semibold rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center gap-2 cursor-pointer"
             >
-              <span>Kembali ke Login</span>
+              <span>Back to Sign In</span>
             </button>
           </div>
         </div>

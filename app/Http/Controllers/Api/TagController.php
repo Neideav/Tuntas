@@ -53,7 +53,7 @@ class TagController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Tag berhasil diperbarui',
+            'message' => 'Tag updated successfully.',
             'data' => $tag,
         ]);
     }
@@ -68,7 +68,7 @@ class TagController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Tag berhasil dihapus',
+            'message' => 'Tag deleted successfully.',
         ]);
     }
 }

@@ -137,7 +137,7 @@ export default function GoalsPage() {
         fetchGoals();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal memperbarui target.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update goal.'), 'error');
       console.error(err);
     } finally {
       setSavingEditGoal(false);
@@ -166,10 +166,10 @@ export default function GoalsPage() {
         setStartDate('');
         setTargetDate('');
         fetchGoals();
-        showToast('Sasaran OKR berhasil dibuat', 'success');
+        showToast('OKR objective created successfully', 'success');
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat target / goal.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create goal.'), 'error');
       console.error(err);
     } finally {
       setSavingGoal(false);
@@ -240,7 +240,7 @@ export default function GoalsPage() {
         fetchGoals();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus Key Result.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete Key Result.'), 'error');
     }
   };
 

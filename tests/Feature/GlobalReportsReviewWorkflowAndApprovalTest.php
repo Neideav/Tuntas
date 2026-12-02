@@ -99,7 +99,7 @@ class GlobalReportsReviewWorkflowAndApprovalTest extends TestCase
 
         $res->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Pengguna yang dipilih bukan anggota aktif proyek atau tidak memiliki izin review laporan.');
+            ->assertJsonPath('message', 'The selected user is not an active project member or lacks report review permission.');
     }
 
     /**
@@ -120,7 +120,7 @@ class GlobalReportsReviewWorkflowAndApprovalTest extends TestCase
 
         $res->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Pengguna yang dipilih bukan anggota aktif proyek atau tidak memiliki izin review laporan.');
+            ->assertJsonPath('message', 'The selected user is not an active project member or lacks report review permission.');
     }
 
     /**
@@ -207,7 +207,7 @@ class GlobalReportsReviewWorkflowAndApprovalTest extends TestCase
 
         $res->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Konteks proyek dan tugas tidak sesuai: tugas ini terikat pada proyek lain.');
+            ->assertJsonPath('message', 'Project and task context mismatch: this task belongs to another project.');
 
         // Workspace context with project_id is rejected (422)
         $resWorkspace = $this->actingAs($this->alice, 'sanctum')->postJson('/api/v1/reports', [
@@ -238,7 +238,7 @@ class GlobalReportsReviewWorkflowAndApprovalTest extends TestCase
 
         $res->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Reviewer laporan workspace harus merupakan anggota tim aktif dalam proyek bersama.');
+            ->assertJsonPath('message', 'A workspace report reviewer must be an active team member in a shared project.');
     }
 
     /**
@@ -339,7 +339,7 @@ class GlobalReportsReviewWorkflowAndApprovalTest extends TestCase
 
         $res->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Laporan yang telah disetujui tidak dapat diubah (Approved reports cannot be modified).');
+            ->assertJsonPath('message', 'Approved reports cannot be modified.');
 
         $this->assertEquals('Permanent sealed content.', $report->fresh()->content);
     }
@@ -491,7 +491,7 @@ class GlobalReportsReviewWorkflowAndApprovalTest extends TestCase
             ]);
         $resNoReport->assertStatus(422)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Tugas ini memerlukan laporan yang telah disetujui (approved report) sebelum dapat diselesaikan.');
+            ->assertJsonPath('message', 'This task requires an approved report before it can be completed.');
 
         // Author creates report on task, but status is SUBMITTED (not approved yet)
         $report = WorkReport::create([

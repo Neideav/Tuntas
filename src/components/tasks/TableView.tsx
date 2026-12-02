@@ -87,14 +87,14 @@ export function TableView({
   // Grouping
   const groupedTasks = useMemo(() => {
     if (groupBy === 'none') {
-      return [{ key: 'all', title: 'Semua Tugas', tasks: sortedTasks, icon: '📋' }];
+      return [{ key: 'all', title: 'All Tasks', tasks: sortedTasks, icon: '📋' }];
     }
 
     const groupsMap = new Map<string, { title: string; tasks: Task[]; icon?: string }>();
 
     sortedTasks.forEach((task) => {
       let groupKey = 'ungrouped';
-      let groupTitle = 'Lainnya';
+      let groupTitle = 'Other';
       let icon = '📁';
 
       if (groupBy === 'project') {
@@ -104,16 +104,16 @@ export function TableView({
           icon = '🚀';
         } else {
           groupKey = 'no-project';
-          groupTitle = 'Tanpa Proyek';
+          groupTitle = 'No Project';
           icon = '📂';
         }
       } else if (groupBy === 'status') {
         groupKey = `status-${task.status}`;
-        groupTitle = task.status === 'completed' ? 'Selesai' : task.status === 'in_progress' ? 'Sedang Dikerjakan' : task.status === 'in_review' ? 'Dalam Peninjauan' : 'To-Do';
+        groupTitle = task.status === 'completed' ? 'Completed' : task.status === 'in_progress' ? 'In Progress' : task.status === 'in_review' ? 'In Review' : 'To-Do';
         icon = task.status === 'completed' ? '✅' : '⏳';
       } else if (groupBy === 'priority') {
         groupKey = `priority-${task.priority}`;
-        groupTitle = `Prioritas ${task.priority.toUpperCase()}`;
+        groupTitle = `${task.priority.toUpperCase()} Priority`;
         icon = task.priority === 'urgent' || task.priority === 'high' ? '🔥' : '⚡';
       }
 
@@ -194,7 +194,7 @@ export function TableView({
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-card border border-border shadow-2xs">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold text-muted-foreground flex items-center gap-1">
-            <Layers className="h-3.5 w-3.5" /> Kelompokkan:
+            <Layers className="h-3.5 w-3.5" /> Group by:
           </span>
           <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-border text-xs">
             {(['project', 'status', 'priority', 'none'] as GroupByOption[]).map((opt) => (
@@ -208,7 +208,7 @@ export function TableView({
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {opt === 'project' ? 'Proyek' : opt === 'status' ? 'Status' : opt === 'priority' ? 'Prioritas' : 'Datar'}
+                {opt === 'project' ? 'Project' : opt === 'status' ? 'Status' : opt === 'priority' ? 'Priority' : 'Flat'}
               </button>
             ))}
           </div>
@@ -222,19 +222,19 @@ export function TableView({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-neutral-200/50 dark:hover:bg-neutral-800 text-xs font-semibold transition cursor-pointer"
           >
             <Columns3 className="h-3.5 w-3.5" />
-            <span>Kolom</span>
+            <span>Columns</span>
             <ChevronDown className="h-3 w-3 text-muted-foreground" />
           </button>
 
           {isColsMenuOpen && (
             <div className="absolute right-0 top-full mt-1.5 z-40 w-44 p-2 rounded-xl bg-card border border-border shadow-lg space-y-1 text-xs">
-              <p className="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground">Tampilkan Kolom</p>
+              <p className="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground">Show Columns</p>
               {Object.entries(visibleCols).map(([col, isVisible]) => (
                 <label
                   key={col}
                   className="flex items-center justify-between px-2 py-1 rounded-lg hover:bg-surface cursor-pointer capitalize"
                 >
-                  <span>{col === 'dueDate' ? 'Batas Waktu' : col === 'category' ? 'Kategori' : col}</span>
+                  <span>{col === 'dueDate' ? 'Due Date' : col === 'category' ? 'Category' : col}</span>
                   <input
                     type="checkbox"
                     checked={isVisible}
@@ -266,7 +266,7 @@ export function TableView({
               <span className="h-6 w-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center">
                 {selectedTaskIds.length}
               </span>
-              <span className="text-xs font-bold">tugas dipilih</span>
+              <span className="text-xs font-bold">{selectedTaskIds.length === 1 ? 'task selected' : 'tasks selected'}</span>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
@@ -275,14 +275,14 @@ export function TableView({
                 onClick={() => onBulkAction('status', 'completed', selectedTaskIds)}
                 className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
               >
-                Tandai Selesai
+                Mark Completed
               </button>
               <button
                 type="button"
                 onClick={() => onBulkAction('status', 'in_progress', selectedTaskIds)}
                 className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition cursor-pointer"
               >
-                Set On-Progress
+                Set In Progress
               </button>
               <button
                 type="button"
@@ -296,13 +296,13 @@ export function TableView({
                 onClick={() => onBulkAction('delete', undefined, selectedTaskIds)}
                 className="px-2.5 py-1 rounded-lg bg-neutral-800 text-rose-400 text-xs font-semibold hover:bg-neutral-700 transition cursor-pointer"
               >
-                Hapus
+                Delete
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedTaskIds([])}
                 className="p-1 text-muted-foreground hover:text-background rounded transition cursor-pointer"
-                title="Batal pilih"
+                title="Clear selection"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -343,7 +343,7 @@ export function TableView({
                       e.stopPropagation();
                       setAddingInGroup(group.key);
                     }}
-                    title="Tambah tugas ke grup ini"
+                    title="Add task to this group"
                     className="p-1 hover:text-foreground text-muted-foreground rounded transition cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
@@ -386,11 +386,11 @@ export function TableView({
                           className="px-4 py-3 cursor-pointer hover:text-foreground"
                         >
                           <div className="flex items-center gap-1.5">
-                            <span>Nama Tugas</span>
+                            <span>Task Name</span>
                             <ArrowUpDown className="h-3 w-3" />
                           </div>
                         </th>
-                        {visibleCols.assignee && <th className="px-4 py-3">Penerima Tugas</th>}
+                        {visibleCols.assignee && <th className="px-4 py-3">Assignee</th>}
                         {visibleCols.status && (
                           <th
                             onClick={() => toggleSort('status')}
@@ -408,25 +408,25 @@ export function TableView({
                             className="px-4 py-3 cursor-pointer hover:text-foreground"
                           >
                             <div className="flex items-center gap-1.5">
-                              <span>Prioritas</span>
+                              <span>Priority</span>
                               <ArrowUpDown className="h-3 w-3" />
                             </div>
                           </th>
                         )}
                         {visibleCols.subtasks && <th className="px-4 py-3">Subtasks</th>}
-                        {visibleCols.category && <th className="px-4 py-3">Kategori</th>}
+                        {visibleCols.category && <th className="px-4 py-3">Category</th>}
                         {visibleCols.dueDate && (
                           <th
                             onClick={() => toggleSort('due_date')}
                             className="px-4 py-3 cursor-pointer hover:text-foreground"
                           >
                             <div className="flex items-center gap-1.5">
-                              <span>Tenggat Waktu</span>
+                              <span>Due Date</span>
                               <ArrowUpDown className="h-3 w-3" />
                             </div>
                           </th>
                         )}
-                        {visibleCols.actions && <th className="px-4 py-3 text-right">Aksi</th>}
+                        {visibleCols.actions && <th className="px-4 py-3 text-right">Actions</th>}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -482,7 +482,7 @@ export function TableView({
                                       setEditingTitleId(task.id);
                                       setEditingTitleVal(task.title);
                                     }}
-                                    title="Edit judul cepat"
+                                    title="Quick edit title"
                                     className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground rounded transition cursor-pointer"
                                   >
                                     <Edit2 className="h-3 w-3" />
@@ -526,9 +526,9 @@ export function TableView({
                                   }
                                   className="text-xs font-bold px-2.5 py-1 rounded-xl bg-surface border border-border text-foreground focus:outline-none focus:border-blue-500 cursor-pointer"
                                 >
-                                  <option value="todo">To-do</option>
-                                  <option value="in_progress">On-going</option>
-                                  <option value="in_review">In-review</option>
+                                  <option value="todo">To-Do</option>
+                                  <option value="in_progress">In Progress</option>
+                                  <option value="in_review">In Review</option>
                                   <option value="completed">Completed</option>
                                 </select>
                               </td>
@@ -603,7 +603,7 @@ export function TableView({
                                   type="button"
                                   onClick={() => onDeleteTask(task.id)}
                                   className="p-1 hover:text-rose-600 text-muted-foreground rounded transition cursor-pointer"
-                                  title="Hapus Tugas"
+                                  title="Delete Task"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -625,7 +625,7 @@ export function TableView({
                       <input
                         type="text"
                         autoFocus
-                        placeholder="Nama tugas baru... (Enter)"
+                        placeholder="New task title... (Enter)"
                         value={inlineTaskTitle}
                         onChange={(e) => setInlineTaskTitle(e.target.value)}
                         onKeyDown={(e) => {
@@ -639,14 +639,14 @@ export function TableView({
                         onClick={() => handleInlineAddSubmit(group.key)}
                         className="px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-600 text-white cursor-pointer hover:bg-blue-700"
                       >
-                        Simpan
+                        Save
                       </button>
                       <button
                         type="button"
                         onClick={() => setAddingInGroup(null)}
                         className="px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                       >
-                        Batal
+                        Cancel
                       </button>
                     </div>
                   ) : (
@@ -659,7 +659,7 @@ export function TableView({
                       className="text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                      <span>+ Tambah tugas baru</span>
+                      <span>Add new task</span>
                     </button>
                   )}
                 </div>

@@ -129,7 +129,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
     setPrefs(savedPrefs);
     setErrorMsg(null);
     setStatusMsg(null);
-    showToast('Perubahan dibatalkan', 'info');
+    showToast('Changes discarded', 'info');
   };
 
   const handleResetToDefaults = () => {
@@ -139,7 +139,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
     };
     setPrefs(defaultState);
     setIsResetModalOpen(false);
-    showToast('Preferensi dikembalikan ke setelan default. Klik Simpan untuk menerapkan.', 'info');
+    showToast('Preferences reset to defaults. Click Save to apply.', 'info');
   };
 
   // Check overnight quiet hours condition
@@ -162,15 +162,15 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
     // Validate 24h format H:i if provided
     const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     if (prefs.quiet_hours_start && !timePattern.test(prefs.quiet_hours_start)) {
-      setErrorMsg('Format waktu mulai Jam Hening harus 24 jam (JJ:MM, misal 22:00)');
+      setErrorMsg('Quiet Hours start time must use 24-hour format (HH:MM, e.g. 22:00).');
       return;
     }
     if (prefs.quiet_hours_end && !timePattern.test(prefs.quiet_hours_end)) {
-      setErrorMsg('Format waktu selesai Jam Hening harus 24 jam (JJ:MM, misal 07:00)');
+      setErrorMsg('Quiet Hours end time must use 24-hour format (HH:MM, e.g. 07:00).');
       return;
     }
     if (prefs.preferred_reminder_time && !timePattern.test(prefs.preferred_reminder_time)) {
-      setErrorMsg('Format Waktu Pengingat Utama harus 24 jam (JJ:MM, misal 09:00)');
+      setErrorMsg('Preferred Reminder Time must use 24-hour format (HH:MM, e.g. 09:00).');
       return;
     }
 
@@ -180,7 +180,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
       prefs.quiet_hours_end &&
       prefs.quiet_hours_start === prefs.quiet_hours_end
     ) {
-      setErrorMsg('Waktu selesai jam hening tidak boleh sama dengan waktu mulai.');
+      setErrorMsg('Quiet Hours end time cannot be the same as the start time.');
       return;
     }
 
@@ -204,12 +204,12 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
         };
         setPrefs(updated);
         setSavedPrefs(updated);
-        setStatusMsg('Preferensi notifikasi dan jam hening berhasil disimpan.');
-        showToast('Preferensi notifikasi diperbarui', 'success');
+        setStatusMsg('Notification preferences and quiet hours saved successfully.');
+        showToast('Notification preferences updated', 'success');
         setTimeout(() => setStatusMsg(null), 5000);
       }
     } catch (err) {
-      const msg = extractApiErrorMessage(err, 'Gagal memperbarui preferensi notifikasi.');
+      const msg = extractApiErrorMessage(err, 'Failed to update notification preferences.');
       setErrorMsg(msg);
       showToast(msg, 'error');
     } finally {
@@ -220,7 +220,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
   if (loading) {
     return (
       <div className="bg-card rounded-2xl border border-border p-8 text-center text-xs text-neutral-500 animate-pulse">
-        Memuat preferensi notifikasi...
+        Loading notification preferences...
       </div>
     );
   }
@@ -240,15 +240,15 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             <div className="flex items-center gap-2.5">
               <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
               <div>
-                <p className="text-xs font-bold">Ada perubahan preferensi yang belum disimpan.</p>
+                <p className="text-xs font-bold">You have unsaved preference changes.</p>
                 <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80">
-                  Simpan konfigurasi Anda untuk memperbarui jadwal dan filter pengiriman notifikasi.
+                  Save your configuration to update notification delivery schedules and filters.
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
               <Button size="sm" variant="outline" onClick={handleDiscardChanges} disabled={saving}>
-                Batalkan
+                Discard
               </Button>
               <Button
                 size="sm"
@@ -256,7 +256,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 onClick={() => handleSubmit()}
                 leftIcon={<Save className="h-3.5 w-3.5" />}
               >
-                Simpan Sekarang
+                Save Now
               </Button>
             </div>
           </motion.div>
@@ -296,10 +296,10 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                Saluran Pengiriman Notifikasi
+                Notification Delivery Channels
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Pilih media yang Anda izinkan untuk menerima pemberitahuan dari Tuntas.
+                Choose how you want to receive notifications from Tuntas.
               </p>
             </div>
             <Button
@@ -310,7 +310,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
               className="text-xs text-neutral-500 hover:text-foreground"
             >
-              Atur Ulang ke Default
+              Reset to Defaults
             </Button>
           </div>
 
@@ -325,7 +325,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     Email Notifications
                   </span>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Kirim ringkasan tugas penting, undangan proyek, dan laporan ke alamat email terdaftar.
+                    Send important task summaries, project invitations, and reports to your registered email address.
                   </p>
                 </div>
               </div>
@@ -346,7 +346,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     In-App Notification Center & Alerts
                   </span>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Tampilkan badge di Navbar, banner peringatan, dan popup notifikasi aplikasi secara real-time.
+                    Display navbar badges, alert banners, and real-time in-app notification popups.
                   </p>
                 </div>
               </div>
@@ -367,7 +367,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                     Daily Digest Report
                   </span>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Kompilasi ringkasan harian produktivitas, jadwal tugas, dan agenda yang dikirim setiap pagi.
+                    Daily summary compilation of productivity, task schedules, and agenda delivered every morning.
                   </p>
                 </div>
               </div>
@@ -384,10 +384,10 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
         <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
           <div>
             <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-              Kategori & Pemicu Notifikasi Modul
+              Module Notification Categories & Triggers
             </h3>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Atur modul dan peristiwa spesifik yang diizinkan untuk menghasilkan notifikasi.
+              Configure specific modules and events allowed to trigger notifications.
             </p>
           </div>
 
@@ -395,48 +395,48 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             {[
               {
                 key: 'task_reminders',
-                label: 'Tenggat Waktu Tugas (Tasks)',
-                desc: 'Pengingat deadline tugas & status penyelesaian',
+                label: 'Task Deadlines',
+                desc: 'Task deadline reminders & completion updates',
               },
               {
                 key: 'project_reminders',
-                label: 'Proyek & Anggota (Projects)',
-                desc: 'Undangan anggota baru, perubahan status, & milestone',
+                label: 'Projects & Members',
+                desc: 'New member invitations, status updates, & milestones',
               },
               {
                 key: 'habit_reminders',
-                label: 'Pelacak Kebiasaan (Habits)',
-                desc: 'Pengingat rutin menjaga konsistensi habit harian',
+                label: 'Habit Tracker',
+                desc: 'Routine reminders to keep up your daily habit streak',
               },
               {
                 key: 'goal_reminders',
-                label: 'Sasaran Target (Goals / OKR)',
-                desc: 'Peringatan progres target & jatuh tempo milestone',
+                label: 'Goals & OKRs',
+                desc: 'Goal progress alerts & milestone due dates',
               },
               {
                 key: 'learning_reminders',
-                label: 'Modul Belajar (Learning)',
-                desc: 'Pengingat sesi belajar kursus yang sedang berjalan',
+                label: 'Learning Modules',
+                desc: 'Reminders for ongoing course study sessions',
               },
               {
                 key: 'exam_reminders',
-                label: 'Ujian & Evaluasi (Exams)',
-                desc: 'Pemberitahuan jadwal ujian mendatang',
+                label: 'Exams & Evaluations',
+                desc: 'Notifications for upcoming exam schedules',
               },
               {
                 key: 'mention_notifications',
-                label: 'Penyebutan (@Mentions)',
-                desc: 'Ketika Anda disebut (@nama_anda) di catatan atau laporan',
+                label: 'Mentions (@Mentions)',
+                desc: 'When you are mentioned (@your_name) in notes or reports',
               },
               {
                 key: 'report_notifications',
-                label: 'Laporan Kerja (Work Reports)',
-                desc: 'Review laporan, revisi diminta, dan approval hasil kerja',
+                label: 'Work Reports',
+                desc: 'Report reviews, requested revisions, and approvals',
               },
               {
                 key: 'note_notifications',
-                label: 'Catatan Dokumen (Notes)',
-                desc: 'Komentar baru pada catatan kolaboratif Anda',
+                label: 'Document Notes',
+                desc: 'New comments on your collaborative notes',
               },
             ].map((item) => (
               <div
@@ -471,10 +471,10 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               </div>
               <div>
                 <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                  Jam Hening & Pengingat Terjadwal
+                  Quiet Hours & Scheduled Reminders
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Redam suara notifikasi pop-up otomatis selama waktu istirahat atau fokus Anda.
+                  Silence automatic pop-up notifications during your rest or focus hours.
                 </p>
               </div>
             </div>
@@ -482,7 +482,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             {/* Quiet Hours Master Toggle */}
             <div className="inline-flex items-center gap-2 self-start sm:self-auto bg-neutral-100 dark:bg-neutral-800 px-3 py-1.5 rounded-xl border border-border">
               <span className="text-xs font-semibold text-foreground">
-                {prefs.quiet_hours_enabled ? 'Jam Hening Aktif' : 'Jam Hening Nonaktif'}
+                {prefs.quiet_hours_enabled ? 'Quiet Hours Enabled' : 'Quiet Hours Disabled'}
               </span>
               <AnimatedToggle
                 checked={Boolean(prefs.quiet_hours_enabled)}
@@ -500,7 +500,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           >
             <div>
               <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1.5">
-                Mulai Jam Hening
+                Quiet Hours Start
               </label>
               <div className="relative">
                 <input
@@ -514,12 +514,12 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 />
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Format 24 jam (misal 22:00)</p>
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">24-hour format (e.g. 22:00)</p>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1.5">
-                Selesai Jam Hening
+                Quiet Hours End
               </label>
               <div className="relative">
                 <input
@@ -533,12 +533,12 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 />
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Format 24 jam (misal 07:00)</p>
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">24-hour format (e.g. 07:00)</p>
             </div>
 
             <div className="opacity-100 pointer-events-auto">
               <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1.5">
-                Waktu Pengingat Utama
+                Preferred Reminder Time
               </label>
               <div className="relative">
                 <input
@@ -551,7 +551,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 />
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Waktu rekap pagi (misal 09:00)</p>
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Morning digest time (e.g. 09:00)</p>
             </div>
           </div>
 
@@ -562,8 +562,8 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground bg-neutral-100 dark:bg-neutral-800 px-3 py-1.5 rounded-xl border border-border">
                   <Moon className="h-3.5 w-3.5 shrink-0" />
                   <span>
-                    <strong>Rentang Melewati Tengah Malam:</strong> Jam hening berlangsung mulai{' '}
-                    {prefs.quiet_hours_start} malam hingga {prefs.quiet_hours_end} pagi keesokan harinya.
+                    <strong>Overnight Range:</strong> Quiet hours run from{' '}
+                    {prefs.quiet_hours_start} until {prefs.quiet_hours_end} the next morning.
                   </span>
                 </div>
               )}
@@ -572,7 +572,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                   <span>
-                    Waktu mulai dan selesai sama. Jam hening akan diabaikan karena durasi 0 menit.
+                    Start and end times are identical. Quiet hours will be ignored due to a 0-minute duration.
                   </span>
                 </div>
               )}
@@ -582,7 +582,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
           <div className="p-3 bg-neutral-100 dark:bg-neutral-800/50 border border-border rounded-xl text-xs text-neutral-600 dark:text-neutral-400 flex items-center gap-2">
             <Info className="h-4 w-4 text-neutral-500 shrink-0" />
             <span>
-              Jadwal di atas dikonfigurasi mengikuti zona waktu akun Anda:{' '}
+              Schedules above are configured according to your account timezone:{' '}
               <strong className="text-foreground">
                 {userTimezone || prefs.timezone || 'Asia/Jakarta'}
               </strong>
@@ -600,7 +600,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
             leftIcon={<RotateCcw className="h-4 w-4" />}
             className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-foreground"
           >
-            Atur Ulang ke Default
+            Reset to Defaults
           </Button>
 
           <div className="flex items-center gap-2">
@@ -611,7 +611,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
                 onClick={handleDiscardChanges}
                 disabled={saving}
               >
-                Batalkan
+                Discard
               </Button>
             )}
             <Button
@@ -619,7 +619,7 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
               loading={saving}
               leftIcon={<Save className="h-4 w-4" />}
             >
-              Simpan Preferensi Notifikasi
+              Save Notification Preferences
             </Button>
           </div>
         </div>
@@ -629,26 +629,26 @@ export function NotificationSection({ userTimezone }: NotificationSectionProps) 
       <Modal
         isOpen={isResetModalOpen}
         onClose={() => setIsResetModalOpen(false)}
-        title="Atur Ulang Preferensi Notifikasi?"
-        description="Tindakan ini akan mengembalikan semua saluran, kategori pengingat, dan jam hening ke konfigurasi default yang direkomendasikan."
+        title="Reset Notification Preferences?"
+        description="This will restore all delivery channels, reminder categories, and quiet hours to the recommended default settings."
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <Button variant="secondary" onClick={() => setIsResetModalOpen(false)}>
-              Batal
+              Cancel
             </Button>
             <Button variant="primary" onClick={handleResetToDefaults}>
-              Ya, Atur Ulang
+              Yes, Reset
             </Button>
           </div>
         }
       >
         <div className="text-xs text-neutral-600 dark:text-neutral-300 space-y-2 py-2">
-          <p>Konfigurasi default:</p>
+          <p>Default configuration:</p>
           <ul className="list-disc list-inside space-y-1 text-neutral-500 dark:text-neutral-400">
-            <li>Saluran: Email & In-App aktif, Daily Digest nonaktif</li>
-            <li>Pengingat: Seluruh 9 modul aktif</li>
-            <li>Jam Hening: Nonaktif (jadwal default 22:00 - 07:00)</li>
-            <li>Waktu Pengingat Utama: 09:00</li>
+            <li>Channels: Email & In-App enabled, Daily Digest disabled</li>
+            <li>Reminders: All 9 modules enabled</li>
+            <li>Quiet Hours: Disabled (default schedule 22:00 – 07:00)</li>
+            <li>Preferred Reminder Time: 09:00</li>
           </ul>
         </div>
       </Modal>

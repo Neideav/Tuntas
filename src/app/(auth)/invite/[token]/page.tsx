@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { UserPlus, Check, AlertCircle, KeyRound } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { INVITE_MESSAGES } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { InvitePreviewCard, type InvitePreviewData } from '@/components/auth';
 
@@ -53,12 +54,12 @@ export default function AcceptInvitationPage() {
           const valid = Boolean(data.is_valid ?? data.can_join);
           setPreview({ ...data, is_valid: valid });
           if (!valid) {
-            setError(data.error_reason || 'Tautan undangan tidak dapat digunakan.');
+            setError(data.error_reason || 'This invitation link cannot be used.');
           }
         }
       } catch (err: unknown) {
         if (mounted) {
-          setError(extractApiErrorMessage(err, 'Tautan undangan tidak valid atau telah kedaluwarsa.'));
+          setError(extractApiErrorMessage(err, INVITE_MESSAGES.invalidLink));
         }
       } finally {
         if (mounted) {
@@ -83,9 +84,9 @@ export default function AcceptInvitationPage() {
 
       if (res.data?.success) {
         setSuccess(true);
-        const title = res.data.data?.project_title || preview?.project_title || 'Proyek';
+        const title = res.data.data?.project_title || preview?.project_title || 'Project';
         setProjectName(title);
-        showToast(res.data.message || 'Berhasil bergabung dengan proyek!', 'success');
+        showToast(res.data.message || 'Successfully joined the project!', 'success');
         setTimeout(() => {
           router.push('/projects');
         }, 1500);
@@ -96,9 +97,9 @@ export default function AcceptInvitationPage() {
         localStorage.removeItem('tuntas_token');
         localStorage.removeItem('tuntas_user');
         setIsLoggedIn(false);
-        setError('Sesi login Anda telah berakhir. Silakan masuk kembali untuk menerima undangan.');
+        setError(INVITE_MESSAGES.sessionExpiredForInvite);
       } else {
-        setError(extractApiErrorMessage(err, 'Gagal menerima undangan proyek.'));
+        setError(extractApiErrorMessage(err, INVITE_MESSAGES.acceptFailed));
       }
     } finally {
       setAccepting(false);
@@ -120,9 +121,9 @@ export default function AcceptInvitationPage() {
 
         {/* Title & Subtitle */}
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-foreground">Undangan Kolaborasi Proyek</h2>
+          <h2 className="text-xl font-bold text-foreground">Project Collaboration Invitation</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Anda telah diundang untuk bergabung dan berkolaborasi dalam proyek di platform Tuntas.
+            You have been invited to join and collaborate on a project in Tuntas.
           </p>
         </div>
 
@@ -130,7 +131,7 @@ export default function AcceptInvitationPage() {
         {previewLoading && (
           <div className="py-8 flex flex-col items-center justify-center gap-3">
             <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-xs text-muted-foreground">Memverifikasi tautan undangan...</p>
+            <p className="text-xs text-muted-foreground">Verifying invitation link...</p>
           </div>
         )}
 
@@ -138,9 +139,9 @@ export default function AcceptInvitationPage() {
         {!previewLoading && success && (
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-5 space-y-2 text-emerald-800 dark:text-emerald-300">
             <Check className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
-            <h4 className="font-bold text-sm">Selamat Bergabung!</h4>
+            <h4 className="font-bold text-sm">Welcome Aboard!</h4>
             <p className="text-xs text-muted-foreground">
-              Anda kini telah menjadi anggota proyek <strong className="text-foreground">{projectName}</strong>. Mengarahkan Anda ke workspace...
+              You are now a member of <strong className="text-foreground">{projectName}</strong>. Redirecting to your workspace...
             </p>
           </div>
         )}
@@ -150,7 +151,7 @@ export default function AcceptInvitationPage() {
           <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-4 space-y-2 text-left">
             <div className="flex items-center gap-2 text-xs font-bold text-rose-600 dark:text-rose-400">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>Tautan Tidak Dapat Digunakan</span>
+              <span>Invitation Link Unavailable</span>
             </div>
             <p className="text-xs text-rose-700 dark:text-rose-300 leading-relaxed pl-6">
               {error}
@@ -165,10 +166,10 @@ export default function AcceptInvitationPage() {
             isLoggedIn={isLoggedIn}
             submitting={accepting}
             onJoin={handleAccept}
-            actionLabel="Terima Undangan & Gabung"
+            actionLabel="Accept Invitation & Join"
             redirectPath={`/invite/${token}`}
-            authPromptText="Silakan masuk atau daftarkan akun Tuntas Anda untuk menautkan undangan ini ke profil Anda."
-            footerHint="Dengan bergabung, Anda akan dapat mengakses tugas, catatan, dan dokumen proyek sesuai izin peran Anda."
+            authPromptText="Please sign in or create a Tuntas account to link this invitation to your profile."
+            footerHint="By joining, you will be able to access project tasks, notes, and documents according to your role permissions."
           />
         )}
 
@@ -179,14 +180,14 @@ export default function AcceptInvitationPage() {
             className="inline-flex items-center gap-1.5 hover:text-foreground font-medium transition"
           >
             <KeyRound className="h-3.5 w-3.5 text-blue-500" />
-            <span>Punya Kode Undangan?</span>
+            <span>Have an Invitation Code?</span>
           </Link>
           <span>•</span>
           <Link
             href="/dashboard"
             className="hover:text-foreground font-medium transition"
           >
-            Ke Beranda
+            Back to Home
           </Link>
         </div>
       </motion.div>

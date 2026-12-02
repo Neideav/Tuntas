@@ -182,7 +182,7 @@ class ExaminationAssessmentService
 
         if (!empty($invalidIds)) {
             throw new \InvalidArgumentException(
-                'Satu atau lebih ID soal tidak valid atau tidak termasuk dalam sesi ujian ini: ' . implode(', ', $invalidIds)
+                'One or more question IDs are invalid or do not belong to this exam session: ' . implode(', ', $invalidIds)
             );
         }
 
@@ -204,7 +204,7 @@ class ExaminationAssessmentService
                         $validOptIds = collect($qInfo['options'] ?? [])->pluck('id')->all();
                         $invalidOpts = array_diff($answerData['selected_option_ids'], $validOptIds);
                         if (!empty($invalidOpts)) {
-                            throw new \InvalidArgumentException("Opsi yang dipilih tidak valid untuk soal ID {$qId}.");
+                            throw new \InvalidArgumentException("Invalid option selected for question ID {$qId}.");
                         }
                         $selectedOptionIds = array_values(array_intersect($answerData['selected_option_ids'], $validOptIds));
                     }

@@ -175,10 +175,10 @@ export default function HabitsPage() {
         setSelectedDays([]);
         setFreezeTokens(2);
         fetchHabits();
-        showToast('Kebiasaan baru berhasil dibuat', 'success');
+        showToast('New habit created successfully', 'success');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat kebiasaan baru.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create new habit.'), 'error');
     } finally {
       setSaving(false);
     }

@@ -70,7 +70,8 @@ export function ActivityDrawer({ isOpen, onClose, projectId }: ActivityDrawerPro
                 type="button"
                 onClick={onClose}
                 className="rounded-xl p-1.5 text-neutral-400 dark:text-neutral-500 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-                title="Tutup"
+                title="Close"
+                aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>

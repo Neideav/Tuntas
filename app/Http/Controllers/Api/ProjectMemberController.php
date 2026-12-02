@@ -121,14 +121,14 @@ class ProjectMemberController extends Controller
         if (empty($cleanedEmails)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mohon masukkan minimal satu alamat email yang valid.',
+                'message' => 'Please enter at least one valid email address.',
             ], 422);
         }
 
         if (count($cleanedEmails) > 20) {
             return response()->json([
                 'success' => false,
-                'message' => 'Maksimal 20 email dapat diundang dalam satu permintaan.',
+                'message' => 'You can invite a maximum of 20 email addresses per request.',
             ], 422);
         }
 
@@ -155,14 +155,14 @@ class ProjectMemberController extends Controller
         if ($sentCount === 0 && $skippedCount > 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Semua email yang dimasukkan sudah menjadi anggota proyek.',
+                'message' => 'All entered email addresses are already project members.',
                 'skipped_emails' => $skippedEmails,
             ], 422);
         }
 
-        $msg = "{$sentCount} undangan berhasil dikirim via email.";
+        $msg = "{$sentCount} email invitation(s) sent successfully.";
         if ($skippedCount > 0) {
-            $msg .= " ({$skippedCount} email dilewati karena sudah bergabung).";
+            $msg .= " ({$skippedCount} skipped because they are already members).";
         }
 
         $firstInvitation = $createdInvitations[0] ?? null;
@@ -229,7 +229,7 @@ class ProjectMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $type === 'link' ? 'Tautan undangan berhasil dibuat.' : 'Kode undangan berhasil dibuat.',
+            'message' => $type === 'link' ? 'Invitation link created successfully.' : 'Invitation code generated successfully.',
             'data' => $data,
         ], 201);
     }
@@ -303,14 +303,14 @@ class ProjectMemberController extends Controller
         }
 
         if ($invitation->project_id !== $project->id) {
-            abort(404, 'Undangan tidak ditemukan di proyek ini.');
+            abort(404, 'Invitation not found in this project.');
         }
 
         $this->invitationService->revokeInvitation($project, $user, $invitation);
 
         return response()->json([
             'success' => true,
-            'message' => 'Undangan berhasil dicabut.',
+            'message' => 'Invitation revoked successfully.',
         ]);
     }
 
@@ -326,14 +326,14 @@ class ProjectMemberController extends Controller
         }
 
         if ($invitation->project_id !== $project->id) {
-            abort(404, 'Undangan tidak ditemukan di proyek ini.');
+            abort(404, 'Invitation not found in this project.');
         }
 
         $updated = $this->invitationService->regenerateInvitation($project, $user, $invitation);
 
         return response()->json([
             'success' => true,
-            'message' => 'Undangan berhasil diperbarui dengan token/kode baru.',
+            'message' => 'Invitation regenerated with a new token/code.',
             'data' => $updated,
         ]);
     }
@@ -350,7 +350,7 @@ class ProjectMemberController extends Controller
         }
 
         if ($invitation->project_id !== $project->id) {
-            abort(404, 'Undangan tidak ditemukan di proyek ini.');
+            abort(404, 'Invitation not found in this project.');
         }
 
         $result = $this->invitationService->resendEmailInvitation($project, $user, $invitation);
@@ -429,7 +429,7 @@ class ProjectMemberController extends Controller
         if ($user->id === $project->user_id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Peran Pemilik proyek dilindungi dan tidak dapat diubah.',
+                'message' => 'The project owner role is protected and cannot be changed.',
             ], 403);
         }
 
@@ -454,7 +454,7 @@ class ProjectMemberController extends Controller
         if (!$roleObj) {
             return response()->json([
                 'success' => false,
-                'message' => 'Peran yang dipilih tidak valid atau tidak ditemukan dalam proyek ini.',
+                'message' => 'The selected role is invalid or does not exist in this project.',
             ], 422);
         }
 
@@ -465,7 +465,7 @@ class ProjectMemberController extends Controller
         if ($roleSlug === ProjectRole::ROLE_OWNER && $currentUser->id !== $project->user_id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya pemilik proyek yang dapat menetapkan peran Pemilik.',
+                'message' => 'Only the project owner can assign the Owner role.',
             ], 403);
         }
 
@@ -500,7 +500,7 @@ class ProjectMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Peran anggota berhasil diperbarui.',
+            'message' => 'Member role updated successfully.',
             'data' => $member->load(['user:id,name,email', 'projectRole']),
         ]);
     }
@@ -520,7 +520,7 @@ class ProjectMemberController extends Controller
         if ($user->id === $project->user_id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Pemilik proyek tidak dapat dikeluarkan dari proyek.',
+                'message' => 'The project owner cannot be removed from the project.',
             ], 403);
         }
 
@@ -531,7 +531,7 @@ class ProjectMemberController extends Controller
         if (!$member) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anggota tidak ditemukan di proyek ini.',
+                'message' => 'Member not found in this project.',
             ], 404);
         }
 
@@ -555,7 +555,7 @@ class ProjectMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Anggota berhasil dikeluarkan dari proyek.',
+            'message' => 'Member removed from the project.',
         ]);
     }
 

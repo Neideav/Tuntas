@@ -112,7 +112,7 @@ function SettingsContent() {
       }
     } catch (err) {
       console.error('Failed to load settings data:', err);
-      showToast(extractApiErrorMessage(err, 'Gagal memuat data pengaturan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to load settings data.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -143,17 +143,17 @@ function SettingsContent() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
-                Pusat Pengaturan (Settings Center)
+                Settings Center
               </h1>
               <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                Kelola profil, keamanan, notifikasi, tema antarmuka, dan preferensi ruang kerja Tuntas.
+                Manage your profile, security, notifications, interface theme, and Tuntas workspace preferences.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-border">
-              Zona Waktu: {user.timezone || 'Asia/Jakarta'}
+              Timezone: {user.timezone || 'Asia/Jakarta'}
             </span>
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function SettingsPage() {
     <Suspense
       fallback={
         <div className="max-w-6xl mx-auto p-8 text-center text-xs text-neutral-500 dark:text-neutral-400 animate-pulse">
-          Memuat Pusat Pengaturan...
+          Loading Settings Center...
         </div>
       }
     >

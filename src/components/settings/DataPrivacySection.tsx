@@ -39,9 +39,9 @@ export function DataPrivacySection() {
       const defaultFilename = `tuntas-${type}-report-${new Date().toISOString().slice(0, 10)}.csv`;
       const filename = await downloadBlobResponse(res, defaultFilename);
 
-      showToast(`Ekspor CSV "${filename}" berhasil diunduh.`, 'success');
+      showToast(`CSV export "${filename}" downloaded successfully.`, 'success');
     } catch (err) {
-      const msg = await parseBlobErrorMessage(err, `Gagal mengunduh data ekspor ${type}.`);
+      const msg = await parseBlobErrorMessage(err, `Failed to download ${type} export.`);
       showToast(msg, 'error');
     } finally {
       setDownloadingType(null);
@@ -53,10 +53,10 @@ export function DataPrivacySection() {
     try {
       clearApiCache();
       setCacheCleared(true);
-      showToast('Cache API lokal peramban berhasil dibersihkan.', 'success');
+      showToast('Local browser API cache cleared successfully.', 'success');
       setTimeout(() => setCacheCleared(false), 3000);
     } catch (err) {
-      showToast('Gagal membersihkan cache lokal.', 'error');
+      showToast('Failed to clear local cache.', 'error');
     } finally {
       setClearingCache(false);
     }
@@ -69,43 +69,43 @@ export function DataPrivacySection() {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <FileSpreadsheet className="h-4 w-4 text-foreground" />
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Ekspor Data Anda (Authoritative CSV Export)
+            Export Your Data (Authoritative CSV Export)
           </h3>
         </div>
         <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          Unduh data Anda kapan saja dalam format CSV standar yang kompatibel dengan Excel, Google Sheets, atau alat analisis data lainnya.
+          Download your data anytime in standard CSV format compatible with Excel, Google Sheets, or other data analysis tools.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {[
             {
               type: 'tasks' as ExportType,
-              title: 'Daftar Tugas (Tasks)',
-              desc: 'Semua tugas, status, prioritas, dan tenggat waktu',
+              title: 'Tasks List',
+              desc: 'All tasks, statuses, priorities, and deadlines',
               icon: CheckSquare,
             },
             {
               type: 'projects' as ExportType,
-              title: 'Data Proyek (Projects)',
-              desc: 'Daftar proyek aktif, peran anggota, dan ringkasan',
+              title: 'Projects Data',
+              desc: 'Active projects, member roles, and summaries',
               icon: Layers,
             },
             {
               type: 'productivity' as ExportType,
-              title: 'Metrik Produktivitas',
-              desc: 'Tingkat penyelesaian tugas, skor, dan waktu fokus',
+              title: 'Productivity Metrics',
+              desc: 'Task completion rates, scores, and focus time',
               icon: Sparkles,
             },
             {
               type: 'learning' as ExportType,
-              title: 'Progres Belajar (Learning)',
-              desc: 'Aktivitas materi pembelajaran dan modul kursus',
+              title: 'Learning Progress',
+              desc: 'Learning material activities and course modules',
               icon: GraduationCap,
             },
             {
               type: 'exams' as ExportType,
-              title: 'Riwayat Ujian (Exams)',
-              desc: 'Hasil evaluasi, skor nilai ujian, dan jadwal',
+              title: 'Exam History',
+              desc: 'Evaluation results, exam scores, and schedules',
               icon: Award,
             },
           ].map((item) => {
@@ -134,7 +134,7 @@ export function DataPrivacySection() {
                   leftIcon={<Download className="h-3.5 w-3.5" />}
                   className="w-full text-xs"
                 >
-                  {isDownloading ? 'Mengunduh...' : 'Unduh CSV'}
+                  {isDownloading ? 'Downloading...' : 'Download CSV'}
                 </Button>
               </div>
             );
@@ -150,10 +150,10 @@ export function DataPrivacySection() {
           </div>
           <div>
             <h4 className="text-xs font-bold text-foreground">
-              Ekspor Dokumen Laporan Naratif & Hasil Kerja (Format PDF)
+              Export Narrative & Work Reports (PDF Format)
             </h4>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 max-w-xl">
-              Laporan kerja, narasi sprint, ringkasan aktivitas, dan pengesahan review diekspor dalam format dokumen resmi PDF A4 berstandar profesional.
+              Work reports, sprint narratives, activity summaries, and review approvals are exported in official, professional A4 PDF format.
             </p>
           </div>
         </div>
@@ -161,7 +161,7 @@ export function DataPrivacySection() {
           href="/reports"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 transition shrink-0 self-start sm:self-auto cursor-pointer"
         >
-          <span>Buka Menu Laporan</span>
+          <span>Open Reports</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -171,17 +171,17 @@ export function DataPrivacySection() {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Database className="h-4 w-4 text-amber-500" />
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Manajemen Cache & Memori Peramban
+            Browser Cache & Storage Management
           </h3>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
           <div className="space-y-0.5">
             <div className="text-xs font-bold text-foreground">
-              Bersihkan Cache API Lokal
+              Clear Local API Cache
             </div>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-              Menghapus memori request API sementara di peramban untuk memaksa pengambilan data terbaru dari server.
+              Clears temporary API request cache in your browser to fetch the latest data from the server.
             </p>
           </div>
 
@@ -189,7 +189,7 @@ export function DataPrivacySection() {
             {cacheCleared && (
               <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                 <CheckCircle2 className="h-4 w-4" />
-                Dibersihkan
+                Cleared
               </span>
             )}
             <Button
@@ -199,7 +199,7 @@ export function DataPrivacySection() {
               onClick={handleClearCache}
               leftIcon={<Trash2 className="h-3.5 w-3.5 text-rose-500" />}
             >
-              Bersihkan Cache
+              Clear Cache
             </Button>
           </div>
         </div>
@@ -210,18 +210,18 @@ export function DataPrivacySection() {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Kebijakan Privasi & Isolasi Data (Tenant Isolation)
+            Privacy Policy & Tenant Isolation
           </h3>
         </div>
 
         <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
           <p>
-            Tuntas dirancang dengan arsitektur <strong>Multi-Tenant Isolation</strong> yang ketat. Setiap kueri basis data, laporan, catatan, dan tugas secara eksplisit dibatasi hanya pada akun dan proyek di mana Anda memiliki keanggotaan aktif.
+            Tuntas is built with strict <strong>Multi-Tenant Isolation</strong>. Every database query, report, note, and task is explicitly scoped to the account and projects where you hold active membership.
           </p>
           <ul className="list-disc pl-5 space-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-            <li>Tidak ada pelacakan pihak ketiga (zero third-party tracking scripts).</li>
-            <li>Data ekspor CSV dihasilkan secara langsung dan aman tanpa melalui perantara.</li>
-            <li>Autentikasi menggunakan token kriptografis Laravel Sanctum dengan revokasi otomatis saat logout.</li>
+            <li>Zero third-party tracking scripts.</li>
+            <li>CSV exports are generated directly and securely without intermediaries.</li>
+            <li>Authentication uses cryptographic Laravel Sanctum tokens with automatic revocation on sign out.</li>
           </ul>
         </div>
       </div>

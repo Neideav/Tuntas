@@ -42,7 +42,7 @@ export function CreateSprintModal({
       });
 
       if (res.data?.success) {
-        showToast(`Sprint '${title}' berhasil dibuat!`, 'success');
+        showToast(`Sprint '${title}' created successfully!`, 'success');
         setTitle('');
         setDescription('');
         setDueDate('');
@@ -50,7 +50,7 @@ export function CreateSprintModal({
         onClose();
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Gagal membuat sprint baru.'));
+      setError(extractApiErrorMessage(err, 'Failed to create sprint.'));
     } finally {
       setSaving(false);
     }
@@ -60,8 +60,8 @@ export function CreateSprintModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Buat Sprint Baru"
-      description={projectTitle ? `Proyek: ${projectTitle}` : 'Tambahkan siklus sprint untuk proyek aktif'}
+      title="Create New Sprint"
+      description={projectTitle ? `Project: ${projectTitle}` : 'Add a sprint cycle for the active project'}
       maxWidth="md"
     >
       <div className="space-y-4">
@@ -75,21 +75,21 @@ export function CreateSprintModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Nama Sprint <span className="text-rose-500">*</span>
+              Sprint Name <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Sprint 1 — User Authentication"
+              placeholder="e.g. Sprint 1 — User Authentication"
               className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Target Selesai / Deadline
+              Target End Date / Deadline
             </label>
             <input
               type="date"
@@ -101,13 +101,13 @@ export function CreateSprintModal({
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Deskripsi & Target Sasaran (Opsional)
+              Description &amp; Goals (Optional)
             </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Catatan sprint, scope pekerjaan, dan kriteria penyelesaian..."
+              placeholder="Sprint notes, work scope, and completion criteria..."
               className="w-full p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition resize-none"
             />
           </div>
@@ -119,7 +119,7 @@ export function CreateSprintModal({
               disabled={saving}
               className="px-4 h-10 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-bold text-foreground transition cursor-pointer"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
@@ -131,7 +131,7 @@ export function CreateSprintModal({
               ) : (
                 <>
                   <Check className="h-4 w-4" />
-                  <span>Simpan Sprint</span>
+                  <span>Save Sprint</span>
                 </>
               )}
             </button>

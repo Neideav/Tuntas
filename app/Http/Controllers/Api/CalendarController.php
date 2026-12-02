@@ -60,7 +60,7 @@ class CalendarController extends Controller
         foreach ($projects as $project) {
             $events[] = [
                 'id' => "project-{$project->id}",
-                'title' => "Proyek: {$project->title}",
+                'title' => "Project: {$project->title}",
                 'type' => 'project',
                 'start' => Carbon::parse($project->deadline)->format('Y-m-d'),
                 'status' => $project->status,

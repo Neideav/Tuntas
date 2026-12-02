@@ -64,7 +64,7 @@ class UserSettingController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pengaturan berhasil disimpan',
+            'message' => 'Settings saved successfully.',
             'data' => $settings->fresh(),
         ]);
     }

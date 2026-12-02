@@ -123,7 +123,7 @@ class NotificationController extends Controller
                             str_starts_with($lower, '//') ||
                             !str_starts_with($value, '/')
                         ) {
-                            $fail('Action URL harus berupa path internal Tuntas yang valid (contoh: /tasks/1).');
+                            $fail('Action URL must be a valid internal Tuntas path (e.g., /tasks/1).');
                         }
                     }
                 },
@@ -402,13 +402,13 @@ class NotificationController extends Controller
             'quiet_hours_start' => ['nullable', 'date_format:H:i', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d$/'],
             'quiet_hours_end' => ['nullable', 'date_format:H:i', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d$/'],
         ], [
-            'timezone.timezone' => 'Zona waktu tidak valid. Gunakan format IANA yang valid (contoh: Asia/Jakarta).',
-            'quiet_hours_start.date_format' => 'Format waktu mulai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
-            'quiet_hours_start.regex' => 'Format waktu mulai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
-            'quiet_hours_end.date_format' => 'Format waktu selesai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
-            'quiet_hours_end.regex' => 'Format waktu selesai Jam Hening harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
-            'preferred_reminder_time.date_format' => 'Format Waktu Pengingat Utama harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
-            'preferred_reminder_time.regex' => 'Format Waktu Pengingat Utama harus berupa JJ:MM (24 jam, 00:00 - 23:59).',
+            'timezone.timezone' => 'Invalid timezone. Please use a valid IANA format (e.g., Asia/Jakarta).',
+            'quiet_hours_start.date_format' => 'Quiet Hours start time must be in HH:MM format (24-hour, 00:00 - 23:59).',
+            'quiet_hours_start.regex' => 'Quiet Hours start time must be in HH:MM format (24-hour, 00:00 - 23:59).',
+            'quiet_hours_end.date_format' => 'Quiet Hours end time must be in HH:MM format (24-hour, 00:00 - 23:59).',
+            'quiet_hours_end.regex' => 'Quiet Hours end time must be in HH:MM format (24-hour, 00:00 - 23:59).',
+            'preferred_reminder_time.date_format' => 'Preferred reminder time must be in HH:MM format (24-hour, 00:00 - 23:59).',
+            'preferred_reminder_time.regex' => 'Preferred reminder time must be in HH:MM format (24-hour, 00:00 - 23:59).',
         ]);
 
         if (
@@ -417,7 +417,7 @@ class NotificationController extends Controller
             $validated['quiet_hours_start'] === $validated['quiet_hours_end']
         ) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'quiet_hours_end' => ['Waktu selesai tidak boleh sama dengan waktu mulai jam hening.'],
+                'quiet_hours_end' => ['Quiet Hours end time cannot be the same as start time.'],
             ]);
         }
 

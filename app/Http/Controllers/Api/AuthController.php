@@ -39,7 +39,7 @@ class AuthController extends Controller
         $normalizedEmail = User::normalizeEmail($validated['email']);
         if (User::whereRaw('LOWER(email) = ?', [$normalizedEmail])->exists()) {
             throw ValidationException::withMessages([
-                'email' => ['Alamat email ini sudah terdaftar. Silakan masuk.'],
+                'email' => ['This email address is already registered. Please sign in.'],
             ]);
         }
 
@@ -73,7 +73,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Registrasi berhasil',
+            'message' => 'Registration successful.',
             'data' => [
                 'user' => $user->load('settings'),
                 'token' => $token,
@@ -104,13 +104,13 @@ class AuthController extends Controller
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => ['Email belum terdaftar. Silakan buat akun terlebih dahulu.'],
+                'email' => ['This email is not registered yet. Please create an account first.'],
             ]);
         }
 
         if (! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'password' => ['Kata sandi yang Anda masukkan salah. Silakan coba lagi.'],
+                'password' => ['The password you entered is incorrect. Please try again.'],
             ]);
         }
 
@@ -119,7 +119,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Login berhasil',
+            'message' => 'Login successful.',
             'data' => [
                 'user' => $user->load('settings'),
                 'token' => $token,
@@ -140,7 +140,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Logout berhasil',
+            'message' => 'Signed out successfully.',
         ]);
     }
 
@@ -182,8 +182,8 @@ class AuthController extends Controller
             'preferences.quiet_hours_end' => 'nullable|date_format:H:i',
             'preferences.preferred_reminder_time' => 'nullable|date_format:H:i',
         ], [
-            'email.unique' => 'Alamat email ini sudah terdaftar pada akun lain.',
-            'timezone.timezone' => 'Zona waktu tidak valid. Gunakan format IANA yang valid (contoh: Asia/Jakarta).',
+            'email.unique' => 'This email address is already registered to another account.',
+            'timezone.timezone' => 'Invalid timezone. Please use a valid IANA format (e.g., Asia/Jakarta).',
         ]);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated) {
@@ -216,7 +216,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Profil berhasil diperbarui',
+            'message' => 'Profile updated successfully.',
             'data' => $user->fresh(),
         ]);
     }
@@ -236,11 +236,11 @@ class AuthController extends Controller
                 'max:2048', // 2MB max
             ],
         ], [
-            'avatar.required' => 'Berkas gambar avatar harus dipilih.',
-            'avatar.image' => 'Berkas harus berupa gambar valid.',
-            'avatar.mimes' => 'Format gambar yang diizinkan hanya JPEG, PNG, JPG, dan WebP.',
-            'avatar.mimetypes' => 'Format MIME gambar tidak valid atau tidak aman.',
-            'avatar.max' => 'Ukuran gambar avatar maksimal adalah 2MB.',
+            'avatar.required' => 'Please select an avatar image file.',
+            'avatar.image' => 'The uploaded file must be a valid image.',
+            'avatar.mimes' => 'Only JPEG, PNG, JPG, and WebP image formats are allowed.',
+            'avatar.mimetypes' => 'Invalid or unsafe image MIME type.',
+            'avatar.max' => 'Maximum avatar image size is 2MB.',
         ]);
 
         $user = $request->user();
@@ -258,7 +258,7 @@ class AuthController extends Controller
         $extension = strtolower($file->getClientOriginalExtension() ?: 'webp');
         if (in_array($extension, ['php', 'phtml', 'html', 'svg', 'sh', 'exe', 'js', 'phar'])) {
             throw ValidationException::withMessages([
-                'avatar' => ['Ekstensi berkas tidak diizinkan untuk alasan keamanan.'],
+                'avatar' => ['File extension is not permitted for security reasons.'],
             ]);
         }
 
@@ -270,7 +270,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Foto profil berhasil diperbarui',
+            'message' => 'Profile photo updated successfully.',
             'data' => [
                 'avatar' => $avatarUrl,
                 'user' => $user->fresh(),
@@ -297,7 +297,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Foto profil berhasil dihapus',
+            'message' => 'Profile photo removed successfully.',
             'data' => [
                 'avatar' => null,
                 'user' => $user->fresh(),
@@ -342,7 +342,7 @@ class AuthController extends Controller
         if (! $token) {
             return response()->json([
                 'success' => false,
-                'message' => 'Sesi tidak ditemukan atau Anda tidak memiliki akses.',
+                'message' => 'Session not found or access denied.',
             ], 404);
         }
 
@@ -353,7 +353,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $isCurrent ? 'Sesi saat ini berhasil diakhiri' : 'Sesi berhasil dicabut',
+            'message' => $isCurrent ? 'Current session terminated successfully.' : 'Session revoked successfully.',
             'is_current' => $isCurrent,
         ]);
     }
@@ -374,7 +374,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Berhasil mengeluarkan {$count} sesi lainnya.",
+            'message' => "Successfully signed out {$count} other session(s).",
             'revoked_count' => $count,
         ]);
     }
@@ -391,15 +391,15 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'logout_other_devices' => 'nullable|boolean',
         ], [
-            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
-            'password.required' => 'Kata sandi baru wajib diisi.',
-            'password.min' => 'Kata sandi baru minimal harus 8 karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'current_password.required' => 'Current password is required.',
+            'password.required' => 'New password is required.',
+            'password.min' => 'New password must be at least 8 characters.',
+            'password.confirmed' => 'New password confirmation does not match.',
         ]);
 
         if (! Hash::check($validated['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => ['Kata sandi saat ini tidak cocok.'],
+                'current_password' => ['Current password does not match.'],
             ]);
         }
 
@@ -416,7 +416,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Kata sandi berhasil diperbarui',
+            'message' => 'Password updated successfully.',
         ]);
     }
 
@@ -460,7 +460,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => 'required|email|exists:users,email',
         ], [
-            'email.exists' => 'Email belum terdaftar di sistem kami.',
+            'email.exists' => 'This email address is not registered in our system.',
         ]);
 
         $normalizedEmail = User::normalizeEmail($validated['email']);
@@ -491,7 +491,7 @@ class AuthController extends Controller
 
         $response = [
             'success' => true,
-            'message' => 'Jika email terdaftar, tautan pemulihan kata sandi telah dikirim.',
+            'message' => 'If the email is registered, a password recovery link has been sent.',
         ];
 
         // SECURITY: Never expose plaintext reset tokens in HTTP responses in production.
@@ -528,7 +528,7 @@ class AuthController extends Controller
 
         if (! $record) {
             throw ValidationException::withMessages([
-                'token' => ['Token pemulihan kata sandi tidak valid atau belum pernah diajukan.'],
+                'token' => ['Password reset token is invalid or has not been requested.'],
             ]);
         }
 
@@ -536,14 +536,14 @@ class AuthController extends Controller
         if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             throw ValidationException::withMessages([
-                'token' => ['Token pemulihan kata sandi telah kedaluwarsa. Silakan ajukan ulang.'],
+                'token' => ['Password reset token has expired. Please request a new one.'],
             ]);
         }
 
         // Verify token match
         if (! Hash::check($validated['token'], $record->token)) {
             throw ValidationException::withMessages([
-                'token' => ['Token pemulihan kata sandi tidak sesuai.'],
+                'token' => ['Password reset token does not match.'],
             ]);
         }
 
@@ -569,7 +569,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Kata sandi Anda berhasil diperbarui. Silakan masuk menggunakan kata sandi baru.',
+            'message' => 'Your password has been updated successfully. Please sign in with your new password.',
         ]);
     }
 }

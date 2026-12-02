@@ -209,10 +209,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     try {
       await navigator.clipboard.writeText(fullInviteUrl);
       setCopiedLink(true);
-      showToast('Tautan undangan berhasil disalin ke clipboard!', 'success');
+      showToast('Invitation link copied to clipboard!', 'success');
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      showToast('Gagal menyalin tautan.', 'error');
+      showToast('Failed to copy link.', 'error');
     }
   };
 
@@ -222,8 +222,8 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Undangan Kolaborasi Tuntas',
-          text: 'Bergabunglah dengan proyek saya di Tuntas:',
+          title: 'Tuntas Collaboration Invitation',
+          text: 'Join my project on Tuntas:',
           url: fullInviteUrl,
         });
       } catch {
@@ -249,11 +249,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         const inv = res.data.data?.invitation;
         setLinkToken(inv.token);
         setLinkUsesCount(0);
-        showToast('Tautan undangan baru berhasil dibuat!', 'success');
+        showToast('New invitation link created!', 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat tautan undangan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to generate invitation link.'), 'error');
     } finally {
       setGeneratingLink(false);
     }
@@ -265,10 +265,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     try {
       await navigator.clipboard.writeText(invitationCode);
       setCopiedCode(true);
-      showToast('Kode undangan berhasil disalin ke clipboard!', 'success');
+      showToast('Invitation code copied to clipboard!', 'success');
       setTimeout(() => setCopiedCode(false), 2000);
     } catch {
-      showToast('Gagal menyalin kode.', 'error');
+      showToast('Failed to copy code.', 'error');
     }
   };
 
@@ -287,11 +287,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         const inv = res.data.data?.invitation;
         setInvitationCode(inv.code);
         setCodeUsesCount(0);
-        showToast('Kode undangan baru berhasil dibuat!', 'success');
+        showToast('New invitation code created!', 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat kode undangan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to generate invitation code.'), 'error');
     } finally {
       setGeneratingCode(false);
     }
@@ -301,11 +301,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
   const handleSendEmailInvites = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProjectId) {
-      showToast('Pilih proyek terlebih dahulu.', 'error');
+      showToast('Please select a project first.', 'error');
       return;
     }
     if (!emailInput.trim()) {
-      showToast('Masukkan minimal satu alamat email.', 'error');
+      showToast('Please enter at least one email address.', 'error');
       return;
     }
 
@@ -319,13 +319,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
       });
 
       if (res.data?.success) {
-        showToast(res.data.message || 'Undangan berhasil dikirim!', 'success');
+        showToast(res.data.message || 'Invitations sent successfully!', 'success');
         setEmailInput('');
         setEmailMessage('');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengirim undangan email.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to send email invitations.'), 'error');
     } finally {
       setSendingEmail(false);
     }
@@ -337,11 +337,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     try {
       const res = await api.delete(`/projects/${selectedProjectId}/invitations/${invitationId}`);
       if (res.data?.success) {
-        showToast('Undangan berhasil dicabut.', 'success');
+        showToast('Invitation revoked successfully.', 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mencabut undangan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to revoke invitation.'), 'error');
     }
   };
 
@@ -353,11 +353,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         `/projects/${selectedProjectId}/invitations/${invitationId}/resend`
       );
       if (res.data?.success) {
-        showToast('Undangan berhasil dikirim ulang.', 'success');
+        showToast('Invitation resent successfully.', 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengirim ulang undangan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to resend invitation.'), 'error');
     }
   };
 
@@ -484,7 +484,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 className="w-full p-3 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition resize-none"
               />
               <span className="text-[11px] text-muted-foreground block">
-                Pisahkan beberapa email dengan tanda koma atau baris baru.
+                Separate multiple emails with commas or new lines.
               </span>
             </div>
 
@@ -518,13 +518,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground block">
-                Personal message (opsional)
+                Personal message (optional)
               </label>
               <input
                 type="text"
                 value={emailMessage}
                 onChange={(e) => setEmailMessage(e.target.value)}
-                placeholder="Halo, mari berkolaborasi dalam proyek ini!"
+                placeholder="Hi, let's collaborate on this project!"
                 className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
               />
             </div>
@@ -539,7 +539,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>Kirim Undangan Email</span>
+                  <span>Send Email Invitations</span>
                 </>
               )}
             </button>
@@ -558,7 +558,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 <span className="text-[11px] font-semibold text-muted-foreground block">Invitation URL</span>
                 <div className="flex items-center gap-2 p-3 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border min-w-0">
                   <span className="text-xs text-foreground font-mono truncate select-all flex-1">
-                    {linkToken ? fullInviteUrl : 'Belum ada tautan aktif. Klik generate di bawah.'}
+                    {linkToken ? fullInviteUrl : 'No active link yet. Generate one below.'}
                   </span>
                   {linkToken && (
                     <a
@@ -566,7 +566,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-muted-foreground hover:text-foreground p-1 rounded-lg transition"
-                      title="Buka pratinjau tautan"
+                      title="Open link preview"
                     >
                       <ExternalLink className="h-4 w-4" />
                     </a>
@@ -583,13 +583,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     className="flex-1 h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {copiedLink ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-                    <span>{copiedLink ? 'Link Tersalin!' : 'Copy Link'}</span>
+                    <span>{copiedLink ? 'Link Copied!' : 'Copy Link'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleShareLink}
-                    title="Bagikan Tautan"
+                    title="Share Link"
                     className="h-11 w-11 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-foreground hover:bg-neutral-200 dark:hover:bg-[#202024] transition flex items-center justify-center cursor-pointer shrink-0"
                   >
                     <Share2 className="h-4.5 w-4.5" />
@@ -607,7 +607,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   ) : (
                     <>
                       <LinkIcon className="h-4 w-4" />
-                      <span>Buat Tautan Undangan</span>
+                      <span>Generate Invitation Link</span>
                     </>
                   )}
                 </button>
@@ -688,7 +688,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               {linkToken && (
                 <div className="flex items-center justify-between pt-1 text-xs">
                   <span className="text-muted-foreground">
-                    Penggunaan: <strong className="text-foreground">{linkUsesCount}</strong> / {linkMaxUses === 0 ? '∞' : linkMaxUses}
+                    Uses: <strong className="text-foreground">{linkUsesCount}</strong> / {linkMaxUses === 0 ? '∞' : linkMaxUses}
                   </span>
                   <button
                     type="button"
@@ -697,7 +697,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     className="text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Perbarui Pengaturan & Link</span>
+                    <span>Update Settings &amp; Link</span>
                   </button>
                 </div>
               )}
@@ -714,7 +714,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             <div className="space-y-2">
               <h3 className="text-sm font-bold text-foreground">Share invitation code</h3>
               <p className="text-xs text-muted-foreground">
-                Bagikan kode unik ini kepada anggota baru untuk bergabung melalui halaman Join.
+                Share this unique code with new members so they can join via the Join page.
               </p>
 
               {/* Code Display Card */}
@@ -727,7 +727,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                 </div>
                 {invitationCode && (
                   <span className="text-[11px] text-muted-foreground block">
-                    Digunakan: <strong className="text-foreground">{codeUsesCount}</strong> / {codeMaxUses === 0 ? '∞' : codeMaxUses} kali
+                    Used: <strong className="text-foreground">{codeUsesCount}</strong> / {codeMaxUses === 0 ? '∞' : codeMaxUses} times
                   </span>
                 )}
               </div>
@@ -740,7 +740,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   className="w-full h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {copiedCode ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-                  <span>{copiedCode ? 'Kode Tersalin!' : 'Copy Code'}</span>
+                  <span>{copiedCode ? 'Code Copied!' : 'Copy Code'}</span>
                 </button>
               ) : (
                 <button
@@ -754,7 +754,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   ) : (
                     <>
                       <Hash className="h-4 w-4" />
-                      <span>Buat Kode Undangan Baru</span>
+                      <span>Generate New Invitation Code</span>
                     </>
                   )}
                 </button>
@@ -838,7 +838,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Generate Kode Baru</span>
+                    <span>Generate New Code</span>
                   </button>
                 </div>
               )}
@@ -856,7 +856,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               onClick={() => setShowManageSection((prev) => !prev)}
               className="text-xs font-bold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition cursor-pointer"
             >
-              <span>Daftar Undangan Proyek ({invitationsList.length})</span>
+              <span>Project Invitations ({invitationsList.length})</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform ${showManageSection ? 'rotate-180' : ''}`}
               />
@@ -908,11 +908,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                                 ? inv.email
                                 : inv.invitation_method === 'code'
                                 ? inv.code
-                                : 'Link Undangan'}
+                                : 'Invitation Link'}
                             </span>
                           </div>
                           <div className="text-[10px] text-muted-foreground flex items-center gap-2 mt-0.5">
-                            <span>Peran: {inv.role}</span>
+                            <span>Role: {inv.role}</span>
                             <span>•</span>
                             <span>
                               {inv.max_uses > 0
@@ -929,7 +929,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                             <button
                               type="button"
                               onClick={() => handleResendInvitation(inv.id)}
-                              title="Kirim Ulang Email"
+                              title="Resend Email"
                               className="p-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-[#27272A] text-muted-foreground hover:text-foreground transition cursor-pointer"
                             >
                               <Send className="h-3.5 w-3.5" />
@@ -940,7 +940,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                             <button
                               type="button"
                               onClick={() => handleRevokeInvitation(inv.id)}
-                              title="Cabut Undangan"
+                              title="Revoke Invitation"
                               className="p-1 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/40 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -952,7 +952,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
                   {invitationsList.length === 0 && (
                     <div className="p-4 text-center text-xs text-muted-foreground">
-                      Belum ada undangan yang dibuat untuk proyek ini.
+                      No invitations have been created for this project yet.
                     </div>
                   )}
                 </div>

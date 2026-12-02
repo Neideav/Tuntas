@@ -288,7 +288,7 @@ class GlobalNotesAndDocumentationTest extends TestCase
 
         $this->assertDatabaseHas('note_comments', [
             'id' => $commentId,
-            'content' => '[Komentar ini telah dihapus oleh penulis atau moderator]',
+            'content' => '[This comment has been deleted by the author or moderator]',
         ]);
 
         // 4. Delete reply (no replies) -> permanently deleted

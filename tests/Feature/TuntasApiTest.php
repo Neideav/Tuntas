@@ -185,7 +185,7 @@ class TuntasApiTest extends TestCase
         $response = $this->actingAs($this->user)->get('/api/v1/reports/' . $report->id . '/export-pdf');
         $response->assertStatus(200);
         $this->assertEquals('application/pdf', $response->headers->get('Content-Type'));
-        $this->assertStringContainsString('Laporan-laporan-akhir-sprint-1', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Report-laporan-akhir-sprint-1', $response->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF-1.4', $response->getContent());
 
         // 2. Unauthorized user cannot export (IDOR Protection)

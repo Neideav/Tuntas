@@ -135,13 +135,13 @@ export default function ExamTakingPage({
         return true;
       }
       if (throwOnError) {
-        throw new Error(res.data?.message || 'Gagal menyimpan jawaban ujian.');
+        throw new Error(res.data?.message || 'Failed to save examination answers.');
       }
       setSyncStatus('error');
       return false;
     } catch (err: any) {
       if (err.response?.status === 410) {
-        showToast('Waktu ujian telah berakhir! Sistem otomatis mengumpulkan jawaban Anda...', 'info');
+        showToast('Examination time has expired! Automatically submitting your answers...', 'info');
         router.replace(`/examinations/review/${attemptId}`);
         return false;
       }
@@ -266,7 +266,7 @@ export default function ExamTakingPage({
       // Final sync before submission — must succeed to prevent data loss (BUG-06)
       const synced = await syncAnswers(true);
       if (!synced) {
-        throw new Error('Sinkronisasi jawaban terakhir gagal. Pengumpulan dibatalkan untuk mencegah kehilangan jawaban.');
+        throw new Error('Final answer sync failed. Submission was cancelled to prevent data loss.');
       }
 
       const res = await api.post(`/exam-attempts/${attemptId}/submit`);
@@ -275,7 +275,7 @@ export default function ExamTakingPage({
       }
     } catch (err: any) {
       showToast(
-        extractApiErrorMessage(err, 'Gagal mengumpulkan ujian. Silakan periksa koneksi internet Anda dan coba lagi.'),
+        extractApiErrorMessage(err, 'Failed to submit examination. Please check your internet connection and try again.'),
         'error'
       );
     } finally {
@@ -324,13 +324,13 @@ export default function ExamTakingPage({
             {syncStatus === 'saving' && (
               <>
                 <Save className="h-3.5 w-3.5 animate-spin text-neutral-900 dark:text-white" />
-                <span className="text-neutral-900 dark:text-white font-semibold">Menyimpan...</span>
+                <span className="text-neutral-900 dark:text-white font-semibold">Saving...</span>
               </>
             )}
             {syncStatus === 'synced' && (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="text-emerald-700">Tersimpan</span>
+                <span className="text-emerald-700">Saved</span>
               </>
             )}
             {syncStatus === 'unsaved' && (
@@ -338,10 +338,10 @@ export default function ExamTakingPage({
                 type="button"
                 onClick={() => syncAnswers()}
                 className="flex items-center gap-1.5 text-amber-700 hover:text-amber-800 cursor-pointer"
-                title="Klik untuk simpan sekarang"
+                title="Click to save now"
               >
                 <Save className="h-3.5 w-3.5 text-amber-500" />
-                <span>Belum tersimpan</span>
+                <span>Unsaved changes</span>
               </button>
             )}
             {syncStatus === 'error' && (
@@ -349,10 +349,10 @@ export default function ExamTakingPage({
                 type="button"
                 onClick={() => syncAnswers()}
                 className="flex items-center gap-1.5 text-rose-700 underline font-bold cursor-pointer"
-                title="Gagal menyimpan. Klik untuk mencoba lagi."
+                title="Save failed. Click to retry."
               >
                 <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
-                <span>Gagal simpan (Coba lagi)</span>
+                <span>Save failed (Retry)</span>
               </button>
             )}
           </div>
@@ -429,7 +429,7 @@ export default function ExamTakingPage({
                   }`}
                 />
                 <span>
-                  {flaggedIds.includes(currentQuestion.id) ? 'Ditandai Ragu' : 'Tandai Ragu-ragu'}
+                  {flaggedIds.includes(currentQuestion.id) ? 'Flagged' : 'Flag for Review'}
                 </span>
               </button>
               <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
@@ -590,19 +590,19 @@ export default function ExamTakingPage({
           <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-neutral-900 text-white" />
-              <span className="font-semibold text-neutral-800 dark:text-neutral-200">Sedang Dikerjakan</span>
+              <span className="font-semibold text-neutral-800 dark:text-neutral-200">Current Question</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-emerald-50 border border-emerald-300" />
-              <span>Sudah Dijawab ({answeredCount})</span>
+              <span>Answered ({answeredCount})</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-amber-50 border-2 border-amber-400" />
-              <span>Ragu-ragu ({flaggedIds.length})</span>
+              <span>Flagged ({flaggedIds.length})</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700" />
-              <span>Belum Dijawab ({questions.length - answeredCount})</span>
+              <span>Unanswered ({questions.length - answeredCount})</span>
             </div>
           </div>
         </div>

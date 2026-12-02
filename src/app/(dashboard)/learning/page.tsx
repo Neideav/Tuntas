@@ -207,7 +207,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat mata pelajaran / kursus.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create subject / course.'), 'error');
       console.error(err);
     } finally {
       setSavingCourse(false);
@@ -220,7 +220,7 @@ export default function LearningPage() {
       await api.delete(`/courses/${courseId}`);
       fetchData();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus kursus.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete course.'), 'error');
       console.error(err);
     }
   };
@@ -241,7 +241,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat modul.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create module.'), 'error');
       console.error(err);
     } finally {
       setSavingModule(false);
@@ -254,7 +254,7 @@ export default function LearningPage() {
       await api.delete(`/modules/${moduleId}`);
       fetchData();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus modul.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete module.'), 'error');
       console.error(err);
     }
   };
@@ -289,7 +289,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal membuat materi / pelajaran.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to create lesson / material.'), 'error');
       console.error(err);
     } finally {
       setSavingLesson(false);
@@ -302,7 +302,7 @@ export default function LearningPage() {
       await api.delete(`/lessons/${lessonId}`);
       fetchData();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus materi.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete lesson.'), 'error');
       console.error(err);
     }
   };
@@ -330,7 +330,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal mencatat sesi belajar.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to log study session.'), 'error');
       console.error(err);
     } finally {
       setSavingSession(false);

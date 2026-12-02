@@ -209,8 +209,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $assignee->id,
-            title:          "Tugas Ditetapkan: {$task->title}",
-            message:        "{$assigner->name} menugaskan Anda pada tugas \"{$task->title}\".",
+            title:          "Task Assigned: {$task->title}",
+            message:        "{$assigner->name} assigned you to the task \"{$task->title}\".",
             type:           'task_assigned',
             actionUrl:      "/tasks?id={$task->id}",
             idempotencyKey: "task.assigned.{$assignee->id}.{$task->id}.{$assigner->id}",
@@ -225,8 +225,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $reviewer->id,
-            title:          "Laporan Menunggu Review",
-            message:        "{$author->name} telah mengirimkan laporan \"{$report->title}\" untuk direview.",
+            title:          "Report Pending Review",
+            message:        "{$author->name} has submitted the report \"{$report->title}\" for review.",
             type:           'report_submitted',
             actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.submitted.{$reviewer->id}.{$report->id}.{$report->version}",
@@ -241,8 +241,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $author->id,
-            title:          "Laporan Disetujui",
-            message:        "{$reviewer->name} telah menyetujui laporan \"{$report->title}\" Anda.",
+            title:          "Report Approved",
+            message:        "{$reviewer->name} approved your report \"{$report->title}\".",
             type:           'report_approved',
             actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.approved.{$author->id}.{$report->id}",
@@ -257,8 +257,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $author->id,
-            title:          "Revisi Laporan Diminta",
-            message:        "{$reviewer->name} meminta revisi laporan \"{$report->title}\": {$feedback}",
+            title:          "Report Revision Requested",
+            message:        "{$reviewer->name} requested revisions for \"{$report->title}\": {$feedback}",
             type:           'revision_requested',
             actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.revision.{$author->id}.{$report->id}.{$report->version}",
@@ -273,8 +273,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $author->id,
-            title:          "Laporan Ditolak",
-            message:        "{$reviewer->name} telah menolak laporan \"{$report->title}\": {$feedback}",
+            title:          "Report Rejected",
+            message:        "{$reviewer->name} rejected your report \"{$report->title}\": {$feedback}",
             type:           'report_rejected',
             actionUrl:      "/reports?id={$report->id}",
             idempotencyKey: "report.rejected.{$author->id}.{$report->id}.{$report->version}",
@@ -289,8 +289,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $invitee->id,
-            title:          "Undangan Proyek: {$project->title}",
-            message:        "{$inviter->name} mengundang Anda untuk bergabung dengan proyek \"{$project->title}\".",
+            title:          "Project Invitation: {$project->title}",
+            message:        "{$inviter->name} invited you to join the project \"{$project->title}\".",
             type:           'project_invitation',
             actionUrl:      "/invite/{$token}",
             idempotencyKey: "invitation.{$invitee->id}.{$project->id}",
@@ -313,8 +313,8 @@ class NotificationService
             }
             $this->createIdempotent(
                 userId:         $uid,
-                title:          "Anggota Baru Bergabung",
-                message:        "{$newMember->name} telah bergabung dengan proyek \"{$project->title}\".",
+                title:          "New Member Joined",
+                message:        "{$newMember->name} has joined the project \"{$project->title}\".",
                 type:           'member_joined',
                 actionUrl:      "/projects?id={$project->id}",
                 idempotencyKey: "member.joined.{$uid}.{$newMember->id}.{$project->id}",
@@ -330,8 +330,8 @@ class NotificationService
     {
         $this->createIdempotent(
             userId:         $member->id,
-            title:          "Peran Diubah",
-            message:        "{$changedBy->name} mengubah peran Anda di proyek \"{$project->title}\" dari \"{$oldRole}\" menjadi \"{$newRole}\".",
+            title:          "Role Updated",
+            message:        "{$changedBy->name} changed your role in \"{$project->title}\" from \"{$oldRole}\" to \"{$newRole}\".",
             type:           'role_changed',
             actionUrl:      "/projects?id={$project->id}",
             idempotencyKey: "role.changed.{$member->id}.{$project->id}.{$newRole}",
@@ -349,8 +349,8 @@ class NotificationService
         if ($ownerId && $ownerId !== $commenter->id) {
             $this->createIdempotent(
                 userId:         $ownerId,
-                title:          "Komentar Baru pada Catatan",
-                message:        "{$commenter->name} berkomentar pada catatan \"{$note->title}\": {$excerpt}",
+                title:          "New Comment on Note",
+                message:        "{$commenter->name} commented on the note \"{$note->title}\": {$excerpt}",
                 type:           'note_commented',
                 actionUrl:      "/notes?id={$note->id}",
                 idempotencyKey: "note.comment.{$ownerId}.{$note->id}.{$commenter->id}",
@@ -565,8 +565,8 @@ class NotificationService
                 if (!$already) {
                     $notif = $this->createIdempotent(
                         userId:         $userId,
-                        title:          "Tenggat Waktu: {$task->title}",
-                        message:        "Task '{$task->title}' mendekati batas waktu dalam 24 jam ({$task->due_date->format('M d, H:i')}).",
+                        title:          "Due Soon: {$task->title}",
+                        message:        "Task '{$task->title}' is due within 24 hours ({$task->due_date->format('M d, H:i')}).",
                         type:           'deadline',
                         actionUrl:      $actionUrl,
                         idempotencyKey: "reminder.task.{$task->id}.{$now->toDateString()}",
@@ -600,8 +600,8 @@ class NotificationService
                 if (!$already) {
                     $notif = $this->createIdempotent(
                         userId:         $userId,
-                        title:          "Deadline Proyek: {$proj->title}",
-                        message:        "Proyek '{$proj->title}' memiliki target selesai pada {$proj->deadline}. Periksa progres milestone Anda.",
+                        title:          "Project Deadline: {$proj->title}",
+                        message:        "Project '{$proj->title}' has a target completion date on {$proj->deadline}. Check your milestone progress.",
                         type:           'deadline',
                         actionUrl:      $actionUrl,
                         idempotencyKey: "reminder.project.{$proj->id}.{$now->toDateString()}",
@@ -640,12 +640,12 @@ class NotificationService
                 if (!$already) {
                     $firstHabit = $pendingHabits->first();
                     $msg = $pendingHabits->count() === 1
-                        ? "Jangan lupa menyelesaikan kebiasaan '{$firstHabit->title}' hari ini untuk menjaga streak Anda!"
-                        : "Anda memiliki {$pendingHabits->count()} kebiasaan yang belum dicatat hari ini. Jaga momentum streak Anda!";
+                        ? "Don't forget to complete your habit '{$firstHabit->title}' today to keep your streak alive!"
+                        : "You have {$pendingHabits->count()} uncompleted habits left today. Keep your streak momentum going!";
 
                     $notif = $this->createIdempotent(
                         userId:         $userId,
-                        title:          'Pengingat Kebiasaan Harian',
+                        title:          'Daily Habit Reminder',
                         message:        $msg,
                         type:           'habit',
                         actionUrl:      $actionUrl,
@@ -684,8 +684,8 @@ class NotificationService
                     if (!$already) {
                         $notif = $this->createIdempotent(
                             userId:         $userId,
-                            title:          "Milestone Target: {$milestone->title}",
-                            message:        "Milestone '{$milestone->title}' untuk target '{$goal->title}' jatuh tempo pada {$milestone->due_date}.",
+                            title:          "Goal Milestone: {$milestone->title}",
+                            message:        "Milestone '{$milestone->title}' for goal '{$goal->title}' is due on {$milestone->due_date}.",
                             type:           'goal',
                             actionUrl:      $actionUrl,
                             idempotencyKey: "reminder.goal.{$goal->id}.{$milestone->id}.{$now->toDateString()}",
@@ -720,8 +720,8 @@ class NotificationService
                 if (!$already) {
                     $notif = $this->createIdempotent(
                         userId:         $userId,
-                        title:          "Jadwal Ujian: {$exam->title}",
-                        message:        "Ujian '{$exam->title}' ({$exam->subject}) akan berlangsung pada {$exam->examination_date->format('M d, Y')}.",
+                        title:          "Exam Schedule: {$exam->title}",
+                        message:        "Exam '{$exam->title}' ({$exam->subject}) is scheduled for {$exam->examination_date->format('M d, Y')}.",
                         type:           'exam',
                         actionUrl:      $actionUrl,
                         idempotencyKey: "reminder.exam.{$exam->id}.{$now->toDateString()}",
@@ -752,8 +752,8 @@ class NotificationService
                 if (!$already) {
                     $notif = $this->createIdempotent(
                         userId:         $userId,
-                        title:          "Lanjutkan Pembelajaran: {$course->title}",
-                        message:        "Anda memiliki progres belajar aktif pada kursus '{$course->title}'. Luangkan waktu untuk melanjutkan modul Anda hari ini.",
+                        title:          "Continue Learning: {$course->title}",
+                        message:        "You have active learning progress in '{$course->title}'. Take some time to continue your modules today.",
                         type:           'learning',
                         actionUrl:      $actionUrl,
                         idempotencyKey: "reminder.learning.{$course->id}.{$now->toDateString()}",

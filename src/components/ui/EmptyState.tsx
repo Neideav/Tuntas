@@ -15,8 +15,8 @@ export interface EmptyStateProps {
 
 export function EmptyState({
   icon: Icon = Inbox,
-  title = 'Belum ada data',
-  description = 'Tidak ada catatan atau item yang tersedia untuk ditampilkan saat ini.',
+  title = 'No data yet',
+  description = 'There are no records or items available to display right now.',
   actionLabel,
   onAction,
   secondaryActionLabel,

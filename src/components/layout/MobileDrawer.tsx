@@ -182,7 +182,7 @@ export function MobileDrawer() {
               ref={drawerRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Menu Navigasi Mobile"
+              aria-label="Mobile Navigation Menu"
               tabIndex={-1}
               initial={{ x: '-100%' }}
               animate={{ x: '0%' }}
@@ -206,7 +206,7 @@ export function MobileDrawer() {
                   ref={closeButtonRef}
                   type="button"
                   onClick={closeMobile}
-                  aria-label="Tutup Menu Navigasi"
+                  aria-label="Close Navigation Menu"
                   className="h-9 w-9 rounded-xl flex items-center justify-center text-neutral-500 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
                   <X className="h-5 w-5" />
@@ -380,8 +380,8 @@ export function MobileDrawer() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    title="Keluar dari akun"
-                    aria-label="Log Out"
+                    title="Sign out"
+                    aria-label="Sign Out"
                     className="h-8 w-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
                   >
                     <LogOut className="h-4 w-4" />

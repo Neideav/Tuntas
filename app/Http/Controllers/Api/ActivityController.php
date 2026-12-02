@@ -30,11 +30,11 @@ class ActivityController extends Controller
             // Project-specific activity timeline
             $project = Project::find($projectId);
             if (!$project) {
-                return response()->json(['success' => false, 'message' => 'Proyek tidak ditemukan.'], 404);
+                return response()->json(['success' => false, 'message' => 'Project not found.'], 404);
             }
 
             if (!$this->activityService->canViewProjectActivity($user, $project)) {
-                return response()->json(['success' => false, 'message' => 'Anda tidak memiliki akses ke aktivitas proyek ini.'], 403);
+                return response()->json(['success' => false, 'message' => 'You do not have permission to view this project\'s activity.'], 403);
             }
 
             $query->where('project_id', $projectId);

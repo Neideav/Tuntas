@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -21,7 +21,7 @@ export default function RootLayout({
               (function() {
                 try {
                   var stored = localStorage.getItem('tuntas_theme');
-                  // Only 'light' and 'dark' are supported; default is strictly 'light' (putih)
+                  // Only 'light' and 'dark' are supported; default is strictly 'light' (white)
                   var theme = stored === 'dark' ? 'dark' : 'light';
                   if (stored !== 'light' && stored !== 'dark') {
                     try { localStorage.setItem('tuntas_theme', 'light'); } catch(e) {}

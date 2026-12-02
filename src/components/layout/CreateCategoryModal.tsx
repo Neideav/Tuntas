@@ -48,14 +48,14 @@ export function CreateCategoryModal({
       });
 
       if (res.data?.success) {
-        showToast(`Kategori '${name}' berhasil dibuat!`, 'success');
+        showToast(`Category '${name}' created successfully!`, 'success');
         setName('');
         setColor(CATEGORY_COLORS[0]);
         onCategoryCreated?.();
         onClose();
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Gagal membuat kategori baru.'));
+      setError(extractApiErrorMessage(err, 'Failed to create category.'));
     } finally {
       setSaving(false);
     }
@@ -65,8 +65,8 @@ export function CreateCategoryModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Buat Kategori Baru"
-      description="Klasifikasikan tugas dan aktivitas dengan kategori berwarna"
+      title="Create New Category"
+      description="Organize tasks and activities with color-coded categories"
       maxWidth="md"
     >
       <div className="space-y-4">
@@ -80,21 +80,21 @@ export function CreateCategoryModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Nama Kategori <span className="text-rose-500">*</span>
+              Category Name <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Frontend Development, DevOps, Marketing"
+              placeholder="e.g. Frontend Development, DevOps, Marketing"
               className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
             />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground block">
-              Pilihan Warna
+              Color
             </label>
             <div className="flex items-center gap-2 flex-wrap">
               {CATEGORY_COLORS.map((c) => (
@@ -120,7 +120,7 @@ export function CreateCategoryModal({
               disabled={saving}
               className="px-4 h-10 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-bold text-foreground transition cursor-pointer"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
@@ -132,7 +132,7 @@ export function CreateCategoryModal({
               ) : (
                 <>
                   <Check className="h-4 w-4" />
-                  <span>Simpan Kategori</span>
+                  <span>Save Category</span>
                 </>
               )}
             </button>

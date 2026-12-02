@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { AUTH_MESSAGES } from '@/lib/locale';
 import {
   AuthLayout,
   AuthUnderlineInput,
@@ -42,6 +43,8 @@ export default function LoginPage() {
     serverError &&
     (serverError.toLowerCase().includes('belum terdaftar') ||
       serverError.toLowerCase().includes('buat akun') ||
+      serverError.toLowerCase().includes('not registered') ||
+      serverError.toLowerCase().includes('create an account') ||
       serverError.toLowerCase().includes('not found') ||
       serverError.toLowerCase().includes('tidak ditemukan'));
 
@@ -52,15 +55,15 @@ export default function LoginPage() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setEmailError('Silakan masukkan alamat email Anda.');
+      setEmailError(AUTH_MESSAGES.emailRequired);
       isValid = false;
     } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setEmailError('Format email tidak valid (contoh: user@domain.com).');
+      setEmailError(AUTH_MESSAGES.emailInvalid);
       isValid = false;
     }
 
     if (!password) {
-      setPasswordError('Silakan masukkan kata sandi Anda.');
+      setPasswordError(AUTH_MESSAGES.passwordRequired);
       isValid = false;
     }
 
@@ -110,12 +113,12 @@ export default function LoginPage() {
       setInteractionState('error');
 
       if (err?.response?.status === 401) {
-        setServerError('Email atau kata sandi salah. Silakan coba lagi.');
+        setServerError('Invalid email or password. Please try again.');
       } else {
         setServerError(
           extractApiErrorMessage(
             err,
-            'Gagal masuk. Silakan periksa kembali email dan kata sandi Anda.'
+            'Sign in failed. Please check your email and password and try again.'
           )
         );
       }
@@ -132,8 +135,8 @@ export default function LoginPage() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Selamat datang kembali!"
-      subtitle="Silakan masukkan kredensial akun Anda"
+      title="Welcome back!"
+      subtitle="Please enter your account credentials"
     >
       <div className="space-y-4">
         {/* Global Error Banner */}
@@ -150,9 +153,9 @@ export default function LoginPage() {
             <div className="flex items-start gap-2.5 text-xs text-foreground font-semibold leading-relaxed">
               <AlertCircle className="h-4 w-4 shrink-0 text-foreground mt-0.5" />
               <div>
-                <p className="font-bold text-[13px] text-foreground">Akun Belum Terdaftar</p>
+                <p className="font-bold text-[13px] text-foreground">Account Not Registered</p>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
-                  Email <span className="font-semibold text-foreground">{email}</span> belum terdaftar di sistem Tuntas. Silakan buat akun terlebih dahulu untuk melanjutkan.
+                  The email <span className="font-semibold text-foreground">{email}</span> is not registered on Tuntas yet. Please create an account first to continue.
                 </p>
               </div>
             </div>
@@ -161,7 +164,7 @@ export default function LoginPage() {
               className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs cursor-pointer"
             >
               <UserPlus className="h-3.5 w-3.5" />
-              <span>Buat Akun Sekarang</span>
+              <span>Create Account Now</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -174,7 +177,7 @@ export default function LoginPage() {
             name="email"
             label="Email"
             type="email"
-            placeholder="nama@email.com"
+            placeholder="name@email.com"
             value={email}
             error={emailError || undefined}
             onChange={(e) => {
@@ -193,7 +196,7 @@ export default function LoginPage() {
           <PasswordInput
             id="login-password"
             name="password"
-            label="Kata Sandi"
+            label="Password"
             placeholder="••••••••••••"
             value={password}
             error={passwordError || undefined}
@@ -223,14 +226,14 @@ export default function LoginPage() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white focus:ring-0 accent-neutral-900 dark:accent-neutral-100 cursor-pointer"
               />
-              <span className="text-[11px] font-medium">Ingat saya selama 30 hari</span>
+              <span className="text-[11px] font-medium">Remember me for 30 days</span>
             </label>
 
             <Link
               href="/forgot-password"
               className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:underline transition"
             >
-              Lupa kata sandi?
+              Forgot password?
             </Link>
           </div>
 
@@ -243,22 +246,22 @@ export default function LoginPage() {
             {loading ? (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
-              <span>Masuk ke Akun</span>
+              <span>Sign In</span>
             )}
           </button>
 
           {/* Google OAuth Button */}
-          <GoogleAuthButton label="Masuk dengan Google" disabled={loading} />
+          <GoogleAuthButton label="Sign in with Google" disabled={loading} />
         </form>
 
         {/* Footer Registration Link */}
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-2">
-          Belum memiliki akun?{' '}
+          Don&apos;t have an account?{' '}
           <Link
             href={email ? `/register?email=${encodeURIComponent(email)}` : '/register'}
             className="font-bold text-foreground hover:underline transition"
           >
-            Daftar Sekarang
+            Sign Up
           </Link>
         </p>
       </div>

@@ -54,12 +54,12 @@ class InvitationService
 
         if (!$roleObj) {
             throw ValidationException::withMessages([
-                'role' => ['Peran proyek yang dipilih tidak valid.'],
+                'role' => ['The selected project role is invalid.'],
             ]);
         }
 
         if ($roleObj->slug === ProjectRole::ROLE_OWNER && $project->user_id !== $actor->id) {
-            abort(403, 'Hanya pemilik proyek yang dapat menugaskan peran Pemilik.');
+            abort(403, 'Only the project owner can assign the Owner role.');
         }
 
         return $roleObj;
@@ -264,7 +264,7 @@ class InvitationService
                 'status' => 'revoked',
                 'can_join' => false,
                 'is_valid' => false,
-                'error_reason' => 'Undangan ini telah dicabut atau dinonaktifkan.',
+                'error_reason' => 'This invitation has been revoked or deactivated.',
             ];
         }
 
@@ -273,7 +273,7 @@ class InvitationService
                 'status' => 'accepted',
                 'can_join' => false,
                 'is_valid' => false,
-                'error_reason' => 'Undangan ini sudah pernah diterima.',
+                'error_reason' => 'This invitation has already been accepted.',
             ];
         }
 
@@ -282,7 +282,7 @@ class InvitationService
                 'status' => 'expired',
                 'can_join' => false,
                 'is_valid' => false,
-                'error_reason' => 'Masa berlaku undangan ini telah kedaluwarsa.',
+                'error_reason' => 'This invitation has expired.',
             ];
         }
 
@@ -291,7 +291,7 @@ class InvitationService
                 'status' => 'exhausted',
                 'can_join' => false,
                 'is_valid' => false,
-                'error_reason' => 'Batas maksimal penggunaan undangan ini telah tercapai.',
+                'error_reason' => 'This invitation has reached its maximum usage limit.',
             ];
         }
 
@@ -300,7 +300,7 @@ class InvitationService
                 'status' => 'invalid',
                 'can_join' => false,
                 'is_valid' => false,
-                'error_reason' => 'Proyek tujuan undangan sudah tidak tersedia.',
+                'error_reason' => 'The target project for this invitation is no longer available.',
             ];
         }
 
@@ -322,7 +322,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 404,
-                'message' => 'Token undangan tidak valid atau tidak ditemukan.',
+                'message' => 'Invitation token is invalid or not found.',
             ];
         }
 
@@ -336,7 +336,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 404,
-                'message' => 'Token undangan tidak valid atau tidak ditemukan.',
+                'message' => 'Invitation token is invalid or not found.',
             ];
         }
 
@@ -357,7 +357,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 422,
-                'message' => 'Kode undangan wajib diisi.',
+                'message' => 'Invitation code is required.',
             ];
         }
 
@@ -371,7 +371,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 404,
-                'message' => 'Kode undangan tidak valid atau tidak ditemukan.',
+                'message' => 'Invitation code is invalid or not found.',
             ];
         }
 
@@ -479,7 +479,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 422,
-                'message' => 'Hanya undangan email yang dapat dikirim ulang.',
+                'message' => 'Only email invitations can be resent.',
             ];
         }
 
@@ -487,7 +487,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 422,
-                'message' => 'Undangan email ini sudah diterima oleh penerima.',
+                'message' => 'This email invitation has already been accepted by the recipient.',
             ];
         }
 
@@ -514,7 +514,7 @@ class InvitationService
         return [
             'success' => true,
             'status_code' => 200,
-            'message' => "Undangan berhasil dikirim ulang ke {$invitation->email}.",
+            'message' => "Invitation resent successfully to {$invitation->email}.",
         ];
     }
 
@@ -539,7 +539,7 @@ class InvitationService
             'project_title' => $invitation->project->title ?? 'Workspace',
             'project_description' => $invitation->project->description ?? '',
             'project_color' => $invitation->project?->getAttribute('color') ?? '#2563EB',
-            'inviter_name' => $invitation->inviter->name ?? 'Kolaborator',
+            'inviter_name' => $invitation->inviter->name ?? 'Collaborator',
             'role_id' => $invitation->role_id,
             'role' => $roleSlug,
             'role_name' => $roleName,
@@ -567,8 +567,8 @@ class InvitationService
     private function acceptLockedInvitation(User $user, ?ProjectInvitation $invitation, string $mode): array
     {
         $notFoundMsg = $mode === 'code'
-            ? 'Kode undangan tidak valid atau tidak ditemukan.'
-            : 'Token undangan tidak valid atau tidak ditemukan.';
+            ? 'Invitation code is invalid or not found.'
+            : 'Invitation token is invalid or not found.';
 
         if (!$invitation) {
             return [
@@ -602,7 +602,7 @@ class InvitationService
                 return [
                     'success' => false,
                     'status_code' => 403,
-                    'message' => 'Undangan email ini ditujukan untuk akun email lain. Silakan masuk dengan alamat email yang diundang.',
+                    'message' => 'This email invitation is intended for a different email account. Please sign in with the invited email address.',
                 ];
             }
         }
@@ -612,7 +612,7 @@ class InvitationService
             return [
                 'success' => false,
                 'status_code' => 404,
-                'message' => 'Proyek tujuan undangan sudah tidak ada.',
+                'message' => 'The target project for this invitation no longer exists.',
             ];
         }
 
@@ -627,7 +627,7 @@ class InvitationService
             return [
                 'success' => true,
                 'status_code' => 200,
-                'message' => "Anda sudah menjadi anggota proyek '{$project->title}'.",
+                'message' => "You are already a member of '{$project->title}'.",
                 'data' => [
                     'project_id' => $project->id,
                     'project_title' => $project->title,
@@ -704,7 +704,7 @@ class InvitationService
         return [
             'success' => true,
             'status_code' => 200,
-            'message' => "Anda telah berhasil bergabung dengan proyek '{$project->title}'.",
+            'message' => "You have successfully joined the project '{$project->title}'.",
             'data' => [
                 'project_id' => $project->id,
                 'project_title' => $project->title,

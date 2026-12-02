@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Shield, Clock, Users, ArrowRight, LogIn } from 'lucide-react';
+import { formatAppDate } from '@/lib/locale';
 
 export interface InvitePreviewData {
   project_title: string;
@@ -49,7 +50,7 @@ export function InvitePreviewCard({
           <div className="min-w-0 flex-1">
             <h3 className="font-bold text-sm text-foreground truncate">{preview.project_title}</h3>
             <p className="text-[11px] text-muted-foreground">
-              Diundang oleh <span className="font-semibold text-foreground">{preview.inviter_name}</span>
+              Invited by <span className="font-semibold text-foreground">{preview.inviter_name}</span>
             </p>
           </div>
         </div>
@@ -61,20 +62,20 @@ export function InvitePreviewCard({
         <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-2 text-[11px]">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium">
             <Shield className="h-3 w-3" />
-            Peran: {preview.role_name}
+            Role: {preview.role_name}
           </span>
 
           {preview.expires_at && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
               <Clock className="h-3 w-3" />
-              Berlaku s/d {new Date(preview.expires_at).toLocaleDateString('id-ID')}
+              Valid until {formatAppDate(preview.expires_at)}
             </span>
           )}
 
           {typeof preview.max_uses === 'number' && preview.max_uses > 0 && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 font-medium">
               <Users className="h-3 w-3" />
-              Kuota: {preview.current_uses}/{preview.max_uses}
+              Uses: {preview.current_uses}/{preview.max_uses}
             </span>
           )}
         </div>
@@ -102,7 +103,7 @@ export function InvitePreviewCard({
       ) : (
         <div className="space-y-3">
           <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-border text-xs text-muted-foreground space-y-1">
-            <p className="font-bold text-foreground">Perlu Masuk Terlebih Dahulu</p>
+            <p className="font-bold text-foreground">Sign In Required</p>
             <p className="text-[11px]">{authPromptText}</p>
           </div>
 
@@ -112,13 +113,13 @@ export function InvitePreviewCard({
               className="h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <LogIn className="h-4 w-4" />
-              <span>Masuk</span>
+              <span>Sign In</span>
             </Link>
             <Link
               href={`/register?redirect=${encodedRedirect}`}
               className="h-11 rounded-full border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-foreground text-xs font-bold flex items-center justify-center transition cursor-pointer"
             >
-              <span>Daftar Akun</span>
+              <span>Sign Up</span>
             </Link>
           </div>
         </div>

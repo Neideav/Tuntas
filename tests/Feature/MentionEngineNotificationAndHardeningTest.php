@@ -98,7 +98,7 @@ class MentionEngineNotificationAndHardeningTest extends TestCase
             ->getJson("/api/v1/mentions?mentionable_type=note&mentionable_id={$note->id}");
         $responseEve->assertStatus(403)
             ->assertJsonPath('success', false)
-            ->assertJsonPath('message', 'Akses ditolak.');
+            ->assertJsonPath('message', 'Access denied.');
 
         // Alice (member/owner) can inspect mentions -> 200 OK
         $responseAlice = $this->actingAs($this->alice, 'sanctum')

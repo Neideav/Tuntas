@@ -87,7 +87,7 @@ class ProjectRoleController extends Controller
         if (in_array($rawSlug, ProjectRole::BUILTIN_ROLES, true)) {
             return response()->json([
                 'success' => false,
-                'message' => "Slug peran '{$rawSlug}' merupakan nama peran bawaan sistem dan tidak dapat digunakan.",
+                'message' => "Role slug '{$rawSlug}' is a reserved system role and cannot be used.",
             ], 422);
         }
 
@@ -99,7 +99,7 @@ class ProjectRoleController extends Controller
         if ($exists) {
             return response()->json([
                 'success' => false,
-                'message' => "Peran dengan slug '{$rawSlug}' sudah ada dalam proyek ini.",
+                'message' => "A role with slug '{$rawSlug}' already exists in this project.",
             ], 422);
         }
 
@@ -107,7 +107,7 @@ class ProjectRoleController extends Controller
         if (in_array('project.delete', $validated['permissions'], true)) {
             return response()->json([
                 'success' => false,
-                'message' => "Izin 'project.delete' merupakan izin khusus Pemilik proyek dan tidak dapat diberikan kepada peran kustom.",
+                'message' => "The 'project.delete' permission is reserved for the project owner and cannot be assigned to custom roles.",
             ], 422);
         }
 
@@ -138,7 +138,7 @@ class ProjectRoleController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Peran '{$role->name}' berhasil dibuat.",
+            'message' => "Role '{$role->name}' created successfully.",
             'data' => $role->loadCount('members'),
         ], 201);
     }
@@ -151,7 +151,7 @@ class ProjectRoleController extends Controller
         $user = $request->user();
 
         if ($role->project_id !== $project->id) {
-            abort(404, 'Peran tidak ditemukan di proyek ini.');
+            abort(404, 'Role not found in this project.');
         }
 
         if (!$this->permissionService->userHasProjectPermission($user, $project, 'roles.view') &&
@@ -173,7 +173,7 @@ class ProjectRoleController extends Controller
         $user = $request->user();
 
         if ($role->project_id !== $project->id) {
-            abort(404, 'Peran tidak ditemukan di proyek ini.');
+            abort(404, 'Role not found in this project.');
         }
 
         if (!$this->permissionService->canManageRole($user, $project, $role, 'update')) {
@@ -184,7 +184,7 @@ class ProjectRoleController extends Controller
         if ($role->slug === ProjectRole::ROLE_OWNER) {
             return response()->json([
                 'success' => false,
-                'message' => 'Izin dan konfigurasi peran Pemilik (Owner) dilindungi dan tidak dapat diubah.',
+                'message' => 'Owner role permissions and configuration are protected and cannot be modified.',
             ], 403);
         }
 
@@ -220,7 +220,7 @@ class ProjectRoleController extends Controller
             if (in_array('project.delete', $validated['permissions'], true)) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Izin 'project.delete' merupakan izin khusus Pemilik proyek dan tidak dapat diberikan kepada peran kustom.",
+                    'message' => "The 'project.delete' permission is reserved for the project owner and cannot be assigned to custom roles.",
                 ], 422);
             }
             $updateData['permissions'] = array_values(array_unique($validated['permissions']));
@@ -243,7 +243,7 @@ class ProjectRoleController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Peran '{$role->name}' berhasil diperbarui.",
+            'message' => "Role '{$role->name}' updated successfully.",
             'data' => $role->fresh()->loadCount('members'),
         ]);
     }
@@ -256,7 +256,7 @@ class ProjectRoleController extends Controller
         $user = $request->user();
 
         if ($role->project_id !== $project->id) {
-            abort(404, 'Peran tidak ditemukan di proyek ini.');
+            abort(404, 'Role not found in this project.');
         }
 
         if (!$this->permissionService->canManageRole($user, $project, $role, 'delete')) {
@@ -267,7 +267,7 @@ class ProjectRoleController extends Controller
         if ($role->is_builtin || in_array($role->slug, ProjectRole::BUILTIN_ROLES, true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Peran bawaan sistem tidak dapat dihapus.',
+                'message' => 'Built-in system roles cannot be deleted.',
             ], 422);
         }
 
@@ -275,7 +275,7 @@ class ProjectRoleController extends Controller
         if ($role->members()->count() > 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Peran tidak dapat dihapus karena masih memiliki anggota aktif. Harap alihkan peran anggota terlebih dahulu.',
+                'message' => 'This role cannot be deleted because it still has active members. Please reassign members first.',
             ], 422);
         }
 
@@ -294,7 +294,7 @@ class ProjectRoleController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Peran '{$roleName}' berhasil dihapus.",
+            'message' => "Role '{$roleName}' deleted successfully.",
         ]);
     }
 }

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Task } from './types';
 import { Badge } from '@/components/ui/Badge';
+import { APP_LOCALE } from '@/lib/locale';
 
 interface KanbanViewProps {
   tasks: Task[];
@@ -49,7 +50,7 @@ const DEFAULT_COLUMNS: ColumnConfig[] = [
   },
   {
     id: 'in_progress',
-    label: 'On Progress',
+    label: 'In Progress',
     badgeBg: 'bg-blue-600 text-white',
     badgeText: 'text-white',
     icon: Hourglass,
@@ -142,9 +143,9 @@ export function KanbanView({
             {progressPercent}%
           </div>
           <div>
-            <p className="text-xs font-bold text-foreground">Progres Alur Kerja Kanban</p>
+            <p className="text-xs font-bold text-foreground">Kanban Workflow Progress</p>
             <p className="text-[11px] text-muted-foreground">
-              {completedTasks} dari {totalTasks} tugas telah diselesaikan
+              {completedTasks} of {totalTasks} tasks completed
             </p>
           </div>
         </div>
@@ -221,7 +222,7 @@ export function KanbanView({
                       <button
                         type="button"
                         onClick={() => handleMoveColumn(colIdx, 'left')}
-                        title="Geser kolom ke kiri"
+                        title="Move column left"
                         className="p-1 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded transition cursor-pointer"
                       >
                         <ChevronLeft className="h-3 w-3" />
@@ -231,7 +232,7 @@ export function KanbanView({
                       <button
                         type="button"
                         onClick={() => handleMoveColumn(colIdx, 'right')}
-                        title="Geser kolom ke kanan"
+                        title="Move column right"
                         className="p-1 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded transition cursor-pointer"
                       >
                         <ChevronRight className="h-3 w-3" />
@@ -240,7 +241,7 @@ export function KanbanView({
                     <button
                       type="button"
                       onClick={() => setEditingWipCol(editingWipCol === column.id ? null : column.id)}
-                      title="Atur WIP Limit"
+                      title="Set WIP Limit"
                       className={`p-1 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded transition cursor-pointer ${
                         wipLimit > 0 ? 'text-blue-600 dark:text-blue-400 font-bold' : ''
                       }`}
@@ -254,7 +255,7 @@ export function KanbanView({
                 {isOverWip && (
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-bold">
                     <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                    <span>WIP Limit Terlampaui ({colTasks.length} &gt; {wipLimit})!</span>
+                    <span>WIP Limit Exceeded ({colTasks.length} &gt; {wipLimit})!</span>
                   </div>
                 )}
 
@@ -282,7 +283,7 @@ export function KanbanView({
                       }}
                       className="px-2 h-6 text-[10px] font-bold rounded bg-foreground text-background cursor-pointer"
                     >
-                      Simpan
+                      Save
                     </button>
                   </div>
                 )}
@@ -324,7 +325,7 @@ export function KanbanView({
                               <span
                                 style={{ backgroundColor: task.project.color || '#2563EB' }}
                                 className="h-5 w-5 rounded-md text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 shadow-2xs"
-                                title={`Proyek: ${task.project.title}`}
+                                title={`Project: ${task.project.title}`}
                               >
                                 {(task.project.title || 'P')[0].toUpperCase()}
                               </span>
@@ -335,7 +336,7 @@ export function KanbanView({
                                 e.stopPropagation();
                                 onDeleteTask(task.id);
                               }}
-                              title="Hapus tugas"
+                              title="Delete task"
                               className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-600 rounded transition cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -359,7 +360,7 @@ export function KanbanView({
                         {hasDependencies && isBlocked && (
                           <div className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                             <Lock className="h-3 w-3 shrink-0" />
-                            <span>Menunggu {task.dependencies?.length} dependensi</span>
+                            <span>Waiting on {task.dependencies?.length} {task.dependencies?.length === 1 ? 'dependency' : 'dependencies'}</span>
                           </div>
                         )}
 
@@ -397,27 +398,27 @@ export function KanbanView({
                               }`}
                             >
                               <Clock className="h-3 w-3" />
-                              {new Date(task.due_date).toLocaleDateString('id-ID', {
+                              {new Date(task.due_date).toLocaleDateString(APP_LOCALE, {
                                 day: 'numeric',
                                 month: 'short',
                               })}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-muted-foreground">Tanpa deadline</span>
+                            <span className="text-[10px] text-muted-foreground">No due date</span>
                           )}
 
                           {/* Assignee */}
                           {task.assignee ? (
                             <div
                               className="h-6 w-6 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 shadow-2xs ring-1 ring-background"
-                              title={`Ditugaskan ke: ${task.assignee.name}`}
+                              title={`Assigned to: ${task.assignee.name}`}
                             >
                               {(task.assignee.name || 'U')[0].toUpperCase()}
                             </div>
                           ) : (
                             <div
                               className="h-6 w-6 rounded-full bg-neutral-200 dark:bg-neutral-800 text-muted-foreground text-[10px] flex items-center justify-center shrink-0"
-                              title="Belum ada penugasan"
+                              title="Unassigned"
                             >
                               <User className="h-3 w-3" />
                             </div>
@@ -434,7 +435,7 @@ export function KanbanView({
                     <input
                       type="text"
                       autoFocus
-                      placeholder="Ketik judul tugas baru... (Enter)"
+                      placeholder="Type new task title... (Enter)"
                       value={quickTitle}
                       onChange={(e) => setQuickTitle(e.target.value)}
                       onKeyDown={(e) => {
@@ -449,14 +450,14 @@ export function KanbanView({
                         onClick={() => setQuickInputStatus(null)}
                         className="px-2 py-1 text-[10px] font-semibold text-muted-foreground hover:text-foreground rounded cursor-pointer"
                       >
-                        Batal
+                        Cancel
                       </button>
                       <button
                         type="button"
                         onClick={() => handleQuickAddSubmit(column.id)}
                         className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                       >
-                        Tambah
+                        Add
                       </button>
                     </div>
                   </div>
@@ -471,7 +472,7 @@ export function KanbanView({
                     className="w-full py-2 px-3 rounded-xl border border-dashed border-border hover:border-blue-500 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                    <span>Tambah Tugas</span>
+                    <span>Add Task</span>
                   </button>
                 )}
               </div>

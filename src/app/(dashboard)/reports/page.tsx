@@ -109,7 +109,7 @@ export default function ReportsPage() {
         setMetrics(res.data.meta.metrics);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Gagal memuat daftar laporan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to load reports.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -154,7 +154,7 @@ export default function ReportsPage() {
     const summary = (report.summary || '').replace(/<[^>]*>/g, '').trim();
 
     if (!title && !content && !summary) {
-      showToast('Laporan tidak memiliki konten yang valid untuk diekspor ke PDF.', 'error');
+      showToast('Report has no valid content to export to PDF.', 'error');
       return;
     }
 
@@ -164,14 +164,14 @@ export default function ReportsPage() {
         responseType: 'blob',
       });
 
-      const cleanTitle = (report.title || 'laporan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const cleanTitle = (report.title || 'report').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const dateStr = (report.submitted_at || report.created_at || new Date().toISOString()).slice(0, 10);
-      const defaultFilename = `Laporan-${cleanTitle}-${dateStr}.pdf`;
+      const defaultFilename = `Report-${cleanTitle}-${dateStr}.pdf`;
 
       const filename = await downloadBlobResponse(res, defaultFilename);
-      showToast(`Dokumen PDF "${filename}" berhasil diunduh.`, 'success');
+      showToast(`PDF document "${filename}" downloaded successfully.`, 'success');
     } catch (err) {
-      const msg = await parseBlobErrorMessage(err, 'Gagal mengekspor dokumen PDF laporan.');
+      const msg = await parseBlobErrorMessage(err, 'Failed to export report PDF document.');
       showToast(msg, 'error');
     } finally {
       setExportingPdfId(null);
@@ -205,7 +205,7 @@ export default function ReportsPage() {
             <span>Work Reports & Review Workflow</span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Manajemen laporan tugas, kemajuan proyek, antrean review, dan verifikasi persetujuan.
+            Manage task reports, project progress, review queues, and approval verification.
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export default function ReportsPage() {
             className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Buat Laporan</span>
+            <span>Create Report</span>
           </button>
         </div>
       </div>
@@ -231,49 +231,49 @@ export default function ReportsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 block uppercase tracking-wider">
-            Total Laporan
+            Total Reports
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.total}
           </span>
           <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5 block">
-            {metrics.draft} draft tersimpan
+            {metrics.draft} saved drafts
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
-            <Clock className="h-3 w-3" /> Antrean Review
+            <Clock className="h-3 w-3" /> Review Queue
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.submitted + metrics.in_review}
           </span>
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
-            Menunggu verifikasi reviewer
+            Awaiting reviewer verification
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
-            <AlertTriangle className="h-3 w-3" /> Perlu Revisi
+            <AlertTriangle className="h-3 w-3" /> Needs Revision
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.revision_requested}
           </span>
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
-            Menunggu revisi penulis
+            Awaiting author revision
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
-            <CheckCircle2 className="h-3 w-3" /> Disetujui
+            <CheckCircle2 className="h-3 w-3" /> Approved
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
             {metrics.approved}
           </span>
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
-            Laporan final terverifikasi
+            Verified final reports
           </span>
         </div>
       </div>
@@ -281,12 +281,12 @@ export default function ReportsPage() {
       {/* Tabs Navigation */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border">
         {[
-          { id: 'all', label: 'Semua Laporan' },
-          { id: 'queue', label: 'Antrean Review (Queue)', highlight: metrics.submitted + metrics.in_review > 0 },
-          { id: 'my', label: 'Laporan Saya' },
+          { id: 'all', label: 'All Reports' },
+          { id: 'queue', label: 'Review Queue', highlight: metrics.submitted + metrics.in_review > 0 },
+          { id: 'my', label: 'My Reports' },
           { id: 'workspace', label: 'Workspace' },
-          { id: 'project', label: 'Proyek' },
-          { id: 'task', label: 'Tugas' },
+          { id: 'project', label: 'Projects' },
+          { id: 'task', label: 'Tasks' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -314,7 +314,7 @@ export default function ReportsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari judul, ringkasan, atau konten..."
+            placeholder="Search title, summary, or content..."
             className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground placeholder:text-neutral-400 dark:text-neutral-500 dark:placeholder:text-neutral-500 dark:text-neutral-400 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
           />
         </div>
@@ -326,7 +326,7 @@ export default function ReportsPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
           >
-            <option value="all">Semua Status</option>
+            <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
             <option value="submitted">Submitted</option>
             <option value="in_review">In Review</option>
@@ -340,7 +340,7 @@ export default function ReportsPage() {
             onChange={(e) => setTypeFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
           >
-            <option value="all">Semua Tipe</option>
+            <option value="all">All Types</option>
             <option value="progress_report">Progress Report</option>
             <option value="task_report">Task Report</option>
             <option value="completion_report">Completion Report</option>
@@ -352,7 +352,7 @@ export default function ReportsPage() {
               onChange={(e) => setProjectFilter(e.target.value)}
               className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition max-w-[160px] truncate"
             >
-              <option value="all">Semua Proyek</option>
+              <option value="all">All Projects</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title}
@@ -364,7 +364,7 @@ export default function ReportsPage() {
           <button
             onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
             className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition cursor-pointer"
-            title={`Urutan: ${sortDir === 'desc' ? 'Terbaru' : 'Terlama'}`}
+            title={`Sort: ${sortDir === 'desc' ? 'Newest' : 'Oldest'}`}
           >
             <ArrowUpDown className="h-4 w-4" />
           </button>
@@ -375,24 +375,24 @@ export default function ReportsPage() {
       {loading ? (
         <div className="py-20 flex flex-col items-center justify-center text-neutral-400 dark:text-neutral-500 gap-2">
           <RefreshCw className="h-6 w-6 animate-spin text-foreground" />
-          <span className="text-xs">Memuat laporan...</span>
+          <span className="text-xs">Loading reports...</span>
         </div>
       ) : reports.length === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border">
           <div className="p-4 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 mb-3">
             <FileText className="h-8 w-8" />
           </div>
-          <h3 className="text-sm font-bold text-foreground">Tidak ada laporan ditemukan</h3>
+          <h3 className="text-sm font-bold text-foreground">No reports found</h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm">
             {activeTab === 'queue'
-              ? 'Antrean review Anda kosong saat ini.'
-              : 'Belum ada laporan yang sesuai dengan filter atau kata kunci ini.'}
+              ? 'Your review queue is currently empty.'
+              : 'No reports match the current filters or search query.'}
           </p>
           <button
             onClick={openCreateModal}
             className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition shadow-xs cursor-pointer"
           >
-            Buat Laporan Baru
+            Create New Report
           </button>
         </div>
       ) : (
@@ -451,7 +451,7 @@ export default function ReportsPage() {
                     <span className="flex items-center gap-1">
                       <User className="h-3 w-3" />
                       <strong className="text-neutral-700 dark:text-neutral-300 font-medium">
-                        {isOwner ? 'Saya' : report.user?.name || 'User'}
+                        {isOwner ? 'Me' : report.user?.name || 'User'}
                       </strong>
                     </span>
 
@@ -461,7 +461,7 @@ export default function ReportsPage() {
                         onClick={() => handleDirectPdfExport(report)}
                         disabled={exportingPdfId === report.id}
                         className="p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer disabled:opacity-50"
-                        title="Unduh Laporan PDF"
+                        title="Download Report PDF"
                       >
                         {exportingPdfId === report.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -482,7 +482,7 @@ export default function ReportsPage() {
                         onClick={() => openDetailModal(report.id)}
                         className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 font-bold transition text-[10px] cursor-pointer"
                       >
-                        Detail
+                        Details
                       </button>
                     </div>
                   </div>

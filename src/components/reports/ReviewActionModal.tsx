@@ -35,19 +35,19 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
   const isResubmit = action === 'resubmit';
 
   const titleText = isApprove
-    ? 'Setujui Laporan'
+    ? 'Approve Report'
     : isRevision
-    ? 'Minta Revisi Laporan'
+    ? 'Request Report Revision'
     : isReject
-    ? 'Tolak Laporan'
-    : 'Kirim Ulang Laporan Revisi';
+    ? 'Reject Report'
+    : 'Resubmit Revised Report';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if ((isRevision || isReject) && (!feedback || feedback.trim().length < 3)) {
-      setError('Umpan balik / alasan wajib diisi (minimal 3 karakter).');
+      setError('Feedback / reason is required (minimum 3 characters).');
       return;
     }
 
@@ -55,22 +55,22 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
     try {
       if (isApprove) {
         await api.post(`/reports/${reportId}/approve`, { feedback });
-        showToast('Laporan berhasil disetujui!', 'success');
+        showToast('Report approved successfully!', 'success');
       } else if (isRevision) {
         await api.post(`/reports/${reportId}/request-revision`, { feedback });
-        showToast('Permintaan revisi berhasil dikirim ke penulis.', 'success');
+        showToast('Revision request sent to the author.', 'success');
       } else if (isReject) {
         await api.post(`/reports/${reportId}/reject`, { feedback });
-        showToast('Laporan telah ditolak.', 'info');
+        showToast('Report has been rejected.', 'info');
       } else if (isResubmit) {
         await api.post(`/reports/${reportId}/resubmit`, { summary });
-        showToast(`Laporan versi ${currentVersion + 1} berhasil dikirim ulang!`, 'success');
+        showToast(`Report version ${currentVersion + 1} resubmitted successfully!`, 'success');
       }
 
       onSuccess();
       onClose();
     } catch (err) {
-      setError(extractApiErrorMessage(err, 'Gagal memproses aksi review laporan.'));
+      setError(extractApiErrorMessage(err, 'Failed to process report review action.'));
     } finally {
       setSubmitting(false);
     }
@@ -94,33 +94,33 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
         {isResubmit ? (
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Catatan Revisi / Ringkasan Perubahan
+              Revision Notes / Change Summary
             </label>
             <textarea
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Jelaskan perbaikan yang telah Anda lakukan pada versi ini..."
+              placeholder="Explain the improvements you made in this version..."
               rows={4}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 transition"
             />
             <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1">
-              Laporan akan dinaikkan ke <strong>Versi {currentVersion + 1}</strong> dan dikembalikan ke antrean review.
+              The report will be incremented to <strong>Version {currentVersion + 1}</strong> and returned to the review queue.
             </p>
           </div>
         ) : (
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              {isApprove ? 'Catatan Persetujuan (Opsional)' : 'Umpan Balik / Alasan Keputusan *'}
+              {isApprove ? 'Approval Note (Optional)' : 'Feedback / Decision Reason *'}
             </label>
             <textarea
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               placeholder={
                 isApprove
-                  ? 'Bagus sekali, semua deliverable telah dipenuhi...'
+                  ? 'Great work, all deliverables have been met...'
                   : isRevision
-                  ? 'Mohon lengkapi bagian hasil testing dan bukti implementasi...'
-                  : 'Laporan tidak sesuai dengan spesifikasi tugas yang disepakati...'
+                  ? 'Please complete the testing results and implementation evidence...'
+                  : 'The report does not match the agreed task specifications...'
               }
               rows={4}
               required={isRevision || isReject}
@@ -128,7 +128,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
             />
             {(isRevision || isReject) && (
               <p className="text-[11px] text-amber-600 mt-1">
-                * Umpan balik wajib diisi dan akan dicatat secara permanen dalam riwayat audit review.
+                * Feedback is required and will be permanently recorded in the review audit history.
               </p>
             )}
           </div>
@@ -141,7 +141,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
             disabled={submitting}
             className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100 dark:bg-neutral-800 rounded-xl transition cursor-pointer"
           >
-            Batal
+            Cancel
           </button>
           <button
             type="submit"
@@ -156,7 +156,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
                 : 'bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900'
             }`}
           >
-            {submitting ? 'Memproses...' : titleText}
+            {submitting ? 'Processing...' : titleText}
           </button>
         </div>
       </form>

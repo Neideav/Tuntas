@@ -26,7 +26,7 @@ class TaskCompletionService
         if ($task->hasUncompletedDependencies()) {
             return [
                 'allowed' => false,
-                'reason' => 'Tugas tidak dapat diselesaikan karena ada dependensi prasyarat yang belum selesai.',
+                'reason' => 'Task cannot be completed because prerequisite dependencies are still incomplete.',
             ];
         }
 
@@ -34,7 +34,7 @@ class TaskCompletionService
         if ($task->requires_report && !$task->hasApprovedReport()) {
             return [
                 'allowed' => false,
-                'reason' => 'Tugas ini memerlukan laporan yang telah disetujui (approved report) sebelum dapat diselesaikan.',
+                'reason' => 'This task requires an approved report before it can be completed.',
             ];
         }
 
@@ -42,7 +42,7 @@ class TaskCompletionService
         if ($task->requires_review && !$this->hasPassedReview($task)) {
             return [
                 'allowed' => false,
-                'reason' => 'Tugas ini memerlukan proses review yang telah disetujui sebelum dapat diselesaikan.',
+                'reason' => 'This task requires an approved review before it can be completed.',
             ];
         }
 
@@ -113,7 +113,7 @@ class TaskCompletionService
             if ($incompleteCount > 0) {
                 return [
                     'allowed' => false,
-                    'reason' => "Terdapat {$incompleteCount} subtask yang belum diselesaikan.",
+                    'reason' => "{$incompleteCount} subtask(s) remain incomplete.",
                 ];
             }
         }
@@ -123,10 +123,10 @@ class TaskCompletionService
             foreach ($conditions['checklist'] as $item) {
                 $isDone = !empty($item['completed']) || !empty($item['done']) || !empty($item['is_completed']);
                 if (!$isDone) {
-                    $label = $item['title'] ?? $item['label'] ?? 'item checklist';
+                    $label = $item['title'] ?? $item['label'] ?? 'checklist item';
                     return [
                         'allowed' => false,
-                        'reason' => "Item kondisi penyelesaian '{$label}' belum terpenuhi.",
+                        'reason' => "Completion condition '{$label}' has not been met.",
                     ];
                 }
             }
@@ -136,14 +136,14 @@ class TaskCompletionService
         if (array_key_exists('criteria_met', $conditions) && !$conditions['criteria_met']) {
             return [
                 'allowed' => false,
-                'reason' => 'Kriteria penyelesaian tugas belum terpenuhi.',
+                'reason' => 'Task completion criteria have not been met.',
             ];
         }
 
         if (array_key_exists('passed', $conditions) && !$conditions['passed']) {
             return [
                 'allowed' => false,
-                'reason' => 'Kondisi penyelesaian khusus belum terpenuhi.',
+                'reason' => 'Custom completion condition has not been met.',
             ];
         }
 
@@ -163,13 +163,13 @@ class TaskCompletionService
 
         $user = User::find($assigneeId);
         if (!$user) {
-            return ['valid' => false, 'message' => 'Pengguna yang ditugaskan tidak ditemukan.'];
+            return ['valid' => false, 'message' => 'Assigned user not found.'];
         }
 
         if ($projectId) {
             $project = Project::find($projectId);
             if (!$project) {
-                return ['valid' => false, 'message' => 'Proyek tidak ditemukan.'];
+                return ['valid' => false, 'message' => 'Project not found.'];
             }
 
             $isMember = ($project->user_id === $user->id) || ProjectMember::where('project_id', $project->id)
@@ -179,7 +179,7 @@ class TaskCompletionService
             if (!$isMember) {
                 return [
                     'valid' => false,
-                    'message' => 'Pengguna yang ditugaskan bukan merupakan anggota aktif proyek ini.',
+                    'message' => 'The assigned user is not an active member of this project.',
                 ];
             }
         }
@@ -203,7 +203,7 @@ class TaskCompletionService
         if ($currentTaskId && in_array($currentTaskId, $uniqueIds, true)) {
             return [
                 'valid' => false,
-                'message' => 'Tugas tidak dapat bergantung pada dirinya sendiri (self-dependency tidak diizinkan).',
+                'message' => 'A task cannot depend on itself (self-dependency is not allowed).',
             ];
         }
 
@@ -212,7 +212,7 @@ class TaskCompletionService
         if ($dependencies->count() !== count($uniqueIds)) {
             return [
                 'valid' => false,
-                'message' => 'Satu atau lebih tugas dependensi prasyarat tidak ditemukan atau telah dihapus.',
+                'message' => 'One or more prerequisite dependency tasks were not found or have been deleted.',
             ];
         }
 
@@ -222,7 +222,7 @@ class TaskCompletionService
                 if ($dep->project_id !== $projectId) {
                     return [
                         'valid' => false,
-                        'message' => "Dependensi tugas #{$dep->id} tidak valid: dependensi harus berada dalam proyek yang sama.",
+                        'message' => "Invalid dependency task #{$dep->id}: dependencies must belong to the same project.",
                     ];
                 }
             } else {
@@ -230,7 +230,7 @@ class TaskCompletionService
                 if ($dep->project_id !== null || $dep->user_id !== $userId) {
                     return [
                         'valid' => false,
-                        'message' => "Dependensi tugas #{$dep->id} tidak valid: tidak dapat bergantung pada tugas dari proyek atau pengguna lain.",
+                        'message' => "Invalid dependency task #{$dep->id}: cannot depend on tasks from another project or user.",
                     ];
                 }
             }
@@ -240,7 +240,7 @@ class TaskCompletionService
         if ($currentTaskId && $this->wouldCreateCycle($currentTaskId, $uniqueIds)) {
             return [
                 'valid' => false,
-                'message' => 'Terdeteksi circular dependency (ketergantungan berulang). Tugas tidak dapat saling bergantung secara langsung atau tidak langsung.',
+                'message' => 'Circular dependency detected. Tasks cannot directly or indirectly depend on each other.',
             ];
         }
 

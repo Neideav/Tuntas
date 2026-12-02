@@ -40,7 +40,7 @@ export function RichTextEditor({
   value,
   onChange,
   onAutosave,
-  placeholder = 'Tuliskan catatan, ide, atau dokumentasi Anda di sini...',
+  placeholder = 'Write your notes, ideas, or documentation here...',
   minHeight = '320px',
   readOnly = false,
   projectMembers = [],
@@ -168,7 +168,7 @@ export function RichTextEditor({
   // Render markdown preview safely
   const renderPreviewHtml = (rawMarkdown: string) => {
     if (!rawMarkdown.trim()) {
-      return '<p class="text-neutral-400 dark:text-neutral-500 italic">Belum ada konten untuk ditampilkan.</p>';
+      return '<p class="text-neutral-400 dark:text-neutral-500 italic">No content to preview yet.</p>';
     }
 
     let parsed = rawMarkdown
@@ -215,7 +215,7 @@ export function RichTextEditor({
           <div className="flex items-center gap-1 flex-wrap">
             <button
               type="button"
-              onClick={() => wrapSelection('# ', '', 'Judul Dokumen')}
+              onClick={() => wrapSelection('# ', '', 'Document Title')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Heading 1"
             >
@@ -223,7 +223,7 @@ export function RichTextEditor({
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('## ', '', 'Subjudul')}
+              onClick={() => wrapSelection('## ', '', 'Subheading')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Heading 2"
             >
@@ -231,7 +231,7 @@ export function RichTextEditor({
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('### ', '', 'Bagian')}
+              onClick={() => wrapSelection('### ', '', 'Section')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
               title="Heading 3"
             >
@@ -242,25 +242,25 @@ export function RichTextEditor({
 
             <button
               type="button"
-              onClick={() => wrapSelection('**', '**', 'teks tebal')}
+              onClick={() => wrapSelection('**', '**', 'bold text')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Tebal (Bold)"
+              title="Bold"
             >
               <Bold className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('*', '*', 'teks miring')}
+              onClick={() => wrapSelection('*', '*', 'italic text')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Miring (Italic)"
+              title="Italic"
             >
               <Italic className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('~~', '~~', 'teks coret')}
+              onClick={() => wrapSelection('~~', '~~', 'strikethrough text')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Coret (Strikethrough)"
+              title="Strikethrough"
             >
               <Strikethrough className="h-4 w-4" />
             </button>
@@ -271,7 +271,7 @@ export function RichTextEditor({
               type="button"
               onClick={() => insertAtCursor('- ')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Daftar Poin (Bullet List)"
+              title="Bullet List"
             >
               <List className="h-4 w-4" />
             </button>
@@ -279,7 +279,7 @@ export function RichTextEditor({
               type="button"
               onClick={() => insertAtCursor('1. ')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Daftar Nomor (Numbered List)"
+              title="Numbered List"
             >
               <ListOrdered className="h-4 w-4" />
             </button>
@@ -287,7 +287,7 @@ export function RichTextEditor({
               type="button"
               onClick={() => insertAtCursor('- [ ] ')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Daftar Periksa (Checklist)"
+              title="Checklist"
             >
               <CheckSquare className="h-4 w-4" />
             </button>
@@ -296,33 +296,33 @@ export function RichTextEditor({
 
             <button
               type="button"
-              onClick={() => wrapSelection('```\n', '\n```', '// tulis kode di sini')}
+              onClick={() => wrapSelection('```\n', '\n```', '// write code here')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Blok Kode (Code Block)"
+              title="Code Block"
             >
               <Code className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('> ', '', 'Kutipan penting...')}
+              onClick={() => wrapSelection('> ', '', 'Important quote...')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Kutipan (Quote)"
+              title="Blockquote"
             >
               <Quote className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('[', '](https://example.com)', 'Teks Tautan')}
+              onClick={() => wrapSelection('[', '](https://example.com)', 'Link Text')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Sisipkan Tautan"
+              title="Insert Link"
             >
               <LinkIcon className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => wrapSelection('![', '](https://images.unsplash.com/...)', 'Keterangan Gambar')}
+              onClick={() => wrapSelection('![', '](https://images.unsplash.com/...)', 'Image Alt Text')}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-foreground transition cursor-pointer"
-              title="Sisipkan Gambar"
+              title="Insert Image"
             >
               <ImageIcon className="h-4 w-4" />
             </button>
@@ -332,7 +332,7 @@ export function RichTextEditor({
               type="button"
               onClick={() => setMentionMenuOpen((prev) => !prev)}
               className="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 transition cursor-pointer text-foreground font-bold"
-              title="Sebut Anggota atau Peran (@mention)"
+              title="Mention Member or Role (@mention)"
             >
               <AtSign className="h-4 w-4" />
             </button>
@@ -344,18 +344,18 @@ export function RichTextEditor({
             {saveStatus === 'saving' && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 <Clock className="h-3 w-3 animate-spin" />
-                <span>Menyimpan...</span>
+                <span>Saving...</span>
               </span>
             )}
             {saveStatus === 'saved' && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 <Check className="h-3 w-3" />
-                <span>Tersimpan</span>
+                <span>Saved</span>
               </span>
             )}
             {saveStatus === 'unsaved' && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
-                <span>Belum disimpan</span>
+                <span>Unsaved</span>
               </span>
             )}
             {saveStatus === 'error' && (
@@ -365,7 +365,7 @@ export function RichTextEditor({
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
               >
                 <AlertTriangle className="h-3 w-3" />
-                <span>Gagal simpan (Coba lagi)</span>
+                <span>Save failed (Retry)</span>
               </button>
             )}
 
@@ -381,7 +381,7 @@ export function RichTextEditor({
                 }`}
               >
                 <FileCode className="h-3.5 w-3.5" />
-                <span>Tulis</span>
+                <span>Write</span>
               </button>
               <button
                 type="button"
@@ -393,7 +393,7 @@ export function RichTextEditor({
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
-                <span>Pratinjau</span>
+                <span>Preview</span>
               </button>
             </div>
           </div>
@@ -408,7 +408,7 @@ export function RichTextEditor({
             value={content}
             onChange={(e) => handleContentChange(e.target.value)}
             placeholder={placeholder}
-            aria-label="Editor Catatan"
+            aria-label="Note Editor"
             className="w-full h-full min-h-[280px] text-xs font-mono text-neutral-800 dark:text-neutral-200 leading-relaxed bg-transparent resize-y focus:outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
           />
         ) : (
@@ -422,7 +422,7 @@ export function RichTextEditor({
         {mentionMenuOpen && !readOnly && (
           <div className="absolute left-6 top-12 z-20 w-64 rounded-2xl bg-surface-elevated shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 space-y-2">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-1.5 px-2">
-              <span className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300">Sebut (@mention)</span>
+              <span className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300">Mention (@mention)</span>
               <div className="flex gap-1 text-[10px] font-semibold">
                 <button
                   type="button"
@@ -431,7 +431,7 @@ export function RichTextEditor({
                     mentionType === 'user' ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold' : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
-                  Anggota
+                  Members
                 </button>
                 <button
                   type="button"
@@ -440,7 +440,7 @@ export function RichTextEditor({
                     mentionType === 'role' ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold' : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
-                  Peran
+                  Roles
                 </button>
               </div>
             </div>
@@ -448,7 +448,7 @@ export function RichTextEditor({
             <div className="max-h-44 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
               {mentionType === 'user' ? (
                 projectMembers.length === 0 ? (
-                  <p className="p-2 text-[11px] text-neutral-400 dark:text-neutral-500 italic">Tidak ada anggota tim terdaftar</p>
+                  <p className="p-2 text-[11px] text-neutral-400 dark:text-neutral-500 italic">No team members found</p>
                 ) : (
                   projectMembers.map((m) => (
                     <button
@@ -463,7 +463,7 @@ export function RichTextEditor({
                   ))
                 )
               ) : projectRoles.length === 0 ? (
-                <p className="p-2 text-[11px] text-neutral-400 dark:text-neutral-500 italic">Tidak ada peran proyek terdaftar</p>
+                <p className="p-2 text-[11px] text-neutral-400 dark:text-neutral-500 italic">No project roles found</p>
               ) : (
                 projectRoles.map((r) => (
                   <button
@@ -485,10 +485,10 @@ export function RichTextEditor({
       {/* Editor Footer Status Bar */}
       <div className="flex items-center justify-between px-4 py-2 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 text-[11px] text-neutral-400 dark:text-neutral-500">
         <div className="flex items-center gap-3">
-          <span>{content.length} karakter</span>
-          <span>{content.trim() ? content.trim().split(/\s+/).length : 0} kata</span>
+          <span>{content.length} characters</span>
+          <span>{content.trim() ? content.trim().split(/\s+/).length : 0} words</span>
         </div>
-        <span>Mendukung Markdown & Matriks Izin</span>
+        <span>Supports Markdown & Permission Matrix</span>
       </div>
     </div>
   );

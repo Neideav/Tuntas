@@ -33,7 +33,7 @@ class MentionController extends Controller
         if ($projectId) {
             $project = Project::find($projectId);
             if (!$project) {
-                return response()->json(['success' => false, 'message' => 'Proyek tidak ditemukan.'], 404);
+                return response()->json(['success' => false, 'message' => 'Project not found.'], 404);
             }
 
             $isMember = $project->user_id === $user->id
@@ -42,7 +42,7 @@ class MentionController extends Controller
                        ->exists();
 
             if (!$isMember) {
-                return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+                return response()->json(['success' => false, 'message' => 'Access denied.'], 403);
             }
         }
 
@@ -127,7 +127,7 @@ class MentionController extends Controller
         $model = $fqn::find($validated['mentionable_id']);
 
         if (!$model) {
-            return response()->json(['success' => false, 'message' => 'Resource tidak ditemukan.'], 404);
+            return response()->json(['success' => false, 'message' => 'Resource not found.'], 404);
         }
 
         // IDOR Authorization Gate
@@ -150,7 +150,7 @@ class MentionController extends Controller
         };
 
         if (!$authorized) {
-            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+            return response()->json(['success' => false, 'message' => 'Access denied.'], 403);
         }
 
         $mentions = Mention::with([

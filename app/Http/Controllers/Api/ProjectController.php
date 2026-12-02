@@ -175,7 +175,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Proyek berhasil dibuat',
+            'message' => 'Project created successfully.',
             'data' => $project->load(['category', 'goal', 'milestones']),
         ], 201);
     }
@@ -258,7 +258,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Proyek berhasil diperbarui',
+            'message' => 'Project updated successfully.',
             'data' => $project->fresh(['category', 'goal', 'milestones']),
         ]);
     }
@@ -293,7 +293,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Milestone proyek berhasil ditambahkan',
+            'message' => 'Project milestone added successfully.',
             'data' => [
                 'milestone' => $milestone,
                 'project_progress' => $project->fresh()->progress,
@@ -309,7 +309,7 @@ class ProjectController extends Controller
         $this->authorizePermission($request, $project, 'tasks.complete');
 
         if ($milestone->project_id !== $project->id) {
-            abort(404, 'Milestone tidak ditemukan dalam proyek ini.');
+            abort(404, 'Milestone not found in this project.');
         }
 
         DB::transaction(function () use ($project, $milestone) {
@@ -321,7 +321,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Status milestone diperbarui',
+            'message' => 'Milestone status updated.',
             'data' => [
                 'milestone' => $milestone->fresh(),
                 'project_progress' => $project->fresh()->progress,
@@ -337,7 +337,7 @@ class ProjectController extends Controller
         $this->authorizePermission($request, $project, 'project.update');
 
         if ($milestone->project_id !== $project->id) {
-            abort(404, 'Milestone tidak ditemukan dalam proyek ini.');
+            abort(404, 'Milestone not found in this project.');
         }
 
         DB::transaction(function () use ($project, $milestone) {
@@ -347,7 +347,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Milestone berhasil dihapus',
+            'message' => 'Milestone deleted successfully.',
             'data' => [
                 'project_progress' => $project->fresh()->progress,
             ],
@@ -367,7 +367,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $project->is_archived ? 'Proyek berhasil diarsipkan' : 'Proyek berhasil dipulihkan',
+            'message' => $project->is_archived ? 'Project archived successfully.' : 'Project restored successfully.',
             'data' => $project->fresh(['category', 'milestones']),
         ]);
     }
@@ -379,7 +379,7 @@ class ProjectController extends Controller
     {
         // Deleting project is strictly reserved for the project creator/owner
         if ($project->user_id !== $request->user()->id) {
-            abort(403, 'Hanya pemilik proyek yang memiliki izin untuk menghapus proyek ini.');
+            abort(403, 'Only the project owner has permission to delete this project.');
         }
 
         DB::transaction(function () use ($project) {
@@ -393,7 +393,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Proyek berhasil dihapus',
+            'message' => 'Project deleted successfully.',
         ]);
     }
 

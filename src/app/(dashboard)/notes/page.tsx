@@ -15,6 +15,7 @@ import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { NoteEditorModal, NoteData } from '@/components/notes/NoteEditorModal';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { APP_LOCALE } from '@/lib/locale';
 
 interface NotesSummary {
   total: number;
@@ -57,7 +58,7 @@ export default function NotesPage() {
       }
     } catch (err: unknown) {
       console.error(err);
-      showToast('Gagal memuat daftar catatan.', 'error');
+      showToast('Failed to load notes.', 'error');
     } finally {
       if (!silent) setLoading(false);
     }
@@ -82,24 +83,24 @@ export default function NotesPage() {
     try {
       const res = await api.patch(`/notes/${noteId}/pin`);
       if (res.data?.success) {
-        showToast(res.data.message || 'Status sematan diperbarui.', 'info');
+        showToast(res.data.message || 'Pin status updated.', 'info');
         fetchNotes(true);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal mengubah sematan catatan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to update note pin status.'), 'error');
     }
   };
 
   const handleDeleteNote = async (e: React.MouseEvent, noteId: number) => {
     e.stopPropagation();
-    if (!confirm('Hapus catatan ini?')) return;
+    if (!confirm('Delete this note?')) return;
     try {
       await api.delete(`/notes/${noteId}`);
-      showToast('Catatan berhasil dihapus.', 'info');
+      showToast('Note deleted successfully.', 'info');
       setNotes((prev) => prev.filter((n) => n.id !== noteId));
       fetchNotes(true);
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Gagal menghapus catatan.'), 'error');
+      showToast(extractApiErrorMessage(err, 'Failed to delete note.'), 'error');
     }
   };
 
@@ -112,7 +113,7 @@ export default function NotesPage() {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
           <CheckSquare className="h-3 w-3" />
-          <span>Tugas</span>
+          <span>Task</span>
         </span>
       );
     }
@@ -120,7 +121,7 @@ export default function NotesPage() {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground border border-border truncate max-w-[120px]">
           <FolderKanban className="h-3 w-3 shrink-0" />
-          <span className="truncate">{note.project?.title || 'Proyek'}</span>
+          <span className="truncate">{note.project?.title || 'Project'}</span>
         </span>
       );
     }
@@ -136,7 +137,7 @@ export default function NotesPage() {
     const cardBg = isCustomColor ? note.color : undefined;
     const plainSnippet = note.content
       ? note.content.replace(/[#*`_~\[\]\(\)\->]/g, '').trim()
-      : 'Tidak ada konten';
+      : 'No content';
 
     return (
       <div
@@ -154,7 +155,7 @@ export default function NotesPage() {
               {getContextBadge(note)}
               {note.status === 'draft' && (
                 <span className="px-1.5 py-0.2 rounded-md bg-neutral-200 dark:bg-neutral-700 dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 text-[9px] font-bold uppercase tracking-wider">
-                  Draf
+                  Draft
                 </span>
               )}
             </div>
@@ -168,7 +169,7 @@ export default function NotesPage() {
                     ? 'text-amber-600 bg-amber-100/80 dark:bg-amber-950/60 shadow-2xs'
                     : 'opacity-0 group-hover:opacity-100 text-neutral-400 dark:text-neutral-500 hover:text-foreground'
                 }`}
-                title={note.is_pinned ? 'Lepas Sematan' : 'Sematkan Catatan'}
+                title={note.is_pinned ? 'Unpin Note' : 'Pin Note'}
               >
                 <Pin className="h-3.5 w-3.5" />
               </button>
@@ -177,7 +178,7 @@ export default function NotesPage() {
                 type="button"
                 onClick={(e) => note.id && handleDeleteNote(e, note.id)}
                 className="opacity-0 group-hover:opacity-100 p-1 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
-                title="Hapus Catatan"
+                title="Delete Note"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -206,13 +207,13 @@ export default function NotesPage() {
               ))
             ) : (
               <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                {note.updated_at ? new Date(note.updated_at).toLocaleDateString() : ''}
+                {note.updated_at ? new Date(note.updated_at).toLocaleDateString(APP_LOCALE) : ''}
               </span>
             )}
           </div>
 
           <span className="text-[10px] font-semibold text-neutral-600 dark:text-neutral-400 truncate">
-            {note.user?.name ? note.user.name.split(' ')[0] : 'Saya'}
+            {note.user?.name ? note.user.name.split(' ')[0] : 'Me'}
           </span>
         </div>
       </div>
@@ -225,13 +226,13 @@ export default function NotesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Catatan & Dokumentasi</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Notes & Documentation</h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-200 dark:border-neutral-700">
-              {summary?.total || notes.length} Dokumen
+              {summary?.total || notes.length} Documents
             </span>
           </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Kelola ide, dokumentasi proyek tim, dan catatan kontekstual tugas dengan rich text dan autosave.
+            Manage ideas, team project documentation, and contextual task notes with rich text and autosave.
           </p>
         </div>
 
@@ -241,7 +242,7 @@ export default function NotesPage() {
           className="h-10 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
-          <span>Buat Catatan Baru</span>
+          <span>Create New Note</span>
         </button>
       </div>
 
@@ -253,15 +254,15 @@ export default function NotesPage() {
             <span className="text-lg font-bold text-foreground">{summary.workspace_count}</span>
           </div>
           <div className="p-3.5 rounded-2xl bg-card border border-border shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">Proyek Tim</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">Team Projects</span>
             <span className="text-lg font-bold text-foreground">{summary.project_count}</span>
           </div>
           <div className="p-3.5 rounded-2xl bg-card border border-border shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">Tugas Terkait</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">Linked Tasks</span>
             <span className="text-lg font-bold text-foreground">{summary.task_count}</span>
           </div>
           <div className="p-3.5 rounded-2xl bg-card border border-border shadow-2xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">Disematkan</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 block">Pinned</span>
             <span className="text-lg font-bold text-amber-600 dark:text-amber-400">{summary.pinned_count}</span>
           </div>
         </div>
@@ -276,7 +277,7 @@ export default function NotesPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari catatan berdasarkan judul, isi konten, atau tag..."
+            placeholder="Search notes by title, content, or tag..."
             className="w-full h-9 pl-9 pr-3 rounded-xl border border-border bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
           />
         </div>
@@ -290,7 +291,7 @@ export default function NotesPage() {
               contextFilter === 'all' ? 'bg-white dark:bg-neutral-700 text-foreground shadow-2xs' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
             }`}
           >
-            Semua
+            All
           </button>
           <button
             type="button"
@@ -308,7 +309,7 @@ export default function NotesPage() {
               contextFilter === 'project' ? 'bg-white dark:bg-neutral-700 text-foreground shadow-2xs' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
             }`}
           >
-            Proyek
+            Project
           </button>
           <button
             type="button"
@@ -317,7 +318,7 @@ export default function NotesPage() {
               contextFilter === 'task' ? 'bg-white dark:bg-neutral-700 text-foreground shadow-2xs' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
             }`}
           >
-            Tugas
+            Task
           </button>
         </div>
 
@@ -328,10 +329,10 @@ export default function NotesPage() {
             onChange={(e) => setStatusFilter(e.target.value as any)}
             className="h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-xs font-semibold text-neutral-700 dark:text-neutral-300 focus:outline-none cursor-pointer"
           >
-            <option value="all">Semua Status</option>
-            <option value="published">Diterbitkan</option>
-            <option value="draft">Draf</option>
-            <option value="archived">Diarsipkan</option>
+            <option value="all">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
           </select>
         </div>
       </div>
@@ -340,18 +341,18 @@ export default function NotesPage() {
       {loading && notes.length === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent" />
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Memuat catatan...</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Loading notes...</p>
         </div>
       ) : notes.length === 0 ? (
         <EmptyState
           icon={FileText}
-          title={searchQuery ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan'}
+          title={searchQuery ? 'No matching notes found' : 'No notes yet'}
           description={
             searchQuery
-              ? 'Coba gunakan kata kunci pencarian lain atau setel ulang filter.'
-              : 'Buat catatan pertama Anda untuk mendokumentasikan riset, ide, atau pedoman kerja.'
+              ? 'Try another search keyword or reset your filters.'
+              : 'Create your first note to document research, ideas, or work guidelines.'
           }
-          actionLabel="Buat Catatan Sekarang"
+          actionLabel="Create Note Now"
           onAction={handleCreateNew}
         />
       ) : (
@@ -361,7 +362,7 @@ export default function NotesPage() {
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 flex items-center gap-1.5">
                 <Pin className="h-3.5 w-3.5 text-amber-500" />
-                <span>Disematkan ({pinnedNotes.length})</span>
+                <span>Pinned ({pinnedNotes.length})</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {pinnedNotes.map((note) => renderNoteCard(note))}
@@ -374,7 +375,7 @@ export default function NotesPage() {
             <div className="space-y-3">
               {pinnedNotes.length > 0 && (
                 <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                  Lainnya ({otherNotes.length})
+                  Other ({otherNotes.length})
                 </h3>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
