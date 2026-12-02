@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Shield, AlertTriangle, Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { PermissionMatrix, PermissionGroup } from './PermissionMatrix';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
@@ -28,15 +29,15 @@ interface RoleModalProps {
 }
 
 const PRESET_COLORS = [
-  { label: 'Indigo', hex: '#6366F1' },
-  { label: 'Sky', hex: '#0EA5E9' },
-  { label: 'Emerald', hex: '#10B981' },
-  { label: 'Amber', hex: '#F59E0B' },
-  { label: 'Rose', hex: '#EF4444' },
-  { label: 'Violet', hex: '#8B5CF6' },
-  { label: 'Pink', hex: '#EC4899' },
-  { label: 'Teal', hex: '#14B8A6' },
-  { label: 'Slate', hex: '#64748B' },
+  { labelKey: 'roles.modal.colors.indigo', hex: '#6366F1' },
+  { labelKey: 'roles.modal.colors.sky', hex: '#0EA5E9' },
+  { labelKey: 'roles.modal.colors.emerald', hex: '#10B981' },
+  { labelKey: 'roles.modal.colors.amber', hex: '#F59E0B' },
+  { labelKey: 'roles.modal.colors.rose', hex: '#EF4444' },
+  { labelKey: 'roles.modal.colors.violet', hex: '#8B5CF6' },
+  { labelKey: 'roles.modal.colors.pink', hex: '#EC4899' },
+  { labelKey: 'roles.modal.colors.teal', hex: '#14B8A6' },
+  { labelKey: 'roles.modal.colors.slate', hex: '#64748B' },
 ];
 
 export function RoleModal({
@@ -47,6 +48,7 @@ export function RoleModal({
   onClose,
   onSuccess,
 }: RoleModalProps) {
+  const { t } = useTranslation();
   const isEditing = !!role?.id;
   const isOwner = role?.slug === 'owner';
   const isBuiltin = role?.is_builtin ?? false;
@@ -143,12 +145,12 @@ export function RoleModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      showToast('Role name is required.', 'error');
+      showToast(t('roles.modal.toasts.nameRequired'), 'error');
       return;
     }
 
     if (isOwner) {
-      showToast('The Owner role is protected by the system.', 'error');
+      showToast(t('roles.modal.toasts.ownerProtected'), 'error');
       return;
     }
 
@@ -161,7 +163,7 @@ export function RoleModal({
           color,
           permissions: selectedPermissions,
         });
-        showToast(`Role '${name}' updated successfully.`, 'success');
+        showToast(t('roles.modal.toasts.updated', { name }), 'success');
       } else {
         await api.post(`/projects/${projectId}/roles`, {
           name: name.trim(),
@@ -170,11 +172,11 @@ export function RoleModal({
           color,
           permissions: selectedPermissions,
         });
-        showToast(`New role '${name}' created successfully.`, 'success');
+        showToast(t('roles.modal.toasts.created', { name }), 'success');
       }
       onSuccess();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to save role configuration.'), 'error');
+      showToast(extractApiErrorMessage(err, t('roles.modal.toasts.saveError')), 'error');
     } finally {
       setSaving(false);
     }
@@ -238,12 +240,14 @@ export function RoleModal({
               </div>
               <div>
                 <h3 className="font-bold text-base text-foreground">
-                  {isEditing ? `Edit Role: ${role?.name}` : 'Create Custom Role'}
+                  {isEditing
+                    ? t('roles.modal.editTitle', { name: role?.name })
+                    : t('roles.modal.createTitle')}
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {isEditing
-                    ? 'Customize permission matrix and project role attributes'
-                    : 'Define a new role along with member access levels'}
+                    ? t('roles.modal.editSubtitle')
+                    : t('roles.modal.createSubtitle')}
                 </p>
               </div>
             </div>
@@ -251,6 +255,7 @@ export function RoleModal({
             <button
               type="button"
               onClick={handleRequestClose}
+              aria-label={t('roles.modal.closeAria')}
               className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-5 w-5" />
@@ -263,9 +268,9 @@ export function RoleModal({
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-900 font-medium">
                 <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-sm">Protected Owner Role</p>
+                  <p className="font-bold text-sm">{t('roles.modal.protectedTitle')}</p>
                   <p className="text-amber-800 text-xs mt-0.5">
-                    The Owner role has full access (*) to all project modules and cannot be restricted to preserve project ownership integrity.
+                    {t('roles.modal.protectedDesc')}
                   </p>
                 </div>
               </div>
@@ -276,14 +281,14 @@ export function RoleModal({
               {/* Role Name */}
               <div>
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Role Name <span className="text-rose-500">*</span>
+                  {t('roles.modal.nameLabel')} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   disabled={isOwner}
-                  placeholder="e.g. Project Manager, QA Engineer"
+                  placeholder={t('roles.modal.namePlaceholder')}
                   className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white disabled:opacity-50"
                   required
                 />
@@ -292,14 +297,14 @@ export function RoleModal({
               {/* Role Slug */}
               <div>
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Identifier Slug
+                  {t('roles.modal.slugLabel')}
                 </label>
                 <input
                   type="text"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   disabled={isEditing || isBuiltin}
-                  placeholder="e.g. project-manager"
+                  placeholder={t('roles.modal.slugPlaceholder')}
                   className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface font-mono text-xs text-neutral-600 dark:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white disabled:opacity-75"
                 />
               </div>
@@ -309,40 +314,44 @@ export function RoleModal({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Role Description
+                  {t('roles.modal.descriptionLabel')}
                 </label>
                 <textarea
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isOwner}
-                  placeholder="Describe the scope of responsibilities for this role..."
+                  placeholder={t('roles.modal.descriptionPlaceholder')}
                   className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white resize-none disabled:opacity-50"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Badge Color
+                  {t('roles.modal.colorLabel')}
                 </label>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {PRESET_COLORS.map((c) => (
-                    <button
-                      key={c.hex}
-                      type="button"
-                      disabled={isOwner}
-                      onClick={() => setColor(c.hex)}
-                      className={`h-7 w-7 rounded-full flex items-center justify-center transition cursor-pointer ${
-                        color === c.hex
-                          ? 'ring-2 ring-offset-2 ring-neutral-800 dark:ring-neutral-200 scale-110 shadow-xs'
-                          : 'hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                      title={c.label}
-                    >
-                      {color === c.hex && <Check className="h-3.5 w-3.5 text-white stroke-3" />}
-                    </button>
-                  ))}
+                  {PRESET_COLORS.map((c) => {
+                    const colorLabel = t(c.labelKey);
+                    return (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        disabled={isOwner}
+                        onClick={() => setColor(c.hex)}
+                        className={`h-7 w-7 rounded-full flex items-center justify-center transition cursor-pointer ${
+                          color === c.hex
+                            ? 'ring-2 ring-offset-2 ring-neutral-800 dark:ring-neutral-200 scale-110 shadow-xs'
+                            : 'hover:scale-105'
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                        title={colorLabel}
+                        aria-label={colorLabel}
+                      >
+                        {color === c.hex && <Check className="h-3.5 w-3.5 text-white stroke-3" />}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -352,11 +361,11 @@ export function RoleModal({
               <div className="flex items-center justify-between pb-3">
                 <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                   <Shield className="h-4 w-4 text-foreground" />
-                  <span>Module Permission Matrix</span>
+                  <span>{t('roles.modal.matrixTitle')}</span>
                 </h4>
                 {isOwner && (
                   <span className="text-[11px] font-semibold text-amber-600">
-                    All Permissions Automatically Enabled
+                    {t('roles.modal.ownerAllEnabled')}
                   </span>
                 )}
               </div>
@@ -376,7 +385,7 @@ export function RoleModal({
                 onClick={handleRequestClose}
                 className="px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
 
               {!isOwner && (
@@ -388,7 +397,7 @@ export function RoleModal({
                   {saving ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
                   ) : (
-                    <span>{isEditing ? 'Save Changes' : 'Create Role'}</span>
+                    <span>{isEditing ? t('roles.modal.saveChanges') : t('roles.modal.createRole')}</span>
                   )}
                 </button>
               )}
@@ -404,9 +413,9 @@ export function RoleModal({
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-foreground">Unsaved Changes</h4>
+                    <h4 className="font-bold text-sm text-foreground">{t('roles.modal.unsaved.title')}</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      You have unsaved permission changes. Are you sure you want to leave?
+                      {t('roles.modal.unsaved.description')}
                     </p>
                   </div>
                 </div>
@@ -417,7 +426,7 @@ export function RoleModal({
                     onClick={() => setShowUnsavedConfirm(false)}
                     className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
                   >
-                    Keep Editing
+                    {t('roles.modal.unsaved.keepEditing')}
                   </button>
                   <button
                     type="button"
@@ -427,7 +436,7 @@ export function RoleModal({
                     }}
                     className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition cursor-pointer"
                   >
-                    Discard Changes
+                    {t('roles.modal.unsaved.discard')}
                   </button>
                 </div>
               </div>

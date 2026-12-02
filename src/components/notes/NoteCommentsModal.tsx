@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { Send, Trash2, CornerDownRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
-import { APP_LOCALE } from '@/lib/locale';
+import { formatAppDateTime } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
 
@@ -35,6 +36,7 @@ export function NoteCommentsModal({
   onClose,
   onCommentAdded,
 }: NoteCommentsModalProps) {
+  const { t } = useTranslation();
   const [newComment, setNewComment] = useState('');
   const [replyParentId, setReplyParentId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -51,26 +53,26 @@ export function NoteCommentsModal({
       });
 
       if (res.data?.success) {
-        showToast('Comment added successfully.', 'success');
+        showToast(t('notes.comments.toast.added'), 'success');
         setNewComment('');
         setReplyParentId(null);
         onCommentAdded();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to add comment.'), 'error');
+      showToast(extractApiErrorMessage(err, t('notes.comments.toast.addFailed')), 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteComment = async (commentId: number) => {
-    if (!confirm('Delete this comment?')) return;
+    if (!confirm(t('notes.comments.confirmDelete'))) return;
     try {
       await api.delete(`/notes/${noteId}/comments/${commentId}`);
-      showToast('Comment deleted.', 'info');
+      showToast(t('notes.comments.toast.deleted'), 'info');
       onCommentAdded();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete comment.'), 'error');
+      showToast(extractApiErrorMessage(err, t('notes.comments.toast.deleteFailed')), 'error');
     }
   };
 
@@ -83,7 +85,7 @@ export function NoteCommentsModal({
       <div
         key={item.id}
         className={`p-3.5 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 space-y-2 transition ${
-          isReply ? 'ml-6 bg-surface border-neutral-200 dark:border-neutral-800' : ''
+          isReply ? 'ms-6 bg-surface border-neutral-200 dark:border-neutral-800' : ''
         }`}
       >
         <div className="flex items-center justify-between">
@@ -95,10 +97,10 @@ export function NoteCommentsModal({
             </div>
             <div>
               <h5 className={`font-bold text-xs ${isDeletedTombstone ? 'text-neutral-400 dark:text-neutral-500' : 'text-foreground'}`}>
-                {item.user?.name || 'User'}
+                {item.user?.name || t('notes.comments.userFallback')}
               </h5>
               <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                {new Date(item.created_at).toLocaleString(APP_LOCALE)}
+                {formatAppDateTime(item.created_at)}
               </p>
             </div>
           </div>
@@ -111,14 +113,15 @@ export function NoteCommentsModal({
                   onClick={() => setReplyParentId(item.id)}
                   className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline px-2 py-0.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
-                  Reply
+                  {t('notes.comments.reply')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => handleDeleteComment(item.id)}
                 className="p-1 rounded-md text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                title="Delete Comment"
+                title={t('notes.comments.deleteCommentTitle')}
+                aria-label={t('notes.comments.deleteCommentTitle')}
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -126,7 +129,7 @@ export function NoteCommentsModal({
           )}
         </div>
 
-        <p className={`text-xs leading-relaxed font-sans pl-1 whitespace-pre-wrap ${
+        <p className={`text-xs leading-relaxed font-sans ps-1 whitespace-pre-wrap ${
           isDeletedTombstone ? 'text-neutral-400 dark:text-neutral-500 italic' : 'text-neutral-800 dark:text-neutral-200'
         }`}>
           {item.content}
@@ -145,23 +148,23 @@ export function NoteCommentsModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Discussion: ${noteTitle || 'Note'}`}
-      description={`${comments.length} comment ${comments.length === 1 ? 'thread' : 'threads'} on this note`}
+      title={t('notes.comments.title', { title: noteTitle || t('notes.comments.noteFallback') })}
+      description={t('notes.comments.description', { count: comments.length })}
       maxWidth="lg"
       footer={
         <div className="w-full space-y-2">
           {replyParentId && (
             <div className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-between text-xs text-foreground">
               <span className="flex items-center gap-1 font-semibold">
-                <CornerDownRight className="h-3.5 w-3.5 text-foreground" />
-                <span>Replying to comment...</span>
+                <CornerDownRight className="h-3.5 w-3.5 text-foreground rtl:scale-x-[-1]" />
+                <span>{t('notes.comments.replyingBanner')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setReplyParentId(null)}
                 className="text-neutral-900 dark:text-white hover:underline text-[11px] font-bold cursor-pointer"
               >
-                Cancel Reply
+                {t('notes.comments.cancelReply')}
               </button>
             </div>
           )}
@@ -170,7 +173,11 @@ export function NoteCommentsModal({
               type="text"
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
-              placeholder={replyParentId ? 'Write a reply...' : 'Write a comment or @mention a member...'}
+              placeholder={
+                replyParentId
+                  ? t('notes.comments.replyPlaceholder')
+                  : t('notes.comments.commentPlaceholder')
+              }
               className="flex-1 h-11 px-3.5 rounded-xl border border-border bg-card text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-foreground"
             />
             <button
@@ -182,8 +189,8 @@ export function NoteCommentsModal({
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (
                 <>
-                  <Send className="h-3.5 w-3.5" />
-                  <span>Send</span>
+                  <Send className="h-3.5 w-3.5 rtl:rotate-180" />
+                  <span>{t('notes.comments.send')}</span>
                 </>
               )}
             </button>
@@ -194,7 +201,7 @@ export function NoteCommentsModal({
       <div className="space-y-3">
         {comments.length === 0 ? (
           <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500 italic">
-            No comments on this note yet. Start the discussion below!
+            {t('notes.comments.empty')}
           </div>
         ) : (
           comments.map((c) => renderCommentThread(c, false))

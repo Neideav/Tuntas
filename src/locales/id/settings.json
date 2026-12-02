@@ -1,0 +1,398 @@
+{
+  "settings": {
+    "loadError": "Gagal memuat data pengaturan.",
+    "page": {
+      "title": "Pusat Pengaturan",
+      "subtitle": "Kelola profil, keamanan, notifikasi, tema antarmuka, dan preferensi ruang kerja Tuntas Anda.",
+      "timezoneBadge": "Zona Waktu: {{timezone}}",
+      "loading": "Memuat Pusat Pengaturan..."
+    },
+    "nav": {
+      "menuTitle": "Menu Pengaturan",
+      "categoriesAria": "Kategori Pengaturan",
+      "tabsAria": "Tab navigasi pengaturan",
+      "profileLabel": "Profil & Akun",
+      "profileDesc": "Detail pribadi, avatar & zona waktu",
+      "languageLabel": "Bahasa & Wilayah",
+      "languageDesc": "10 bahasa, deteksi otomatis & RTL",
+      "appearanceLabel": "Tampilan",
+      "appearanceDesc": "Mode tema, aksen & kepadatan",
+      "notificationsLabel": "Notifikasi",
+      "notificationsDesc": "Saluran, jadwal & jam hening",
+      "securityLabel": "Keamanan",
+      "securityDesc": "Kata sandi, sesi & enkripsi",
+      "workspaceLabel": "Ruang Kerja",
+      "workspaceDesc": "Tampilan default, tanggal & format",
+      "privacyLabel": "Data & Privasi",
+      "privacyDesc": "Ekspor data CSV & alat cache",
+      "aboutLabel": "Tentang Tuntas",
+      "aboutDesc": "Versi, teknologi & cek kesehatan sistem"
+    },
+    "profile": {
+      "memberSinceFallback": "Anggota sejak 2026",
+      "defaultUserName": "Pengguna Tuntas",
+      "changePhotoTitle": "Ubah foto profil",
+      "changePhotoLabel": "Ubah",
+      "joinedLabel": "Bergabung: {{date}}",
+      "uploadPhoto": "Unggah Foto",
+      "removePhoto": "Hapus",
+      "fullNameLabel": "Nama Lengkap",
+      "fullNamePlaceholder": "mis. Budi Santoso",
+      "emailLabel": "Alamat Email Akun",
+      "emailPlaceholder": "nama@perusahaan.com",
+      "timezoneLabel": "Zona Waktu (Standar IANA)",
+      "timezoneHelper": "Jadwal tugas, log aktivitas, dan pengingat disinkronkan ke zona waktu ini.",
+      "displayLanguageLabel": "Bahasa Tampilan",
+      "autoLanguageOption": "Otomatis (Bahasa Perangkat)",
+      "displayLanguageHelper": "Bahasa antarmuka pilihan untuk Tuntas.",
+      "saveChanges": "Simpan Perubahan Profil",
+      "invalidFileFormat": "Format file tidak valid. Hanya JPEG, PNG, dan WebP yang didukung.",
+      "fileTooLarge": "Ukuran foto profil tidak boleh melebihi 2MB.",
+      "avatarUploadSuccess": "Foto profil berhasil diunggah.",
+      "avatarUploadError": "Gagal mengunggah foto profil.",
+      "avatarRemoveSuccess": "Foto profil dihapus.",
+      "avatarRemoveError": "Gagal menghapus foto profil.",
+      "saveSuccessMessage": "Profil dan preferensi akun berhasil diperbarui.",
+      "saveSuccessToast": "Profil akun disimpan",
+      "saveError": "Gagal memperbarui profil akun. Silakan periksa input Anda.",
+      "roles": {
+        "admin": "ADMIN",
+        "member": "ANGGOTA"
+      },
+      "timezones": {
+        "asiaJakarta": "Asia/Jakarta (WIB • UTC+07:00)",
+        "asiaMakassar": "Asia/Makassar (WITA • UTC+08:00)",
+        "asiaJayapura": "Asia/Jayapura (WIT • UTC+09:00)",
+        "asiaSingapore": "Asia/Singapore (SGT • UTC+08:00)",
+        "asiaTokyo": "Asia/Tokyo (JST • UTC+09:00)",
+        "utc": "UTC (Waktu Universal Terkoordinasi • UTC+00:00)",
+        "europeLondon": "Europe/London (GMT/BST • UTC+00:00 / +01:00)",
+        "americaNewYork": "America/New_York (EST/EDT • UTC-05:00 / -04:00)",
+        "americaLosAngeles": "America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)"
+      }
+    },
+    "appearance": {
+      "themeSectionTitle": "Mode Tema Tampilan",
+      "themeSectionSubtitle": "Pilih tema antarmuka visual monokrom. Dirancang agar konsisten di mode Terang dan Gelap.",
+      "themes": {
+        "light": {
+          "label": "Mode Terang",
+          "badge": "Default",
+          "description": "Latar putih bersih (#FFFFFF), permukaan abu-abu terang (#FAFAFA), teks hitam pekat (#111111)."
+        },
+        "dark": {
+          "label": "Mode Gelap",
+          "description": "Latar hitam murni (#000000), kartu gelap (#171717), garis tepi (#292929), teks putih (#FFFFFF)."
+        }
+      },
+      "densityTitle": "Kepadatan Antarmuka",
+      "densities": {
+        "comfortable": {
+          "label": "Nyaman",
+          "description": "Padding standar dengan jarak antar-item yang lega, optimal untuk kenyamanan membaca."
+        },
+        "compact": {
+          "label": "Ringkas",
+          "description": "Tinggi baris dan padding lebih rapat untuk menampilkan lebih banyak data dalam satu layar."
+        }
+      },
+      "reduceMotionLabel": "Kurangi Gerakan",
+      "reduceMotionDesc": "Menonaktifkan efek pegas dinamis dan transisi demi performa dan aksesibilitas maksimal.",
+      "livePreviewLabel": "Pratinjau Langsung",
+      "livePreviewWorkspace": "Ruang Kerja Monokrom Tuntas",
+      "livePreviewActiveBadge": "AKTIF",
+      "livePreviewSummary": "Pratinjau: Tema {{theme}}, Kepadatan {{density}}, Kurangi Gerakan {{reducedMotion}}.",
+      "motionEnabled": "Aktif",
+      "motionDisabled": "Nonaktif",
+      "savedLabel": "Tersimpan",
+      "saveButton": "Terapkan & Simpan Tampilan",
+      "saveSuccessToast": "Pengaturan tampilan berhasil disimpan.",
+      "saveError": "Gagal menyimpan pengaturan tampilan."
+    },
+    "notifications": {
+      "loading": "Memuat preferensi notifikasi...",
+      "unsavedTitle": "Anda memiliki perubahan preferensi yang belum disimpan.",
+      "unsavedSubtitle": "Simpan konfigurasi Anda untuk memperbarui jadwal pengiriman dan filter notifikasi.",
+      "discardButton": "Buang",
+      "saveNowButton": "Simpan Sekarang",
+      "discardToast": "Perubahan dibuang",
+      "resetToast": "Preferensi direset ke default. Klik Simpan untuk menerapkan.",
+      "channelsTitle": "Saluran Pengiriman Notifikasi",
+      "channelsSubtitle": "Pilih cara Anda ingin menerima notifikasi dari Tuntas.",
+      "resetButton": "Reset ke Default",
+      "channels": {
+        "email": {
+          "label": "Notifikasi Email",
+          "description": "Kirim ringkasan tugas penting, undangan proyek, dan laporan ke alamat email terdaftar Anda."
+        },
+        "inApp": {
+          "label": "Pusat Notifikasi & Peringatan Dalam Aplikasi",
+          "description": "Tampilkan lencana bilah navigasi, spanduk peringatan, dan popup notifikasi real-time di dalam aplikasi."
+        },
+        "dailyDigest": {
+          "label": "Laporan Ringkasan Harian",
+          "description": "Kompilasi ringkasan harian produktivitas, jadwal tugas, dan agenda yang dikirim setiap pagi."
+        }
+      },
+      "modulesTitle": "Kategori & Pemicu Notifikasi Modul",
+      "modulesSubtitle": "Konfigurasikan modul dan peristiwa tertentu yang diizinkan memicu notifikasi.",
+      "modules": {
+        "taskReminders": {
+          "label": "Tenggat Tugas",
+          "description": "Pengingat tenggat tugas & pembaruan penyelesaian"
+        },
+        "projectReminders": {
+          "label": "Proyek & Anggota",
+          "description": "Undangan anggota baru, pembaruan status, & pencapaian"
+        },
+        "habitReminders": {
+          "label": "Pelacak Kebiasaan",
+          "description": "Pengingat rutin untuk menjaga rentetan kebiasaan harian Anda"
+        },
+        "goalReminders": {
+          "label": "Target & OKR",
+          "description": "Peringatan progres target & tanggal jatuh tempo pencapaian"
+        },
+        "learningReminders": {
+          "label": "Modul Pembelajaran",
+          "description": "Pengingat untuk sesi belajar kursus yang sedang berlangsung"
+        },
+        "examReminders": {
+          "label": "Ujian & Evaluasi",
+          "description": "Notifikasi untuk jadwal ujian mendatang"
+        },
+        "mentionNotifications": {
+          "label": "Sebutan (@Mention)",
+          "description": "Saat Anda disebut (@nama_anda) di catatan atau laporan"
+        },
+        "reportNotifications": {
+          "label": "Laporan Kerja",
+          "description": "Tinjauan laporan, permintaan revisi, dan persetujuan"
+        },
+        "noteNotifications": {
+          "label": "Catatan Dokumen",
+          "description": "Komentar baru pada catatan kolaboratif Anda"
+        }
+      },
+      "quietHoursTitle": "Jam Hening & Pengingat Terjadwal",
+      "quietHoursSubtitle": "Senyapkan notifikasi pop-up otomatis selama waktu istirahat atau jam fokus Anda.",
+      "quietHoursEnabled": "Jam Hening Aktif",
+      "quietHoursDisabled": "Jam Hening Nonaktif",
+      "quietStartLabel": "Mulai Jam Hening",
+      "quietStartHelper": "Format 24 jam (mis. 22:00)",
+      "quietEndLabel": "Akhir Jam Hening",
+      "quietEndHelper": "Format 24 jam (mis. 07:00)",
+      "preferredTimeLabel": "Waktu Pengingat Pilihan",
+      "preferredTimeHelper": "Waktu ringkasan pagi (mis. 09:00)",
+      "overnightBadgeLabel": "Rentang Semalam:",
+      "overnightDescription": "Jam hening berlangsung dari {{start}} hingga {{end}} keesokan paginya.",
+      "identicalQuietHoursWarning": "Waktu mulai dan selesai identik. Jam hening akan diabaikan karena durasinya 0 menit.",
+      "timezoneNotice": "Jadwal di atas dikonfigurasi sesuai zona waktu akun Anda: {{timezone}}.",
+      "saveButton": "Simpan Preferensi Notifikasi",
+      "saveSuccessMessage": "Preferensi notifikasi dan jam hening berhasil disimpan.",
+      "saveSuccessToast": "Preferensi notifikasi diperbarui",
+      "saveError": "Gagal memperbarui preferensi notifikasi.",
+      "validation": {
+        "quietStartFormat": "Waktu mulai Jam Hening harus menggunakan format 24 jam (HH:MM, mis. 22:00).",
+        "quietEndFormat": "Waktu selesai Jam Hening harus menggunakan format 24 jam (HH:MM, mis. 07:00).",
+        "preferredTimeFormat": "Waktu Pengingat Pilihan harus menggunakan format 24 jam (HH:MM, mis. 09:00).",
+        "quietHoursIdentical": "Waktu selesai Jam Hening tidak boleh sama dengan waktu mulai."
+      },
+      "resetModal": {
+        "title": "Reset Preferensi Notifikasi?",
+        "description": "Tindakan ini akan mengembalikan semua saluran pengiriman, kategori pengingat, dan jam hening ke pengaturan default yang direkomendasikan.",
+        "cancel": "Batal",
+        "confirm": "Ya, Reset",
+        "defaultConfigHeading": "Konfigurasi default:",
+        "itemChannels": "Saluran: Email & Dalam Aplikasi aktif, Ringkasan Harian nonaktif",
+        "itemReminders": "Pengingat: Semua 9 modul aktif",
+        "itemQuietHours": "Jam Hening: Nonaktif (jadwal default 22:00 – 07:00)",
+        "itemPreferredTime": "Waktu Pengingat Pilihan: 09:00"
+      }
+    },
+    "security": {
+      "changePasswordTitle": "Ubah Kata Sandi Akun",
+      "currentPasswordLabel": "Kata Sandi Saat Ini",
+      "currentPasswordPlaceholder": "Masukkan kata sandi Anda saat ini",
+      "showCurrentPassword": "Tampilkan kata sandi saat ini",
+      "hideCurrentPassword": "Sembunyikan kata sandi saat ini",
+      "newPasswordLabel": "Kata Sandi Baru",
+      "newPasswordPlaceholder": "Minimal 8 karakter",
+      "showNewPassword": "Tampilkan kata sandi baru",
+      "hideNewPassword": "Sembunyikan kata sandi baru",
+      "confirmPasswordLabel": "Konfirmasi Kata Sandi Baru",
+      "confirmPasswordPlaceholder": "Masukkan ulang kata sandi baru",
+      "showConfirmPassword": "Tampilkan konfirmasi kata sandi",
+      "hideConfirmPassword": "Sembunyikan konfirmasi kata sandi",
+      "passwordStrengthLabel": "Kekuatan Kata Sandi:",
+      "strengthStrong": "Kuat",
+      "strengthFair": "Sedang",
+      "strengthWeak": "Lemah",
+      "checks": {
+        "minLength": "✓ Min. 8 karakter",
+        "hasNumber": "✓ Mengandung angka",
+        "mixedCase": "✓ Huruf besar & kecil",
+        "match": "✓ Kata sandi cocok",
+        "noMatch": "✗ Tidak cocok"
+      },
+      "logoutOtherDevices": "Keluar dari semua sesi perangkat lain setelah mengubah kata sandi",
+      "updatePasswordButton": "Perbarui Kata Sandi",
+      "validation": {
+        "minLength": "Kata sandi baru harus terdiri dari minimal 8 karakter.",
+        "mismatch": "Konfirmasi kata sandi baru tidak cocok."
+      },
+      "passwordUpdateSuccessMessage": "Kata sandi berhasil diubah.",
+      "passwordUpdateSuccessToast": "Kata sandi berhasil diperbarui",
+      "passwordUpdateError": "Gagal memperbarui kata sandi. Pastikan kata sandi Anda saat ini benar.",
+      "sessionsTitle": "Sesi & Perangkat Aktif",
+      "sessionsSubtitle": "Daftar token sesi Sanctum yang terautentikasi di seluruh perangkat Anda.",
+      "refreshSessions": "Muat Ulang",
+      "signOutOthers": "Keluar dari Semua Sesi Lain",
+      "loadingSessions": "Memuat sesi aktif...",
+      "noSessions": "Tidak ada sesi aktif yang ditemukan.",
+      "thisDeviceBadge": "Perangkat Ini",
+      "unknownDate": "Tidak diketahui",
+      "createdAt": "Dibuat: {{date}}",
+      "lastActiveAt": "Terakhir aktif: {{date}}",
+      "signOutThisSession": "Keluar dari Sesi Ini",
+      "revokeAccess": "Cabut Akses",
+      "sessionRevokedRedirectToast": "Sesi Anda telah dicabut. Mengalihkan ke halaman masuk...",
+      "sessionRevokedToast": "Sesi perangkat berhasil dicabut.",
+      "sessionRevokeError": "Gagal mencabut sesi perangkat.",
+      "revokeOthersSuccessToast": "Semua sesi perangkat lain berhasil dikeluarkan.",
+      "revokeOthersError": "Gagal mengeluarkan sesi lainnya.",
+      "cancel": "Batal",
+      "revokeCurrentModalTitle": "Akhiri Sesi Saat Ini?",
+      "revokeDeviceModalTitle": "Cabut Akses Perangkat?",
+      "confirmSignOutNow": "Ya, Keluar Sekarang",
+      "confirmRevokeAccess": "Ya, Cabut Akses",
+      "revokeCurrentModalBody": "Anda akan keluar dari sesi browser ini dan dialihkan ke halaman masuk.",
+      "revokeDeviceModalBody": "Perangkat \"{{name}}\" akan langsung kehilangan akses ke akun Anda.",
+      "revokeOthersModalTitle": "Keluar dari Semua Sesi Lain?",
+      "confirmSignOutAll": "Keluar Semua",
+      "revokeOthersModalBody": "Semua sesi perangkat lain yang terhubung akan langsung dicabut. Hanya sesi browser Anda saat ini yang akan tetap aktif."
+    },
+    "workspace": {
+      "title": "Pengaturan Default Ruang Kerja",
+      "subtitle": "Sesuaikan perilaku default untuk tampilan tugas, kalender, dan navigasi Tuntas.",
+      "defaultTaskViewLabel": "Tampilan Tugas Default",
+      "taskViews": {
+        "list": {
+          "label": "Tampilan Daftar",
+          "description": "Tata letak tabel berurutan dengan tenggat waktu dan label yang rapi."
+        },
+        "board": {
+          "label": "Tampilan Papan Kanban",
+          "description": "Kolom visual interaktif yang dikelompokkan berdasarkan status (Tertunda, Sedang Berjalan, Tinjauan, Selesai)."
+        }
+      },
+      "defaultSidebarLabel": "Status Sidebar Desktop Default",
+      "sidebarStates": {
+        "expanded": {
+          "label": "Diperluas",
+          "description": "Menampilkan label menu navigasi dan grup kategori secara penuh."
+        },
+        "collapsed": {
+          "label": "Diciutkan",
+          "description": "Hanya menampilkan ikon navigasi, memberikan area ruang kerja yang lebih luas."
+        }
+      },
+      "calendarStartLabel": "Hari Awal Kalender",
+      "calendarStartOptions": {
+        "monday": "Senin (Standar ISO)",
+        "sunday": "Minggu"
+      },
+      "dateFormatLabel": "Format Tanggal",
+      "dateFormatOptions": {
+        "ddmmyyyy": "DD/MM/YYYY (mis. 29/11/2026)",
+        "yyyymmdd": "YYYY-MM-DD (ISO - mis. 2026-11-29)",
+        "mmddyyyy": "MM/DD/YYYY (US - mis. 11/29/2026)"
+      },
+      "timeFormatLabel": "Format Waktu",
+      "timeFormatOptions": {
+        "24h": "24 jam (mis. 14:30)",
+        "12h": "12 jam (mis. 02:30 PM)"
+      },
+      "savedLabel": "Tersimpan",
+      "saveButton": "Simpan Preferensi Ruang Kerja",
+      "saveSuccessToast": "Preferensi ruang kerja berhasil disimpan.",
+      "saveError": "Gagal menyimpan preferensi ruang kerja."
+    },
+    "privacy": {
+      "exportTitle": "Ekspor Data Anda (Ekspor CSV Resmi)",
+      "exportSubtitle": "Unduh data Anda kapan saja dalam format CSV standar yang kompatibel dengan Excel, Google Sheets, atau alat analisis data lainnya.",
+      "exports": {
+        "tasks": {
+          "title": "Daftar Tugas",
+          "description": "Semua tugas, status, prioritas, dan tenggat waktu"
+        },
+        "projects": {
+          "title": "Data Proyek",
+          "description": "Proyek aktif, peran anggota, dan ringkasan"
+        },
+        "productivity": {
+          "title": "Metrik Produktivitas",
+          "description": "Tingkat penyelesaian tugas, skor, dan waktu fokus"
+        },
+        "learning": {
+          "title": "Progres Pembelajaran",
+          "description": "Aktivitas materi pembelajaran dan modul kursus"
+        },
+        "exams": {
+          "title": "Riwayat Ujian",
+          "description": "Hasil evaluasi, nilai ujian, dan jadwal"
+        }
+      },
+      "downloadCsv": "Unduh CSV",
+      "downloadingCsv": "Mengunduh...",
+      "exportSuccessToast": "Ekspor CSV \"{{filename}}\" berhasil diunduh.",
+      "exportError": "Gagal mengunduh ekspor {{type}}.",
+      "pdfTitle": "Ekspor Narasi & Laporan Kerja (Format PDF)",
+      "pdfSubtitle": "Laporan kerja, narasi sprint, ringkasan aktivitas, dan persetujuan tinjauan diekspor dalam format PDF A4 resmi dan profesional.",
+      "openReportsButton": "Buka Laporan",
+      "cacheTitle": "Manajemen Cache & Penyimpanan Browser",
+      "clearCacheLabel": "Bersihkan Cache API Lokal",
+      "clearCacheDesc": "Menghapus cache permintaan API sementara di browser Anda untuk mengambil data terbaru dari server.",
+      "clearedLabel": "Dibersihkan",
+      "clearCacheButton": "Bersihkan Cache",
+      "clearCacheSuccessToast": "Cache API browser lokal berhasil dibersihkan.",
+      "clearCacheError": "Gagal membersihkan cache lokal.",
+      "policyTitle": "Kebijakan Privasi & Isolasi Tenant",
+      "policyDescription": "Tuntas dibangun dengan Isolasi Multi-Tenant yang ketat. Setiap kueri basis data, laporan, catatan, dan tugas dibatasi secara eksplisit pada akun dan proyek tempat Anda memiliki keanggotaan aktif.",
+      "policyBullets": {
+        "noTracking": "Nol skrip pelacakan pihak ketiga.",
+        "directCsv": "Ekspor CSV dibuat secara langsung dan aman tanpa perantara.",
+        "sanctumAuth": "Autentikasi menggunakan token kriptografi Laravel Sanctum dengan pencabutan otomatis saat keluar."
+      }
+    },
+    "about": {
+      "versionBadge": "v2.0.0 ENTERPRISE",
+      "subtitle": "Rangkaian Produktivitas Tugas & Ruang Kerja Kolaboratif Fullstack Modern.",
+      "buildLabel": "Build {{build}}",
+      "diagnosticsTitle": "Diagnostik Kesehatan Sistem Langsung",
+      "rerunCheck": "Jalankan Ulang Cek",
+      "apiStatusLabel": "Status API Backend",
+      "statusOperational": "Beroperasi Normal",
+      "statusDegraded": "Menurun / Sandbox",
+      "databaseLabel": "Basis Data MariaDB/MySQL",
+      "databaseConnected": "Terhubung",
+      "latencyLabel": "Latensi Permintaan",
+      "latencyValue": "{{ms}} ms",
+      "measuring": "Mengukur...",
+      "techStackTitle": "Tumpukan Teknologi & Komponen",
+      "techRoles": {
+        "nextjs": "Router Aplikasi Frontend",
+        "react": "Arsitektur Komponen UI",
+        "tailwind": "Sistem Desain Modern",
+        "motion": "Interaksi Mikro yang Halus",
+        "laravel": "Mesin API RESTful",
+        "database": "Basis Data Relasional",
+        "sanctum": "Autentikasi Token Aman",
+        "typescript": "Basis Kode Type-Safe Ketat"
+      },
+      "docsTitle": "Dokumentasi Resmi & Repositori",
+      "copyright": "Hak Cipta © 2026 Tuntas Suite. Seluruh hak cipta dilindungi.",
+      "githubRepo": "Repositori GitHub"
+    }
+  }
+}

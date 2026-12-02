@@ -5,8 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { UserPlus, Check, AlertCircle, KeyRound } from 'lucide-react';
+import { useTranslation, Trans } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
-import { INVITE_MESSAGES } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { InvitePreviewCard, type InvitePreviewData } from '@/components/auth';
 
@@ -21,6 +21,7 @@ interface InvitationPreview extends InvitePreviewData {
 }
 
 export default function AcceptInvitationPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const token = params?.token as string;
   const router = useRouter();
@@ -54,12 +55,12 @@ export default function AcceptInvitationPage() {
           const valid = Boolean(data.is_valid ?? data.can_join);
           setPreview({ ...data, is_valid: valid });
           if (!valid) {
-            setError(data.error_reason || 'This invitation link cannot be used.');
+            setError(data.error_reason || t('invite.linkCannotBeUsed'));
           }
         }
       } catch (err: unknown) {
         if (mounted) {
-          setError(extractApiErrorMessage(err, INVITE_MESSAGES.invalidLink));
+          setError(extractApiErrorMessage(err, t('invite.invalidLink')));
         }
       } finally {
         if (mounted) {
@@ -72,7 +73,7 @@ export default function AcceptInvitationPage() {
     return () => {
       mounted = false;
     };
-  }, [token]);
+  }, [token, t]);
 
   const handleAccept = async () => {
     if (!token) return;
@@ -84,9 +85,9 @@ export default function AcceptInvitationPage() {
 
       if (res.data?.success) {
         setSuccess(true);
-        const title = res.data.data?.project_title || preview?.project_title || 'Project';
+        const title = res.data.data?.project_title || preview?.project_title || t('invite.projectFallback');
         setProjectName(title);
-        showToast(res.data.message || 'Successfully joined the project!', 'success');
+        showToast(res.data.message || t('invite.joinedSuccessToast'), 'success');
         setTimeout(() => {
           router.push('/projects');
         }, 1500);
@@ -97,9 +98,9 @@ export default function AcceptInvitationPage() {
         localStorage.removeItem('tuntas_token');
         localStorage.removeItem('tuntas_user');
         setIsLoggedIn(false);
-        setError(INVITE_MESSAGES.sessionExpiredForInvite);
+        setError(t('invite.sessionExpiredForInvite'));
       } else {
-        setError(extractApiErrorMessage(err, INVITE_MESSAGES.acceptFailed));
+        setError(extractApiErrorMessage(err, t('invite.acceptFailed')));
       }
     } finally {
       setAccepting(false);
@@ -121,9 +122,9 @@ export default function AcceptInvitationPage() {
 
         {/* Title & Subtitle */}
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-foreground">Project Collaboration Invitation</h2>
+          <h2 className="text-xl font-bold text-foreground">{t('invite.collabTitle')}</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            You have been invited to join and collaborate on a project in Tuntas.
+            {t('invite.collabSubtitle')}
           </p>
         </div>
 
@@ -131,7 +132,7 @@ export default function AcceptInvitationPage() {
         {previewLoading && (
           <div className="py-8 flex flex-col items-center justify-center gap-3">
             <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-xs text-muted-foreground">Verifying invitation link...</p>
+            <p className="text-xs text-muted-foreground">{t('invite.verifyingLink')}</p>
           </div>
         )}
 
@@ -139,21 +140,25 @@ export default function AcceptInvitationPage() {
         {!previewLoading && success && (
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-5 space-y-2 text-emerald-800 dark:text-emerald-300">
             <Check className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
-            <h4 className="font-bold text-sm">Welcome Aboard!</h4>
+            <h4 className="font-bold text-sm">{t('invite.welcomeAboard')}</h4>
             <p className="text-xs text-muted-foreground">
-              You are now a member of <strong className="text-foreground">{projectName}</strong>. Redirecting to your workspace...
+              <Trans
+                i18nKey="invite.joinedMemberNotice"
+                values={{ project: projectName }}
+                components={{ strong: <strong className="text-foreground" /> }}
+              />
             </p>
           </div>
         )}
 
         {/* Error / Invalid State */}
         {!previewLoading && !success && error && (
-          <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-4 space-y-2 text-left">
+          <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-4 space-y-2 text-start">
             <div className="flex items-center gap-2 text-xs font-bold text-rose-600 dark:text-rose-400">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>Invitation Link Unavailable</span>
+              <span>{t('invite.linkUnavailable')}</span>
             </div>
-            <p className="text-xs text-rose-700 dark:text-rose-300 leading-relaxed pl-6">
+            <p className="text-xs text-rose-700 dark:text-rose-300 leading-relaxed ps-6">
               {error}
             </p>
           </div>
@@ -166,10 +171,10 @@ export default function AcceptInvitationPage() {
             isLoggedIn={isLoggedIn}
             submitting={accepting}
             onJoin={handleAccept}
-            actionLabel="Accept Invitation & Join"
+            actionLabel={t('invite.acceptAndJoin')}
             redirectPath={`/invite/${token}`}
-            authPromptText="Please sign in or create a Tuntas account to link this invitation to your profile."
-            footerHint="By joining, you will be able to access project tasks, notes, and documents according to your role permissions."
+            authPromptText={t('invite.authPromptToken')}
+            footerHint={t('invite.footerHintToken')}
           />
         )}
 
@@ -180,14 +185,14 @@ export default function AcceptInvitationPage() {
             className="inline-flex items-center gap-1.5 hover:text-foreground font-medium transition"
           >
             <KeyRound className="h-3.5 w-3.5 text-blue-500" />
-            <span>Have an Invitation Code?</span>
+            <span>{t('invite.haveCodeLink')}</span>
           </Link>
           <span>•</span>
           <Link
             href="/dashboard"
             className="hover:text-foreground font-medium transition"
           >
-            Back to Home
+            {t('common.backHome')}
           </Link>
         </div>
       </motion.div>

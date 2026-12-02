@@ -1,4 +1,5 @@
 import { AxiosResponse } from 'axios';
+import { ensureI18nInitialized } from '@/lib/i18n/config';
 
 /**
  * Extracts a filename from the Content-Disposition HTTP response header.
@@ -6,9 +7,11 @@ import { AxiosResponse } from 'axios';
  */
 function extractFilenameFromHeader(
   contentDisposition?: string | null,
-  fallbackFilename: string = 'download'
+  fallbackFilename?: string
 ): string {
-  if (!contentDisposition) return fallbackFilename;
+  const i18n = ensureI18nInitialized();
+  const resolvedFallback = fallbackFilename || i18n.t('download.defaultFilename');
+  if (!contentDisposition) return resolvedFallback;
 
   // 1. Try RFC 5987 syntax: filename*=UTF-8''encoded_filename
   const rfcMatch = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i);
@@ -26,7 +29,7 @@ function extractFilenameFromHeader(
     return standardMatch[1].trim();
   }
 
-  return fallbackFilename;
+  return resolvedFallback;
 }
 
 /**
@@ -37,17 +40,19 @@ export async function downloadBlobResponse(
   response: AxiosResponse,
   fallbackFilename: string
 ): Promise<string> {
+  const i18n = ensureI18nInitialized();
   const data = response.data;
+  const processFailedMessage = i18n.t('download.processFailed');
 
   // Handle cases where the backend returned a JSON error response packed inside a Blob
   if (data instanceof Blob && data.type.includes('application/json')) {
     const errorText = await data.text();
     try {
       const errorJson = JSON.parse(errorText);
-      throw new Error(errorJson.message || 'Failed to process the downloaded file.');
+      throw new Error(errorJson.message || processFailedMessage);
     } catch (parseErr) {
-      if (parseErr instanceof Error && parseErr.message !== 'Failed to process the downloaded file.') {
-        throw new Error(errorText || 'Failed to process the downloaded file.');
+      if (parseErr instanceof Error && parseErr.message !== processFailedMessage) {
+        throw new Error(errorText || processFailedMessage);
       }
       throw parseErr;
     }
@@ -86,9 +91,11 @@ export async function downloadBlobResponse(
  */
 export async function parseBlobErrorMessage(
   error: any,
-  fallbackMessage: string = 'An error occurred while downloading the file.'
+  fallbackMessage?: string
 ): Promise<string> {
-  if (!error) return fallbackMessage;
+  const i18n = ensureI18nInitialized();
+  const resolvedFallback = fallbackMessage ?? i18n.t('download.downloadError');
+  if (!error) return resolvedFallback;
 
   const responseData = error.response?.data;
 
@@ -116,5 +123,5 @@ export async function parseBlobErrorMessage(
     return error.message;
   }
 
-  return fallbackMessage;
+  return resolvedFallback;
 }

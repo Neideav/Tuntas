@@ -1,0 +1,398 @@
+{
+  "settings": {
+    "loadError": "設定データの読み込みに失敗しました。",
+    "page": {
+      "title": "設定センター",
+      "subtitle": "プロフィール、セキュリティ、通知、インターフェーステーマ、および Tuntas ワークスペースの設定を管理します。",
+      "timezoneBadge": "タイムゾーン: {{timezone}}",
+      "loading": "設定センターを読み込み中..."
+    },
+    "nav": {
+      "menuTitle": "設定メニュー",
+      "categoriesAria": "設定カテゴリ",
+      "tabsAria": "設定ナビゲーションタブ",
+      "profileLabel": "プロフィール・アカウント",
+      "profileDesc": "個人情報、アバター、タイムゾーン",
+      "languageLabel": "言語と地域",
+      "languageDesc": "10言語、自動検出、RTL対応",
+      "appearanceLabel": "外観",
+      "appearanceDesc": "テーマモード、アクセント、表示密度",
+      "notificationsLabel": "通知",
+      "notificationsDesc": "配信チャネル、スケジュール、おやすみ時間",
+      "securityLabel": "セキュリティ",
+      "securityDesc": "パスワード、セッション、暗号化",
+      "workspaceLabel": "ワークスペース",
+      "workspaceDesc": "デフォルト表示、日付・時刻形式",
+      "privacyLabel": "データとプライバシー",
+      "privacyDesc": "CSVデータエクスポートとキャッシュ管理",
+      "aboutLabel": "Tuntas について",
+      "aboutDesc": "バージョン、技術スタック、ヘルスチェック"
+    },
+    "profile": {
+      "memberSinceFallback": "2026年から利用",
+      "defaultUserName": "Tuntas ユーザー",
+      "changePhotoTitle": "プロフィール写真を変更",
+      "changePhotoLabel": "変更",
+      "joinedLabel": "参加日: {{date}}",
+      "uploadPhoto": "写真をアップロード",
+      "removePhoto": "削除",
+      "fullNameLabel": "氏名",
+      "fullNamePlaceholder": "例: 山田 太郎",
+      "emailLabel": "アカウントのメールアドレス",
+      "emailPlaceholder": "name@company.com",
+      "timezoneLabel": "タイムゾーン（IANA 標準）",
+      "timezoneHelper": "タスクのスケジュール、アクティビティログ、リマインダーはこのタイムゾーンと同期されます。",
+      "displayLanguageLabel": "表示言語",
+      "autoLanguageOption": "自動（デバイスの言語）",
+      "displayLanguageHelper": "Tuntas のインターフェースに使用する優先言語です。",
+      "saveChanges": "プロフィールの変更を保存",
+      "invalidFileFormat": "無効なファイル形式です。JPEG、PNG、WebP のみ対応しています。",
+      "fileTooLarge": "プロフィール写真のサイズは 2MB 以下にしてください。",
+      "avatarUploadSuccess": "プロフィール写真をアップロードしました。",
+      "avatarUploadError": "プロフィール写真のアップロードに失敗しました。",
+      "avatarRemoveSuccess": "プロフィール写真を削除しました。",
+      "avatarRemoveError": "プロフィール写真の削除に失敗しました。",
+      "saveSuccessMessage": "プロフィールとアカウント設定を更新しました。",
+      "saveSuccessToast": "アカウントプロフィールを保存しました",
+      "saveError": "アカウントプロフィールの更新に失敗しました。入力内容をご確認ください。",
+      "roles": {
+        "admin": "管理者",
+        "member": "メンバー"
+      },
+      "timezones": {
+        "asiaJakarta": "Asia/Jakarta (WIB • UTC+07:00)",
+        "asiaMakassar": "Asia/Makassar (WITA • UTC+08:00)",
+        "asiaJayapura": "Asia/Jayapura (WIT • UTC+09:00)",
+        "asiaSingapore": "Asia/Singapore (SGT • UTC+08:00)",
+        "asiaTokyo": "Asia/Tokyo (JST • UTC+09:00)",
+        "utc": "UTC (協定世界時 • UTC+00:00)",
+        "europeLondon": "Europe/London (GMT/BST • UTC+00:00 / +01:00)",
+        "americaNewYork": "America/New_York (EST/EDT • UTC-05:00 / -04:00)",
+        "americaLosAngeles": "America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)"
+      }
+    },
+    "appearance": {
+      "themeSectionTitle": "表示テーマモード",
+      "themeSectionSubtitle": "モノクロームのビジュアルインターフェーステーマを選択します。ライトモードとダークモードの両方で一貫した視認性を提供します。",
+      "themes": {
+        "light": {
+          "label": "ライトモード",
+          "badge": "デフォルト",
+          "description": "鮮明な白の背景（#FFFFFF）、ライトグレーのサーフェス（#FAFAFA）、濃黒のテキスト（#111111）。"
+        },
+        "dark": {
+          "label": "ダークモード",
+          "description": "純黒の背景（#000000）、ダークカード（#171717）、境界線（#292929）、白のテキスト（#FFFFFF）。"
+        }
+      },
+      "densityTitle": "インターフェース表示密度",
+      "densities": {
+        "comfortable": {
+          "label": "標準（ゆったり）",
+          "description": "項目間にゆとりのある標準余白で、読みやすさに最適なレイアウトです。"
+        },
+        "compact": {
+          "label": "コンパクト",
+          "description": "行の高さと余白を詰め、1画面により多くのデータを表示します。"
+        }
+      },
+      "reduceMotionLabel": "視差効果・モーションを軽減",
+      "reduceMotionDesc": "パフォーマンスとアクセシビリティを最大化するため、動的なスプリング効果やトランジションを無効にします。",
+      "livePreviewLabel": "ライブプレビュー",
+      "livePreviewWorkspace": "Tuntas モノクロームワークスペース",
+      "livePreviewActiveBadge": "適用中",
+      "livePreviewSummary": "プレビュー: テーマ「{{theme}}」、表示密度「{{density}}」、モーション軽減「{{reducedMotion}}」。",
+      "motionEnabled": "有効",
+      "motionDisabled": "無効",
+      "savedLabel": "保存済み",
+      "saveButton": "外観を適用して保存",
+      "saveSuccessToast": "外観設定を保存しました。",
+      "saveError": "外観設定の保存に失敗しました。"
+    },
+    "notifications": {
+      "loading": "通知設定を読み込み中...",
+      "unsavedTitle": "未保存の設定変更があります。",
+      "unsavedSubtitle": "通知の配信スケジュールとフィルターを更新するには、設定を保存してください。",
+      "discardButton": "破棄",
+      "saveNowButton": "今すぐ保存",
+      "discardToast": "変更を破棄しました",
+      "resetToast": "設定をデフォルトにリセットしました。「保存」をクリックして適用してください。",
+      "channelsTitle": "通知配信チャネル",
+      "channelsSubtitle": "Tuntas からの通知の受け取り方法を選択します。",
+      "resetButton": "デフォルトに戻す",
+      "channels": {
+        "email": {
+          "label": "メール通知",
+          "description": "重要なタスクの要約、プロジェクト招待、レポートを登録済みのメールアドレスに送信します。"
+        },
+        "inApp": {
+          "label": "アプリ内通知センター＆アラート",
+          "description": "ナビゲーションバーのバッジ、アラートバナー、リアルタイムのアプリ内通知ポップアップを表示します。"
+        },
+        "dailyDigest": {
+          "label": "デイリーダイジェストレポート",
+          "description": "生産性、タスクスケジュール、予定をまとめた日次サマリーを毎朝お届けします。"
+        }
+      },
+      "modulesTitle": "モジュール別通知カテゴリ＆トリガー",
+      "modulesSubtitle": "通知の送信を許可するモジュールとイベントを個別に設定します。",
+      "modules": {
+        "taskReminders": {
+          "label": "タスク期限",
+          "description": "タスクの期限リマインダーと完了通知"
+        },
+        "projectReminders": {
+          "label": "プロジェクト＆メンバー",
+          "description": "新規メンバーの招待、ステータス更新、マイルストーン"
+        },
+        "habitReminders": {
+          "label": "習慣トラッカー",
+          "description": "毎日の習慣ストリークを維持するための定期リマインダー"
+        },
+        "goalReminders": {
+          "label": "目標＆OKR",
+          "description": "目標の進捗アラートとマイルストーン期日"
+        },
+        "learningReminders": {
+          "label": "学習モジュール",
+          "description": "受講中のコース学習セッションのリマインダー"
+        },
+        "examReminders": {
+          "label": "試験＆評価",
+          "description": "今後の試験スケジュールに関する通知"
+        },
+        "mentionNotifications": {
+          "label": "メンション（@Mention）",
+          "description": "ノートやレポートであなた（@your_name）がメンションされたとき"
+        },
+        "reportNotifications": {
+          "label": "業務レポート",
+          "description": "レポートのレビュー、修正依頼、承認に関する通知"
+        },
+        "noteNotifications": {
+          "label": "ドキュメントノート",
+          "description": "共同編集ノートへの新しいコメント"
+        }
+      },
+      "quietHoursTitle": "おやすみ時間＆定期リマインダー",
+      "quietHoursSubtitle": "休憩時間や集中作業時間中の自動ポップアップ通知をミュートします。",
+      "quietHoursEnabled": "おやすみ時間 有効",
+      "quietHoursDisabled": "おやすみ時間 無効",
+      "quietStartLabel": "おやすみ時間 開始",
+      "quietStartHelper": "24時間形式（例: 22:00）",
+      "quietEndLabel": "おやすみ時間 終了",
+      "quietEndHelper": "24時間形式（例: 07:00）",
+      "preferredTimeLabel": "希望のリマインダー時刻",
+      "preferredTimeHelper": "朝のダイジェスト配信時刻（例: 09:00）",
+      "overnightBadgeLabel": "夜間時間帯:",
+      "overnightDescription": "おやすみ時間は {{start}} から翌朝 {{end}} まで適用されます。",
+      "identicalQuietHoursWarning": "開始時刻と終了時刻が同じです。期間が0分となるため、おやすみ時間は無視されます。",
+      "timezoneNotice": "上記のスケジュールはアカウントのタイムゾーン（{{timezone}}）に基づいて設定されます。",
+      "saveButton": "通知設定を保存",
+      "saveSuccessMessage": "通知設定とおやすみ時間を保存しました。",
+      "saveSuccessToast": "通知設定を更新しました",
+      "saveError": "通知設定の更新に失敗しました。",
+      "validation": {
+        "quietStartFormat": "おやすみ時間の開始時刻は 24時間形式（HH:MM、例: 22:00）で入力してください。",
+        "quietEndFormat": "おやすみ時間の終了時刻は 24時間形式（HH:MM、例: 07:00）で入力してください。",
+        "preferredTimeFormat": "希望のリマインダー時刻は 24時間形式（HH:MM、例: 09:00）で入力してください。",
+        "quietHoursIdentical": "おやすみ時間の終了時刻を開始時刻と同じにすることはできません。"
+      },
+      "resetModal": {
+        "title": "通知設定をリセットしますか？",
+        "description": "すべての配信チャネル、リマインダーカテゴリ、およびおやすみ時間が推奨のデフォルト設定に戻ります。",
+        "cancel": "キャンセル",
+        "confirm": "はい、リセットする",
+        "defaultConfigHeading": "デフォルト構成:",
+        "itemChannels": "チャネル: メール＆アプリ内通知 有効、デイリーダイジェスト 無効",
+        "itemReminders": "リマインダー: 全9モジュール有効",
+        "itemQuietHours": "おやすみ時間: 無効（デフォルトスケジュール 22:00 – 07:00）",
+        "itemPreferredTime": "希望のリマインダー時刻: 09:00"
+      }
+    },
+    "security": {
+      "changePasswordTitle": "アカウントパスワードの変更",
+      "currentPasswordLabel": "現在のパスワード",
+      "currentPasswordPlaceholder": "現在のパスワードを入力",
+      "showCurrentPassword": "現在のパスワードを表示",
+      "hideCurrentPassword": "現在のパスワードを非表示",
+      "newPasswordLabel": "新しいパスワード",
+      "newPasswordPlaceholder": "8文字以上",
+      "showNewPassword": "新しいパスワードを表示",
+      "hideNewPassword": "新しいパスワードを非表示",
+      "confirmPasswordLabel": "新しいパスワード（確認）",
+      "confirmPasswordPlaceholder": "新しいパスワードを再入力",
+      "showConfirmPassword": "確認用パスワードを表示",
+      "hideConfirmPassword": "確認用パスワードを非表示",
+      "passwordStrengthLabel": "パスワードの強度:",
+      "strengthStrong": "強力",
+      "strengthFair": "普通",
+      "strengthWeak": "弱い",
+      "checks": {
+        "minLength": "✓ 8文字以上",
+        "hasNumber": "✓ 数字を含む",
+        "mixedCase": "✓ 大文字と小文字を含む",
+        "match": "✓ パスワードが一致",
+        "noMatch": "✗ 一致しません"
+      },
+      "logoutOtherDevices": "パスワード変更後、他のすべてのデバイスセッションからサインアウトする",
+      "updatePasswordButton": "パスワードを更新",
+      "validation": {
+        "minLength": "新しいパスワードは8文字以上である必要があります。",
+        "mismatch": "確認用の新しいパスワードが一致しません。"
+      },
+      "passwordUpdateSuccessMessage": "パスワードを変更しました。",
+      "passwordUpdateSuccessToast": "パスワードを更新しました",
+      "passwordUpdateError": "パスワードの更新に失敗しました。現在のパスワードが正しいかご確認ください。",
+      "sessionsTitle": "アクティブなセッションとデバイス",
+      "sessionsSubtitle": "お使いのデバイス全体で認証済みの Sanctum セッショントークン一覧です。",
+      "refreshSessions": "更新",
+      "signOutOthers": "他のすべてのセッションからサインアウト",
+      "loadingSessions": "アクティブなセッションを読み込み中...",
+      "noSessions": "アクティブなセッションが見つかりません。",
+      "thisDeviceBadge": "このデバイス",
+      "unknownDate": "不明",
+      "createdAt": "作成日時: {{date}}",
+      "lastActiveAt": "最終アクティブ: {{date}}",
+      "signOutThisSession": "このセッションからサインアウト",
+      "revokeAccess": "アクセスを取り消す",
+      "sessionRevokedRedirectToast": "セッションが取り消されました。サインイン画面へ移動します...",
+      "sessionRevokedToast": "デバイスセッションを取り消しました。",
+      "sessionRevokeError": "デバイスセッションの取り消しに失敗しました。",
+      "revokeOthersSuccessToast": "他のすべてのデバイスセッションからサインアウトしました。",
+      "revokeOthersError": "他のセッションからのサインアウトに失敗しました。",
+      "cancel": "キャンセル",
+      "revokeCurrentModalTitle": "現在のセッションを終了しますか？",
+      "revokeDeviceModalTitle": "デバイスのアクセスを取り消しますか？",
+      "confirmSignOutNow": "はい、今すぐサインアウト",
+      "confirmRevokeAccess": "はい、アクセスを取り消す",
+      "revokeCurrentModalBody": "このブラウザセッションからサインアウトされ、サインインページにリダイレクトされます。",
+      "revokeDeviceModalBody": "デバイス「{{name}}」は直ちにアカウントへのアクセスを失います。",
+      "revokeOthersModalTitle": "他のすべてのセッションからサインアウトしますか？",
+      "confirmSignOutAll": "すべてサインアウト",
+      "revokeOthersModalBody": "接続されている他のすべてのデバイスセッションが直ちに取り消されます。現在ご利用中のブラウザセッションのみがアクティブのまま維持されます。"
+    },
+    "workspace": {
+      "title": "ワークスペースのデフォルト設定",
+      "subtitle": "タスク表示、カレンダー、Tuntas ナビゲーションのデフォルト動作をカスタマイズします。",
+      "defaultTaskViewLabel": "デフォルトのタスク表示",
+      "taskViews": {
+        "list": {
+          "label": "リスト表示",
+          "description": "期日やタグが整理された見やすい表形式の順次レイアウト。"
+        },
+        "board": {
+          "label": "カンバンボード表示",
+          "description": "ステータス別（未着手、進行中、レビュー、完了）に整理されたインタラクティブな列表示。"
+        }
+      },
+      "defaultSidebarLabel": "デフォルトのデスクトップサイドバー状態",
+      "sidebarStates": {
+        "expanded": {
+          "label": "展開",
+          "description": "ナビゲーションメニューのラベルとカテゴリグループをすべて表示します。"
+        },
+        "collapsed": {
+          "label": "折りたたみ",
+          "description": "ナビゲーションアイコンのみを表示し、作業領域を広く確保します。"
+        }
+      },
+      "calendarStartLabel": "カレンダーの週の開始曜日",
+      "calendarStartOptions": {
+        "monday": "月曜日（ISO 標準）",
+        "sunday": "日曜日"
+      },
+      "dateFormatLabel": "日付形式",
+      "dateFormatOptions": {
+        "ddmmyyyy": "DD/MM/YYYY（例: 29/11/2026）",
+        "yyyymmdd": "YYYY-MM-DD（ISO - 例: 2026-11-29）",
+        "mmddyyyy": "MM/DD/YYYY（米国 - 例: 11/29/2026）"
+      },
+      "timeFormatLabel": "時刻形式",
+      "timeFormatOptions": {
+        "24h": "24時間制（例: 14:30）",
+        "12h": "12時間制（例: 02:30 PM）"
+      },
+      "savedLabel": "保存済み",
+      "saveButton": "ワークスペース設定を保存",
+      "saveSuccessToast": "ワークスペース設定を保存しました。",
+      "saveError": "ワークスペース設定の保存に失敗しました。"
+    },
+    "privacy": {
+      "exportTitle": "データのエクスポート（公式 CSV エクスポート）",
+      "exportSubtitle": "Excel、Google Sheets、その他のデータ分析ツールと互換性のある標準 CSV 形式でいつでもデータをダウンロードできます。",
+      "exports": {
+        "tasks": {
+          "title": "タスク一覧",
+          "description": "すべてのタスク、ステータス、優先度、期限"
+        },
+        "projects": {
+          "title": "プロジェクトデータ",
+          "description": "アクティブなプロジェクト、メンバーの役割、サマリー"
+        },
+        "productivity": {
+          "title": "生産性指標",
+          "description": "タスク完了率、スコア、集中時間"
+        },
+        "learning": {
+          "title": "学習の進捗",
+          "description": "教材の学習アクティビティとコースモジュール"
+        },
+        "exams": {
+          "title": "試験履歴",
+          "description": "評価結果、試験スコア、スケジュール"
+        }
+      },
+      "downloadCsv": "CSV をダウンロード",
+      "downloadingCsv": "ダウンロード中...",
+      "exportSuccessToast": "CSV エクスポート「{{filename}}」をダウンロードしました。",
+      "exportError": "{{type}} のエクスポートのダウンロードに失敗しました。",
+      "pdfTitle": "ナラティブ・業務レポートのエクスポート（PDF 形式）",
+      "pdfSubtitle": "業務レポート、スプリント報告、アクティビティサマリー、レビュー承認は、公式のプロフェッショナルな A4 PDF 形式でエクスポートされます。",
+      "openReportsButton": "レポートを開く",
+      "cacheTitle": "ブラウザキャッシュとストレージ管理",
+      "clearCacheLabel": "ローカル API キャッシュを消去",
+      "clearCacheDesc": "ブラウザ内の一時的な API リクエストキャッシュを消去し、サーバーから最新データを取得します。",
+      "clearedLabel": "消去済み",
+      "clearCacheButton": "キャッシュを消去",
+      "clearCacheSuccessToast": "ローカルブラウザの API キャッシュを消去しました。",
+      "clearCacheError": "ローカルキャッシュの消去に失敗しました。",
+      "policyTitle": "プライバシーポリシーとテナント分離",
+      "policyDescription": "Tuntas は厳格なマルチテナント分離に基づいて構築されています。すべてのデータベースクエリ、レポート、ノート、タスクは、あなたが有効なメンバーシップを持つアカウントおよびプロジェクトに明示的に限定されます。",
+      "policyBullets": {
+        "noTracking": "サードパーティのトラッキングスクリプトは一切使用していません。",
+        "directCsv": "CSV エクスポートは仲介者を介さず、直接かつ安全に生成されます。",
+        "sanctumAuth": "認証には暗号化された Laravel Sanctum トークンを使用し、サインアウト時に自動的に失効します。"
+      }
+    },
+    "about": {
+      "versionBadge": "v2.0.0 ENTERPRISE",
+      "subtitle": "モダンなフルスタック・タスク＆コラボレーションワークスペース生産性スイート。",
+      "buildLabel": "Build {{build}}",
+      "diagnosticsTitle": "ライブシステムヘルス診断",
+      "rerunCheck": "再チェック",
+      "apiStatusLabel": "バックエンド API ステータス",
+      "statusOperational": "正常稼働中",
+      "statusDegraded": "機能低下 / サンドボックス",
+      "databaseLabel": "MariaDB/MySQL データベース",
+      "databaseConnected": "接続済み",
+      "latencyLabel": "リクエスト遅延",
+      "latencyValue": "{{ms}} ms",
+      "measuring": "計測中...",
+      "techStackTitle": "技術スタックとコンポーネント",
+      "techRoles": {
+        "nextjs": "フロントエンド App Router",
+        "react": "UI コンポーネントアーキテクチャ",
+        "tailwind": "モダンデザインシステム",
+        "motion": "滑らかなマイクロインタラクション",
+        "laravel": "RESTful API エンジン",
+        "database": "リレーショナルデータベース",
+        "sanctum": "セキュアなトークン認証",
+        "typescript": "厳格な型安全コードベース"
+      },
+      "docsTitle": "公式ドキュメントとリポジトリ",
+      "copyright": "Copyright © 2026 Tuntas Suite. All rights reserved.",
+      "githubRepo": "GitHub リポジトリ"
+    }
+  }
+}

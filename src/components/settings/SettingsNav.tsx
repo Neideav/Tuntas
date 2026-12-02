@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import {
   User,
+  Globe,
   Palette,
   Bell,
   ShieldCheck,
@@ -11,6 +12,7 @@ import {
   Database,
   Info,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { SettingsTabId } from './types';
 
 interface SettingsNavProps {
@@ -20,64 +22,72 @@ interface SettingsNavProps {
 
 interface NavItemDef {
   id: SettingsTabId;
-  label: string;
-  description: string;
+  labelKey: string;
+  descriptionKey: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_ITEMS: NavItemDef[] = [
   {
     id: 'profile',
-    label: 'Profile & Account',
-    description: 'Personal details, avatar & timezone',
+    labelKey: 'settings.nav.profileLabel',
+    descriptionKey: 'settings.nav.profileDesc',
     icon: User,
   },
   {
+    id: 'language',
+    labelKey: 'settings.nav.languageLabel',
+    descriptionKey: 'settings.nav.languageDesc',
+    icon: Globe,
+  },
+  {
     id: 'appearance',
-    label: 'Appearance',
-    description: 'Theme modes, accents & density',
+    labelKey: 'settings.nav.appearanceLabel',
+    descriptionKey: 'settings.nav.appearanceDesc',
     icon: Palette,
   },
   {
     id: 'notifications',
-    label: 'Notifications',
-    description: 'Channels, schedules & quiet hours',
+    labelKey: 'settings.nav.notificationsLabel',
+    descriptionKey: 'settings.nav.notificationsDesc',
     icon: Bell,
   },
   {
     id: 'security',
-    label: 'Security',
-    description: 'Password, sessions & encryption',
+    labelKey: 'settings.nav.securityLabel',
+    descriptionKey: 'settings.nav.securityDesc',
     icon: ShieldCheck,
   },
   {
     id: 'workspace',
-    label: 'Workspace',
-    description: 'Default views, date & format',
+    labelKey: 'settings.nav.workspaceLabel',
+    descriptionKey: 'settings.nav.workspaceDesc',
     icon: Sliders,
   },
   {
     id: 'privacy',
-    label: 'Data & Privacy',
-    description: 'CSV data export & cache tools',
+    labelKey: 'settings.nav.privacyLabel',
+    descriptionKey: 'settings.nav.privacyDesc',
     icon: Database,
   },
   {
     id: 'about',
-    label: 'About Tuntas',
-    description: 'Version, stack & health check',
+    labelKey: 'settings.nav.aboutLabel',
+    descriptionKey: 'settings.nav.aboutDesc',
     icon: Info,
   },
 ];
 
 export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       {/* Mobile Horizontal Scroll Nav */}
       <div className="md:hidden w-full overflow-x-auto scrollbar-none pb-2 pt-1 -mx-1 px-1">
         <div
           role="tablist"
-          aria-label="Settings Categories"
+          aria-label={t('settings.nav.categoriesAria')}
           className="flex items-center gap-1.5 min-w-max p-1 bg-card rounded-2xl border border-border"
         >
           {NAV_ITEMS.map((item) => {
@@ -106,7 +116,7 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
                   <Icon
                     className="h-4 w-4 shrink-0"
                   />
-                  <span>{item.label}</span>
+                  <span>{t(item.labelKey)}</span>
                 </span>
               </button>
             );
@@ -117,11 +127,11 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
       {/* Desktop Vertical Nav */}
       <nav
         role="tablist"
-        aria-label="Settings navigation tabs"
+        aria-label={t('settings.nav.tabsAria')}
         className="hidden md:flex flex-col gap-1.5 bg-card p-2 rounded-2xl border border-border shadow-xs"
       >
         <div className="px-3 py-2 text-[11px] font-bold tracking-wider text-neutral-400 dark:text-neutral-500 uppercase">
-          Settings Menu
+          {t('settings.nav.menuTitle')}
         </div>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -134,7 +144,7 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
               aria-selected={isActive}
               tabIndex={0}
               onClick={() => onSelectTab(item.id)}
-              className={`relative flex items-start gap-3 w-full p-3 rounded-xl text-left transition-all cursor-pointer group ${
+              className={`relative flex items-start gap-3 w-full p-3 rounded-xl text-start transition-all cursor-pointer group ${
                 isActive
                   ? 'text-foreground font-semibold'
                   : 'text-neutral-500 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800/60'
@@ -158,12 +168,12 @@ export function SettingsNav({ activeTab, onSelectTab }: SettingsNavProps) {
                 <Icon className="h-4 w-4" />
               </div>
 
-              <div className="relative z-10 flex flex-col min-w-0 pr-1">
+              <div className="relative z-10 flex flex-col min-w-0 pe-1">
                 <span className="text-sm font-semibold tracking-tight truncate">
-                  {item.label}
+                  {t(item.labelKey)}
                 </span>
                 <span className="text-xs text-neutral-500 dark:text-neutral-400 truncate font-normal">
-                  {item.description}
+                  {t(item.descriptionKey)}
                 </span>
               </div>
             </button>

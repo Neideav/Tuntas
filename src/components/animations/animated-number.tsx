@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { animate } from "motion/react";
+import { formatAppNumber } from "@/lib/locale";
 
 interface AnimatedNumberProps {
   value: number;
@@ -20,7 +21,7 @@ interface AnimatedNumberProps {
 export function AnimatedNumber({
   value,
   duration = 0.4,
-  format = (n) => Math.round(n).toLocaleString(),
+  format = (n) => formatAppNumber(Math.round(n)),
   prefix = "",
   suffix = "",
   className = "",

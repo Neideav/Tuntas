@@ -39,6 +39,8 @@ class UserSettingController extends Controller
             'daily_digest' => 'nullable|boolean',
             'timezone' => ['nullable', 'string', 'max:50', 'timezone:all'],
             'preferences' => 'nullable|array',
+            'preferences.language' => 'nullable|string|in:en,id,ja,ko,zh-CN,es,fr,de,ar,pt',
+            'preferences.language_mode' => 'nullable|string|in:auto,manual',
             'preferences.quiet_hours_start' => 'nullable|date_format:H:i',
             'preferences.quiet_hours_end' => 'nullable|date_format:H:i',
             'preferences.preferred_reminder_time' => 'nullable|date_format:H:i',

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import api, { clearApiCache, type CurrentUser } from '@/lib/api';
 import { PrimarySidebar } from '@/components/layout/PrimarySidebar';
 import { SecondarySidebar } from '@/components/layout/SecondarySidebar';
@@ -17,16 +18,16 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const { secondaryMode } = useSidebar();
   const pathname = usePathname();
 
-  const paddingLeftClass =
+  const paddingStartClass =
     secondaryMode === 'expanded'
-      ? 'lg:pl-[316px]'
+      ? 'lg:ps-[316px]'
       : secondaryMode === 'compact'
-      ? 'lg:pl-[140px]'
-      : 'lg:pl-[76px]';
+      ? 'lg:ps-[140px]'
+      : 'lg:ps-[76px]';
 
   return (
     <div
-      className={`min-h-screen transition-[padding] duration-200 ease-out pl-0 ${paddingLeftClass}`}
+      className={`min-h-screen transition-[padding] duration-200 ease-out ps-0 ${paddingStartClass}`}
     >
       <Navbar />
       <main className="px-3 py-3 sm:px-5 sm:py-5 md:px-8 w-full max-w-full min-w-0">
@@ -43,6 +44,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [authStatus, setAuthStatus] = useState<AuthStatus>(() => {
     if (typeof window !== 'undefined') {
@@ -98,11 +100,11 @@ export default function DashboardLayout({
       } else if (status === 403) {
         // Forbidden: account disabled or access denied
         setAuthStatus('forbidden');
-        setErrorMessage(err?.response?.data?.message || 'Access to this workspace is denied.');
+        setErrorMessage(err?.response?.data?.message || t('layout.accessDeniedDesc'));
       } else if (status >= 500) {
         // Server 5xx: display error view with retry option
         setAuthStatus('server_error');
-        setErrorMessage('A server error occurred (500). Please try again in a moment.');
+        setErrorMessage(t('layout.serverError500'));
       } else {
         // Transient network error or timeout: DO NOT delete token!
         // Allow session to continue with cached user data
@@ -110,11 +112,11 @@ export default function DashboardLayout({
           setAuthStatus('authenticated');
         } else {
           setAuthStatus('server_error');
-          setErrorMessage('Connection to the server was lost. Please check your network and try again.');
+          setErrorMessage(t('layout.connectionLost'));
         }
       }
     }
-  }, [handleLogout]);
+  }, [handleLogout, t]);
 
   useEffect(() => {
     verifyAuthentication();
@@ -126,7 +128,9 @@ export default function DashboardLayout({
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground select-none">
         <div className="flex flex-col items-center gap-3">
           <div className="h-9 w-9 animate-spin rounded-full border-3 border-foreground border-t-transparent" />
-          <p className="text-xs text-neutral-500 font-medium tracking-wide">Verifying session...</p>
+          <p className="text-xs text-neutral-500 font-medium tracking-wide">
+            {t('layout.verifyingSession')}
+          </p>
         </div>
       </div>
     );
@@ -138,7 +142,9 @@ export default function DashboardLayout({
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground select-none">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-3 border-foreground border-t-transparent" />
-          <p className="text-xs text-neutral-500 font-medium">Redirecting to sign in...</p>
+          <p className="text-xs text-neutral-500 font-medium">
+            {t('layout.redirectingToSignIn')}
+          </p>
         </div>
       </div>
     );
@@ -153,9 +159,9 @@ export default function DashboardLayout({
             <ShieldAlert className="h-7 w-7" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold text-foreground">Access Denied (403)</h2>
+            <h2 className="text-xl font-bold text-foreground">{t('layout.accessDeniedTitle')}</h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              {errorMessage || 'You do not have sufficient permissions to open this workspace.'}
+              {errorMessage || t('layout.accessDeniedFallback')}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -165,7 +171,7 @@ export default function DashboardLayout({
               className="px-4 py-2 text-xs font-bold rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center gap-2 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Try Again</span>
+              <span>{t('common.retry')}</span>
             </button>
             <button
               type="button"
@@ -173,7 +179,7 @@ export default function DashboardLayout({
               className="px-4 py-2 text-xs font-bold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 transition flex items-center gap-2 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+              <span>{t('layout.signOut')}</span>
             </button>
           </div>
         </div>
@@ -190,9 +196,9 @@ export default function DashboardLayout({
             <ServerCrash className="h-7 w-7" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold text-foreground">Temporary Server Error</h2>
+            <h2 className="text-xl font-bold text-foreground">{t('layout.temporaryServerError')}</h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-              {errorMessage || 'The system encountered an issue connecting to the database server.'}
+              {errorMessage || t('layout.databaseErrorFallback')}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -205,14 +211,14 @@ export default function DashboardLayout({
               className="px-5 py-2.5 text-xs font-bold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 transition flex items-center gap-2 cursor-pointer shadow-xs"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reload Page</span>
+              <span>{t('layout.reloadPage')}</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
               className="px-4 py-2.5 text-xs font-semibold rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center gap-2 cursor-pointer"
             >
-              <span>Back to Sign In</span>
+              <span>{t('layout.backToSignIn')}</span>
             </button>
           </div>
         </div>

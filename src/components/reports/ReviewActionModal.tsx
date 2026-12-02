@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
@@ -24,6 +25,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
   currentVersion,
   onSuccess,
 }) => {
+  const { t } = useTranslation();
   const [feedback, setFeedback] = useState('');
   const [summary, setSummary] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -35,19 +37,19 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
   const isResubmit = action === 'resubmit';
 
   const titleText = isApprove
-    ? 'Approve Report'
+    ? t('reports.reviewModal.approveTitle')
     : isRevision
-    ? 'Request Report Revision'
+    ? t('reports.reviewModal.revisionTitle')
     : isReject
-    ? 'Reject Report'
-    : 'Resubmit Revised Report';
+    ? t('reports.reviewModal.rejectTitle')
+    : t('reports.reviewModal.resubmitTitle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if ((isRevision || isReject) && (!feedback || feedback.trim().length < 3)) {
-      setError('Feedback / reason is required (minimum 3 characters).');
+      setError(t('reports.reviewModal.feedbackMinLength'));
       return;
     }
 
@@ -55,22 +57,22 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
     try {
       if (isApprove) {
         await api.post(`/reports/${reportId}/approve`, { feedback });
-        showToast('Report approved successfully!', 'success');
+        showToast(t('reports.toast.approved'), 'success');
       } else if (isRevision) {
         await api.post(`/reports/${reportId}/request-revision`, { feedback });
-        showToast('Revision request sent to the author.', 'success');
+        showToast(t('reports.toast.revisionSent'), 'success');
       } else if (isReject) {
         await api.post(`/reports/${reportId}/reject`, { feedback });
-        showToast('Report has been rejected.', 'info');
+        showToast(t('reports.toast.rejected'), 'info');
       } else if (isResubmit) {
         await api.post(`/reports/${reportId}/resubmit`, { summary });
-        showToast(`Report version ${currentVersion + 1} resubmitted successfully!`, 'success');
+        showToast(t('reports.toast.resubmitted', { version: currentVersion + 1 }), 'success');
       }
 
       onSuccess();
       onClose();
     } catch (err) {
-      setError(extractApiErrorMessage(err, 'Failed to process report review action.'));
+      setError(extractApiErrorMessage(err, t('reports.toast.reviewActionFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -94,33 +96,35 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
         {isResubmit ? (
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Revision Notes / Change Summary
+              {t('reports.reviewModal.revisionNotesLabel')}
             </label>
             <textarea
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Explain the improvements you made in this version..."
+              placeholder={t('reports.reviewModal.revisionNotesPlaceholder')}
               rows={4}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 transition"
             />
             <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1">
-              The report will be incremented to <strong>Version {currentVersion + 1}</strong> and returned to the review queue.
+              {t('reports.reviewModal.resubmitHintPrefix')}{' '}
+              <strong>{t('reports.reviewModal.resubmitVersionLabel', { version: currentVersion + 1 })}</strong>{' '}
+              {t('reports.reviewModal.resubmitHintSuffix')}
             </p>
           </div>
         ) : (
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              {isApprove ? 'Approval Note (Optional)' : 'Feedback / Decision Reason *'}
+              {isApprove ? t('reports.reviewModal.approvalNoteLabel') : t('reports.reviewModal.feedbackRequiredLabel')}
             </label>
             <textarea
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               placeholder={
                 isApprove
-                  ? 'Great work, all deliverables have been met...'
+                  ? t('reports.reviewModal.approvalPlaceholder')
                   : isRevision
-                  ? 'Please complete the testing results and implementation evidence...'
-                  : 'The report does not match the agreed task specifications...'
+                  ? t('reports.reviewModal.revisionPlaceholder')
+                  : t('reports.reviewModal.rejectPlaceholder')
               }
               rows={4}
               required={isRevision || isReject}
@@ -128,7 +132,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
             />
             {(isRevision || isReject) && (
               <p className="text-[11px] text-amber-600 mt-1">
-                * Feedback is required and will be permanently recorded in the review audit history.
+                {t('reports.reviewModal.feedbackRequiredHint')}
               </p>
             )}
           </div>
@@ -139,9 +143,9 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100 dark:bg-neutral-800 rounded-xl transition cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
@@ -156,7 +160,7 @@ export const ReviewActionModal: React.FC<ReviewActionModalProps> = ({
                 : 'bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900'
             }`}
           >
-            {submitting ? 'Processing...' : titleText}
+            {submitting ? t('common.processing') : titleText}
           </button>
         </div>
       </form>

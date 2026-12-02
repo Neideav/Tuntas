@@ -1,0 +1,398 @@
+{
+  "settings": {
+    "loadError": "설정 데이터를 불러오지 못했습니다.",
+    "page": {
+      "title": "설정 센터",
+      "subtitle": "프로필, 보안, 알림, 인터페이스 테마 및 Tuntas 워크스페이스 기본 설정을 관리하세요.",
+      "timezoneBadge": "시간대: {{timezone}}",
+      "loading": "설정 센터를 불러오는 중..."
+    },
+    "nav": {
+      "menuTitle": "설정 메뉴",
+      "categoriesAria": "설정 카테고리",
+      "tabsAria": "설정 탐색 탭",
+      "profileLabel": "프로필 및 계정",
+      "profileDesc": "개인 정보, 아바타 및 시간대",
+      "languageLabel": "언어 및 지역",
+      "languageDesc": "10개 언어, 자동 감지 및 RTL",
+      "appearanceLabel": "화면 스타일",
+      "appearanceDesc": "테마 모드, 강조 색상 및 밀도",
+      "notificationsLabel": "알림",
+      "notificationsDesc": "수신 채널, 일정 및 방해 금지 시간",
+      "securityLabel": "보안",
+      "securityDesc": "비밀번호, 세션 및 암호화",
+      "workspaceLabel": "워크스페이스",
+      "workspaceDesc": "기본 보기, 날짜 및 시간 형식",
+      "privacyLabel": "데이터 및 개인정보",
+      "privacyDesc": "CSV 데이터 내보내기 및 캐시 도구",
+      "aboutLabel": "Tuntas 정보",
+      "aboutDesc": "버전, 기술 스택 및 상태 점검"
+    },
+    "profile": {
+      "memberSinceFallback": "2026년부터 멤버",
+      "defaultUserName": "Tuntas 사용자",
+      "changePhotoTitle": "프로필 사진 변경",
+      "changePhotoLabel": "변경",
+      "joinedLabel": "가입일: {{date}}",
+      "uploadPhoto": "사진 업로드",
+      "removePhoto": "삭제",
+      "fullNameLabel": "이름",
+      "fullNamePlaceholder": "예: 김민수",
+      "emailLabel": "계정 이메일 주소",
+      "emailPlaceholder": "name@company.com",
+      "timezoneLabel": "시간대 (IANA 표준)",
+      "timezoneHelper": "작업 일정, 활동 로그 및 리마인더가 이 시간대에 맞춰 동기화됩니다.",
+      "displayLanguageLabel": "표시 언어",
+      "autoLanguageOption": "자동 (기기 언어)",
+      "displayLanguageHelper": "Tuntas 인터페이스에 사용할 기본 언어입니다.",
+      "saveChanges": "프로필 변경 사항 저장",
+      "invalidFileFormat": "지원하지 않는 파일 형식입니다. JPEG, PNG, WebP만 업로드할 수 있습니다.",
+      "fileTooLarge": "프로필 사진 크기는 2MB를 초과할 수 없습니다.",
+      "avatarUploadSuccess": "프로필 사진이 성공적으로 업로드되었습니다.",
+      "avatarUploadError": "프로필 사진 업로드에 실패했습니다.",
+      "avatarRemoveSuccess": "프로필 사진이 삭제되었습니다.",
+      "avatarRemoveError": "프로필 사진 삭제에 실패했습니다.",
+      "saveSuccessMessage": "프로필 및 계정 기본 설정이 성공적으로 업데이트되었습니다.",
+      "saveSuccessToast": "계정 프로필이 저장되었습니다",
+      "saveError": "계정 프로필을 업데이트하지 못했습니다. 입력 내용을 확인해 주세요.",
+      "roles": {
+        "admin": "관리자",
+        "member": "멤버"
+      },
+      "timezones": {
+        "asiaJakarta": "Asia/Jakarta (WIB • UTC+07:00)",
+        "asiaMakassar": "Asia/Makassar (WITA • UTC+08:00)",
+        "asiaJayapura": "Asia/Jayapura (WIT • UTC+09:00)",
+        "asiaSingapore": "Asia/Singapore (SGT • UTC+08:00)",
+        "asiaTokyo": "Asia/Tokyo (JST • UTC+09:00)",
+        "utc": "UTC (협정 세계시 • UTC+00:00)",
+        "europeLondon": "Europe/London (GMT/BST • UTC+00:00 / +01:00)",
+        "americaNewYork": "America/New_York (EST/EDT • UTC-05:00 / -04:00)",
+        "americaLosAngeles": "America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)"
+      }
+    },
+    "appearance": {
+      "themeSectionTitle": "화면 테마 모드",
+      "themeSectionSubtitle": "모노크롬 시각 인터페이스 테마를 선택하세요. 라이트 모드와 다크 모드 전반에서 일관된 사용감을 제공합니다.",
+      "themes": {
+        "light": {
+          "label": "라이트 모드",
+          "badge": "기본값",
+          "description": "선명한 흰색 배경(#FFFFFF), 연한 회색 표면(#FAFAFA), 진한 검은색 텍스트(#111111)."
+        },
+        "dark": {
+          "label": "다크 모드",
+          "description": "순수 검은색 배경(#000000), 어두운 카드(#171717), 테두리(#292929), 흰색 텍스트(#FFFFFF)."
+        }
+      },
+      "densityTitle": "인터페이스 밀도",
+      "densities": {
+        "comfortable": {
+          "label": "여유롭게",
+          "description": "항목 간 간격이 넉넉한 표준 여백으로, 편안한 가독성에 최적화되어 있습니다."
+        },
+        "compact": {
+          "label": "좁게",
+          "description": "행 높이와 여백을 줄여 한 화면에 더 많은 데이터를 표시합니다."
+        }
+      },
+      "reduceMotionLabel": "동작 줄이기",
+      "reduceMotionDesc": "최고의 성능과 접근성을 위해 동적 스프링 및 전환 효과를 비활성화합니다.",
+      "livePreviewLabel": "실시간 미리보기",
+      "livePreviewWorkspace": "Tuntas 모노크롬 워크스페이스",
+      "livePreviewActiveBadge": "활성",
+      "livePreviewSummary": "미리보기: 테마 {{theme}}, 밀도 {{density}}, 동작 줄이기 {{reducedMotion}}.",
+      "motionEnabled": "사용",
+      "motionDisabled": "사용 안 함",
+      "savedLabel": "저장됨",
+      "saveButton": "화면 설정 적용 및 저장",
+      "saveSuccessToast": "화면 스타일 설정이 저장되었습니다.",
+      "saveError": "화면 스타일 설정을 저장하지 못했습니다."
+    },
+    "notifications": {
+      "loading": "알림 기본 설정을 불러오는 중...",
+      "unsavedTitle": "저장되지 않은 변경 사항이 있습니다.",
+      "unsavedSubtitle": "알림 전송 일정과 필터를 업데이트하려면 구성을 저장하세요.",
+      "discardButton": "취소",
+      "saveNowButton": "지금 저장",
+      "discardToast": "변경 사항이 취소되었습니다",
+      "resetToast": "기본값으로 초기화되었습니다. 적용하려면 저장을 클릭하세요.",
+      "channelsTitle": "알림 수신 채널",
+      "channelsSubtitle": "Tuntas에서 알림을 수신할 방법을 선택하세요.",
+      "resetButton": "기본값으로 초기화",
+      "channels": {
+        "email": {
+          "label": "이메일 알림",
+          "description": "중요한 작업 요약, 프로젝트 초대 및 보고서를 등록된 이메일 주소로 전송합니다."
+        },
+        "inApp": {
+          "label": "앱 내 알림 센터 및 경고",
+          "description": "탐색 모음 배지, 경고 배너 및 실시간 앱 내 알림 팝업을 표시합니다."
+        },
+        "dailyDigest": {
+          "label": "일일 요약 보고서",
+          "description": "생산성, 작업 일정 및 주요 일정을 정리한 일일 요약본을 매일 아침 전송합니다."
+        }
+      },
+      "modulesTitle": "모듈별 알림 카테고리 및 트리거",
+      "modulesSubtitle": "알림을 트리거할 수 있는 특정 모듈과 이벤트를 설정합니다.",
+      "modules": {
+        "taskReminders": {
+          "label": "작업 마감일",
+          "description": "작업 마감일 리마인더 및 완료 업데이트"
+        },
+        "projectReminders": {
+          "label": "프로젝트 및 멤버",
+          "description": "새 멤버 초대, 상태 업데이트 및 마일스톤"
+        },
+        "habitReminders": {
+          "label": "습관 트래커",
+          "description": "매일 습관 연속 기록 유지를 위한 정기 리마인더"
+        },
+        "goalReminders": {
+          "label": "목표 및 OKR",
+          "description": "목표 진행률 알림 및 마일스톤 마감일"
+        },
+        "learningReminders": {
+          "label": "학습 모듈",
+          "description": "진행 중인 강좌 학습 세션 리마인더"
+        },
+        "examReminders": {
+          "label": "시험 및 평가",
+          "description": "예정된 시험 일정 알림"
+        },
+        "mentionNotifications": {
+          "label": "멘션 (@Mention)",
+          "description": "노트나 보고서에서 내가 멘션(@your_name)되었을 때"
+        },
+        "reportNotifications": {
+          "label": "업무 보고서",
+          "description": "보고서 검토, 수정 요청 및 승인 알림"
+        },
+        "noteNotifications": {
+          "label": "문서 노트",
+          "description": "협업 노트에 달린 새 댓글"
+        }
+      },
+      "quietHoursTitle": "방해 금지 시간 및 예약 리마인더",
+      "quietHoursSubtitle": "휴식 시간이나 집중 시간 동안 자동 팝업 알림을 무음으로 전환합니다.",
+      "quietHoursEnabled": "방해 금지 시간 사용",
+      "quietHoursDisabled": "방해 금지 시간 사용 안 함",
+      "quietStartLabel": "방해 금지 시작 시간",
+      "quietStartHelper": "24시간 형식 (예: 22:00)",
+      "quietEndLabel": "방해 금지 종료 시간",
+      "quietEndHelper": "24시간 형식 (예: 07:00)",
+      "preferredTimeLabel": "선호 리마인더 시간",
+      "preferredTimeHelper": "아침 요약 수신 시간 (예: 09:00)",
+      "overnightBadgeLabel": "야간 시간대:",
+      "overnightDescription": "방해 금지 시간은 {{start}}부터 다음 날 아침 {{end}}까지 적용됩니다.",
+      "identicalQuietHoursWarning": "시작 시간과 종료 시간이 동일합니다. 지속 시간이 0분이므로 방해 금지 시간이 무시됩니다.",
+      "timezoneNotice": "위 일정은 계정 시간대({{timezone}})를 기준으로 설정됩니다.",
+      "saveButton": "알림 기본 설정 저장",
+      "saveSuccessMessage": "알림 기본 설정과 방해 금지 시간이 성공적으로 저장되었습니다.",
+      "saveSuccessToast": "알림 기본 설정이 업데이트되었습니다",
+      "saveError": "알림 기본 설정을 업데이트하지 못했습니다.",
+      "validation": {
+        "quietStartFormat": "방해 금지 시작 시간은 24시간 형식(HH:MM, 예: 22:00)이어야 합니다.",
+        "quietEndFormat": "방해 금지 종료 시간은 24시간 형식(HH:MM, 예: 07:00)이어야 합니다.",
+        "preferredTimeFormat": "선호 리마인더 시간은 24시간 형식(HH:MM, 예: 09:00)이어야 합니다.",
+        "quietHoursIdentical": "방해 금지 종료 시간은 시작 시간과 같을 수 없습니다."
+      },
+      "resetModal": {
+        "title": "알림 기본 설정을 초기화할까요?",
+        "description": "모든 수신 채널, 리마인더 카테고리 및 방해 금지 시간이 권장 기본 설정으로 복원됩니다.",
+        "cancel": "취소",
+        "confirm": "예, 초기화",
+        "defaultConfigHeading": "기본 구성:",
+        "itemChannels": "채널: 이메일 및 앱 내 알림 사용, 일일 요약 사용 안 함",
+        "itemReminders": "리마인더: 9개 모듈 모두 사용",
+        "itemQuietHours": "방해 금지 시간: 사용 안 함 (기본 일정 22:00 – 07:00)",
+        "itemPreferredTime": "선호 리마인더 시간: 09:00"
+      }
+    },
+    "security": {
+      "changePasswordTitle": "계정 비밀번호 변경",
+      "currentPasswordLabel": "현재 비밀번호",
+      "currentPasswordPlaceholder": "현재 비밀번호를 입력하세요",
+      "showCurrentPassword": "현재 비밀번호 표시",
+      "hideCurrentPassword": "현재 비밀번호 숨기기",
+      "newPasswordLabel": "새 비밀번호",
+      "newPasswordPlaceholder": "최소 8자 이상",
+      "showNewPassword": "새 비밀번호 표시",
+      "hideNewPassword": "새 비밀번호 숨기기",
+      "confirmPasswordLabel": "새 비밀번호 확인",
+      "confirmPasswordPlaceholder": "새 비밀번호를 다시 입력하세요",
+      "showConfirmPassword": "비밀번호 확인 표시",
+      "hideConfirmPassword": "비밀번호 확인 숨기기",
+      "passwordStrengthLabel": "비밀번호 보안 수준:",
+      "strengthStrong": "강함",
+      "strengthFair": "보통",
+      "strengthWeak": "약함",
+      "checks": {
+        "minLength": "✓ 최소 8자 이상",
+        "hasNumber": "✓ 숫자 포함",
+        "mixedCase": "✓ 대문자 및 소문자 포함",
+        "match": "✓ 비밀번호 일치",
+        "noMatch": "✗ 일치하지 않음"
+      },
+      "logoutOtherDevices": "비밀번호 변경 후 다른 모든 기기 세션에서 로그아웃",
+      "updatePasswordButton": "비밀번호 업데이트",
+      "validation": {
+        "minLength": "새 비밀번호는 8자 이상이어야 합니다.",
+        "mismatch": "새 비밀번호 확인이 일치하지 않습니다."
+      },
+      "passwordUpdateSuccessMessage": "비밀번호가 성공적으로 변경되었습니다.",
+      "passwordUpdateSuccessToast": "비밀번호가 업데이트되었습니다",
+      "passwordUpdateError": "비밀번호를 업데이트하지 못했습니다. 현재 비밀번호가 올바른지 확인하세요.",
+      "sessionsTitle": "활성 세션 및 기기",
+      "sessionsSubtitle": "사용 중인 기기 전반에서 인증된 Sanctum 세션 토큰 목록입니다.",
+      "refreshSessions": "새로고침",
+      "signOutOthers": "다른 모든 세션 로그아웃",
+      "loadingSessions": "활성 세션을 불러오는 중...",
+      "noSessions": "활성 세션이 없습니다.",
+      "thisDeviceBadge": "이 기기",
+      "unknownDate": "알 수 없음",
+      "createdAt": "생성일: {{date}}",
+      "lastActiveAt": "마지막 활동: {{date}}",
+      "signOutThisSession": "이 세션 로그아웃",
+      "revokeAccess": "접근 권한 철회",
+      "sessionRevokedRedirectToast": "세션이 철회되었습니다. 로그인 페이지로 이동합니다...",
+      "sessionRevokedToast": "기기 세션이 성공적으로 철회되었습니다.",
+      "sessionRevokeError": "기기 세션을 철회하지 못했습니다.",
+      "revokeOthersSuccessToast": "다른 모든 기기 세션에서 로그아웃되었습니다.",
+      "revokeOthersError": "다른 세션을 로그아웃하지 못했습니다.",
+      "cancel": "취소",
+      "revokeCurrentModalTitle": "현재 세션을 종료할까요?",
+      "revokeDeviceModalTitle": "기기 접근 권한을 철회할까요?",
+      "confirmSignOutNow": "예, 지금 로그아웃",
+      "confirmRevokeAccess": "예, 권한 철회",
+      "revokeCurrentModalBody": "이 브라우저 세션에서 로그아웃되며 로그인 페이지로 리디렉션됩니다.",
+      "revokeDeviceModalBody": "\"{{name}}\" 기기는 즉시 계정 접근 권한을 잃게 됩니다.",
+      "revokeOthersModalTitle": "다른 모든 세션에서 로그아웃할까요?",
+      "confirmSignOutAll": "모두 로그아웃",
+      "revokeOthersModalBody": "연결된 다른 모든 기기 세션이 즉시 철회됩니다. 현재 사용 중인 브라우저 세션만 활성 상태로 유지됩니다."
+    },
+    "workspace": {
+      "title": "워크스페이스 기본값",
+      "subtitle": "작업 보기, 캘린더 및 Tuntas 탐색의 기본 동작을 사용자 지정하세요.",
+      "defaultTaskViewLabel": "기본 작업 보기",
+      "taskViews": {
+        "list": {
+          "label": "목록 보기",
+          "description": "마감일과 태그가 깔끔하게 정리된 순차적 표 레이아웃입니다."
+        },
+        "board": {
+          "label": "칸반 보드 보기",
+          "description": "상태별(대기, 진행 중, 검토, 완료)로 구성된 대화형 시각적 열 레이아웃입니다."
+        }
+      },
+      "defaultSidebarLabel": "기본 데스크톱 사이드바 상태",
+      "sidebarStates": {
+        "expanded": {
+          "label": "펼쳐짐",
+          "description": "전체 탐색 메뉴 레이블과 카테고리 그룹을 표시합니다."
+        },
+        "collapsed": {
+          "label": "접힘",
+          "description": "탐색 아이콘만 표시하여 더 넓은 워크스페이스 영역을 제공합니다."
+        }
+      },
+      "calendarStartLabel": "캘린더 시작 요일",
+      "calendarStartOptions": {
+        "monday": "월요일 (ISO 표준)",
+        "sunday": "일요일"
+      },
+      "dateFormatLabel": "날짜 형식",
+      "dateFormatOptions": {
+        "ddmmyyyy": "DD/MM/YYYY (예: 29/11/2026)",
+        "yyyymmdd": "YYYY-MM-DD (ISO - 예: 2026-11-29)",
+        "mmddyyyy": "MM/DD/YYYY (미국 - 예: 11/29/2026)"
+      },
+      "timeFormatLabel": "시간 형식",
+      "timeFormatOptions": {
+        "24h": "24시간제 (예: 14:30)",
+        "12h": "12시간제 (예: 02:30 PM)"
+      },
+      "savedLabel": "저장됨",
+      "saveButton": "워크스페이스 기본 설정 저장",
+      "saveSuccessToast": "워크스페이스 기본 설정이 저장되었습니다.",
+      "saveError": "워크스페이스 기본 설정을 저장하지 못했습니다."
+    },
+    "privacy": {
+      "exportTitle": "데이터 내보내기 (공식 CSV 내보내기)",
+      "exportSubtitle": "Excel, Google Sheets 또는 기타 데이터 분석 도구와 호환되는 표준 CSV 형식으로 언제든지 데이터를 다운로드하세요.",
+      "exports": {
+        "tasks": {
+          "title": "작업 목록",
+          "description": "모든 작업, 상태, 우선순위 및 마감일"
+        },
+        "projects": {
+          "title": "프로젝트 데이터",
+          "description": "진행 중인 프로젝트, 멤버 역할 및 요약"
+        },
+        "productivity": {
+          "title": "생산성 지표",
+          "description": "작업 완료율, 점수 및 집중 시간"
+        },
+        "learning": {
+          "title": "학습 진도",
+          "description": "학습 자료 활동 및 강좌 모듈"
+        },
+        "exams": {
+          "title": "시험 기록",
+          "description": "평가 결과, 시험 점수 및 일정"
+        }
+      },
+      "downloadCsv": "CSV 다운로드",
+      "downloadingCsv": "다운로드 중...",
+      "exportSuccessToast": "CSV 내보내기 \"{{filename}}\"이(가) 다운로드되었습니다.",
+      "exportError": "{{type}} 내보내기를 다운로드하지 못했습니다.",
+      "pdfTitle": "서술형 및 업무 보고서 내보내기 (PDF 형식)",
+      "pdfSubtitle": "업무 보고서, 스프린트 설명, 활동 요약 및 검토 승인은 공식적이고 전문적인 A4 PDF 형식으로 내보내집니다.",
+      "openReportsButton": "보고서 열기",
+      "cacheTitle": "브라우저 캐시 및 저장소 관리",
+      "clearCacheLabel": "로컬 API 캐시 지우기",
+      "clearCacheDesc": "브라우저의 임시 API 요청 캐시를 지워 서버에서 최신 데이터를 가져옵니다.",
+      "clearedLabel": "삭제됨",
+      "clearCacheButton": "캐시 지우기",
+      "clearCacheSuccessToast": "로컬 브라우저 API 캐시가 지워졌습니다.",
+      "clearCacheError": "로컬 캐시를 지우지 못했습니다.",
+      "policyTitle": "개인정보 처리방침 및 테넌트 격리",
+      "policyDescription": "Tuntas는 엄격한 멀티 테넌트 격리 구조를 기반으로 구축되었습니다. 모든 데이터베이스 쿼리, 보고서, 노트 및 작업은 사용자가 활성 멤버십을 보유한 계정과 프로젝트로만 명확히 범위가 제한됩니다.",
+      "policyBullets": {
+        "noTracking": "타사 추적 스크립트가 전혀 없습니다.",
+        "directCsv": "CSV 내보내기는 중개자 없이 직접 안전하게 생성됩니다.",
+        "sanctumAuth": "인증에는 로그아웃 시 자동 폐기되는 암호화된 Laravel Sanctum 토큰을 사용합니다."
+      }
+    },
+    "about": {
+      "versionBadge": "v2.0.0 ENTERPRISE",
+      "subtitle": "모던 풀스택 작업 및 협업 워크스페이스 생산성 스위트.",
+      "buildLabel": "Build {{build}}",
+      "diagnosticsTitle": "실시간 시스템 상태 진단",
+      "rerunCheck": "다시 점검",
+      "apiStatusLabel": "백엔드 API 상태",
+      "statusOperational": "정상 작동 중",
+      "statusDegraded": "성능 저하 / 샌드박스",
+      "databaseLabel": "MariaDB/MySQL 데이터베이스",
+      "databaseConnected": "연결됨",
+      "latencyLabel": "요청 지연 시간",
+      "latencyValue": "{{ms}} ms",
+      "measuring": "측정 중...",
+      "techStackTitle": "기술 스택 및 구성 요소",
+      "techRoles": {
+        "nextjs": "프론트엔드 App Router",
+        "react": "UI 컴포넌트 아키텍처",
+        "tailwind": "모던 디자인 시스템",
+        "motion": "부드러운 마이크로 인터랙션",
+        "laravel": "RESTful API 엔진",
+        "database": "관계형 데이터베이스",
+        "sanctum": "보안 토큰 인증",
+        "typescript": "엄격한 타입 안전 코드베이스"
+      },
+      "docsTitle": "공식 문서 및 저장소",
+      "copyright": "Copyright © 2026 Tuntas Suite. All rights reserved.",
+      "githubRepo": "GitHub 저장소"
+    }
+  }
+}

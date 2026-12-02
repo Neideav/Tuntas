@@ -1,0 +1,681 @@
+{
+  "workspace": {
+    "status": {
+      "todo": "未着手",
+      "in_progress": "進行中",
+      "in_review": "レビュー中",
+      "completed": "完了",
+      "cancelled": "キャンセル",
+      "planning": "計画中",
+      "on_hold": "保留中"
+    },
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "urgent": "緊急"
+    },
+    "health": {
+      "on_track": "順調",
+      "at_risk": "リスクあり",
+      "off_track": "遅延"
+    },
+    "recurrence": {
+      "daily": "毎日",
+      "weekly": "毎週",
+      "monthly": "毎月"
+    }
+  },
+  "dashboard": {
+    "hero": {
+      "title": "ワークスペースへようこそ！",
+      "summary": "現在、進行中の<tasksSpan>タスクが<tasksNum/>件</tasksSpan>、予定されている<examsSpan>試験が<examsNum/>件</examsSpan>、学習時間は<hoursSpan><hoursNum/>時間</hoursSpan>です。",
+      "newTask": "新規タスク",
+      "exams": "試験",
+      "alerts": "アラート"
+    },
+    "insights": {
+      "detail": "詳細"
+    },
+    "metrics": {
+      "taskCompletion": "タスク完了率",
+      "activeProjects": "進行中のプロジェクト",
+      "avgProgress": "平均 {{percent}}%",
+      "habitStreaks": "習慣ストリーク",
+      "daysShort": "{{count}}日",
+      "todayCount": "本日 {{count}}件",
+      "upcomingExams": "今後の試験",
+      "activeWindow": "実施期間",
+      "studySessions": "学習セッション",
+      "hoursShort": "{{count}}時間",
+      "deepFocus": "ディープフォーカス"
+    },
+    "todayPriorities": {
+      "title": "本日の優先事項と期限",
+      "viewAll": "すべてのタスクを見る",
+      "generalTask": "一般タスク",
+      "dueAt": "期限 {{time}}",
+      "dueToday": "本日期限",
+      "empty": "本日予定されている優先タスクはありません。素晴らしいです！"
+    },
+    "activeProjects": {
+      "title": "進行中のプロジェクト",
+      "viewAll": "すべてのプロジェクト",
+      "progress": "進捗",
+      "tasksRatio": "{{completed}}/{{total}} タスク",
+      "noDate": "日付なし",
+      "empty": "進行中のアクティブなプロジェクトはありません。"
+    },
+    "velocity": {
+      "title": "週間完了ベロシティ",
+      "subtitle": "過去7日間に完了したタスク数です。"
+    },
+    "habits": {
+      "title": "習慣ストリーク",
+      "all": "すべて",
+      "done": "完了 ✓",
+      "check": "チェック",
+      "empty": "登録されている習慣はまだありません。"
+    },
+    "goals": {
+      "title": "目標とOKR",
+      "all": "すべて",
+      "empty": "設定されているアクティブな目標はありません。"
+    },
+    "exams": {
+      "title": "今後の試験",
+      "portal": "ポータル",
+      "meta": "{{minutes}}分 • 合格ライン: {{score}}%",
+      "prepare": "対策する",
+      "empty": "この期間に予定されている試験はありません。"
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "プロジェクト管理",
+      "subtitle": "複数段階の取り組みを追跡し、マイルストーンとタスクを管理して、共同ワークフローを連携させます。"
+    },
+    "tabs": {
+      "active": "アクティブ",
+      "archived": "アーカイブ済み ({{count}})"
+    },
+    "actions": {
+      "newProject": "新規プロジェクト",
+      "createProject": "プロジェクトを作成",
+      "saveChanges": "変更を保存"
+    },
+    "kpi": {
+      "activeProjects": "進行中のプロジェクト",
+      "completed": "完了",
+      "onTrack": "順調",
+      "atRiskAttention": "リスクあり / 要注意"
+    },
+    "filters": {
+      "searchPlaceholder": "プロジェクトを検索...",
+      "allStatuses": "すべてのステータス",
+      "allHealth": "すべての健全性",
+      "healthOnTrack": "🟢 順調",
+      "healthAtRisk": "🟡 リスクあり",
+      "healthOffTrack": "🔴 遅延"
+    },
+    "empty": {
+      "archivedTitle": "アーカイブ済みのプロジェクトはありません",
+      "archivedDesc": "まだアーカイブされたプロジェクトはありません。",
+      "defaultTitle": "プロジェクトが見つかりません",
+      "defaultDesc": "最初のプロジェクトを作成して、チームの目標とマイルストーンを整理しましょう。"
+    },
+    "card": {
+      "manageTeamTooltip": "チームとロールを管理",
+      "editTooltip": "プロジェクトを編集",
+      "restoreTooltip": "プロジェクトを復元",
+      "archiveTooltip": "プロジェクトをアーカイブ",
+      "deleteTooltip": "プロジェクトを削除",
+      "unifiedProgress": "統合進捗",
+      "milestonesCount": "マイルストーン ({{completed}}/{{total}})",
+      "deleteMilestoneTooltip": "マイルストーンを削除",
+      "addMilestonePlaceholder": "マイルストーンを追加...",
+      "addMilestoneButton": "追加",
+      "dueDate": "期限 {{date}}",
+      "noDeadline": "期限なし",
+      "membersCount_one": "{{count}}名のメンバー",
+      "membersCount_other": "{{count}}名のメンバー",
+      "viewTasks": "{{count}}件のタスクを表示"
+    },
+    "modal": {
+      "editTitle": "プロジェクトを編集",
+      "createTitle": "新規プロジェクトを作成",
+      "titleLabel": "プロジェクト名",
+      "titlePlaceholder": "例: モバイルアプリ刷新スプリント",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "プロジェクトの成果物や成功基準の概要を入力...",
+      "statusLabel": "ステータス",
+      "healthLabel": "健全性ステータス",
+      "priorityLabel": "優先度",
+      "goalLabel": "目標 / OKR にリンク",
+      "noGoal": "リンクされた目標なし",
+      "startDateLabel": "開始日",
+      "deadlineLabel": "期限",
+      "categoryLabel": "カテゴリ（任意）",
+      "noCategory": "カテゴリなし（未分類）"
+    },
+    "toasts": {
+      "updated": "プロジェクトを更新しました",
+      "created": "プロジェクトを作成しました",
+      "saveError": "プロジェクトの保存に失敗しました。",
+      "deleteMilestoneError": "マイルストーンの削除に失敗しました。",
+      "deleteConfirm": "このプロジェクトを削除してもよろしいですか？",
+      "deleted": "プロジェクトを削除しました",
+      "deleteError": "プロジェクトの削除に失敗しました。"
+    },
+    "detail": {
+      "fallbackDescription": "共同プロジェクト",
+      "closeAria": "モーダルを閉じる",
+      "tabs": {
+        "overview": "概要",
+        "tasks": "タスク",
+        "members": "メンバー",
+        "roles": "ロールと権限",
+        "notes": "ノート",
+        "reports": "レポート",
+        "activity": "アクティビティ",
+        "settings": "設定"
+      },
+      "overview": {
+        "overallProgress": "全体の進捗",
+        "completedLabel": "完了",
+        "projectHealth": "プロジェクト健全性",
+        "priorityPrefix": "優先度:",
+        "deadline": "期限",
+        "noDeadline": "なし",
+        "startPrefix": "開始: {{date}}",
+        "milestonesTitle": "プロジェクトマイルストーン",
+        "noMilestones": "このプロジェクトにはまだマイルストーンがありません。"
+      },
+      "tasks": {
+        "title": "プロジェクトタスク ({{count}})",
+        "manageLink": "タスクページで管理",
+        "empty": "このプロジェクトにはまだタスクがありません。",
+        "noDescription": "説明なし"
+      },
+      "members": {
+        "title": "チームメンバー ({{count}})"
+      },
+      "roles": {
+        "title": "ロールと権限マトリックス",
+        "subtitle": "このプロジェクトのロールと権限を設定します。",
+        "addRole": "ロールを追加",
+        "builtin": "組み込み",
+        "noDescription": "説明なし",
+        "membersCount_one": "{{count}}名のメンバー",
+        "membersCount_other": "{{count}}名のメンバー",
+        "edit": "編集",
+        "matrixTitle": "プロジェクト権限マトリックス",
+        "loadingMatrix": "権限マトリックスを読み込み中..."
+      },
+      "notes": {
+        "title": "プロジェクトノートとドキュメント ({{count}})",
+        "openModule": "ノートモジュールを開く",
+        "empty": "このプロジェクトのノートはまだありません。",
+        "pinned": "📌 ピン留め",
+        "emptyContent": "空",
+        "meta": "バージョン {{version}} • {{status}}"
+      },
+      "reports": {
+        "title": "プロジェクトレポート ({{count}})",
+        "openModule": "レポートモジュールを開く",
+        "empty": "このプロジェクトのレポートはまだありません。",
+        "meta": "{{type}} • 作成者: {{author}}",
+        "defaultAuthor": "ユーザー"
+      },
+      "settings": {
+        "title": "プロジェクト設定",
+        "nameLabel": "プロジェクト名",
+        "descriptionLabel": "説明",
+        "statusLabel": "ステータス",
+        "healthLabel": "健全性",
+        "priorityLabel": "優先度",
+        "saveChanges": "変更を保存"
+      },
+      "toasts": {
+        "settingsSaved": "プロジェクト設定を保存しました。",
+        "settingsError": "設定の保存に失敗しました。"
+      }
+    },
+    "members": {
+      "ownerRole": "オーナー",
+      "subtitle": "チームメンバーの管理、共同作業者の招待、ロール権限マトリックスの設定を行います",
+      "closeAria": "モーダルを閉じる",
+      "tabs": {
+        "members": "チームメンバー",
+        "invitations": "招待",
+        "roles": "ロールと権限"
+      },
+      "loading": "メンバーシップデータを読み込み中...",
+      "searchPlaceholder": "名前またはメールアドレスでメンバーを検索...",
+      "inviteButton": "メンバーを招待",
+      "emptySearch": "検索条件に一致するメンバーが見つかりません。",
+      "changeRoleTooltip": "メンバーのロールを変更",
+      "removeTooltip": "プロジェクトから削除",
+      "invitations": {
+        "title": "新しい招待を送信",
+        "emailPlaceholder": "name@email.com",
+        "sendButton": "招待",
+        "activeTitle": "有効な招待 ({{count}})",
+        "empty": "現在、有効な招待はありません。",
+        "roleMeta": "ロール: <role>{{role}}</role> • 招待者: {{inviter}}",
+        "defaultInviter": "管理者",
+        "copied": "コピー済み",
+        "copyLink": "リンクをコピー",
+        "cancelTooltip": "招待をキャンセル"
+      },
+      "roles": {
+        "title": "プロジェクトロール",
+        "subtitle": "システム組み込みロールにはデフォルトの権限セットが含まれ、カスタムロールは自由に設定できます。",
+        "createCustom": "カスタムロールを作成",
+        "builtin": "組み込み",
+        "custom": "カスタム",
+        "noDescription": "説明なし",
+        "fullAccess": "フルアクセス (*)",
+        "permissionsCount": "{{count}}個の権限",
+        "viewPermissions": "権限を表示",
+        "edit": "編集",
+        "view": "表示",
+        "deleteTooltip": "ロールを削除",
+        "builtinTag": "(組み込み)",
+        "customTag": "(カスタム)"
+      },
+      "footer": {
+        "currentRole": "現在のロール:",
+        "done": "完了"
+      },
+      "removeModal": {
+        "title": "メンバーを削除しますか？",
+        "message": "<name>{{name}}</name>をこのプロジェクトから削除しますか？プロジェクトのタスクやレポートへのアクセス権は直ちに失効します。",
+        "removing": "削除中...",
+        "remove": "削除"
+      },
+      "changeRoleModal": {
+        "title": "メンバーのロールを変更",
+        "subtitle": "<name>{{name}}</name>の新しいロールを選択",
+        "selectLabel": "ロールを選択",
+        "saving": "保存中...",
+        "apply": "ロールを適用"
+      },
+      "toasts": {
+        "emailRequired": "招待するメールアドレスを入力してください。",
+        "inviteSent": "招待を送信しました！",
+        "inviteError": "招待の送信に失敗しました。",
+        "inviteCancelled": "招待をキャンセルしました。",
+        "inviteCancelError": "招待のキャンセルに失敗しました。",
+        "linkCopied": "招待リンクをクリップボードにコピーしました！",
+        "memberRemoved": "メンバー「{{name}}」をプロジェクトから削除しました。",
+        "removeError": "メンバーの削除に失敗しました。",
+        "roleUpdated": "メンバーのロールを更新しました。",
+        "roleUpdateError": "メンバーのロールの更新に失敗しました。",
+        "deleteRoleConfirm": "ロール「{{name}}」を削除しますか？この操作は取り消せません。",
+        "roleDeleted": "ロール「{{name}}」を削除しました。",
+        "roleDeleteError": "ロールの削除に失敗しました。"
+      }
+    }
+  },
+  "roles": {
+    "matrix": {
+      "selectedLabel": "選択された権限:",
+      "fullAccess": "フルアクセス (*)",
+      "selectedCount": "{{total}}中 {{selected}}",
+      "selectAll": "すべて選択",
+      "clearAll": "すべて解除",
+      "clear": "解除",
+      "ownerOnly": "オーナー専用"
+    },
+    "modal": {
+      "colors": {
+        "indigo": "インディゴ",
+        "sky": "スカイ",
+        "emerald": "エメラルド",
+        "amber": "アンバー",
+        "rose": "ローズ",
+        "violet": "バイオレット",
+        "pink": "ピンク",
+        "teal": "ティール",
+        "slate": "スレート"
+      },
+      "editTitle": "ロールを編集: {{name}}",
+      "createTitle": "カスタムロールを作成",
+      "editSubtitle": "権限マトリックスとプロジェクトロールの属性をカスタマイズ",
+      "createSubtitle": "メンバーのアクセスレベルを含む新しいロールを定義",
+      "closeAria": "モーダルを閉じる",
+      "protectedTitle": "保護されたオーナーロール",
+      "protectedDesc": "オーナーロールはすべてのプロジェクトモジュールへのフルアクセス (*) を持ち、プロジェクト所有権の整合性を保つため制限できません。",
+      "nameLabel": "ロール名",
+      "namePlaceholder": "例: プロジェクトマネージャー、QAエンジニア",
+      "slugLabel": "識別スラッグ",
+      "slugPlaceholder": "例: project-manager",
+      "descriptionLabel": "ロールの説明",
+      "descriptionPlaceholder": "このロールの責任範囲を説明してください...",
+      "colorLabel": "バッジの色",
+      "matrixTitle": "モジュール権限マトリックス",
+      "ownerAllEnabled": "すべての権限が自動的に有効になります",
+      "saveChanges": "変更を保存",
+      "createRole": "ロールを作成",
+      "unsaved": {
+        "title": "未保存の変更",
+        "description": "保存されていない権限の変更があります。このまま閉じてもよろしいですか？",
+        "keepEditing": "編集を続ける",
+        "discard": "変更を破棄"
+      },
+      "toasts": {
+        "nameRequired": "ロール名は必須です。",
+        "ownerProtected": "オーナーロールはシステムによって保護されています。",
+        "updated": "ロール「{{name}}」を更新しました。",
+        "created": "新しいロール「{{name}}」を作成しました。",
+        "saveError": "ロール設定の保存に失敗しました。"
+      }
+    }
+  },
+  "tasks": {
+    "searchPlaceholder": "ここを検索...",
+    "filterButton": "フィルター",
+    "filterPopover": {
+      "title": "タスクを絞り込む",
+      "reset": "リセット",
+      "priority": "優先度",
+      "allPriorities": "すべて",
+      "tags": "タグ",
+      "allTags": "すべてのタグ"
+    },
+    "newTask": "新規タスク",
+    "tabs": {
+      "kanban": "カンバン",
+      "table": "テーブル",
+      "list": "リスト",
+      "timelines": "タイムライン"
+    },
+    "empty": {
+      "title": "タスクが見つかりません",
+      "description": "最初のタスクを作成して、作業と共同作業の整理を始めましょう。",
+      "action": "新規タスクを作成"
+    },
+    "bulk": {
+      "selected_one": "{{count}}件のタスクを選択中",
+      "selected_other": "{{count}}件のタスクを選択中",
+      "markComplete": "完了にする",
+      "delete": "削除",
+      "clearAria": "選択を解除"
+    },
+    "buckets": {
+      "overdue": "期限切れ",
+      "today": "本日の予定",
+      "thisWeek": "近日中 (7日間)",
+      "later": "それ以降",
+      "noDate": "期限未設定"
+    },
+    "createModal": {
+      "title": "新規タスクを作成",
+      "taskTitleLabel": "タスク名",
+      "taskTitlePlaceholder": "例: アーキテクチャ設計の構築",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "このタスクの背景や手順を入力してください...",
+      "priorityLabel": "優先度",
+      "statusLabel": "ステータス",
+      "projectLabel": "プロジェクトリンク",
+      "noProject": "プロジェクトなし",
+      "goalLabel": "目標 / OKR リンク",
+      "noGoal": "目標なし",
+      "dueDateLabel": "期限",
+      "recurrenceTitle": "定期タスクエンジン",
+      "repeatPattern": "繰り返しパターン:",
+      "criteriaTitle": "完了条件",
+      "requiresReport": "承認済み作業レポートが必要",
+      "requiresReview": "レビューが必要",
+      "tagsLabel": "タグ (カンマ区切り)",
+      "tagsPlaceholder": "例: Frontend, API, Sprint-3",
+      "subtasksLabel": "サブタスクチェックリスト",
+      "addItem": "項目を追加",
+      "subtaskPlaceholder": "サブタスク {{index}}",
+      "removeSubtaskAria": "サブタスクを削除",
+      "submit": "タスクを作成"
+    },
+    "detailModal": {
+      "title": "タスクの詳細",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "タスク名",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "説明",
+      "statusLabel": "ステータス",
+      "priorityLabel": "優先度",
+      "projectLabel": "プロジェクト",
+      "noProject": "プロジェクトなし",
+      "goalLabel": "目標 / OKR",
+      "noGoal": "目標なし",
+      "dueDateLabel": "期限",
+      "requiresReportTitle": "レポートと承認が必要 (ゲートキーピング)",
+      "requiresReportDesc": "完了レポートがレビュアーに承認されるまで、タスクを完了にできません。",
+      "requiresReviewTitle": "レビューが必要",
+      "requiresReviewDesc": "レビュープロセスが承認されるまで、タスクを完了にできません。",
+      "linkedNotes": "リンクされたノート ({{count}})",
+      "openNotes": "ノートを開く",
+      "noNotes": "このタスクにリンクされたノートはまだありません。",
+      "workReports": "作業レポートと承認 ({{count}})",
+      "openReports": "レポートを開く",
+      "reportVersion": "バージョン {{version}}",
+      "noReports": "提出された完了レポートはまだありません。",
+      "subtasksHeading": "サブタスク ({{completed}}/{{total}})",
+      "noSubtasks": "サブタスクはまだ追加されていません。",
+      "addSubtaskPlaceholder": "新しいサブタスクを追加...",
+      "addSubtaskButton": "追加",
+      "deleteTask": "タスクを削除",
+      "saveChanges": "変更を保存"
+    },
+    "toasts": {
+      "updated": "タスクを更新しました",
+      "updateError": "タスクの変更の保存に失敗しました。",
+      "created": "タスクを作成しました",
+      "quickCreated": "新しいタスクを作成しました。",
+      "createError": "タスクの作成に失敗しました。",
+      "blockedPrereq": "前提タスクが未完了のため、このタスクを完了にできません。",
+      "moveError": "タスクの移動に失敗しました。",
+      "statusError": "タスクのステータス更新に失敗しました。",
+      "genericUpdateError": "タスクの更新に失敗しました。",
+      "scheduleUpdated": "タスクのスケジュールを更新しました。",
+      "deleteConfirm": "このタスクを削除してもよろしいですか？",
+      "deleted": "タスクを削除しました",
+      "deleteError": "タスクの削除に失敗しました。",
+      "bulkDeleteConfirm": "選択した{{count}}件のタスクを削除しますか？",
+      "bulkPartial": "{{succeeded}}件成功、{{failed}}件失敗: {{reason}}",
+      "bulkSuccess": "一括操作が完了しました。",
+      "bulkError": "一括操作の処理に失敗しました。"
+    },
+    "kanban": {
+      "progressTitle": "カンバンワークフロー進捗",
+      "progressSummary": "{{total}}件中 {{completed}}件のタスクが完了",
+      "moveLeftTooltip": "列を左へ移動",
+      "moveRightTooltip": "列を右へ移動",
+      "setWipTooltip": "WIP制限を設定",
+      "wipExceeded": "WIP制限を超過しています ({{current}} > {{limit}})！",
+      "wipLabel": "WIP制限:",
+      "wipPlaceholder": "0 (無制限)",
+      "projectTooltip": "プロジェクト: {{title}}",
+      "deleteTaskTooltip": "タスクを削除",
+      "waitingDependencies_one": "{{count}}件の依存関係を待機中",
+      "waitingDependencies_other": "{{count}}件の依存関係を待機中",
+      "subtasks": "サブタスク",
+      "noDueDate": "期限なし",
+      "assignedTo": "担当者: {{name}}",
+      "unassigned": "未割り当て",
+      "quickAddPlaceholder": "新しいタスク名を入力... (Enter)",
+      "add": "追加",
+      "addTask": "タスクを追加"
+    },
+    "list": {
+      "allTasks": "すべてのタスク ({{count}})",
+      "collapseAll": "すべて折りたたむ",
+      "expandAll": "すべて展開",
+      "addTask": "タスクを追加",
+      "quickAddPlaceholder": "新しいタスク名を入力... (Enter)",
+      "markIncomplete": "未完了にする",
+      "markCompleted": "完了にする",
+      "addSubtask": "サブタスクを追加",
+      "deleteTaskTooltip": "タスクを削除",
+      "deleteSubtaskTooltip": "サブタスクを削除",
+      "newSubtaskPlaceholder": "新しいサブタスク名... (Enter)",
+      "toasts": {
+        "subtaskToggleError": "サブタスクのステータス更新に失敗しました",
+        "subtaskDeleted": "サブタスクを削除しました",
+        "subtaskDeleteError": "サブタスクの削除に失敗しました",
+        "subtaskAdded": "サブタスクを追加しました",
+        "subtaskAddError": "サブタスクの追加に失敗しました"
+      }
+    },
+    "table": {
+      "groupByLabel": "グループ化:",
+      "groupBy": {
+        "project": "プロジェクト",
+        "status": "ステータス",
+        "priority": "優先度",
+        "none": "フラット"
+      },
+      "groups": {
+        "allTasks": "すべてのタスク",
+        "other": "その他",
+        "noProject": "プロジェクトなし",
+        "priorityGroup": "優先度: {{priority}}"
+      },
+      "columnsButton": "列",
+      "showColumns": "列を表示",
+      "columns": {
+        "taskName": "タスク名",
+        "assignee": "担当者",
+        "status": "ステータス",
+        "priority": "優先度",
+        "category": "カテゴリ",
+        "subtasks": "サブタスク",
+        "dueDate": "期限",
+        "actions": "操作"
+      },
+      "bulk": {
+        "selected_one": "件のタスクを選択中",
+        "selected_other": "件のタスクを選択中",
+        "markCompleted": "完了にする",
+        "setInProgress": "進行中に設定",
+        "setUrgent": "緊急に設定",
+        "delete": "削除",
+        "clearTooltip": "選択を解除"
+      },
+      "addToGroupTooltip": "このグループにタスクを追加",
+      "quickEditTooltip": "タイトルをクイック編集",
+      "unassigned": "未割り当て",
+      "deleteTaskTooltip": "タスクを削除",
+      "newTaskPlaceholder": "新しいタスク名... (Enter)",
+      "addNewTask": "新しいタスクを追加"
+    },
+    "timelines": {
+      "shiftBackward": "前へ移動",
+      "today": "今日",
+      "shiftForward": "次へ移動",
+      "zoom": {
+        "D": "日別ビュー",
+        "W": "週別ビュー",
+        "M": "月別ビュー",
+        "Q": "四半期ビュー",
+        "Y": "年別ビュー"
+      },
+      "zoomShort": {
+        "D": "日",
+        "W": "週",
+        "M": "月",
+        "Q": "四半期",
+        "Y": "年"
+      },
+      "milestoneTooltip": "マイルストーン: {{title}}",
+      "changeStartDate": "開始日を変更",
+      "changeDueDate": "期限を変更",
+      "stats": {
+        "tasks": "{{count}}件のタスク",
+        "dependencies": "{{count}}件の依存関係",
+        "milestones": "{{count}}件のマイルストーン"
+      },
+      "legend": {
+        "inProgress": "進行中",
+        "conflict": "スケジュールの競合",
+        "milestone": "マイルストーン"
+      }
+    }
+  },
+  "calendar": {
+    "page": {
+      "title": "カレンダーとスケジュール",
+      "subtitle": "タスクの期限、プロジェクトの納期、予定された試験を同期する統合スケジュール。"
+    },
+    "controls": {
+      "today": "今日",
+      "previousMonth": "前月",
+      "nextMonth": "翌月"
+    },
+    "legend": {
+      "taskDeadline": "タスク期限",
+      "projectDelivery": "プロジェクト納期",
+      "examinationDate": "試験日",
+      "studySession": "学習セッション",
+      "habitLogged": "記録済み習慣"
+    },
+    "grid": {
+      "itemsCount": "{{count}}件",
+      "moreEvents": "他 {{count}}件"
+    },
+    "modal": {
+      "title": "{{date}} のスケジュール",
+      "description": "予定されているタスク、納期、セッション、試験の詳細内訳。",
+      "emptyTitle": "この日に予定されているイベントはありません",
+      "emptyDescription": "期限付きのタスクや予定された試験は自動的にここに表示されます。",
+      "types": {
+        "task": "タスク",
+        "examination": "試験",
+        "project": "プロジェクト納期",
+        "studySession": "学習セッション",
+        "habit": "習慣ルーティン"
+      },
+      "viewLink": "表示",
+      "allDay": "終日"
+    }
+  },
+  "categories": {
+    "page": {
+      "title": "カテゴリとタグ",
+      "subtitle": "部門カテゴリとカスタムタグを使用して、タスク、プロジェクト、学習教材を整理します。"
+    },
+    "actions": {
+      "newCategory": "新規カテゴリ"
+    },
+    "sections": {
+      "categoriesTitle": "部門カテゴリ ({{count}})",
+      "loading": "カテゴリを読み込み中...",
+      "empty": "作成されたカテゴリはありません。",
+      "tasksCount": "{{count}}件のタスク",
+      "editTooltip": "カテゴリを編集",
+      "deleteTooltip": "カテゴリを削除",
+      "tagsTitle": "クイックタグ ({{count}})",
+      "tagPlaceholder": "新しいタグ名を追加...",
+      "addTag": "タグを追加",
+      "deleteTagAria": "タグ {{name}} を削除"
+    },
+    "modal": {
+      "createTitle": "カテゴリを作成",
+      "createDescription": "部門または科目のグループを追加します。",
+      "createSubmit": "カテゴリを作成",
+      "editTitle": "カテゴリを編集",
+      "editDescription": "「{{name}}」の名前とアクセントカラーを更新します。",
+      "editSubmit": "変更を保存",
+      "nameLabel": "カテゴリ名",
+      "namePlaceholder": "例: 管理者、エンジニアリング、マーケティング",
+      "colorLabel": "アクセントカラー"
+    },
+    "toasts": {
+      "createCategoryError": "カテゴリの作成に失敗しました。",
+      "updateCategoryError": "カテゴリの更新に失敗しました。",
+      "deleteConfirm": "このカテゴリを削除してもよろしいですか？",
+      "deleteCategoryError": "カテゴリの削除に失敗しました。",
+      "createTagError": "タグの作成に失敗しました。"
+    }
+  }
+}

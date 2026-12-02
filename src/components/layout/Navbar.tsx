@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   History,
   UserPlus,
@@ -16,6 +17,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Globe,
 } from 'lucide-react';
 import { logoutSession } from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
@@ -23,6 +25,7 @@ import { dropdown } from '@/lib/animations';
 import { useSidebar } from './sidebar-context';
 import { ActivityDrawer } from './ActivityDrawer';
 import { InviteModal } from './InviteModal';
+import { CompactLanguageMenu } from '@/components/i18n/CompactLanguageMenu';
 import {
   NotificationBell,
   NotificationDropdown,
@@ -31,26 +34,27 @@ import {
 } from '@/components/notifications/NotificationCenter';
 
 // Centralized Route Meta Configuration
-const ROUTE_META: Record<string, { title: string; parent: string }> = {
-  dashboard: { title: 'Dashboard', parent: 'Workspace' },
-  notifications: { title: 'Notifications', parent: 'Workspace' },
-  tasks: { title: 'Tasks', parent: 'Workspace' },
-  notes: { title: 'Notes', parent: 'Workspace' },
-  reports: { title: 'Reports', parent: 'Workspace' },
-  calendar: { title: 'Calendar', parent: 'Workspace' },
-  projects: { title: 'Projects', parent: 'Management' },
-  habits: { title: 'Habits', parent: 'Management' },
-  goals: { title: 'Goals', parent: 'Management' },
-  learning: { title: 'Learning Management', parent: 'Learning' },
-  examinations: { title: 'Examinations', parent: 'Learning' },
-  analytics: { title: 'Analytics', parent: 'Insights' },
-  settings: { title: 'Settings', parent: 'Support' },
-  categories: { title: 'Categories & Tags', parent: 'Workspace' },
+const ROUTE_META: Record<string, { titleKey: string; parentKey: string }> = {
+  dashboard: { titleKey: 'navbar.routes.dashboard', parentKey: 'navbar.parents.workspace' },
+  notifications: { titleKey: 'navbar.routes.notifications', parentKey: 'navbar.parents.workspace' },
+  tasks: { titleKey: 'navbar.routes.tasks', parentKey: 'navbar.parents.workspace' },
+  notes: { titleKey: 'navbar.routes.notes', parentKey: 'navbar.parents.workspace' },
+  reports: { titleKey: 'navbar.routes.reports', parentKey: 'navbar.parents.workspace' },
+  calendar: { titleKey: 'navbar.routes.calendar', parentKey: 'navbar.parents.workspace' },
+  projects: { titleKey: 'navbar.routes.projects', parentKey: 'navbar.parents.management' },
+  habits: { titleKey: 'navbar.routes.habits', parentKey: 'navbar.parents.management' },
+  goals: { titleKey: 'navbar.routes.goals', parentKey: 'navbar.parents.management' },
+  learning: { titleKey: 'navbar.routes.learning', parentKey: 'navbar.parents.learning' },
+  examinations: { titleKey: 'navbar.routes.examinations', parentKey: 'navbar.parents.learning' },
+  analytics: { titleKey: 'navbar.routes.analytics', parentKey: 'navbar.parents.insights' },
+  settings: { titleKey: 'navbar.routes.settings', parentKey: 'navbar.parents.support' },
+  categories: { titleKey: 'navbar.routes.categories', parentKey: 'navbar.parents.workspace' },
 };
 
 type DropdownType = 'notifications' | 'profile' | null;
 
 export function Navbar() {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const router = useRouter();
   const {
@@ -116,17 +120,18 @@ export function Navbar() {
   const segments = cleanPath.split('/');
   const rootSegment = segments[0] || 'dashboard';
 
-  let title = ROUTE_META[rootSegment]?.title || rootSegment.charAt(0).toUpperCase() + rootSegment.slice(1);
-  let parent = ROUTE_META[rootSegment]?.parent || 'Workspace';
+  const routeMeta = ROUTE_META[rootSegment];
+  let title = routeMeta ? t(routeMeta.titleKey) : rootSegment.charAt(0).toUpperCase() + rootSegment.slice(1);
+  let parent = routeMeta ? t(routeMeta.parentKey) : t('navbar.parents.workspace');
 
   // Handle nested exam routes
   if (rootSegment === 'examinations' && segments.length > 1) {
     if (segments[1] === 'take') {
-      title = 'Assessment in Progress';
-      parent = 'Examinations';
+      title = t('navbar.routes.examTake');
+      parent = t('navbar.parents.examinations');
     } else if (segments[1] === 'review') {
-      title = 'Assessment Review';
-      parent = 'Examinations';
+      title = t('navbar.routes.examReview');
+      parent = t('navbar.parents.examinations');
     }
   }
 
@@ -141,9 +146,9 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleMobile}
-              aria-label="Open Navigation Menu"
+              aria-label={t('navbar.openNavigationMenu')}
               className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
-              title="Open Navigation"
+              title={t('navbar.openNavigation')}
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
@@ -152,14 +157,14 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleSecondarySidebar}
-              title={isSecondaryCollapsed ? 'Expand Contextual Panel' : 'Collapse Contextual Panel'}
-              aria-label="Toggle Secondary Navigation"
+              title={isSecondaryCollapsed ? t('navbar.expandPanel') : t('navbar.collapsePanel')}
+              aria-label={t('navbar.toggleSecondaryNav')}
               className="hidden lg:inline-flex items-center justify-center h-8.5 w-8.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
             >
               {isSecondaryCollapsed ? (
-                <PanelLeftOpen className="h-4 w-4" />
+                <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" />
               ) : (
-                <PanelLeftClose className="h-4 w-4" />
+                <PanelLeftClose className="h-4 w-4 rtl:rotate-180" />
               )}
             </button>
 
@@ -175,14 +180,16 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Right: Exact order: 1. Notification Bell, 2. Theme Toggle, 3. User Profile */}
+          {/* Right: Language Menu, Invite, Notification Bell, Theme Toggle, User Profile */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <CompactLanguageMenu className="hidden sm:block" />
+
             {/* Quick Action: Invite Collaborators */}
             <button
               type="button"
               onClick={() => setIsInviteOpen(true)}
-              title="Invite Members"
-              aria-label="Invite Members"
+              title={t('navbar.inviteMembers')}
+              aria-label={t('navbar.inviteMembers')}
               className="p-2 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-opacity hover:opacity-80 rounded-lg cursor-pointer select-none"
             >
               <UserPlus className="h-4.5 w-4.5 stroke-[1.75]" />
@@ -212,8 +219,8 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-              aria-label="Toggle Light/Dark Theme"
+              title={theme === 'dark' ? t('navbar.switchToLight') : t('navbar.switchToDark')}
+              aria-label={t('navbar.toggleTheme')}
               className="p-2 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-lg cursor-pointer select-none"
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -240,8 +247,8 @@ export function Navbar() {
                 onClick={() =>
                   setActiveDropdown((prev) => (prev === 'profile' ? null : 'profile'))
                 }
-                title={userName ? `Profile (${userName})` : 'User Menu'}
-                aria-label="User Menu"
+                title={userName ? t('navbar.profileTitle', { name: userName }) : t('navbar.userMenu')}
+                aria-label={t('navbar.userMenu')}
                 aria-haspopup="menu"
                 aria-expanded={activeDropdown === 'profile'}
                 className="flex items-center gap-2 p-1 text-neutral-800 dark:text-neutral-200 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-lg cursor-pointer select-none"
@@ -282,13 +289,13 @@ export function Navbar() {
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1 opacity-100 ring-1 ring-black/5 dark:ring-white/10"
+                    className="absolute end-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171717] p-2 shadow-2xl z-50 text-xs space-y-1 opacity-100 ring-1 ring-black/5 dark:ring-white/10"
                     style={{ backgroundColor: theme === 'dark' ? '#171717' : '#FFFFFF' }}
                   >
                     <div className="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 mb-1">
                       <p className="font-bold text-foreground truncate">{userName}</p>
                       <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-                        {userEmail || 'Active User'}
+                        {userEmail || t('navbar.activeUser')}
                       </p>
                     </div>
 
@@ -298,7 +305,7 @@ export function Navbar() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
                     >
                       <User className="h-4 w-4 text-neutral-400" />
-                      <span>My Profile</span>
+                      <span>{t('navbar.myProfile')}</span>
                     </Link>
 
                     <button
@@ -307,10 +314,10 @@ export function Navbar() {
                         setActiveDropdown(null);
                         setIsInviteOpen(true);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition text-left cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition text-start cursor-pointer"
                     >
                       <UserPlus className="h-4 w-4 text-neutral-400" />
-                      <span>Invite Collaborators</span>
+                      <span>{t('navbar.inviteCollaborators')}</span>
                     </button>
 
                     <button
@@ -319,11 +326,20 @@ export function Navbar() {
                         setActiveDropdown(null);
                         setIsActivityOpen(true);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition text-left cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition text-start cursor-pointer"
                     >
                       <History className="h-4 w-4 text-neutral-400" />
-                      <span>Activity Log</span>
+                      <span>{t('navbar.activityLog')}</span>
                     </button>
+
+                    <Link
+                      href="/settings?tab=language"
+                      onClick={() => setActiveDropdown(null)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                    >
+                      <Globe className="h-4 w-4 text-neutral-400" />
+                      <span>{t('navbar.languageSettings')}</span>
+                    </Link>
 
                     <Link
                       href="/settings"
@@ -331,7 +347,7 @@ export function Navbar() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
                     >
                       <Settings className="h-4 w-4 text-neutral-400" />
-                      <span>Account Settings</span>
+                      <span>{t('navbar.accountSettings')}</span>
                     </Link>
 
                     <div className="border-t border-neutral-200 dark:border-neutral-800 my-1 pt-1">
@@ -341,10 +357,10 @@ export function Navbar() {
                           setActiveDropdown(null);
                           handleLogout();
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer text-left font-semibold"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer text-start font-semibold"
                       >
                         <LogOut className="h-4 w-4" />
-                        <span>Sign Out</span>
+                        <span>{t('navbar.signOut')}</span>
                       </button>
                     </div>
                   </motion.div>

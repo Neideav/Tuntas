@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import { useTranslation, Trans } from 'react-i18next';
 import {
   CheckSquare,
   FolderKanban,
@@ -20,6 +21,8 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import api, { getCachedData } from '@/lib/api';
+import { formatAppDate, formatAppNumber, formatAppTime } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { DashboardSkeleton } from '@/components/ui/Skeleton';
@@ -34,6 +37,8 @@ import {
 import { SPRING_TRANSITIONS } from '@/lib/animations';
 
 export default function DashboardPage() {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   // Synchronous cache read for 0ms return renders
   const [data, setData] = useState<any>(() => getCachedData<any>('/dashboard'));
   const [loading, setLoading] = useState<boolean>(() => !getCachedData('/dashboard'));
@@ -175,34 +180,32 @@ export default function DashboardPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-4 sm:p-6 rounded-2xl border border-border shadow-xs">
           <div>
             <h2 className="text-xl font-bold text-foreground tracking-tight">
-              Welcome back to your workspace!
+              {t('dashboard.hero.title')}
             </h2>
             <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-              You have{' '}
-              <span className="font-semibold text-foreground">
-                <AnimatedNumber value={metrics.tasks_in_progress_count || 0} /> tasks
-              </span>{' '}
-              in progress,{' '}
-              <span className="font-semibold text-foreground">
-                <AnimatedNumber value={metrics.upcoming_examinations_count || 0} /> scheduled exams
-              </span>
-              , and{' '}
-              <span className="font-semibold text-foreground">
-                <AnimatedNumber value={metrics.total_study_hours || 0} /> hours
-              </span>{' '}
-              studied.
+              <Trans
+                i18nKey="dashboard.hero.summary"
+                components={{
+                  tasksSpan: <span className="font-semibold text-foreground" />,
+                  tasksNum: <AnimatedNumber value={metrics.tasks_in_progress_count || 0} />,
+                  examsSpan: <span className="font-semibold text-foreground" />,
+                  examsNum: <AnimatedNumber value={metrics.upcoming_examinations_count || 0} />,
+                  hoursSpan: <span className="font-semibold text-foreground" />,
+                  hoursNum: <AnimatedNumber value={metrics.total_study_hours || 0} />,
+                }}
+              />
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <Link href="/tasks" prefetch={true}>
               <Button size="sm" leftIcon={<Plus className="h-3.5 w-3.5" />}>
-                New Task
+                {t('dashboard.hero.newTask')}
               </Button>
             </Link>
             <Link href="/examinations" prefetch={true}>
               <Button size="sm" variant="secondary" leftIcon={<GraduationCap className="h-3.5 w-3.5" />}>
-                Exams
+                {t('dashboard.hero.exams')}
               </Button>
             </Link>
             <Link href="/notifications" prefetch={true}>
@@ -212,10 +215,10 @@ export default function DashboardPage() {
                 leftIcon={<Bell className="h-3.5 w-3.5" />}
                 className="relative"
               >
-                Alerts
+                {t('dashboard.hero.alerts')}
                 {metrics.unread_notifications_count > 0 && (
-                  <span className="ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">
-                    {metrics.unread_notifications_count}
+                  <span className="ms-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">
+                    {formatAppNumber(metrics.unread_notifications_count, undefined, activeLang)}
                   </span>
                 )}
               </Button>
@@ -246,7 +249,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <Link href="/analytics" className="shrink-0 text-[11px] font-bold text-white underline decoration-white/70 hover:decoration-white hover:opacity-90 transition">
-                Detail
+                {t('dashboard.insights.detail')}
               </Link>
             </div>
           ))}
@@ -262,7 +265,7 @@ export default function DashboardPage() {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 group-hover:text-foreground transition-colors">
-                    Task Completion
+                    {t('dashboard.metrics.taskCompletion')}
                   </span>
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-200 dark:group-hover:bg-neutral-700 transition-colors">
                     <CheckSquare className="h-4 w-4" />
@@ -289,7 +292,7 @@ export default function DashboardPage() {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 group-hover:text-foreground transition-colors">
-                    Active Projects
+                    {t('dashboard.metrics.activeProjects')}
                   </span>
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-200 dark:group-hover:bg-neutral-700 transition-colors">
                     <FolderKanban className="h-4 w-4" />
@@ -300,7 +303,9 @@ export default function DashboardPage() {
                     <AnimatedNumber value={metrics.active_projects_count || 0} />
                   </span>
                   <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-                    <AnimatedNumber value={metrics.average_project_progress || 0} />% avg
+                    {t('dashboard.metrics.avgProgress', {
+                      percent: formatAppNumber(metrics.average_project_progress || 0, undefined, activeLang),
+                    })}
                   </span>
                 </div>
               </CardContent>
@@ -315,7 +320,7 @@ export default function DashboardPage() {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 group-hover:text-foreground transition-colors">
-                    Habit Streaks
+                    {t('dashboard.metrics.habitStreaks')}
                   </span>
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-200 dark:group-hover:bg-neutral-700 transition-colors">
                     <Flame className="h-4 w-4" />
@@ -323,10 +328,14 @@ export default function DashboardPage() {
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-foreground">
-                    <AnimatedNumber value={metrics.habits_active_streak_sum ?? metrics.active_habit_streaks ?? 0} />d
+                    {t('dashboard.metrics.daysShort', {
+                      count: metrics.habits_active_streak_sum ?? metrics.active_habit_streaks ?? 0,
+                    })}
                   </span>
                   <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-                    <AnimatedNumber value={metrics.habits_completed_today_count || 0} /> today
+                    {t('dashboard.metrics.todayCount', {
+                      count: metrics.habits_completed_today_count || 0,
+                    })}
                   </span>
                 </div>
               </CardContent>
@@ -341,7 +350,7 @@ export default function DashboardPage() {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 group-hover:text-foreground transition-colors">
-                    Upcoming Exams
+                    {t('dashboard.metrics.upcomingExams')}
                   </span>
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-200 dark:group-hover:bg-neutral-700 transition-colors">
                     <GraduationCap className="h-4 w-4" />
@@ -351,7 +360,7 @@ export default function DashboardPage() {
                   <span className="text-2xl font-bold text-foreground">
                     <AnimatedNumber value={metrics.upcoming_examinations_count || 0} />
                   </span>
-                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Active Window</span>
+                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">{t('dashboard.metrics.activeWindow')}</span>
                 </div>
               </CardContent>
             </Card>
@@ -365,7 +374,7 @@ export default function DashboardPage() {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 group-hover:text-foreground transition-colors">
-                    Study Sessions
+                    {t('dashboard.metrics.studySessions')}
                   </span>
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 group-hover:bg-neutral-200 dark:group-hover:bg-neutral-700 transition-colors">
                     <BookOpen className="h-4 w-4" />
@@ -373,9 +382,9 @@ export default function DashboardPage() {
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-foreground">
-                    <AnimatedNumber value={metrics.total_study_hours || 0} />h
+                    {t('dashboard.metrics.hoursShort', { count: metrics.total_study_hours || 0 })}
                   </span>
-                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Deep focus</span>
+                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">{t('dashboard.metrics.deepFocus')}</span>
                 </div>
               </CardContent>
             </Card>
@@ -392,14 +401,14 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-foreground" />
-                <h3 className="text-base font-bold text-foreground">Today's Priorities & Deadlines</h3>
+                <h3 className="text-base font-bold text-foreground">{t('dashboard.todayPriorities.title')}</h3>
               </div>
               <Link
                 href="/tasks"
                 prefetch={true}
                 className="text-xs font-semibold text-neutral-500 hover:text-foreground flex items-center gap-1 transition-colors"
               >
-                View all tasks <ArrowUpRight className="h-3 w-3" />
+                {t('dashboard.todayPriorities.viewAll')} <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" />
               </Link>
             </div>
 
@@ -436,13 +445,16 @@ export default function DashboardPage() {
                           {task.title}
                         </h4>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                          {task.project?.title || 'General Task'} • Due{' '}
+                          {task.project?.title || t('dashboard.todayPriorities.generalTask')} •{' '}
                           {task.due_date
-                            ? new Date(task.due_date).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
+                            ? t('dashboard.todayPriorities.dueAt', {
+                                time: formatAppTime(
+                                  task.due_date,
+                                  { hour: '2-digit', minute: '2-digit' },
+                                  activeLang
+                                ),
                               })
-                            : 'Today'}
+                            : t('dashboard.todayPriorities.dueToday')}
                         </p>
                       </div>
                     </div>
@@ -452,7 +464,7 @@ export default function DashboardPage() {
             ) : (
               <div className="p-6 text-center rounded-2xl border border-border/60 bg-surface">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
-                  No priority tasks scheduled for today. Great job!
+                  {t('dashboard.todayPriorities.empty')}
                 </p>
               </div>
             )}
@@ -463,14 +475,14 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FolderKanban className="h-4 w-4 text-foreground" />
-                <h3 className="text-base font-bold text-foreground">Active Projects</h3>
+                <h3 className="text-base font-bold text-foreground">{t('dashboard.activeProjects.title')}</h3>
               </div>
               <Link
                 href="/projects"
                 prefetch={true}
                 className="text-xs font-semibold text-neutral-500 hover:text-foreground flex items-center gap-1 transition-colors"
               >
-                All projects <ArrowUpRight className="h-3 w-3" />
+                {t('dashboard.activeProjects.viewAll')} <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" />
               </Link>
             </div>
 
@@ -496,7 +508,7 @@ export default function DashboardPage() {
 
                       <div>
                         <div className="flex justify-between text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
-                          <span>Progress</span>
+                          <span>{t('dashboard.activeProjects.progress')}</span>
                           <span className="text-foreground font-semibold">{proj.progress}%</span>
                         </div>
                         <div className="h-2 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
@@ -511,10 +523,15 @@ export default function DashboardPage() {
 
                       <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                         <span>
-                          {proj.completed_tasks_count || 0}/{proj.tasks_count || 0} Tasks
+                          {t('dashboard.activeProjects.tasksRatio', {
+                            completed: proj.completed_tasks_count || 0,
+                            total: proj.tasks_count || 0,
+                          })}
                         </span>
                         <span>
-                          {proj.deadline ? new Date(proj.deadline).toLocaleDateString() : 'No date'}
+                          {proj.deadline
+                            ? formatAppDate(proj.deadline, undefined, activeLang)
+                            : t('dashboard.activeProjects.noDate')}
                         </span>
                       </div>
                     </motion.div>
@@ -524,7 +541,7 @@ export default function DashboardPage() {
             ) : (
               <div className="p-6 text-center rounded-2xl border border-border/60 bg-surface">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
-                  No active projects in progress.
+                  {t('dashboard.activeProjects.empty')}
                 </p>
               </div>
             )}
@@ -535,9 +552,9 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                  Weekly Completion Velocity
+                  {t('dashboard.velocity.title')}
                 </h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">Tasks completed over the past 7 days.</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">{t('dashboard.velocity.subtitle')}</p>
               </div>
             </div>
 
@@ -567,7 +584,11 @@ export default function DashboardPage() {
                       <AnimatedNumber value={count} />
                     </span>
                     <span className="text-[10px] sm:text-xs text-neutral-500 dark:text-neutral-400 truncate max-w-full">
-                      {typeof day.day === 'string' ? day.day.slice(0, 3) : day.day}
+                      {day.date
+                        ? formatAppDate(day.date, { weekday: 'short' }, activeLang)
+                        : typeof day.day === 'string'
+                        ? day.day.slice(0, 3)
+                        : day.day}
                     </span>
                   </div>
                 );
@@ -584,7 +605,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2">
                 <Flame className="h-4 w-4 text-foreground" />
                 <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                  Habit Streaks
+                  {t('dashboard.habits.title')}
                 </h3>
               </div>
               <Link
@@ -592,7 +613,7 @@ export default function DashboardPage() {
                 prefetch={true}
                 className="text-xs font-semibold text-neutral-500 hover:text-foreground flex items-center gap-1 transition-colors"
               >
-                All <ArrowUpRight className="h-3 w-3" />
+                {t('dashboard.habits.all')} <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" />
               </Link>
             </div>
 
@@ -606,7 +627,7 @@ export default function DashboardPage() {
                   >
                     <div className="flex items-center gap-2.5 truncate">
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 font-bold text-xs">
-                        {habit.current_streak}d
+                        {t('dashboard.metrics.daysShort', { count: habit.current_streak })}
                       </div>
                       <span className="text-xs font-bold text-foreground truncate">
                         {habit.title}
@@ -619,12 +640,12 @@ export default function DashboardPage() {
                       onClick={() => handleToggleHabit(habit.id)}
                       className="h-7 text-xs px-2.5 cursor-pointer"
                     >
-                      {habit.is_completed_today ? 'Done ✓' : 'Check'}
+                      {habit.is_completed_today ? t('dashboard.habits.done') : t('dashboard.habits.check')}
                     </Button>
                   </AnimatedItem>
                 ))
               ) : (
-                <p className="text-xs text-neutral-400 italic">No habits registered yet.</p>
+                <p className="text-xs text-neutral-400 italic">{t('dashboard.habits.empty')}</p>
               )}
             </AnimatedList>
           </div>
@@ -635,7 +656,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2">
                 <Target className="h-4 w-4 text-foreground" />
                 <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                  Goals & OKRs
+                  {t('dashboard.goals.title')}
                 </h3>
               </div>
               <Link
@@ -643,7 +664,7 @@ export default function DashboardPage() {
                 prefetch={true}
                 className="text-xs font-semibold text-neutral-500 hover:text-foreground flex items-center gap-1 transition-colors"
               >
-                All <ArrowUpRight className="h-3 w-3" />
+                {t('dashboard.goals.all')} <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" />
               </Link>
             </div>
 
@@ -666,7 +687,7 @@ export default function DashboardPage() {
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-neutral-400 italic">No active goals configured.</p>
+                <p className="text-xs text-neutral-400 italic">{t('dashboard.goals.empty')}</p>
               )}
             </div>
           </div>
@@ -677,7 +698,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-foreground" />
                 <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                  Upcoming Exams
+                  {t('dashboard.exams.title')}
                 </h3>
               </div>
               <Link
@@ -685,7 +706,7 @@ export default function DashboardPage() {
                 prefetch={true}
                 className="text-xs font-semibold text-neutral-500 hover:text-foreground flex items-center gap-1 transition-colors"
               >
-                Portal <ArrowUpRight className="h-3 w-3" />
+                {t('dashboard.exams.portal')} <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" />
               </Link>
             </div>
 
@@ -701,18 +722,21 @@ export default function DashboardPage() {
                     <div>
                       <h4 className="text-xs font-bold text-foreground">{exam.title}</h4>
                       <p className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                        {exam.duration_minutes} mins • Passing: {exam.passing_score}%
+                        {t('dashboard.exams.meta', {
+                          minutes: exam.duration_minutes,
+                          score: exam.passing_score,
+                        })}
                       </p>
                     </div>
                     <Link href={`/examinations`} prefetch={true}>
                       <Button size="sm" variant="secondary" className="h-7 text-xs px-2.5">
-                        Prepare
+                        {t('dashboard.exams.prepare')}
                       </Button>
                     </Link>
                   </motion.div>
                 ))
               ) : (
-                <p className="text-xs text-neutral-400 italic">No scheduled exams in this window.</p>
+                <p className="text-xs text-neutral-400 italic">{t('dashboard.exams.empty')}</p>
               )}
             </div>
           </div>

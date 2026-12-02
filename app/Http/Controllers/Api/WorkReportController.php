@@ -32,19 +32,17 @@ class WorkReportController extends Controller
     /**
      * Display a listing of reports with multifaceted filtering, sorting, and pagination.
      */
-    public function index(Request $request)
+    protected function buildAccessibleReportsQuery(Request $request, $user, bool $forceQueue = false)
     {
-        $user = $request->user();
         $query = WorkReport::with([
-            'user:id,name,email',
-            'reviewer:id,name,email',
+            'user:id,name,email,avatar',
+            'reviewer:id,name,email,avatar',
             'project:id,title',
             'task:id,title,status',
-            'reviews.reviewer:id,name,email',
+            'reviews.reviewer:id,name,email,avatar',
         ]);
 
-        // Review Queue mode: reports awaiting review where the user has review rights
-        if ($request->boolean('queue') || $request->input('queue') === 'pending') {
+        if ($forceQueue || $request->boolean('queue') || $request->input('queue') === 'pending') {
             $reviewableProjectIds = $this->permissionService->getUserProjectsWithPermission($user, 'reports.review');
             $approvableProjectIds = $this->permissionService->getUserProjectsWithPermission($user, 'reports.approve');
             $canReviewProjectIds = array_values(array_unique(array_merge($reviewableProjectIds, $approvableProjectIds)));
@@ -81,6 +79,11 @@ class WorkReportController extends Controller
             });
         }
 
+        return $query;
+    }
+
+    protected function applyCommonFilters($query, Request $request, $user): void
+    {
         // Filter: Context
         if ($context = $request->input('context')) {
             if ($context === 'workspace') {
@@ -94,11 +97,13 @@ class WorkReportController extends Controller
 
         // Filter: Project ID (with strict authorization check)
         if ($projectId = $request->input('project_id')) {
-            $project = Project::find($projectId);
-            if (!$project || !$this->permissionService->userHasProjectPermission($user, $project, 'reports.view')) {
-                abort(403, 'Unauthorized to view reports in this project.');
+            if ($projectId !== 'all') {
+                $project = Project::find($projectId);
+                if (!$project || !$this->permissionService->userHasProjectPermission($user, $project, 'reports.view')) {
+                    abort(403, 'Unauthorized to view reports in this project.');
+                }
+                $query->where('project_id', $projectId);
             }
-            $query->where('project_id', $projectId);
         }
 
         // Filter: Task ID
@@ -125,11 +130,28 @@ class WorkReportController extends Controller
             $query->where('user_id', $authorId);
         }
 
-        // Filter: Date range (submission or creation)
-        if ($startDate = $request->input('start_date')) {
+        // Filter: Period / Date range
+        $period = $request->input('period');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        if ($period && $period !== 'all' && $period !== 'custom' && !$startDate && !$endDate) {
+            if ($period === 'today') {
+                $startDate = now()->startOfDay()->toDateString();
+                $endDate = now()->endOfDay()->toDateString();
+            } elseif ($period === 'this_week') {
+                $startDate = now()->startOfWeek()->toDateString();
+                $endDate = now()->endOfWeek()->toDateString();
+            } elseif ($period === '30_days') {
+                $startDate = now()->subDays(29)->startOfDay()->toDateString();
+                $endDate = now()->endOfDay()->toDateString();
+            }
+        }
+
+        if ($startDate) {
             $query->whereDate('created_at', '>=', $startDate);
         }
-        if ($endDate = $request->input('end_date')) {
+        if ($endDate) {
             $query->whereDate('created_at', '<=', $endDate);
         }
 
@@ -141,6 +163,39 @@ class WorkReportController extends Controller
                   ->orWhere('summary', 'like', "%{$search}%");
             });
         }
+    }
+
+    protected function computeReportMetrics(Request $request, $user): array
+    {
+        $baseQuery = $this->buildAccessibleReportsQuery($request, $user, false);
+        $this->applyCommonFilters($baseQuery, $request, $user);
+        $allReportsForCounts = $baseQuery->get(['id', 'status']);
+
+        $queueQuery = $this->buildAccessibleReportsQuery($request, $user, true);
+        $this->applyCommonFilters($queueQuery, $request, $user);
+
+        return [
+            'total' => $allReportsForCounts->count(),
+            'draft' => $allReportsForCounts->where('status', WorkReport::STATUS_DRAFT)->count(),
+            'submitted' => $allReportsForCounts->where('status', WorkReport::STATUS_SUBMITTED)->count(),
+            'in_review' => $allReportsForCounts->where('status', WorkReport::STATUS_IN_REVIEW)->count(),
+            'revision_requested' => $allReportsForCounts->where('status', WorkReport::STATUS_REVISION_REQUESTED)->count(),
+            'approved' => $allReportsForCounts->where('status', WorkReport::STATUS_APPROVED)->count(),
+            'rejected' => $allReportsForCounts->where('status', WorkReport::STATUS_REJECTED)->count(),
+            'review_queue' => $queueQuery->count(),
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $user = $request->user();
+        $query = $this->buildAccessibleReportsQuery($request, $user);
+        $this->applyCommonFilters($query, $request, $user);
 
         // Sorting
         $sortBy = $request->input('sort_by', 'created_at');
@@ -151,17 +206,7 @@ class WorkReportController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
-        // Summary counts for dashboard tabs
-        $allReportsForCounts = (clone $query)->get(['id', 'status']);
-        $metrics = [
-            'total' => $allReportsForCounts->count(),
-            'draft' => $allReportsForCounts->where('status', WorkReport::STATUS_DRAFT)->count(),
-            'submitted' => $allReportsForCounts->where('status', WorkReport::STATUS_SUBMITTED)->count(),
-            'in_review' => $allReportsForCounts->where('status', WorkReport::STATUS_IN_REVIEW)->count(),
-            'revision_requested' => $allReportsForCounts->where('status', WorkReport::STATUS_REVISION_REQUESTED)->count(),
-            'approved' => $allReportsForCounts->where('status', WorkReport::STATUS_APPROVED)->count(),
-            'rejected' => $allReportsForCounts->where('status', WorkReport::STATUS_REJECTED)->count(),
-        ];
+        $metrics = $this->computeReportMetrics($request, $user);
 
         $perPage = min((int) $request->input('per_page', 15), 50);
         $reports = $query->paginate($perPage);
@@ -177,6 +222,76 @@ class WorkReportController extends Controller
                 'metrics' => $metrics,
             ],
         ]);
+    }
+
+    public function summary(Request $request)
+    {
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $metrics = $this->computeReportMetrics($request, $request->user());
+
+        return response()->json([
+            'success' => true,
+            'data' => $metrics,
+        ]);
+    }
+
+    public function exportCsv(Request $request)
+    {
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $user = $request->user();
+        $query = $this->buildAccessibleReportsQuery($request, $user);
+        $this->applyCommonFilters($query, $request, $user);
+        $reports = $query->orderBy('created_at', 'desc')->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="reports-export.csv"',
+        ];
+
+        return response()->streamDownload(function () use ($reports) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'ID',
+                'Title',
+                'Type',
+                'Status',
+                'Project',
+                'Task',
+                'Author',
+                'Reviewer',
+                'Version',
+                'Created At',
+                'Submitted At',
+                'Reviewed At',
+            ]);
+
+            foreach ($reports as $report) {
+                fputcsv($handle, [
+                    $report->id,
+                    $report->title,
+                    $report->type,
+                    $report->status,
+                    $report->project?->title ?? 'Workspace',
+                    $report->task?->title ?? '',
+                    $report->user?->name ?? '',
+                    $report->reviewer?->name ?? '',
+                    $report->version ?? 1,
+                    $report->created_at?->toIso8601String() ?? '',
+                    $report->submitted_at?->toIso8601String() ?? '',
+                    $report->reviewed_at?->toIso8601String() ?? '',
+                ]);
+            }
+
+            fclose($handle);
+        }, 'reports-export.csv', $headers);
     }
 
     /**
@@ -263,6 +378,20 @@ class WorkReportController extends Controller
                         'message' => 'You are not authorized to create a report for this personal task.',
                     ], 403);
                 }
+            }
+        }
+
+        // Prevent duplicate active report submission for the same task by the same author
+        if ($contextType === WorkReport::CONTEXT_TASK && $taskId && ($validated['status'] ?? 'draft') === WorkReport::STATUS_SUBMITTED) {
+            $duplicateActive = WorkReport::where('user_id', $user->id)
+                ->where('task_id', $taskId)
+                ->whereIn('status', [WorkReport::STATUS_SUBMITTED, WorkReport::STATUS_IN_REVIEW, WorkReport::STATUS_APPROVED])
+                ->exists();
+            if ($duplicateActive) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An active or approved report already exists for this task.',
+                ], 422);
             }
         }
 
@@ -367,18 +496,27 @@ class WorkReportController extends Controller
         }
 
         $report->load([
-            'user:id,name,email',
-            'reviewer:id,name,email',
+            'user:id,name,email,avatar',
+            'reviewer:id,name,email,avatar',
             'project:id,title,user_id',
             'task:id,title,status,requires_report',
-            'reviews.reviewer:id,name,email',
-            'mentions.mentionedUser:id,name,email',
+            'reviews.reviewer:id,name,email,avatar',
+            'mentions.mentionedUser:id,name,email,avatar',
             'mentions.mentionedRole:id,name,color',
         ]);
 
+        $canReview = (int) $report->user_id !== (int) $user->id
+            && $this->permissionService->userHasReportPermission($user, $report, 'reports.review');
+        $canApprove = (int) $report->user_id !== (int) $user->id
+            && $this->permissionService->userHasReportPermission($user, $report, 'reports.approve');
+
+        $data = $report->toArray();
+        $data['can_review'] = $canReview || $canApprove;
+        $data['can_approve'] = $canApprove;
+
         return response()->json([
             'success' => true,
-            'data' => $report,
+            'data' => $data,
         ]);
     }
 
@@ -389,19 +527,16 @@ class WorkReportController extends Controller
     {
         $user = $request->user();
 
-        // RULE: Approved reports CANNOT be modified
-        if ($report->status === WorkReport::STATUS_APPROVED) {
+        // RULE: Only draft and revision_requested reports can be edited by the author
+        if (!in_array($report->status, [WorkReport::STATUS_DRAFT, WorkReport::STATUS_REVISION_REQUESTED], true)) {
+            $msg = $report->status === WorkReport::STATUS_APPROVED
+                ? 'Approved reports cannot be modified.'
+                : ($report->status === WorkReport::STATUS_IN_REVIEW
+                    ? 'This report is currently under review and cannot be edited right now.'
+                    : 'Only draft or revision-requested reports can be edited.');
             return response()->json([
                 'success' => false,
-                'message' => 'Approved reports cannot be modified.',
-            ], 422);
-        }
-
-        // RULE: In-review reports CANNOT be modified by author while review is active
-        if ($report->status === WorkReport::STATUS_IN_REVIEW) {
-            return response()->json([
-                'success' => false,
-                'message' => 'This report is currently under review and cannot be edited right now.',
+                'message' => $msg,
             ], 422);
         }
 
@@ -420,6 +555,7 @@ class WorkReportController extends Controller
             'type' => 'nullable|string|max:50',
             'reviewer_id' => 'nullable|exists:users,id',
             'metrics' => 'nullable|array',
+            'status' => 'nullable|in:draft,submitted',
             'version' => 'nullable|integer',
         ]);
 
@@ -441,6 +577,19 @@ class WorkReportController extends Controller
 
         return DB::transaction(function () use ($request, $report, $validated, $user) {
             $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            if (!in_array($locked->status, [WorkReport::STATUS_DRAFT, WorkReport::STATUS_REVISION_REQUESTED], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This report can no longer be edited in its current status.',
+                ], 409);
+            }
+
+            if (isset($validated['status']) && $validated['status'] === WorkReport::STATUS_SUBMITTED && $locked->status === WorkReport::STATUS_DRAFT) {
+                $validated['submitted_at'] = Carbon::now();
+            } else {
+                unset($validated['status']);
+            }
 
             // Optimistic concurrency check
             if (isset($validated['version']) && (int) $validated['version'] < (int) $locked->version) {
@@ -517,8 +666,15 @@ class WorkReportController extends Controller
             ], 422);
         }
 
-        DB::transaction(function () use ($report, $user) {
+        return DB::transaction(function () use ($report, $user) {
             $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            if ($locked->status !== WorkReport::STATUS_DRAFT) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This report has already been submitted.',
+                ], 409);
+            }
 
             $locked->update([
                 'status' => WorkReport::STATUS_SUBMITTED,
@@ -539,13 +695,13 @@ class WorkReportController extends Controller
                     $this->notificationService->notifyReportSubmitted($user, $reviewer, $locked);
                 }
             }
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Report submitted for review.',
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Report submitted for review.',
+                'data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status']),
+            ]);
+        });
     }
 
     /**
@@ -658,8 +814,15 @@ class WorkReportController extends Controller
             'metrics' => 'nullable|array',
         ]);
 
-        DB::transaction(function () use ($report, $user, $validated) {
+        return DB::transaction(function () use ($report, $user, $validated) {
             $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            if ($locked->status !== WorkReport::STATUS_REVISION_REQUESTED) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This report has already been resubmitted.',
+                ], 409);
+            }
 
             $updateData = [
                 'status' => WorkReport::STATUS_SUBMITTED,
@@ -707,13 +870,13 @@ class WorkReportController extends Controller
                     $this->notificationService->notifyReportSubmitted($user, $reviewer, $locked);
                 }
             }
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => "Revised report version {$report->fresh()->version} submitted for re-review.",
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => "Revised report version {$locked->version} submitted for re-review.",
+                'data' => $locked->fresh(['user:id,name,email,avatar', 'reviewer:id,name,email,avatar', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email,avatar']),
+            ]);
+        });
     }
 
     /**
@@ -786,8 +949,15 @@ class WorkReportController extends Controller
             $feedback = $config['default_feedback'];
         }
 
-        DB::transaction(function () use ($report, $user, $config, $feedback) {
+        return DB::transaction(function () use ($report, $user, $config, $feedback) {
             $locked = WorkReport::where('id', $report->id)->lockForUpdate()->first();
+
+            if (!in_array($locked->status, [WorkReport::STATUS_SUBMITTED, WorkReport::STATUS_IN_REVIEW], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This report has already been reviewed.',
+                ], 409);
+            }
 
             $locked->update([
                 'status' => $config['status'],
@@ -822,13 +992,13 @@ class WorkReportController extends Controller
             if ($author) {
                 $config['notify']($user, $author, $locked, $feedback);
             }
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => $config['response_message'],
-            'data' => $report->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => $config['response_message'],
+                'data' => $locked->fresh(['user:id,name,email', 'reviewer:id,name,email', 'project:id,title', 'task:id,title,status', 'reviews.reviewer:id,name,email']),
+            ]);
+        });
     }
 
     /**
@@ -894,17 +1064,22 @@ class WorkReportController extends Controller
     {
         $user = $request->user();
 
-        // Author can delete draft; Project owner/admin can delete non-approved or reports if permitted
+        if (in_array($report->status, [WorkReport::STATUS_APPROVED, WorkReport::STATUS_IN_REVIEW], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Approved or under-review reports cannot be deleted.',
+            ], 422);
+        }
+
+        // Author can delete own draft/revision_requested; Project owner/admin with reports.delete can delete non-approved project reports
         $canDelete = false;
-        if ($report->user_id === $user->id && $report->status === WorkReport::STATUS_DRAFT) {
+        if ($report->user_id === $user->id && in_array($report->status, [WorkReport::STATUS_DRAFT, WorkReport::STATUS_REVISION_REQUESTED], true)) {
             $canDelete = true;
         } elseif ($report->project_id) {
             $project = Project::find($report->project_id);
             if ($project && ($project->user_id === $user->id || $this->permissionService->userHasProjectPermission($user, $project, 'reports.delete'))) {
                 $canDelete = true;
             }
-        } elseif ($report->user_id === $user->id) {
-            $canDelete = true;
         }
 
         if (!$canDelete) {

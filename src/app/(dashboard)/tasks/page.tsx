@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   Search,
   SlidersHorizontal,
@@ -19,6 +20,8 @@ import {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import api, { getCachedData, extractApiErrorMessage } from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 import { showToast } from '@/components/ui/Toast';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -34,6 +37,8 @@ import { TimelinesView } from '@/components/tasks/TimelinesView';
 import { Task, ProjectMilestoneItem, Subtask, TagItem } from '@/components/tasks/types';
 
 export default function TasksPage() {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const searchParams = useSearchParams();
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [tasks, setTasks] = useState<Task[]>(() => getCachedData<Task[]>('/tasks') || []);
@@ -190,10 +195,10 @@ export default function TasksPage() {
       if (res.data?.success) {
         fetchTasks();
         setSelectedTask(null);
-        showToast('Task updated successfully', 'success');
+        showToast(t('tasks.toasts.updated'), 'success');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to save task changes.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.updateError')), 'error');
     } finally {
       setSavingEditTask(false);
     }
@@ -234,13 +239,20 @@ export default function TasksPage() {
     }
   };
 
+  const urlProjectId = searchParams?.get('project_id') || searchParams?.get('project');
+  const urlCategoryId = searchParams?.get('category') || searchParams?.get('category_id');
+
   const fetchTasks = async (silent = false) => {
     try {
       if (!silent && tasks.length === 0) {
         setLoading(true);
       }
+      const taskParams: Record<string, any> = { per_page: 200 };
+      if (urlProjectId) taskParams.project_id = urlProjectId;
+      if (urlCategoryId) taskParams.category_id = urlCategoryId;
+
       const [res, tagsRes, projRes, goalsRes] = await Promise.allSettled([
-        api.get('/tasks'),
+        api.get('/tasks', { params: taskParams }),
         api.get('/tags'),
         api.get('/projects'),
         api.get('/goals'),
@@ -266,9 +278,9 @@ export default function TasksPage() {
   };
 
   useEffect(() => {
-    const hasCache = !!getCachedData('/tasks');
+    const hasCache = !urlProjectId && !urlCategoryId && !!getCachedData('/tasks');
     fetchTasks(hasCache);
-  }, []);
+  }, [urlProjectId, urlCategoryId]);
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -316,10 +328,10 @@ export default function TasksPage() {
         setFormTags('');
         setFormSubtasks(['']);
         fetchTasks();
-        showToast('Task created successfully', 'success');
+        showToast(t('tasks.toasts.created'), 'success');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to create task.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.createError')), 'error');
     } finally {
       setSaving(false);
     }
@@ -351,7 +363,7 @@ export default function TasksPage() {
     if (!targetTask || targetTask.status === newStatus) return;
 
     if (newStatus === 'completed' && targetTask.dependencies?.some((d) => d.status !== 'completed')) {
-      showToast('Task cannot be completed because prerequisite tasks are still incomplete.', 'warning');
+      showToast(t('tasks.toasts.blockedPrereq'), 'warning');
       return;
     }
 
@@ -368,7 +380,7 @@ export default function TasksPage() {
         );
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to move task.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.moveError')), 'error');
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, status: previousStatus } : t))
       );
@@ -379,7 +391,7 @@ export default function TasksPage() {
     const newStatus: Task['status'] = task.status === 'completed' ? 'todo' : 'completed';
 
     if (newStatus === 'completed' && task.dependencies?.some((d) => d.status !== 'completed')) {
-      showToast('Task cannot be completed because prerequisite tasks are still incomplete.', 'warning');
+      showToast(t('tasks.toasts.blockedPrereq'), 'warning');
       return;
     }
 
@@ -394,7 +406,7 @@ export default function TasksPage() {
         );
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to update task status.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.statusError')), 'error');
       setTasks((prev) =>
         prev.map((t) => (t.id === task.id ? { ...t, status: task.status } : t))
       );
@@ -422,7 +434,7 @@ export default function TasksPage() {
         );
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to update task.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.genericUpdateError')), 'error');
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? prevTask : t))
       );
@@ -431,10 +443,11 @@ export default function TasksPage() {
 
   const handleUpdateTaskDates = async (taskId: number, startDate: string, dueDate: string) => {
     await handleUpdateTask(taskId, { start_date: startDate, due_date: dueDate });
-    showToast('Task schedule updated successfully.', 'success');
+    showToast(t('tasks.toasts.scheduleUpdated'), 'success');
   };
 
   const handleQuickAddTask = async (defaults?: Partial<Task>) => {
+    const effectiveProjectId = defaults?.project_id ?? (urlProjectId ? Number(urlProjectId) : undefined);
     if (defaults?.title) {
       try {
         const payload: any = {
@@ -442,11 +455,11 @@ export default function TasksPage() {
           status: defaults.status || 'todo',
           priority: defaults.priority || 'medium',
         };
-        if (defaults.project_id) payload.project_id = defaults.project_id;
+        if (effectiveProjectId) payload.project_id = effectiveProjectId;
         const res = await api.post('/tasks', payload);
         if (res.data?.success && res.data.data) {
           setTasks((prev) => [res.data.data, ...prev]);
-          showToast('New task created successfully.', 'success');
+          showToast(t('tasks.toasts.quickCreated'), 'success');
           return;
         }
       } catch {
@@ -457,21 +470,21 @@ export default function TasksPage() {
     setIsCreateOpen(true);
     if (defaults?.status) setFormStatus(defaults.status);
     if (defaults?.priority) setFormPriority(defaults.priority);
-    if (defaults?.project_id) setFormProjectId(String(defaults.project_id));
+    if (effectiveProjectId) setFormProjectId(String(effectiveProjectId));
     if (defaults?.title) setFormTitle(defaults.title);
   };
 
   const handleDeleteTask = async (taskId: number) => {
-    if (!confirm('Are you sure you want to delete this task?')) return;
+    if (!confirm(t('tasks.toasts.deleteConfirm'))) return;
     try {
       await api.delete(`/tasks/${taskId}`);
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
       if (selectedTask?.id === taskId) {
         setSelectedTask(null);
       }
-      showToast('Task deleted successfully', 'info');
+      showToast(t('tasks.toasts.deleted'), 'info');
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete task.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.deleteError')), 'error');
       console.error(err);
     }
   };
@@ -484,7 +497,7 @@ export default function TasksPage() {
   ) => {
     const ids = targetIds || selectedTaskIds;
     if (ids.length === 0) return;
-    if (action === 'delete' && !confirm(`Delete ${ids.length} selected tasks?`)) return;
+    if (action === 'delete' && !confirm(t('tasks.toasts.bulkDeleteConfirm', { count: ids.length }))) return;
 
     try {
       setIsBulkLoading(true);
@@ -517,17 +530,21 @@ export default function TasksPage() {
         if (res.data?.failures && res.data.failures.length > 0) {
           const firstFail = res.data.failures[0];
           showToast(
-            `${res.data.affected_count || 0} succeeded, ${res.data.failures.length} failed: ${firstFail.reason}`,
+            t('tasks.toasts.bulkPartial', {
+              succeeded: res.data.affected_count || 0,
+              failed: res.data.failures.length,
+              reason: firstFail.reason,
+            }),
             'warning'
           );
         } else {
-          showToast(res.data?.message || 'Bulk action completed successfully.', 'success');
+          showToast(res.data?.message || t('tasks.toasts.bulkSuccess'), 'success');
         }
         setSelectedTaskIds([]);
         fetchTasks();
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to process bulk action.'), 'error');
+      showToast(extractApiErrorMessage(err, t('tasks.toasts.bulkError')), 'error');
     } finally {
       setIsBulkLoading(false);
     }
@@ -550,6 +567,7 @@ export default function TasksPage() {
   const milestones: ProjectMilestoneItem[] = useMemo(() => {
     const list: ProjectMilestoneItem[] = [];
     projectsList.forEach((p: any) => {
+      if (urlProjectId && p.id !== Number(urlProjectId)) return;
       if (p.milestones && Array.isArray(p.milestones)) {
         p.milestones.forEach((m: any) => {
           list.push({
@@ -564,11 +582,9 @@ export default function TasksPage() {
       }
     });
     return list;
-  }, [projectsList]);
+  }, [projectsList, urlProjectId]);
 
   const filteredTasks = useMemo(() => {
-    const urlProjectId = searchParams?.get('project_id');
-    const urlCategoryId = searchParams?.get('category') || searchParams?.get('category_id');
     const urlFilter = searchParams?.get('filter');
 
     return tasks.filter((task) => {
@@ -590,7 +606,7 @@ export default function TasksPage() {
 
       return matchesSearch && matchesPriority && matchesTag && matchesProject && matchesCategory && matchesMy;
     });
-  }, [tasks, searchQuery, priorityFilter, selectedTagFilter, searchParams, currentUserId]);
+  }, [tasks, searchQuery, priorityFilter, selectedTagFilter, searchParams, currentUserId, urlProjectId, urlCategoryId]);
 
   const timelineBuckets = useMemo(() => {
     const now = new Date();
@@ -622,19 +638,19 @@ export default function TasksPage() {
     });
 
     return [
-      { id: 'overdue', label: 'Overdue', color: 'bg-rose-500', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200', tasks: overdue },
-      { id: 'today', label: "Today's Schedule", color: 'bg-neutral-900 text-white', badgeBg: 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700', tasks: today },
-      { id: 'thisWeek', label: 'Coming Up Next (7 Days)', color: 'bg-amber-500', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200', tasks: thisWeek },
-      { id: 'later', label: 'Later Horizons', color: 'bg-emerald-500', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', tasks: later },
-      { id: 'noDate', label: 'No Due Date Assigned', color: 'bg-neutral-400', badgeBg: 'bg-neutral-50 dark:bg-neutral-800/30 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800', tasks: noDate },
+      { id: 'overdue', label: t('tasks.buckets.overdue'), color: 'bg-rose-500', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200', tasks: overdue },
+      { id: 'today', label: t('tasks.buckets.today'), color: 'bg-neutral-900 text-white', badgeBg: 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700', tasks: today },
+      { id: 'thisWeek', label: t('tasks.buckets.thisWeek'), color: 'bg-amber-500', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200', tasks: thisWeek },
+      { id: 'later', label: t('tasks.buckets.later'), color: 'bg-emerald-500', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', tasks: later },
+      { id: 'noDate', label: t('tasks.buckets.noDate'), color: 'bg-neutral-400', badgeBg: 'bg-neutral-50 dark:bg-neutral-800/30 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800', tasks: noDate },
     ].filter((b) => b.tasks.length > 0);
-  }, [filteredTasks]);
+  }, [filteredTasks, t]);
 
   const viewTabs = [
-    { id: 'kanban', label: 'Kanban', icon: <KanbanIcon className="h-4 w-4" /> },
-    { id: 'table', label: 'Table', icon: <TableIcon className="h-4 w-4" /> },
-    { id: 'list', label: 'List', icon: <ListIcon className="h-4 w-4" /> },
-    { id: 'timelines', label: 'Timelines', icon: <TimelineIcon className="h-4 w-4" /> },
+    { id: 'kanban', label: t('tasks.tabs.kanban'), icon: <KanbanIcon className="h-4 w-4" /> },
+    { id: 'table', label: t('tasks.tabs.table'), icon: <TableIcon className="h-4 w-4" /> },
+    { id: 'list', label: t('tasks.tabs.list'), icon: <ListIcon className="h-4 w-4" /> },
+    { id: 'timelines', label: t('tasks.tabs.timelines'), icon: <TimelineIcon className="h-4 w-4" /> },
   ];
 
   return (
@@ -643,13 +659,13 @@ export default function TasksPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Full-width Search Input */}
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
+          <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
-            placeholder="Search here..."
+            placeholder={t('tasks.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-sm text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 shadow-2xs transition"
+            className="w-full h-11 ps-10 pe-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-sm text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 shadow-2xs transition"
           />
         </div>
 
@@ -666,7 +682,7 @@ export default function TasksPage() {
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
-              <span>Filter</span>
+              <span>{t('tasks.filterButton')}</span>
               {(priorityFilter !== 'all' || selectedTagFilter !== 'all') && (
                 <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
               )}
@@ -680,10 +696,10 @@ export default function TasksPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated p-4 shadow-xl z-50 space-y-4"
+                  className="absolute end-0 top-full mt-2 w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated p-4 shadow-xl z-50 space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
-                    <span className="text-xs font-bold text-foreground">Filter Tasks</span>
+                    <span className="text-xs font-bold text-foreground">{t('tasks.filterPopover.title')}</span>
                     {(priorityFilter !== 'all' || selectedTagFilter !== 'all') && (
                       <button
                         onClick={() => {
@@ -692,27 +708,27 @@ export default function TasksPage() {
                         }}
                         className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-300 hover:text-black cursor-pointer"
                       >
-                        Reset
+                        {t('tasks.filterPopover.reset')}
                       </button>
                     )}
                   </div>
 
                   <div>
                     <label className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1.5">
-                      Priority
+                      {t('tasks.filterPopover.priority')}
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
                       {['all', 'urgent', 'high', 'medium', 'low'].map((p) => (
                         <button
                           key={p}
                           onClick={() => setPriorityFilter(p)}
-                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold capitalize text-left transition cursor-pointer ${
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold text-start transition cursor-pointer ${
                             priorityFilter === p
                               ? 'bg-neutral-900 text-white font-bold shadow-xs'
                               : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800'
                           }`}
                         >
-                          {p}
+                          {p === 'all' ? t('tasks.filterPopover.allPriorities') : t(`workspace.priority.${p}`)}
                         </button>
                       ))}
                     </div>
@@ -721,7 +737,7 @@ export default function TasksPage() {
                   {availableTags.length > 0 && (
                     <div>
                       <label className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1.5">
-                        Tags
+                        {t('tasks.filterPopover.tags')}
                       </label>
                       <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
                         <button
@@ -732,7 +748,7 @@ export default function TasksPage() {
                               : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700'
                           }`}
                         >
-                          All Tags
+                          {t('tasks.filterPopover.allTags')}
                         </button>
                         {availableTags.map((t) => (
                           <button
@@ -756,11 +772,14 @@ export default function TasksPage() {
           </div>
 
           <button
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => {
+              if (urlProjectId) setFormProjectId(urlProjectId);
+              setIsCreateOpen(true);
+            }}
             className="h-11 px-5 rounded-xl bg-[#19191D] hover:bg-black active:bg-[#111113] text-white font-semibold text-sm shadow-xs hover:shadow-sm flex items-center gap-2 transition cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>New Task</span>
+            <span>{t('tasks.newTask')}</span>
           </button>
         </div>
       </div>
@@ -778,10 +797,13 @@ export default function TasksPage() {
         <TaskBoardSkeleton />
       ) : filteredTasks.length === 0 ? (
         <EmptyState
-          title="No tasks found"
-          description="Create your first task to start organizing your work and collaboration."
-          actionLabel="Create New Task"
-          onAction={() => setIsCreateOpen(true)}
+          title={t('tasks.empty.title')}
+          description={t('tasks.empty.description')}
+          actionLabel={t('tasks.empty.action')}
+          onAction={() => {
+            if (urlProjectId) setFormProjectId(urlProjectId);
+            setIsCreateOpen(true);
+          }}
         />
       ) : viewMode === 'kanban' ? (
         <KanbanView
@@ -826,10 +848,12 @@ export default function TasksPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-neutral-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-neutral-700 text-xs font-semibold"
+            className="fixed bottom-6 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-50 flex items-center gap-3 bg-neutral-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-neutral-700 text-xs font-semibold"
           >
             <span className="font-bold text-neutral-300 dark:text-neutral-600">
-              {selectedTaskIds.length} tasks selected
+              {t('tasks.bulk.selected', {
+                count: selectedTaskIds.length,
+              })}
             </span>
             <div className="h-4 w-px bg-neutral-700" />
             <button
@@ -838,7 +862,7 @@ export default function TasksPage() {
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition cursor-pointer flex items-center gap-1.5"
             >
               <Check className="h-3.5 w-3.5" />
-              <span>Mark Complete</span>
+              <span>{t('tasks.bulk.markComplete')}</span>
             </button>
             <button
               onClick={() => handleBulkAction('delete')}
@@ -846,10 +870,11 @@ export default function TasksPage() {
               className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition cursor-pointer flex items-center gap-1.5"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              <span>Delete</span>
+              <span>{t('tasks.bulk.delete')}</span>
             </button>
             <button
               onClick={() => setSelectedTaskIds([])}
+              aria-label={t('tasks.bulk.clearAria')}
               className="px-2 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 dark:text-neutral-500 hover:text-white transition cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
@@ -862,13 +887,13 @@ export default function TasksPage() {
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Create New Task"
+        title={t('tasks.createModal.title')}
         maxWidth="lg"
       >
         <form onSubmit={handleCreateTask} className="space-y-4">
           <Input
-            label="Task Title"
-            placeholder="e.g. Set Up Architecture Design"
+            label={t('tasks.createModal.taskTitleLabel')}
+            placeholder={t('tasks.createModal.taskTitlePlaceholder')}
             value={formTitle}
             onChange={(e) => setFormTitle(e.target.value)}
             required
@@ -876,11 +901,11 @@ export default function TasksPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Description
+              {t('tasks.createModal.descriptionLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="Provide context or instructions for this task..."
+              placeholder={t('tasks.createModal.descriptionPlaceholder')}
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
@@ -890,33 +915,33 @@ export default function TasksPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Priority
+                {t('tasks.createModal.priorityLabel')}
               </label>
               <select
                 value={formPriority}
                 onChange={(e) => setFormPriority(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
+                <option value="low">{t('workspace.priority.low')}</option>
+                <option value="medium">{t('workspace.priority.medium')}</option>
+                <option value="high">{t('workspace.priority.high')}</option>
+                <option value="urgent">{t('workspace.priority.urgent')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Status
+                {t('tasks.createModal.statusLabel')}
               </label>
               <select
                 value={formStatus}
                 onChange={(e) => setFormStatus(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="todo">To-Do</option>
-                <option value="in_progress">In Progress</option>
-                <option value="in_review">In Review</option>
-                <option value="completed">Completed</option>
+                <option value="todo">{t('workspace.status.todo')}</option>
+                <option value="in_progress">{t('workspace.status.in_progress')}</option>
+                <option value="in_review">{t('workspace.status.in_review')}</option>
+                <option value="completed">{t('workspace.status.completed')}</option>
               </select>
             </div>
           </div>
@@ -924,14 +949,14 @@ export default function TasksPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Project Link
+                {t('tasks.createModal.projectLabel')}
               </label>
               <select
                 value={formProjectId}
                 onChange={(e) => setFormProjectId(e.target.value)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="">No Project</option>
+                <option value="">{t('tasks.createModal.noProject')}</option>
                 {projectsList.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.title}
@@ -942,14 +967,14 @@ export default function TasksPage() {
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Goal / OKR Link
+                {t('tasks.createModal.goalLabel')}
               </label>
               <select
                 value={formGoalId}
                 onChange={(e) => setFormGoalId(e.target.value)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="">No Goal</option>
+                <option value="">{t('tasks.createModal.noGoal')}</option>
                 {goalsList.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.title}
@@ -960,7 +985,7 @@ export default function TasksPage() {
           </div>
 
           <Input
-            label="Due Date"
+            label={t('tasks.createModal.dueDateLabel')}
             type="date"
             value={formDueDate}
             onChange={(e) => setFormDueDate(e.target.value)}
@@ -970,7 +995,7 @@ export default function TasksPage() {
           <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
-                <RefreshCw className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" /> Recurring Task Engine
+                <RefreshCw className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" /> {t('tasks.createModal.recurrenceTitle')}
               </span>
               <input
                 type="checkbox"
@@ -981,15 +1006,15 @@ export default function TasksPage() {
             </div>
             {formIsRecurring && (
               <div className="flex items-center gap-2 pt-1">
-                <label className="text-xs text-neutral-600 dark:text-neutral-400 font-medium">Repeat Pattern:</label>
+                <label className="text-xs text-neutral-600 dark:text-neutral-400 font-medium">{t('tasks.createModal.repeatPattern')}</label>
                 <select
                   value={formRecurrencePattern}
                   onChange={(e) => setFormRecurrencePattern(e.target.value as any)}
                   className="h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-surface text-foreground px-2 text-xs font-semibold"
                 >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
+                  <option value="daily">{t('workspace.recurrence.daily')}</option>
+                  <option value="weekly">{t('workspace.recurrence.weekly')}</option>
+                  <option value="monthly">{t('workspace.recurrence.monthly')}</option>
                 </select>
               </div>
             )}
@@ -997,7 +1022,7 @@ export default function TasksPage() {
 
           {/* Completion Requirement Gatekeeping */}
           <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 space-y-2">
-            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 block">Completion Criteria</span>
+            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 block">{t('tasks.createModal.criteriaTitle')}</span>
             <div className="space-y-2 pt-1">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1006,7 +1031,7 @@ export default function TasksPage() {
                   onChange={(e) => setFormRequiresReport(e.target.checked)}
                   className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
-                <span className="text-xs text-neutral-700 dark:text-neutral-300">Requires Approved Work Report</span>
+                <span className="text-xs text-neutral-700 dark:text-neutral-300">{t('tasks.createModal.requiresReport')}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1015,17 +1040,17 @@ export default function TasksPage() {
                   onChange={(e) => setFormRequiresReview(e.target.checked)}
                   className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700 text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
-                <span className="text-xs text-neutral-700 dark:text-neutral-300">Requires Review</span>
+                <span className="text-xs text-neutral-700 dark:text-neutral-300">{t('tasks.createModal.requiresReview')}</span>
               </label>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Tags (comma-separated)
+              {t('tasks.createModal.tagsLabel')}
             </label>
             <Input
-              placeholder="e.g. Frontend, API, Sprint-3"
+              placeholder={t('tasks.createModal.tagsPlaceholder')}
               value={formTags}
               onChange={(e) => setFormTags(e.target.value)}
             />
@@ -1035,21 +1060,21 @@ export default function TasksPage() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                Subtasks Checklist
+                {t('tasks.createModal.subtasksLabel')}
               </label>
               <button
                 type="button"
                 onClick={() => setFormSubtasks([...formSubtasks, ''])}
                 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 hover:text-black flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="h-3 w-3" /> Add Item
+                <Plus className="h-3 w-3" /> {t('tasks.createModal.addItem')}
               </button>
             </div>
             <div className="space-y-2 max-h-40 overflow-y-auto">
               {formSubtasks.map((sub, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <Input
-                    placeholder={`Subtask ${idx + 1}`}
+                    placeholder={t('tasks.createModal.subtaskPlaceholder', { index: idx + 1 })}
                     value={sub}
                     onChange={(e) => {
                       const updated = [...formSubtasks];
@@ -1061,6 +1086,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => setFormSubtasks(formSubtasks.filter((_, i) => i !== idx))}
+                      aria-label={t('tasks.createModal.removeSubtaskAria')}
                       className="text-neutral-400 dark:text-neutral-500 hover:text-rose-500 p-1"
                     >
                       <X className="h-4 w-4" />
@@ -1073,10 +1099,10 @@ export default function TasksPage() {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsCreateOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" loading={saving} className="bg-neutral-900 text-white hover:bg-black">
-              Create Task
+              {t('tasks.createModal.submit')}
             </Button>
           </div>
         </form>
@@ -1087,64 +1113,64 @@ export default function TasksPage() {
         <Modal
           isOpen={!!selectedTask}
           onClose={() => setSelectedTask(null)}
-          title="Task Details"
+          title={t('tasks.detailModal.title')}
           maxWidth="lg"
         >
           <div className="space-y-5">
             <div>
               <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
-                Title
+                {t('tasks.detailModal.titleLabel')}
               </label>
               <Input
                 value={taskEditTitle}
                 onChange={(e) => setTaskEditTitle(e.target.value)}
-                placeholder="Task title"
+                placeholder={t('tasks.detailModal.titlePlaceholder')}
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
-                Description
+                {t('tasks.detailModal.descriptionLabel')}
               </label>
               <textarea
                 rows={3}
                 value={taskEditDescription}
                 onChange={(e) => setTaskEditDescription(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
-                placeholder="Description"
+                placeholder={t('tasks.detailModal.descriptionPlaceholder')}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
-                  Status
+                  {t('tasks.detailModal.statusLabel')}
                 </label>
                 <select
                   value={taskEditStatus}
                   onChange={(e) => setTaskEditStatus(e.target.value as any)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
-                  <option value="todo">To-Do</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="in_review">In Review</option>
-                  <option value="completed">Completed</option>
+                  <option value="todo">{t('workspace.status.todo')}</option>
+                  <option value="in_progress">{t('workspace.status.in_progress')}</option>
+                  <option value="in_review">{t('workspace.status.in_review')}</option>
+                  <option value="completed">{t('workspace.status.completed')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
-                  Priority
+                  {t('tasks.detailModal.priorityLabel')}
                 </label>
                 <select
                   value={taskEditPriority}
                   onChange={(e) => setTaskEditPriority(e.target.value as any)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
+                  <option value="low">{t('workspace.priority.low')}</option>
+                  <option value="medium">{t('workspace.priority.medium')}</option>
+                  <option value="high">{t('workspace.priority.high')}</option>
+                  <option value="urgent">{t('workspace.priority.urgent')}</option>
                 </select>
               </div>
             </div>
@@ -1152,14 +1178,14 @@ export default function TasksPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
-                  Project
+                  {t('tasks.detailModal.projectLabel')}
                 </label>
                 <select
                   value={taskEditProjectId}
                   onChange={(e) => setTaskEditProjectId(e.target.value)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
-                  <option value="">No Project</option>
+                  <option value="">{t('tasks.detailModal.noProject')}</option>
                   {projectsList.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title}
@@ -1170,14 +1196,14 @@ export default function TasksPage() {
 
               <div>
                 <label className="block text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1">
-                  Goal / OKR
+                  {t('tasks.detailModal.goalLabel')}
                 </label>
                 <select
                   value={taskEditGoalId}
                   onChange={(e) => setTaskEditGoalId(e.target.value)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs font-semibold focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
-                  <option value="">No Goal</option>
+                  <option value="">{t('tasks.detailModal.noGoal')}</option>
                   {goalsList.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.title}
@@ -1188,7 +1214,7 @@ export default function TasksPage() {
             </div>
 
             <Input
-              label="Due Date"
+              label={t('tasks.detailModal.dueDateLabel')}
               type="date"
               value={taskEditDueDate}
               onChange={(e) => setTaskEditDueDate(e.target.value)}
@@ -1204,8 +1230,8 @@ export default function TasksPage() {
                   className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Requires Report & Approval (Gatekeeping)</span>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Task cannot be completed until a completion report is approved by a reviewer.</p>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{t('tasks.detailModal.requiresReportTitle')}</span>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{t('tasks.detailModal.requiresReportDesc')}</p>
                 </div>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
@@ -1216,8 +1242,8 @@ export default function TasksPage() {
                   className="h-4 w-4 rounded text-foreground focus:ring-neutral-900 dark:ring-white cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Requires Review</span>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Task cannot be completed until the review process is approved.</p>
+                  <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{t('tasks.detailModal.requiresReviewTitle')}</span>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{t('tasks.detailModal.requiresReviewDesc')}</p>
                 </div>
               </label>
             </div>
@@ -1226,13 +1252,15 @@ export default function TasksPage() {
             <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                  Linked Notes ({taskRelatedNotes.length})
+                  {t('tasks.detailModal.linkedNotes', {
+                    count: formatAppNumber(taskRelatedNotes.length, undefined, activeLang),
+                  })}
                 </label>
                 <Link
                   href={`/notes?task_id=${selectedTask.id}`}
                   className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline inline-flex items-center gap-0.5"
                 >
-                  Open Notes <ExternalLink className="h-2.5 w-2.5" />
+                  {t('tasks.detailModal.openNotes')} <ExternalLink className="h-2.5 w-2.5 rtl:-scale-x-100" />
                 </Link>
               </div>
               {taskRelatedNotes.length > 0 ? (
@@ -1245,18 +1273,20 @@ export default function TasksPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No notes linked to this task yet.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">{t('tasks.detailModal.noNotes')}</p>
               )}
 
               <div className="flex items-center justify-between pt-2">
                 <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                  Work Reports & Approval ({taskRelatedReports.length})
+                  {t('tasks.detailModal.workReports', {
+                    count: formatAppNumber(taskRelatedReports.length, undefined, activeLang),
+                  })}
                 </label>
                 <Link
                   href={`/reports?task_id=${selectedTask.id}`}
                   className="text-[11px] font-semibold text-neutral-900 dark:text-white hover:underline inline-flex items-center gap-0.5"
                 >
-                  Open Reports <ExternalLink className="h-2.5 w-2.5" />
+                  {t('tasks.detailModal.openReports')} <ExternalLink className="h-2.5 w-2.5 rtl:-scale-x-100" />
                 </Link>
               </div>
               {taskRelatedReports.length > 0 ? (
@@ -1265,22 +1295,28 @@ export default function TasksPage() {
                     <div key={r.id} className="p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/60 flex items-center justify-between text-xs">
                       <div>
                         <p className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">{r.title}</p>
-                        <p className="text-[10px] text-neutral-400 dark:text-neutral-500">Version {r.version || 1}</p>
+                        <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
+                          {t('tasks.detailModal.reportVersion', {
+                            version: formatAppNumber(r.version || 1, undefined, activeLang),
+                          })}
+                        </p>
                       </div>
                       <Badge variant={r.status}>{r.status}</Badge>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No completion reports submitted yet.</p>
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">{t('tasks.detailModal.noReports')}</p>
               )}
             </div>
 
             {/* Subtasks Section */}
             <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800">
               <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
-                Subtasks ({selectedTask.subtasks?.filter((s) => s.is_completed).length || 0}/
-                {selectedTask.subtasks?.length || 0})
+                {t('tasks.detailModal.subtasksHeading', {
+                  completed: selectedTask.subtasks?.filter((s) => s.is_completed).length || 0,
+                  total: selectedTask.subtasks?.length || 0,
+                })}
               </label>
 
               <div className="space-y-1.5 max-h-44 overflow-y-auto mb-3">
@@ -1310,20 +1346,20 @@ export default function TasksPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No subtasks added yet.</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">{t('tasks.detailModal.noSubtasks')}</p>
                 )}
               </div>
 
               <form onSubmit={handleAddModalSubtask} className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Add a new subtask item..."
+                  placeholder={t('tasks.detailModal.addSubtaskPlaceholder')}
                   value={newSubtaskTitle}
                   onChange={(e) => setNewSubtaskTitle(e.target.value)}
                   className="flex-1 h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs focus:border-neutral-900 dark:border-white focus:outline-none"
                 />
                 <Button size="sm" type="submit" className="bg-neutral-900 text-white hover:bg-black">
-                  Add
+                  {t('tasks.detailModal.addSubtaskButton')}
                 </Button>
               </form>
             </div>
@@ -1334,18 +1370,18 @@ export default function TasksPage() {
                 onClick={() => handleDeleteTask(selectedTask.id)}
                 className="text-rose-600 hover:bg-rose-50 border-rose-200"
               >
-                Delete Task
+                {t('tasks.detailModal.deleteTask')}
               </Button>
               <div className="flex gap-2">
                 <Button variant="secondary" onClick={() => setSelectedTask(null)}>
-                  Close
+                  {t('common.close')}
                 </Button>
                 <Button
                   onClick={handleSaveTaskEdits}
                   loading={savingEditTask}
                   className="bg-neutral-900 text-white hover:bg-black"
                 >
-                  Save Changes
+                  {t('tasks.detailModal.saveChanges')}
                 </Button>
               </div>
             </div>

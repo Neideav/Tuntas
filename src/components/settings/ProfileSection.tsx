@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   User,
   Mail,
@@ -17,7 +18,9 @@ import {
   Upload,
 } from 'lucide-react';
 import api, { extractApiErrorMessage, getApiValidationErrors, invalidateApiCache } from '@/lib/api';
-import { APP_LOCALE } from '@/lib/locale';
+import { formatAppDate } from '@/lib/locale';
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { isSupportedLanguage, type SupportedLanguage } from '@/lib/i18n/languages';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
@@ -31,25 +34,35 @@ interface ProfileSectionProps {
 }
 
 const COMMON_TIMEZONES = [
-  { value: 'Asia/Jakarta', label: 'Asia/Jakarta (WIB • UTC+07:00)' },
-  { value: 'Asia/Makassar', label: 'Asia/Makassar (WITA • UTC+08:00)' },
-  { value: 'Asia/Jayapura', label: 'Asia/Jayapura (WIT • UTC+09:00)' },
-  { value: 'Asia/Singapore', label: 'Asia/Singapore (SGT • UTC+08:00)' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST • UTC+09:00)' },
-  { value: 'UTC', label: 'UTC (Coordinated Universal Time • UTC+00:00)' },
-  { value: 'Europe/London', label: 'Europe/London (GMT/BST • UTC+00:00 / +01:00)' },
-  { value: 'America/New_York', label: 'America/New_York (EST/EDT • UTC-05:00 / -04:00)' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)' },
+  { value: 'Asia/Jakarta', labelKey: 'settings.profile.timezones.asiaJakarta' },
+  { value: 'Asia/Makassar', labelKey: 'settings.profile.timezones.asiaMakassar' },
+  { value: 'Asia/Jayapura', labelKey: 'settings.profile.timezones.asiaJayapura' },
+  { value: 'Asia/Singapore', labelKey: 'settings.profile.timezones.asiaSingapore' },
+  { value: 'Asia/Tokyo', labelKey: 'settings.profile.timezones.asiaTokyo' },
+  { value: 'UTC', labelKey: 'settings.profile.timezones.utc' },
+  { value: 'Europe/London', labelKey: 'settings.profile.timezones.europeLondon' },
+  { value: 'America/New_York', labelKey: 'settings.profile.timezones.americaNewYork' },
+  { value: 'America/Los_Angeles', labelKey: 'settings.profile.timezones.americaLosAngeles' },
 ];
 
 export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSectionProps) {
+  const { t } = useTranslation();
+  const { language: activeLang, mode: langMode, supportedLanguages, setManualLanguage, enableAutoDetection } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
   const [avatar, setAvatar] = useState<string | null>(user.avatar || null);
   const [timezone, setTimezone] = useState(user.timezone || 'Asia/Jakarta');
-  const [language, setLanguage] = useState<'id' | 'en'>(preferences?.language || 'id');
+  const [languageChoice, setLanguageChoice] = useState<'auto' | SupportedLanguage>(() => {
+    if (preferences?.language_mode === 'manual' && isSupportedLanguage(preferences?.language)) {
+      return preferences.language;
+    }
+    if (preferences?.language_mode === 'auto') {
+      return 'auto';
+    }
+    return langMode === 'manual' ? activeLang : 'auto';
+  });
 
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -60,7 +73,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   // Derive user initials
-  const initials = (name || user.name || 'User')
+  const initials = (name || user.name || 'U')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -68,12 +81,12 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
     .join('') || 'U';
 
   const formattedDate = user.created_at
-    ? new Date(user.created_at).toLocaleDateString(APP_LOCALE, {
+    ? formatAppDate(user.created_at, {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
       })
-    : 'Member since 2026';
+    : t('settings.profile.memberSinceFallback');
 
   // Handle avatar file selection & upload
   const handleAvatarFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,13 +99,13 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
     // Validate MIME type & file extension client-side
     const validMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
     if (!validMimes.includes(file.type.toLowerCase())) {
-      showToast('Invalid file format. Only JPEG, PNG, and WebP are supported.', 'error');
+      showToast(t('settings.profile.invalidFileFormat'), 'error');
       return;
     }
 
     // Validate size (max 2MB = 2 * 1024 * 1024 bytes)
     if (file.size > 2 * 1024 * 1024) {
-      showToast('Profile photo size must not exceed 2MB.', 'error');
+      showToast(t('settings.profile.fileTooLarge'), 'error');
       return;
     }
 
@@ -138,10 +151,10 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
         }
 
         onUserUpdated(updatedUser, preferences);
-        showToast('Profile photo uploaded successfully.', 'success');
+        showToast(t('settings.profile.avatarUploadSuccess'), 'success');
       }
     } catch (err: any) {
-      const msg = extractApiErrorMessage(err, 'Failed to upload profile photo.');
+      const msg = extractApiErrorMessage(err, t('settings.profile.avatarUploadError'));
       showToast(msg, 'error');
     } finally {
       setUploadingAvatar(false);
@@ -183,10 +196,10 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
         }
 
         onUserUpdated(updatedUser, preferences);
-        showToast('Profile photo removed.', 'info');
+        showToast(t('settings.profile.avatarRemoveSuccess'), 'info');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to remove profile photo.'), 'error');
+      showToast(extractApiErrorMessage(err, t('settings.profile.avatarRemoveError')), 'error');
     } finally {
       setDeletingAvatar(false);
     }
@@ -201,13 +214,17 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
 
     try {
       setSaving(true);
+      const nextLanguageMode = languageChoice === 'auto' ? 'auto' : 'manual';
+      const nextLanguageValue = languageChoice === 'auto' ? null : languageChoice;
+
       const res = await api.put('/auth/profile', {
         name,
         email,
         timezone,
         preferences: {
           ...preferences,
-          language,
+          language: nextLanguageValue,
+          language_mode: nextLanguageMode,
         },
       });
 
@@ -225,8 +242,15 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
 
         const updatedPrefs: WorkspacePreferences = {
           ...preferences,
-          language,
+          language: nextLanguageValue,
+          language_mode: nextLanguageMode,
         };
+
+        if (languageChoice === 'auto') {
+          await enableAutoDetection({ syncServer: false });
+        } else {
+          await setManualLanguage(languageChoice, { syncServer: false });
+        }
 
         // Invalidate API caches
         invalidateApiCache('/auth/me');
@@ -251,8 +275,8 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
         }
 
         onUserUpdated(updatedUser, updatedPrefs);
-        setStatusMsg('Profile and account preferences updated successfully.');
-        showToast('Account profile saved', 'success');
+        setStatusMsg(t('settings.profile.saveSuccessMessage'));
+        showToast(t('settings.profile.saveSuccessToast'), 'success');
         setTimeout(() => setStatusMsg(null), 4000);
       }
     } catch (err: any) {
@@ -260,7 +284,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
       if (errors) {
         setFieldErrors(errors);
       }
-      const msg = extractApiErrorMessage(err, 'Failed to update account profile. Please check your input.');
+      const msg = extractApiErrorMessage(err, t('settings.profile.saveError'));
       setErrorMsg(msg);
       showToast(msg, 'error');
     } finally {
@@ -307,11 +331,12 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    title="Change profile photo"
+                    title={t('settings.profile.changePhotoTitle')}
+                    aria-label={t('settings.profile.changePhotoTitle')}
                     className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity cursor-pointer"
                   >
                     <Camera className="h-5 w-5" />
-                    <span className="text-[10px] font-semibold mt-0.5">Change</span>
+                    <span className="text-[10px] font-semibold mt-0.5">{t('settings.profile.changePhotoLabel')}</span>
                   </button>
                 )}
               </motion.div>
@@ -329,10 +354,14 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-lg font-bold text-foreground tracking-tight">
-                  {name || 'Tuntas User'}
+                  {name || t('settings.profile.defaultUserName')}
                 </h3>
                 <Badge variant={user.role === 'admin' ? 'in_progress' : 'default'} size="sm">
-                  {user.role ? user.role.toUpperCase() : 'MEMBER'}
+                  {user.role
+                    ? t(`settings.profile.roles.${user.role.toLowerCase()}`, {
+                        defaultValue: user.role.toUpperCase(),
+                      })
+                    : t('settings.profile.roles.member')}
                 </Badge>
               </div>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
@@ -341,7 +370,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
               </p>
               <p className="text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-1.5">
                 <Calendar className="h-3 w-3" />
-                Joined: {formattedDate}
+                {t('settings.profile.joinedLabel', { date: formattedDate })}
               </p>
 
               {/* Avatar Action Buttons */}
@@ -354,7 +383,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                   leftIcon={<Upload className="h-3 w-3" />}
                   className="text-xs h-7 px-2.5"
                 >
-                  Upload Photo
+                  {t('settings.profile.uploadPhoto')}
                 </Button>
 
                 {avatar && (
@@ -366,7 +395,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                     leftIcon={<Trash2 className="h-3 w-3 text-rose-500" />}
                     className="text-xs h-7 px-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                   >
-                    Remove
+                    {t('settings.profile.removePhoto')}
                   </Button>
                 )}
               </div>
@@ -406,10 +435,10 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Input
-                label="Full Name"
+                label={t('settings.profile.fullNameLabel')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Alex Morgan"
+                placeholder={t('settings.profile.fullNamePlaceholder')}
                 leftIcon={<User className="h-4 w-4" />}
                 required
               />
@@ -420,11 +449,11 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
 
             <div>
               <Input
-                label="Account Email Address"
+                label={t('settings.profile.emailLabel')}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
+                placeholder={t('settings.profile.emailPlaceholder')}
                 leftIcon={<Mail className="h-4 w-4" />}
                 required
               />
@@ -437,20 +466,20 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Timezone (IANA Standard)
+                {t('settings.profile.timezoneLabel')}
               </label>
               <div className="relative">
-                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
+                <div className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
                   <Clock className="h-4 w-4" />
                 </div>
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
+                  className="w-full h-10 ps-10 pe-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
                 >
                   {COMMON_TIMEZONES.map((tz) => (
                     <option key={tz.value} value={tz.value}>
-                      {tz.label}
+                      {t(tz.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -459,29 +488,40 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
                 <p className="mt-1 text-xs text-rose-600">{fieldErrors.timezone[0]}</p>
               )}
               <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                Task schedules, activity logs, and reminders are synced to this timezone.
+                {t('settings.profile.timezoneHelper')}
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Display Language
+                {t('settings.profile.displayLanguageLabel')}
               </label>
               <div className="relative">
-                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
+                <div className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 dark:text-neutral-500">
                   <Globe className="h-4 w-4" />
                 </div>
                 <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value as 'id' | 'en')}
-                  className="w-full h-10 pl-10 pr-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
+                  value={languageChoice}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === 'auto') {
+                      setLanguageChoice('auto');
+                    } else if (isSupportedLanguage(val)) {
+                      setLanguageChoice(val);
+                    }
+                  }}
+                  className="w-full h-10 ps-10 pe-3 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer"
                 >
-                  <option value="id">Indonesian (Bahasa Indonesia)</option>
-                  <option value="en">English (US)</option>
+                  <option value="auto">{t('settings.profile.autoLanguageOption')}</option>
+                  {supportedLanguages.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.nativeName} ({lang.code})
+                    </option>
+                  ))}
                 </select>
               </div>
               <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                Preferred interface language for Tuntas.
+                {t('settings.profile.displayLanguageHelper')}
               </p>
             </div>
           </div>
@@ -492,7 +532,7 @@ export function ProfileSection({ user, preferences, onUserUpdated }: ProfileSect
               loading={saving}
               leftIcon={<Save className="h-4 w-4" />}
             >
-              Save Profile Changes
+              {t('settings.profile.saveChanges')}
             </Button>
           </div>
         </form>

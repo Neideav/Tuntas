@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import {
   FileText,
   Plus,
@@ -19,14 +20,70 @@ import {
   Loader2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { ReportDetailModal } from '@/components/reports/ReportDetailModal';
 import { Badge } from '@/components/ui/Badge';
 
-export default function ReportsPage() {
+const REPORT_TABS = [
+  { id: 'all', labelKey: 'reports.page.tabs.all' },
+  { id: 'queue', labelKey: 'reports.page.tabs.queue' },
+  { id: 'my', labelKey: 'reports.page.tabs.my' },
+  { id: 'workspace', labelKey: 'reports.page.tabs.workspace' },
+  { id: 'project', labelKey: 'reports.page.tabs.project' },
+  { id: 'task', labelKey: 'reports.page.tabs.task' },
+] as const;
+
+const REPORT_STATUS_FILTERS = [
+  { value: 'all', labelKey: 'reports.page.filters.allStatuses' },
+  { value: 'draft', labelKey: 'reports.statuses.draft' },
+  { value: 'submitted', labelKey: 'reports.statuses.submitted' },
+  { value: 'in_review', labelKey: 'reports.statuses.in_review' },
+  { value: 'revision_requested', labelKey: 'reports.statuses.revision_requested' },
+  { value: 'approved', labelKey: 'reports.statuses.approved' },
+  { value: 'rejected', labelKey: 'reports.statuses.rejected' },
+] as const;
+
+const REPORT_TYPE_FILTERS = [
+  { value: 'all', labelKey: 'reports.page.filters.allTypes' },
+  { value: 'progress_report', labelKey: 'reports.types.progress_report' },
+  { value: 'task_report', labelKey: 'reports.types.task_report' },
+  { value: 'completion_report', labelKey: 'reports.types.completion_report' },
+] as const;
+
+const REPORT_TYPE_LABEL_KEYS: Record<string, string> = {
+  progress_report: 'reports.types.progress_report',
+  task_report: 'reports.types.task_report',
+  completion_report: 'reports.types.completion_report',
+};
+
+const REPORT_STATUS_BADGE_MAP: Record<
+  string,
+  { variant: 'completed' | 'warning' | 'danger' | 'in_review' | 'in_progress' | 'default'; labelKey: string }
+> = {
+  approved: { variant: 'completed', labelKey: 'reports.statuses.approved' },
+  revision_requested: { variant: 'warning', labelKey: 'reports.statuses.revisionShort' },
+  rejected: { variant: 'danger', labelKey: 'reports.statuses.rejected' },
+  in_review: { variant: 'in_review', labelKey: 'reports.statuses.in_review' },
+  submitted: { variant: 'in_progress', labelKey: 'reports.statuses.submitted' },
+  draft: { variant: 'default', labelKey: 'reports.statuses.draft' },
+};
+
+const REPORT_PERIOD_FILTERS = [
+  { value: 'all', labelKey: 'reports.page.filters.allPeriods' },
+  { value: 'today', labelKey: 'reports.page.filters.today' },
+  { value: 'this_week', labelKey: 'reports.page.filters.thisWeek' },
+  { value: '30_days', labelKey: 'reports.page.filters.last30Days' },
+  { value: 'custom', labelKey: 'reports.page.filters.custom' },
+] as const;
+
+function ReportsPageContent() {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const [reports, setReports] = useState<any[]>([]);
   const [metrics, setMetrics] = useState({
     total: 0,
@@ -36,11 +93,22 @@ export default function ReportsPage() {
     revision_requested: 0,
     approved: 0,
     rejected: 0,
+    review_queue: 0,
   });
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [exportingCsv, setExportingCsv] = useState(false);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'all' | 'queue' | 'my' | 'workspace' | 'project' | 'task'>('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [projectFilter, setProjectFilter] = useState('all');
+  const [periodFilter, setPeriodFilter] = useState<'all' | 'today' | 'this_week' | '30_days' | 'custom'>('all');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [sortBy, setSortBy] = useState('created_at');
+  const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
+  const [currentUserId, setCurrentUserId] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     if (!searchParams) return;
@@ -48,13 +116,21 @@ export default function ReportsPage() {
     if (tabParam && ['all', 'queue', 'my', 'workspace', 'project', 'task'].includes(tabParam)) {
       setActiveTab(tabParam as any);
     }
+    const statusParam = searchParams.get('status');
+    if (statusParam) setStatusFilter(statusParam);
+    const typeParam = searchParams.get('type');
+    if (typeParam) setTypeFilter(typeParam);
+    const projectParam = searchParams.get('project_id');
+    if (projectParam) setProjectFilter(projectParam);
+    const periodParam = searchParams.get('period');
+    if (periodParam && ['all', 'today', 'this_week', '30_days', 'custom'].includes(periodParam)) {
+      setPeriodFilter(periodParam as any);
+    }
+    const sortDirParam = searchParams.get('sort_dir');
+    if (sortDirParam === 'asc' || sortDirParam === 'desc') {
+      setSortDir(sortDirParam);
+    }
   }, [searchParams]);
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [projectFilter, setProjectFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('created_at');
-  const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
-  const [currentUserId, setCurrentUserId] = useState<number | undefined>(undefined);
 
   // Modals state
   const [editorModalOpen, setEditorModalOpen] = useState(false);
@@ -76,31 +152,62 @@ export default function ReportsPage() {
     }
   }, []);
 
+  const buildFilterParams = useCallback(() => {
+    const params: Record<string, any> = {
+      sort_by: sortBy,
+      sort_dir: sortDir,
+    };
+
+    if (search.trim()) params.search = search.trim();
+    if (statusFilter !== 'all') params.status = statusFilter;
+    if (typeFilter !== 'all') params.type = typeFilter;
+    if (projectFilter !== 'all') params.project_id = projectFilter;
+    if (periodFilter !== 'all') params.period = periodFilter;
+    if (periodFilter === 'custom') {
+      if (startDate) params.start_date = startDate;
+      if (endDate) params.end_date = endDate;
+    }
+
+    if (activeTab === 'queue') {
+      params.queue = 'pending';
+    } else if (activeTab === 'my') {
+      if (currentUserId) params.author_id = currentUserId;
+    } else if (activeTab === 'workspace') {
+      params.context = 'workspace';
+    } else if (activeTab === 'project') {
+      params.context = 'project';
+    } else if (activeTab === 'task') {
+      params.context = 'task';
+    }
+    return params;
+  }, [activeTab, search, statusFilter, typeFilter, projectFilter, periodFilter, startDate, endDate, sortBy, sortDir, currentUserId]);
+
+  const updateUrlParam = useCallback((key: string, value: string, defaultVal = 'all') => {
+    if (!pathname) return;
+    const next = new URLSearchParams(searchParams?.toString() || '');
+    if (!value || value === defaultVal) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
+
   const fetchReports = useCallback(async () => {
+    if (periodFilter === 'custom') {
+      if (!startDate || !endDate) {
+        return;
+      }
+      if (startDate > endDate) {
+        showToast(t('reports.page.filters.invalidDateRange'), 'error');
+        return;
+      }
+    }
+
     setLoading(true);
     try {
-      const params: Record<string, any> = {
-        sort_by: sortBy,
-        sort_dir: sortDir,
-      };
-
-      if (search.trim()) params.search = search.trim();
-      if (statusFilter !== 'all') params.status = statusFilter;
-      if (typeFilter !== 'all') params.type = typeFilter;
-      if (projectFilter !== 'all') params.project_id = projectFilter;
-
-      if (activeTab === 'queue') {
-        params.queue = 'pending';
-      } else if (activeTab === 'my') {
-        if (currentUserId) params.author_id = currentUserId;
-      } else if (activeTab === 'workspace') {
-        params.context = 'workspace';
-      } else if (activeTab === 'project') {
-        params.context = 'project';
-      } else if (activeTab === 'task') {
-        params.context = 'task';
-      }
-
+      const params = buildFilterParams();
       const res = await api.get('/reports', { params });
       if (res.data?.data) {
         setReports(res.data.data);
@@ -109,11 +216,35 @@ export default function ReportsPage() {
         setMetrics(res.data.meta.metrics);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to load reports.'), 'error');
+      showToast(extractApiErrorMessage(err, t('reports.toast.loadFailed')), 'error');
     } finally {
       setLoading(false);
     }
-  }, [activeTab, search, statusFilter, typeFilter, projectFilter, sortBy, sortDir, currentUserId]);
+  }, [buildFilterParams, periodFilter, startDate, endDate, t]);
+
+  const handleExportCsv = async () => {
+    if (periodFilter === 'custom' && startDate && endDate && startDate > endDate) {
+      showToast(t('reports.page.filters.invalidDateRange'), 'error');
+      return;
+    }
+
+    try {
+      setExportingCsv(true);
+      const params = buildFilterParams();
+      const res = await api.get('/reports/export-csv', {
+        params,
+        responseType: 'blob',
+      });
+      const defaultFilename = `tuntas-reports-${new Date().toISOString().split('T')[0]}.csv`;
+      const filename = await downloadBlobResponse(res, defaultFilename);
+      showToast(t('reports.toast.csvDownloaded', { filename }), 'success');
+    } catch (err) {
+      const msg = await parseBlobErrorMessage(err, t('reports.toast.csvExportFailed'));
+      showToast(msg, 'error');
+    } finally {
+      setExportingCsv(false);
+    }
+  };
 
   useEffect(() => {
     fetchReports();
@@ -154,7 +285,7 @@ export default function ReportsPage() {
     const summary = (report.summary || '').replace(/<[^>]*>/g, '').trim();
 
     if (!title && !content && !summary) {
-      showToast('Report has no valid content to export to PDF.', 'error');
+      showToast(t('reports.toast.noPdfContent'), 'error');
       return;
     }
 
@@ -169,9 +300,9 @@ export default function ReportsPage() {
       const defaultFilename = `Report-${cleanTitle}-${dateStr}.pdf`;
 
       const filename = await downloadBlobResponse(res, defaultFilename);
-      showToast(`PDF document "${filename}" downloaded successfully.`, 'success');
+      showToast(t('reports.toast.pdfDownloaded', { filename }), 'success');
     } catch (err) {
-      const msg = await parseBlobErrorMessage(err, 'Failed to export report PDF document.');
+      const msg = await parseBlobErrorMessage(err, t('reports.toast.pdfExportFailed'));
       showToast(msg, 'error');
     } finally {
       setExportingPdfId(null);
@@ -179,20 +310,13 @@ export default function ReportsPage() {
   };
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return <Badge size="sm" variant="completed">Approved</Badge>;
-      case 'revision_requested':
-        return <Badge size="sm" variant="warning">Revision</Badge>;
-      case 'rejected':
-        return <Badge size="sm" variant="danger">Rejected</Badge>;
-      case 'in_review':
-        return <Badge size="sm" variant="in_review">In Review</Badge>;
-      case 'submitted':
-        return <Badge size="sm" variant="in_progress">Submitted</Badge>;
-      default:
-        return <Badge size="sm" variant="default">Draft</Badge>;
-    }
+    const meta = REPORT_STATUS_BADGE_MAP[status] ?? REPORT_STATUS_BADGE_MAP.draft;
+    return <Badge size="sm" variant={meta.variant}>{t(meta.labelKey)}</Badge>;
+  };
+
+  const getReportTypeLabel = (type?: string) => {
+    const key = type ? REPORT_TYPE_LABEL_KEYS[type] : undefined;
+    return key ? t(key) : type?.replace(/_/g, ' ') || t('reports.types.default');
   };
 
   return (
@@ -202,18 +326,29 @@ export default function ReportsPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
             <FileText className="h-6 w-6 text-foreground" />
-            <span>Work Reports & Review Workflow</span>
+            <span>{t('reports.page.title')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Manage task reports, project progress, review queues, and approval verification.
+            {t('reports.page.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={exportingCsv}
+            className="px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition shadow-2xs flex items-center gap-2 text-xs font-bold cursor-pointer disabled:opacity-50"
+            title={t('reports.page.filters.exportCsvTitle')}
+          >
+            {exportingCsv ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            <span className="hidden sm:inline">{t('reports.page.filters.exportCsv')}</span>
+          </button>
+          <button
             onClick={() => fetchReports()}
-            className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white hover:bg-neutral-50 dark:bg-neutral-800/30 text-neutral-600 dark:text-neutral-400 transition shadow-2xs cursor-pointer"
-            title="Refresh"
+            className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition shadow-2xs cursor-pointer"
+            title={t('reports.page.refreshTitle')}
+            aria-label={t('reports.page.refreshTitle')}
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -222,7 +357,7 @@ export default function ReportsPage() {
             className="px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Create Report</span>
+            <span>{t('reports.page.createReport')}</span>
           </button>
         </div>
       </div>
@@ -231,168 +366,228 @@ export default function ReportsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 block uppercase tracking-wider">
-            Total Reports
+            {t('reports.page.metrics.total')}
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
-            {metrics.total}
+            {formatAppNumber(metrics.total)}
           </span>
           <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5 block">
-            {metrics.draft} saved drafts
+            {t('reports.page.metrics.savedDrafts', { count: formatAppNumber(metrics.draft) })}
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
-            <Clock className="h-3 w-3" /> Review Queue
+            <Clock className="h-3 w-3" /> {t('reports.page.metrics.reviewQueue')}
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
-            {metrics.submitted + metrics.in_review}
+            {formatAppNumber(metrics.review_queue ?? (metrics.submitted + metrics.in_review))}
           </span>
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
-            Awaiting reviewer verification
+            {t('reports.page.metrics.awaitingVerification')}
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
-            <AlertTriangle className="h-3 w-3" /> Needs Revision
+            <AlertTriangle className="h-3 w-3" /> {t('reports.page.metrics.needsRevision')}
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
-            {metrics.revision_requested}
+            {formatAppNumber(metrics.revision_requested)}
           </span>
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
-            Awaiting author revision
+            {t('reports.page.metrics.awaitingRevision')}
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs">
           <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 block uppercase tracking-wider flex items-center gap-1">
-            <CheckCircle2 className="h-3 w-3" /> Approved
+            <CheckCircle2 className="h-3 w-3" /> {t('reports.page.metrics.approved')}
           </span>
           <span className="text-2xl font-extrabold text-foreground mt-1 block">
-            {metrics.approved}
+            {formatAppNumber(metrics.approved)}
           </span>
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
-            Verified final reports
+            {t('reports.page.metrics.verifiedFinal')}
           </span>
         </div>
       </div>
 
       {/* Tabs Navigation */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border">
-        {[
-          { id: 'all', label: 'All Reports' },
-          { id: 'queue', label: 'Review Queue', highlight: metrics.submitted + metrics.in_review > 0 },
-          { id: 'my', label: 'My Reports' },
-          { id: 'workspace', label: 'Workspace' },
-          { id: 'project', label: 'Projects' },
-          { id: 'task', label: 'Tasks' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-              activeTab === tab.id
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-2xs'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800'
-            }`}
-          >
-            <span>{tab.label}</span>
-            {tab.highlight && activeTab !== tab.id && (
-              <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
-            )}
-          </button>
-        ))}
+        {REPORT_TABS.map((tab) => {
+          const highlight = tab.id === 'queue' && (metrics.review_queue ?? (metrics.submitted + metrics.in_review)) > 0;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => {
+                setActiveTab(tab.id as any);
+                updateUrlParam('tab', tab.id);
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                activeTab === tab.id
+                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-2xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800'
+              }`}
+            >
+              <span>{t(tab.labelKey)}</span>
+              {highlight && activeTab !== tab.id && (
+                <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Search & Filters Bar */}
-      <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search title, summary, or content..."
-            className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground placeholder:text-neutral-400 dark:text-neutral-500 dark:placeholder:text-neutral-500 dark:text-neutral-400 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
-          />
-        </div>
+      <div className="p-4 rounded-2xl bg-card border border-border shadow-2xs flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          {/* Search Input */}
+          <div className="relative flex-1 max-w-md">
+            <Search className="h-4 w-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('reports.page.searchPlaceholder')}
+              className="w-full ps-9 pe-3.5 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
+            />
+          </div>
 
-        {/* Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
-          >
-            <option value="all">All Statuses</option>
-            <option value="draft">Draft</option>
-            <option value="submitted">Submitted</option>
-            <option value="in_review">In Review</option>
-            <option value="revision_requested">Revision Requested</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-          </select>
-
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
-          >
-            <option value="all">All Types</option>
-            <option value="progress_report">Progress Report</option>
-            <option value="task_report">Task Report</option>
-            <option value="completion_report">Completion Report</option>
-          </select>
-
-          {projects.length > 0 && (
+          {/* Dropdowns */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <select
-              value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition max-w-[160px] truncate"
+              value={periodFilter}
+              onChange={(e) => {
+                const val = e.target.value as any;
+                setPeriodFilter(val);
+                updateUrlParam('period', val);
+              }}
+              className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
             >
-              <option value="all">All Projects</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
+              {REPORT_PERIOD_FILTERS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
                 </option>
               ))}
             </select>
-          )}
 
-          <button
-            onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-            className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition cursor-pointer"
-            title={`Sort: ${sortDir === 'desc' ? 'Newest' : 'Oldest'}`}
-          >
-            <ArrowUpDown className="h-4 w-4" />
-          </button>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                updateUrlParam('status', e.target.value);
+              }}
+              className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
+            >
+              {REPORT_STATUS_FILTERS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={typeFilter}
+              onChange={(e) => {
+                setTypeFilter(e.target.value);
+                updateUrlParam('type', e.target.value);
+              }}
+              className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition"
+            >
+              {REPORT_TYPE_FILTERS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+
+            {projects.length > 0 && (
+              <select
+                value={projectFilter}
+                onChange={(e) => {
+                  setProjectFilter(e.target.value);
+                  updateUrlParam('project_id', e.target.value);
+                }}
+                className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-700 dark:text-neutral-300 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition max-w-[160px] truncate"
+              >
+                <option value="all">{t('reports.page.filters.allProjects')}</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <button
+              onClick={() => {
+                const nextDir = sortDir === 'desc' ? 'asc' : 'desc';
+                setSortDir(nextDir);
+                updateUrlParam('sort_dir', nextDir, 'desc');
+              }}
+              className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition cursor-pointer"
+              title={sortDir === 'desc' ? t('reports.page.filters.sortNewest') : t('reports.page.filters.sortOldest')}
+              aria-label={sortDir === 'desc' ? t('reports.page.filters.sortNewest') : t('reports.page.filters.sortOldest')}
+            >
+              <ArrowUpDown className="h-4 w-4" />
+            </button>
+          </div>
         </div>
+
+        {periodFilter === 'custom' && (
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-neutral-500 dark:text-neutral-400 font-semibold">{t('analytics.customFilter.from')}</span>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-neutral-500 dark:text-neutral-400 font-semibold">{t('analytics.customFilter.to')}</span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchReports()}
+              className="px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-xs cursor-pointer hover:opacity-90"
+            >
+              {t('analytics.customFilter.apply')}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Reports Grid */}
       {loading ? (
         <div className="py-20 flex flex-col items-center justify-center text-neutral-400 dark:text-neutral-500 gap-2">
           <RefreshCw className="h-6 w-6 animate-spin text-foreground" />
-          <span className="text-xs">Loading reports...</span>
+          <span className="text-xs">{t('reports.page.loading')}</span>
         </div>
       ) : reports.length === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border">
           <div className="p-4 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 mb-3">
             <FileText className="h-8 w-8" />
           </div>
-          <h3 className="text-sm font-bold text-foreground">No reports found</h3>
+          <h3 className="text-sm font-bold text-foreground">{t('reports.page.emptyTitle')}</h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm">
             {activeTab === 'queue'
-              ? 'Your review queue is currently empty.'
-              : 'No reports match the current filters or search query.'}
+              ? t('reports.page.emptyQueueDescription')
+              : t('reports.page.emptyDefaultDescription')}
           </p>
           <button
             onClick={openCreateModal}
             className="mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition shadow-xs cursor-pointer"
           >
-            Create New Report
+            {t('reports.page.emptyAction')}
           </button>
         </div>
       ) : (
@@ -410,10 +605,10 @@ export default function ReportsPage() {
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-1.5">
                       <span className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
-                        {report.type?.replace('_', ' ') || 'Report'}
+                        {getReportTypeLabel(report.type)}
                       </span>
                       <span className="px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono font-bold text-neutral-500 dark:text-neutral-400">
-                        v{report.version || 1}
+                        {t('reports.page.card.version', { version: report.version || 1 })}
                       </span>
                     </div>
                     {getStatusBadge(report.status)}
@@ -442,7 +637,7 @@ export default function ReportsPage() {
                         {report.task.title}
                       </span>
                     ) : (
-                      <span className="text-neutral-400 dark:text-neutral-500">Workspace</span>
+                      <span className="text-neutral-400 dark:text-neutral-500">{t('reports.page.card.workspace')}</span>
                     )}
                   </div>
 
@@ -451,7 +646,7 @@ export default function ReportsPage() {
                     <span className="flex items-center gap-1">
                       <User className="h-3 w-3" />
                       <strong className="text-neutral-700 dark:text-neutral-300 font-medium">
-                        {isOwner ? 'Me' : report.user?.name || 'User'}
+                        {isOwner ? t('reports.page.card.authorMe') : report.user?.name || t('reports.page.card.userFallback')}
                       </strong>
                     </span>
 
@@ -461,7 +656,8 @@ export default function ReportsPage() {
                         onClick={() => handleDirectPdfExport(report)}
                         disabled={exportingPdfId === report.id}
                         className="p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer disabled:opacity-50"
-                        title="Download Report PDF"
+                        title={t('reports.page.card.downloadPdfTitle')}
+                        aria-label={t('reports.page.card.downloadPdfTitle')}
                       >
                         {exportingPdfId === report.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -469,11 +665,12 @@ export default function ReportsPage() {
                           <Download className="h-3.5 w-3.5" />
                         )}
                       </button>
-                      {isOwner && report.status === 'draft' && (
+                      {isOwner && (report.status === 'draft' || report.status === 'revision_requested') && (
                         <button
                           onClick={() => openEditModal(report)}
                           className="p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
-                          title="Edit Draft"
+                          title={t('reports.page.card.editDraftTitle')}
+                          aria-label={t('reports.page.card.editDraftTitle')}
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </button>
@@ -482,7 +679,7 @@ export default function ReportsPage() {
                         onClick={() => openDetailModal(report.id)}
                         className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 font-bold transition text-[10px] cursor-pointer"
                       >
-                        Details
+                        {t('reports.page.card.details')}
                       </button>
                     </div>
                   </div>
@@ -513,5 +710,13 @@ export default function ReportsPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function ReportsPage() {
+  return (
+    <Suspense fallback={<div className="py-20 flex items-center justify-center"><RefreshCw className="h-6 w-6 animate-spin text-neutral-400" /></div>}>
+      <ReportsPageContent />
+    </Suspense>
   );
 }

@@ -1,14 +1,19 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tags, Plus, Trash2, Folder, Edit2 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { showToast } from '@/components/ui/Toast';
 
 export default function CategoriesPage() {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const [categories, setCategories] = useState<any[]>([]);
   const [tags, setTags] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,7 +74,7 @@ export default function CategoriesPage() {
         }
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to create category.'), 'error');
+      showToast(extractApiErrorMessage(err, t('categories.toasts.createCategoryError')), 'error');
       console.error(err);
     } finally {
       setSavingCat(false);
@@ -100,7 +105,7 @@ export default function CategoriesPage() {
         }
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to update category.'), 'error');
+      showToast(extractApiErrorMessage(err, t('categories.toasts.updateCategoryError')), 'error');
       console.error(err);
     } finally {
       setSavingEditCat(false);
@@ -108,7 +113,7 @@ export default function CategoriesPage() {
   };
 
   const handleDeleteCategory = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this category?')) return;
+    if (!confirm(t('categories.toasts.deleteConfirm'))) return;
     try {
       await api.delete(`/categories/${id}`);
       setCategories((prev) => prev.filter((c) => c.id !== id));
@@ -116,7 +121,7 @@ export default function CategoriesPage() {
         window.dispatchEvent(new Event('tuntas:categories-changed'));
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete category.'), 'error');
+      showToast(extractApiErrorMessage(err, t('categories.toasts.deleteCategoryError')), 'error');
       console.error(err);
     }
   };
@@ -136,7 +141,7 @@ export default function CategoriesPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to create tag.'), 'error');
+      showToast(extractApiErrorMessage(err, t('categories.toasts.createTagError')), 'error');
       console.error(err);
     } finally {
       setSavingTag(false);
@@ -157,9 +162,9 @@ export default function CategoriesPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Categories & Tags</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('categories.page.title')}</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Organize tasks, projects, and learning materials with division categories and custom tags.
+            {t('categories.page.subtitle')}
           </p>
         </div>
         <Button
@@ -167,7 +172,7 @@ export default function CategoriesPage() {
           leftIcon={<Plus className="h-4 w-4" />}
           className="shrink-0"
         >
-          New Category
+          {t('categories.actions.newCategory')}
         </Button>
       </div>
 
@@ -178,15 +183,17 @@ export default function CategoriesPage() {
             <div className="flex items-center gap-2">
               <Folder className="h-4 w-4 text-foreground" />
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                Division Categories ({categories.length})
+                {t('categories.sections.categoriesTitle', {
+                  count: formatAppNumber(categories.length, undefined, activeLang),
+                })}
               </h3>
             </div>
           </div>
 
           {loading ? (
-            <div className="py-8 text-center text-xs text-neutral-400 dark:text-neutral-500">Loading categories...</div>
+            <div className="py-8 text-center text-xs text-neutral-400 dark:text-neutral-500">{t('categories.sections.loading')}</div>
           ) : categories.length === 0 ? (
-            <p className="text-xs text-neutral-400 dark:text-neutral-500 py-4 italic">No categories created.</p>
+            <p className="text-xs text-neutral-400 dark:text-neutral-500 py-4 italic">{t('categories.sections.empty')}</p>
           ) : (
             <div className="space-y-2">
               {categories.map((cat) => (
@@ -202,7 +209,9 @@ export default function CategoriesPage() {
                     <span className="text-xs font-bold text-foreground">{cat.name}</span>
                     {typeof cat.tasks_count === 'number' && (
                       <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 dark:text-neutral-400 dark:text-neutral-500 bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] px-1.5 py-0.5 rounded-md">
-                        {cat.tasks_count} tasks
+                        {t('categories.sections.tasksCount', {
+                          count: formatAppNumber(cat.tasks_count, undefined, activeLang),
+                        })}
                       </span>
                     )}
                   </div>
@@ -211,7 +220,7 @@ export default function CategoriesPage() {
                       type="button"
                       onClick={() => openEditCatModal(cat)}
                       className="p-1 text-neutral-300 dark:text-neutral-600 dark:text-neutral-600 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
-                      title="Edit Category"
+                      title={t('categories.sections.editTooltip')}
                     >
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
@@ -219,7 +228,7 @@ export default function CategoriesPage() {
                       type="button"
                       onClick={() => handleDeleteCategory(cat.id)}
                       className="p-1 text-neutral-300 dark:text-neutral-600 dark:text-neutral-600 dark:text-neutral-400 hover:text-rose-500 dark:hover:text-rose-400 transition cursor-pointer"
-                      title="Delete Category"
+                      title={t('categories.sections.deleteTooltip')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -236,7 +245,9 @@ export default function CategoriesPage() {
             <div className="flex items-center gap-2">
               <Tags className="h-4 w-4 text-foreground" />
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                Quick Tags ({tags.length})
+                {t('categories.sections.tagsTitle', {
+                  count: formatAppNumber(tags.length, undefined, activeLang),
+                })}
               </h3>
             </div>
           </div>
@@ -245,13 +256,13 @@ export default function CategoriesPage() {
           <form onSubmit={handleCreateTag} className="flex gap-2">
             <input
               type="text"
-              placeholder="Add new tag name..."
+              placeholder={t('categories.sections.tagPlaceholder')}
               value={tagName}
               onChange={(e) => setTagName(e.target.value)}
               className="flex-1 h-9 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 bg-white dark:bg-[#202020] text-foreground text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-none placeholder:text-neutral-400 dark:text-neutral-500 dark:placeholder:text-neutral-500 dark:text-neutral-400"
             />
             <Button size="sm" loading={savingTag} type="submit">
-              Add Tag
+              {t('categories.sections.addTag')}
             </Button>
           </form>
 
@@ -270,7 +281,8 @@ export default function CategoriesPage() {
                 <button
                   type="button"
                   onClick={() => handleDeleteTag(tag.id)}
-                  className="text-neutral-400 dark:text-neutral-500 hover:text-red-500 dark:hover:text-red-400 ml-1 cursor-pointer"
+                  aria-label={t('categories.sections.deleteTagAria', { name: tag.name })}
+                  className="text-neutral-400 dark:text-neutral-500 hover:text-red-500 dark:hover:text-red-400 ms-1 cursor-pointer"
                 >
                   ×
                 </button>
@@ -284,23 +296,23 @@ export default function CategoriesPage() {
       <Modal
         isOpen={isCatModalOpen}
         onClose={() => setIsCatModalOpen(false)}
-        title="Create Category"
-        description="Add a division or subject grouping."
+        title={t('categories.modal.createTitle')}
+        description={t('categories.modal.createDescription')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsCatModalOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingCat} onClick={handleCreateCategory}>
-              Create Category
+              {t('categories.modal.createSubmit')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateCategory} className="space-y-4">
           <Input
-            label="Category Name"
-            placeholder="e.g. Administrator, Engineering, Marketing"
+            label={t('categories.modal.nameLabel')}
+            placeholder={t('categories.modal.namePlaceholder')}
             value={catName}
             onChange={(e) => setCatName(e.target.value)}
             required
@@ -308,7 +320,7 @@ export default function CategoriesPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Accent Color
+              {t('categories.modal.colorLabel')}
             </label>
             <div className="flex items-center gap-3">
               <input
@@ -328,22 +340,22 @@ export default function CategoriesPage() {
         <Modal
           isOpen={!!editCategory}
           onClose={() => setEditCategory(null)}
-          title="Edit Category"
-          description={`Update name and accent color for "${editCategory.name}".`}
+          title={t('categories.modal.editTitle')}
+          description={t('categories.modal.editDescription', { name: editCategory.name })}
           footer={
             <>
               <Button variant="secondary" onClick={() => setEditCategory(null)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button loading={savingEditCat} onClick={handleUpdateCategory}>
-                Save Changes
+                {t('categories.modal.editSubmit')}
               </Button>
             </>
           }
         >
           <form onSubmit={handleUpdateCategory} className="space-y-4">
             <Input
-              label="Category Name"
+              label={t('categories.modal.nameLabel')}
               value={editCatName}
               onChange={(e) => setEditCatName(e.target.value)}
               required
@@ -351,7 +363,7 @@ export default function CategoriesPage() {
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Accent Color
+                {t('categories.modal.colorLabel')}
               </label>
               <div className="flex items-center gap-3">
                 <input

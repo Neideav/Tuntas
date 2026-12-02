@@ -3,6 +3,7 @@
 import React, { useEffect, useState, use, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   Clock,
   ShieldAlert,
@@ -16,6 +17,7 @@ import {
   Flag,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { showToast } from '@/components/ui/Toast';
@@ -25,6 +27,7 @@ export default function ExamTakingPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const resolvedParams = use(params);
   const attemptId = resolvedParams.id;
@@ -93,7 +96,7 @@ export default function ExamTakingPage({
           }
         }
       } catch (err: any) {
-        showToast(extractApiErrorMessage(err, 'Failed to load examination.'), 'error');
+        showToast(extractApiErrorMessage(err, t('examinations.take.toast.loadFailed')), 'error');
         router.push('/examinations');
       } finally {
         setLoading(false);
@@ -135,13 +138,13 @@ export default function ExamTakingPage({
         return true;
       }
       if (throwOnError) {
-        throw new Error(res.data?.message || 'Failed to save examination answers.');
+        throw new Error(res.data?.message || t('examinations.take.toast.saveAnswersFailed'));
       }
       setSyncStatus('error');
       return false;
     } catch (err: any) {
       if (err.response?.status === 410) {
-        showToast('Examination time has expired! Automatically submitting your answers...', 'info');
+        showToast(t('examinations.take.toast.timeExpiredAutoSubmit'), 'info');
         router.replace(`/examinations/review/${attemptId}`);
         return false;
       }
@@ -169,7 +172,7 @@ export default function ExamTakingPage({
       setRemainingSeconds((prev) => {
         if (prev === null || prev <= 1) {
           clearInterval(timer);
-          showToast('Time has expired! Submitting examination.', 'info');
+          showToast(t('examinations.take.toast.timeExpiredSubmit'), 'info');
           handleSubmitExam();
           return 0;
         }
@@ -184,7 +187,7 @@ export default function ExamTakingPage({
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        setIntegrityAlert('Tab switch detected! Your action has been recorded.');
+        setIntegrityAlert(t('examinations.take.tabSwitchAlert'));
         api.post(`/exam-attempts/${attemptId}/integrity`, {
           event_type: 'tab_switch',
           details: 'User switched browser tabs or minimized window',
@@ -193,7 +196,7 @@ export default function ExamTakingPage({
     };
 
     const handleWindowBlur = () => {
-      setIntegrityAlert('Window focus lost! Please remain on the examination window.');
+      setIntegrityAlert(t('examinations.take.windowBlurAlert'));
       api.post(`/exam-attempts/${attemptId}/integrity`, {
         event_type: 'window_blur',
         details: 'User focused away from examination window',
@@ -266,7 +269,7 @@ export default function ExamTakingPage({
       // Final sync before submission — must succeed to prevent data loss (BUG-06)
       const synced = await syncAnswers(true);
       if (!synced) {
-        throw new Error('Final answer sync failed. Submission was cancelled to prevent data loss.');
+        throw new Error(t('examinations.take.toast.finalSyncFailed'));
       }
 
       const res = await api.post(`/exam-attempts/${attemptId}/submit`);
@@ -275,7 +278,7 @@ export default function ExamTakingPage({
       }
     } catch (err: any) {
       showToast(
-        extractApiErrorMessage(err, 'Failed to submit examination. Please check your internet connection and try again.'),
+        extractApiErrorMessage(err, t('examinations.take.toast.submitFailed')),
         'error'
       );
     } finally {
@@ -294,7 +297,7 @@ export default function ExamTakingPage({
       <div className="flex h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-800/30">
         <div className="text-center space-y-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-900 dark:border-white border-t-transparent mx-auto" />
-          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Preparing examination session...</p>
+          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">{t('examinations.take.preparing')}</p>
         </div>
       </div>
     );
@@ -308,12 +311,15 @@ export default function ExamTakingPage({
       <header className="sticky top-0 z-40 bg-card border-b border-neutral-200 dark:border-neutral-800/80 px-6 py-3 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-xs">
-            EX
+            {t('examinations.take.badgeCode')}
           </div>
           <div>
-            <h1 className="text-sm font-bold text-foreground">{attempt.blueprint?.title || 'Examination'}</h1>
+            <h1 className="text-sm font-bold text-foreground">{attempt.blueprint?.title || t('examinations.take.defaultTitle')}</h1>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-              Subject: {attempt.blueprint?.subject || 'Assessment'} • Total Points: {attempt.total_points_possible}
+              {t('examinations.take.headerMeta', {
+                subject: attempt.blueprint?.subject || t('examinations.take.defaultSubject'),
+                points: formatAppNumber(attempt.total_points_possible),
+              })}
             </p>
           </div>
         </div>
@@ -324,13 +330,13 @@ export default function ExamTakingPage({
             {syncStatus === 'saving' && (
               <>
                 <Save className="h-3.5 w-3.5 animate-spin text-neutral-900 dark:text-white" />
-                <span className="text-neutral-900 dark:text-white font-semibold">Saving...</span>
+                <span className="text-neutral-900 dark:text-white font-semibold">{t('examinations.take.syncSaving')}</span>
               </>
             )}
             {syncStatus === 'synced' && (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="text-emerald-700">Saved</span>
+                <span className="text-emerald-700">{t('examinations.take.syncSaved')}</span>
               </>
             )}
             {syncStatus === 'unsaved' && (
@@ -338,10 +344,10 @@ export default function ExamTakingPage({
                 type="button"
                 onClick={() => syncAnswers()}
                 className="flex items-center gap-1.5 text-amber-700 hover:text-amber-800 cursor-pointer"
-                title="Click to save now"
+                title={t('examinations.take.syncUnsavedTitle')}
               >
                 <Save className="h-3.5 w-3.5 text-amber-500" />
-                <span>Unsaved changes</span>
+                <span>{t('examinations.take.syncUnsaved')}</span>
               </button>
             )}
             {syncStatus === 'error' && (
@@ -349,10 +355,10 @@ export default function ExamTakingPage({
                 type="button"
                 onClick={() => syncAnswers()}
                 className="flex items-center gap-1.5 text-rose-700 underline font-bold cursor-pointer"
-                title="Save failed. Click to retry."
+                title={t('examinations.take.syncErrorTitle')}
               >
                 <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
-                <span>Save failed (Retry)</span>
+                <span>{t('examinations.take.syncError')}</span>
               </button>
             )}
           </div>
@@ -376,7 +382,7 @@ export default function ExamTakingPage({
             leftIcon={<Send className="h-3.5 w-3.5" />}
             className="bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"
           >
-            Finish Exam
+            {t('examinations.take.finishExam')}
           </Button>
         </div>
       </header>
@@ -390,9 +396,9 @@ export default function ExamTakingPage({
           </div>
           <button
             onClick={() => setIntegrityAlert(null)}
-            className="font-bold underline text-amber-900 ml-4"
+            className="font-bold underline text-amber-900 ms-4"
           >
-            Dismiss
+            {t('examinations.take.dismiss')}
           </button>
         </div>
       )}
@@ -405,10 +411,12 @@ export default function ExamTakingPage({
           <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-4">
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 rounded-lg bg-neutral-900 text-white font-bold text-xs uppercase tracking-wider">
-                Question {currentIndex + 1} of {questions.length}
+                {t('examinations.take.questionProgress', { current: currentIndex + 1, total: questions.length })}
               </span>
               <span className="text-xs text-neutral-400 dark:text-neutral-500 font-medium">
-                Type: {currentQuestion?.type?.replace(/_/g, ' ')}
+                {t('examinations.take.questionType', {
+                  type: currentQuestion?.type ? t(`examinations.questionTypes.${currentQuestion.type}`) : '',
+                })}
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -429,11 +437,11 @@ export default function ExamTakingPage({
                   }`}
                 />
                 <span>
-                  {flaggedIds.includes(currentQuestion.id) ? 'Flagged' : 'Flag for Review'}
+                  {flaggedIds.includes(currentQuestion.id) ? t('examinations.take.flagged') : t('examinations.take.flagForReview')}
                 </span>
               </button>
               <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
-                {currentQuestion?.points || 1} Points
+                {t('examinations.take.points', { points: formatAppNumber(currentQuestion?.points || 1) })}
               </span>
             </div>
           </div>
@@ -497,11 +505,11 @@ export default function ExamTakingPage({
                 ) : (
                   <div>
                     <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
-                      Your Answer
+                      {t('examinations.take.yourAnswer')}
                     </label>
                     <textarea
                       rows={4}
-                      placeholder="Type your response here..."
+                      placeholder={t('examinations.take.answerPlaceholder')}
                       value={answers[currentQuestion?.id]?.text_response || ''}
                       onChange={(e) => handleTextAnswerChange(currentQuestion.id, e.target.value)}
                       className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-1 focus:ring-neutral-400"
@@ -519,9 +527,9 @@ export default function ExamTakingPage({
               size="sm"
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-              leftIcon={<ChevronLeft className="h-4 w-4" />}
+              leftIcon={<ChevronLeft className="h-4 w-4 rtl:rotate-180" />}
             >
-              Previous
+              {t('examinations.take.previous')}
             </Button>
 
             <span className="text-xs text-neutral-400 dark:text-neutral-500 font-semibold">
@@ -533,9 +541,9 @@ export default function ExamTakingPage({
               size="sm"
               disabled={currentIndex === questions.length - 1}
               onClick={() => setCurrentIndex((prev) => Math.min(questions.length - 1, prev + 1))}
-              rightIcon={<ChevronRight className="h-4 w-4" />}
+              rightIcon={<ChevronRight className="h-4 w-4 rtl:rotate-180" />}
             >
-              Next
+              {t('examinations.take.next')}
             </Button>
           </div>
         </div>
@@ -544,10 +552,10 @@ export default function ExamTakingPage({
         <div className="bg-card rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-              Question Palette
+              {t('examinations.take.questionPalette')}
             </h4>
             <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
-              {answeredCount}/{questions.length} answered
+              {t('examinations.take.answeredCount', { answered: answeredCount, total: questions.length })}
             </span>
           </div>
 
@@ -577,7 +585,7 @@ export default function ExamTakingPage({
                 >
                   {idx + 1}
                   {isFlagged && !isCurrent && (
-                    <span className="absolute -top-1 -right-1 flex h-3 w-3 items-center justify-center rounded-full bg-amber-500 text-[8px] text-white font-black">
+                    <span className="absolute -top-1 -end-1 flex h-3 w-3 items-center justify-center rounded-full bg-amber-500 text-[8px] text-white font-black">
                       •
                     </span>
                   )}
@@ -590,19 +598,19 @@ export default function ExamTakingPage({
           <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-neutral-900 text-white" />
-              <span className="font-semibold text-neutral-800 dark:text-neutral-200">Current Question</span>
+              <span className="font-semibold text-neutral-800 dark:text-neutral-200">{t('examinations.take.legendCurrent')}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-emerald-50 border border-emerald-300" />
-              <span>Answered ({answeredCount})</span>
+              <span>{t('examinations.take.legendAnswered', { count: answeredCount })}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-amber-50 border-2 border-amber-400" />
-              <span>Flagged ({flaggedIds.length})</span>
+              <span>{t('examinations.take.legendFlagged', { count: flaggedIds.length })}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700" />
-              <span>Unanswered ({questions.length - answeredCount})</span>
+              <span>{t('examinations.take.legendUnanswered', { count: questions.length - answeredCount })}</span>
             </div>
           </div>
         </div>
@@ -612,32 +620,31 @@ export default function ExamTakingPage({
       <Modal
         isOpen={isSubmitModalOpen}
         onClose={() => setIsSubmitModalOpen(false)}
-        title="Submit Examination"
-        description="Are you ready to submit your answers for evaluation?"
+        title={t('examinations.take.submitModal.title')}
+        description={t('examinations.take.submitModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsSubmitModalOpen(false)}>
-              Keep Reviewing
+              {t('examinations.take.submitModal.keepReviewing')}
             </Button>
             <Button loading={submitting} onClick={handleSubmitExam}>
-              Confirm Submission
+              {t('examinations.take.submitModal.confirmSubmission')}
             </Button>
           </>
         }
       >
         <div className="space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
           <p>
-            You have answered <span className="font-bold text-foreground">{answeredCount}</span> out of{' '}
-            <span className="font-bold text-foreground">{questions.length}</span> questions.
+            {t('examinations.take.submitModal.answeredSummary', { answered: answeredCount, total: questions.length })}
           </p>
           {answeredCount < questions.length && (
             <p className="text-amber-600 font-semibold flex items-center gap-1.5">
               <AlertTriangle className="h-4 w-4" />
-              Warning: You have {questions.length - answeredCount} unanswered questions remaining.
+              {t('examinations.take.submitModal.unansweredWarning', { count: questions.length - answeredCount })}
             </p>
           )}
           <p>
-            Once submitted, your answers will be automatically graded and the authoritative score will be recorded.
+            {t('examinations.take.submitModal.finalNote')}
           </p>
         </div>
       </Modal>

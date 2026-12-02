@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
   Plus,
@@ -19,6 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import api, { getCachedData, extractApiErrorMessage } from '@/lib/api';
+import { formatAppDate, formatAppNumber } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -93,7 +95,15 @@ interface AnalyticsData {
   }>;
 }
 
+const LEARNING_TABS = [
+  { id: 'courses', labelKey: 'learning.tabs.courses', iconType: 'courses' },
+  { id: 'timer', labelKey: 'learning.tabs.timer', iconType: 'timer' },
+  { id: 'sessions', labelKey: 'learning.tabs.sessions', iconType: 'sessions' },
+  { id: 'analytics', labelKey: 'learning.tabs.analytics', iconType: 'analytics' },
+] as const;
+
 export default function LearningPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'courses' | 'timer' | 'sessions' | 'analytics'>('courses');
   const [courses, setCourses] = useState<Course[]>(() => getCachedData<Course[]>('/courses') || []);
   const [sessions, setSessions] = useState<LearningSession[]>(() => getCachedData<LearningSession[]>('/learning-sessions') || []);
@@ -207,7 +217,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to create subject / course.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.createCourseFailed')), 'error');
       console.error(err);
     } finally {
       setSavingCourse(false);
@@ -215,12 +225,12 @@ export default function LearningPage() {
   };
 
   const handleDeleteCourse = async (courseId: number) => {
-    if (!confirm('Are you sure you want to delete this course and all its modules/lessons?')) return;
+    if (!confirm(t('learning.confirmDeleteCourse'))) return;
     try {
       await api.delete(`/courses/${courseId}`);
       fetchData();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete course.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.deleteCourseFailed')), 'error');
       console.error(err);
     }
   };
@@ -241,7 +251,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to create module.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.createModuleFailed')), 'error');
       console.error(err);
     } finally {
       setSavingModule(false);
@@ -249,12 +259,12 @@ export default function LearningPage() {
   };
 
   const handleDeleteModule = async (moduleId: number) => {
-    if (!confirm('Are you sure you want to delete this module and its lessons?')) return;
+    if (!confirm(t('learning.confirmDeleteModule'))) return;
     try {
       await api.delete(`/modules/${moduleId}`);
       fetchData();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete module.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.deleteModuleFailed')), 'error');
       console.error(err);
     }
   };
@@ -289,7 +299,7 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to create lesson / material.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.createLessonFailed')), 'error');
       console.error(err);
     } finally {
       setSavingLesson(false);
@@ -297,12 +307,12 @@ export default function LearningPage() {
   };
 
   const handleDeleteLesson = async (lessonId: number) => {
-    if (!confirm('Delete this lesson?')) return;
+    if (!confirm(t('learning.confirmDeleteLesson'))) return;
     try {
       await api.delete(`/lessons/${lessonId}`);
       fetchData();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete lesson.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.deleteLessonFailed')), 'error');
       console.error(err);
     }
   };
@@ -330,28 +340,36 @@ export default function LearningPage() {
         fetchData();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to log study session.'), 'error');
+      showToast(extractApiErrorMessage(err, t('learning.toast.createSessionFailed')), 'error');
       console.error(err);
     } finally {
       setSavingSession(false);
     }
   };
 
-  const tabs = [
-    { id: 'courses', label: 'Subjects & Curriculum', icon: <BookOpen className="h-4 w-4" /> },
-    { id: 'timer', label: 'Pomodoro Focus Timer', icon: <Clock className="h-4 w-4" /> },
-    { id: 'sessions', label: 'Study Sessions History', icon: <Timer className="h-4 w-4" /> },
-    { id: 'analytics', label: 'Learning & Exam Analytics', icon: <BarChart3 className="h-4 w-4" /> },
-  ];
+  const tabs = LEARNING_TABS.map((tab) => ({
+    id: tab.id,
+    label: t(tab.labelKey),
+    icon:
+      tab.iconType === 'courses' ? (
+        <BookOpen className="h-4 w-4" />
+      ) : tab.iconType === 'timer' ? (
+        <Clock className="h-4 w-4" />
+      ) : tab.iconType === 'sessions' ? (
+        <Timer className="h-4 w-4" />
+      ) : (
+        <BarChart3 className="h-4 w-4" />
+      ),
+  }));
 
   return (
     <div className="space-y-6">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Learning Management</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('learning.title')}</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Structure your course curriculum, track lesson completion, and log deep study sessions.
+            {t('learning.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -361,14 +379,14 @@ export default function LearningPage() {
             onClick={() => setIsSessionModalOpen(true)}
             leftIcon={<Timer className="h-4 w-4" />}
           >
-            Log Session
+            {t('learning.logSession')}
           </Button>
           <Button
             size="sm"
             onClick={() => setIsCourseModalOpen(true)}
             leftIcon={<Plus className="h-4 w-4" />}
           >
-            New Subject
+            {t('learning.newSubject')}
           </Button>
         </div>
       </div>
@@ -387,9 +405,9 @@ export default function LearningPage() {
         courses.length === 0 ? (
           <EmptyState
             icon={BookOpen}
-            title="No subjects or courses created"
-            description="Create your first learning subject to organize modules, materials, and lessons."
-            actionLabel="Create Subject"
+            title={t('learning.courses.emptyTitle')}
+            description={t('learning.courses.emptyDescription')}
+            actionLabel={t('learning.courses.emptyAction')}
             onAction={() => setIsCourseModalOpen(true)}
           />
         ) : (
@@ -423,12 +441,16 @@ export default function LearningPage() {
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800 text-foreground font-bold text-xs">
-                        {course.code || 'CS'}
+                        {course.code || t('learning.courses.defaultCode')}
                       </div>
                       <div>
                         <h3 className="text-base font-bold text-foreground">{course.title}</h3>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                          {modules.length} Modules • {completedLessons}/{totalLessons} Lessons Completed
+                          {t('learning.courses.summary', {
+                            modules: formatAppNumber(modules.length),
+                            completed: formatAppNumber(completedLessons),
+                            total: formatAppNumber(totalLessons),
+                          })}
                         </p>
                       </div>
                     </div>
@@ -437,8 +459,8 @@ export default function LearningPage() {
                       {/* Progress bar */}
                       <div className="w-32 hidden sm:block">
                         <div className="flex justify-between text-[10px] font-bold text-neutral-500 dark:text-neutral-400 mb-1">
-                          <span>Progress</span>
-                          <span className="text-neutral-900 dark:text-white">{course.progress}%</span>
+                          <span>{t('learning.courses.progress')}</span>
+                          <span className="text-neutral-900 dark:text-white">{formatAppNumber(course.progress)}%</span>
                         </div>
                         <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
                           <div
@@ -456,14 +478,14 @@ export default function LearningPage() {
                             handleDeleteCourse(course.id);
                           }}
                           className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
-                          title="Delete Course"
+                          title={t('learning.courses.deleteCourseTitle')}
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
                         {isExpanded ? (
                           <ChevronDown className="h-5 w-5 text-neutral-400 dark:text-neutral-500" />
                         ) : (
-                          <ChevronRight className="h-5 w-5 text-neutral-400 dark:text-neutral-500" />
+                          <ChevronRight className="h-5 w-5 text-neutral-400 dark:text-neutral-500 rtl:rotate-180" />
                         )}
                       </div>
                     </div>
@@ -474,7 +496,7 @@ export default function LearningPage() {
                     <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
                       <div className="flex items-center justify-between pb-1">
                         <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                          Course Modules & Lessons
+                          {t('learning.courses.modulesHeading')}
                         </span>
                         <Button
                           size="sm"
@@ -485,7 +507,7 @@ export default function LearningPage() {
                           }}
                           leftIcon={<Plus className="h-3.5 w-3.5" />}
                         >
-                          Add Module
+                          {t('learning.courses.addModule')}
                         </Button>
                       </div>
 
@@ -507,11 +529,12 @@ export default function LearningPage() {
                                   onClick={() => setActiveLessonModuleId(module.id)}
                                   leftIcon={<Plus className="h-3 w-3" />}
                                 >
-                                  Add Lesson
+                                  {t('learning.courses.addLesson')}
                                 </Button>
                                 <button
                                   onClick={() => handleDeleteModule(module.id)}
                                   className="text-neutral-400 dark:text-neutral-500 hover:text-rose-600 p-1"
+                                  title={t('learning.courses.deleteModuleTitle')}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -519,7 +542,7 @@ export default function LearningPage() {
                             </div>
 
                             {/* Lessons List */}
-                            <div className="space-y-1.5 pl-2">
+                            <div className="space-y-1.5 ps-2">
                               {module.lessons && module.lessons.length > 0 ? (
                                 module.lessons.map((lesson) => (
                                   <div
@@ -536,7 +559,7 @@ export default function LearningPage() {
                                       <button
                                         type="button"
                                         onClick={() => setViewingLesson(lesson)}
-                                        className={`font-semibold text-left hover:underline cursor-pointer flex items-center gap-1.5 ${
+                                        className={`font-semibold text-start hover:underline cursor-pointer flex items-center gap-1.5 ${
                                           lesson.is_completed
                                             ? 'line-through text-neutral-400 dark:text-neutral-500'
                                             : 'text-foreground'
@@ -558,18 +581,19 @@ export default function LearningPage() {
                                           className="text-neutral-900 dark:text-white hover:underline flex items-center gap-1 text-[11px]"
                                         >
                                           <ExternalLink className="h-3 w-3" />
-                                          Resource
+                                          {t('learning.courses.resource')}
                                         </a>
                                       )}
                                     </div>
                                     <div className="flex items-center gap-3">
                                       <span className="text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-1">
                                         <Clock className="h-3 w-3" />
-                                        {lesson.duration_minutes}m
+                                        {t('learning.courses.durationShort', { minutes: lesson.duration_minutes })}
                                       </span>
                                       <button
                                         onClick={() => handleDeleteLesson(lesson.id)}
                                         className="text-neutral-300 dark:text-neutral-600 hover:text-rose-500 p-0.5"
+                                        title={t('learning.courses.deleteLessonTitle')}
                                       >
                                         <Trash2 className="h-3 w-3" />
                                       </button>
@@ -577,13 +601,13 @@ export default function LearningPage() {
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-[11px] text-neutral-400 dark:text-neutral-500 italic">No lessons in this module.</p>
+                                <p className="text-[11px] text-neutral-400 dark:text-neutral-500 italic">{t('learning.courses.noLessons')}</p>
                               )}
                             </div>
                           </div>
                         ))
                       ) : (
-                        <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No modules added to this course yet.</p>
+                        <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">{t('learning.courses.noModules')}</p>
                       )}
                     </div>
                   )}
@@ -600,21 +624,21 @@ export default function LearningPage() {
         sessions.length === 0 ? (
           <EmptyState
             icon={Timer}
-            title="No study sessions logged"
-            description="Log your daily learning activities to track study duration over time."
-            actionLabel="Log First Session"
+            title={t('learning.sessions.emptyTitle')}
+            description={t('learning.sessions.emptyDescription')}
+            actionLabel={t('learning.sessions.emptyAction')}
             onAction={() => setIsSessionModalOpen(true)}
           />
         ) : (
           <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
             <div className="overflow-x-auto w-full">
-              <table className="w-full text-left text-xs min-w-[500px]">
+              <table className="w-full text-start text-xs min-w-[500px]">
               <thead className="bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020] border-b border-neutral-200 dark:border-neutral-800 dark:border-neutral-700 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                 <tr>
-                  <th className="px-6 py-3.5">Study Topic</th>
-                  <th className="px-4 py-3.5">Subject</th>
-                  <th className="px-4 py-3.5">Duration</th>
-                  <th className="px-4 py-3.5">Date</th>
+                  <th className="px-6 py-3.5">{t('learning.sessions.table.topic')}</th>
+                  <th className="px-4 py-3.5">{t('learning.sessions.table.subject')}</th>
+                  <th className="px-4 py-3.5">{t('learning.sessions.table.duration')}</th>
+                  <th className="px-4 py-3.5">{t('learning.sessions.table.date')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800 dark:divide-neutral-800">
@@ -623,10 +647,10 @@ export default function LearningPage() {
                     <td className="px-6 py-4 font-bold text-foreground">{session.topic}</td>
                     <td className="px-4 py-4 text-neutral-600 dark:text-neutral-300">{session.course?.title || '-'}</td>
                     <td className="px-4 py-4 font-semibold text-foreground">
-                      {session.duration_minutes} Minutes
+                      {t('learning.sessions.minutesValue', { minutes: formatAppNumber(session.duration_minutes) })}
                     </td>
                     <td className="px-4 py-4 text-neutral-500 dark:text-neutral-400">
-                      {new Date(session.session_date).toLocaleDateString()}
+                      {formatAppDate(session.session_date)}
                     </td>
                   </tr>
                 ))}
@@ -645,11 +669,11 @@ export default function LearningPage() {
                 <Clock className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">Total Study Time</p>
+                <p className="text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">{t('learning.analytics.totalStudyTime')}</p>
                 <h4 className="text-xl font-bold text-foreground mt-0.5">
-                  {analytics?.total_study_hours || 0} Hours
+                  {t('learning.analytics.hoursValue', { hours: formatAppNumber(analytics?.total_study_hours || 0) })}
                 </h4>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{analytics?.total_study_minutes || 0} minutes logged</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{t('learning.analytics.minutesLogged', { minutes: formatAppNumber(analytics?.total_study_minutes || 0) })}</p>
               </div>
             </div>
 
@@ -658,11 +682,11 @@ export default function LearningPage() {
                 <BookOpen className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">Sessions Completed</p>
+                <p className="text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">{t('learning.analytics.sessionsCompleted')}</p>
                 <h4 className="text-xl font-bold text-foreground mt-0.5">
-                  {analytics?.total_sessions || 0} Deep Sessions
+                  {t('learning.analytics.deepSessionsValue', { count: analytics?.total_sessions || 0 })}
                 </h4>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Tracked independently</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{t('learning.analytics.trackedIndependently')}</p>
               </div>
             </div>
 
@@ -671,18 +695,18 @@ export default function LearningPage() {
                 <Sparkles className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">30-Day Consistency</p>
+                <p className="text-xs font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">{t('learning.analytics.consistency30')}</p>
                 <h4 className="text-xl font-bold text-foreground mt-0.5">
-                  {analytics?.consistency_days_30 || 0} Active Days
+                  {t('learning.analytics.activeDaysValue', { count: analytics?.consistency_days_30 || 0 })}
                 </h4>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Days with study activity</p>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{t('learning.analytics.daysWithActivity')}</p>
               </div>
             </div>
           </div>
 
           {/* Subjects Progress Matrix */}
           <div className="bg-card p-6 rounded-2xl border border-border shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Subject Progress Rollup</h3>
+            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">{t('learning.analytics.subjectRollup')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {analytics?.courses_overview.map((c) => (
                 <div key={c.id} className="p-4 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/50 space-y-2.5">
@@ -690,11 +714,15 @@ export default function LearningPage() {
                     <div>
                       <h4 className="text-sm font-bold text-foreground">{c.title}</h4>
                       <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                        {c.modules_count} Modules • {c.completed_lessons}/{c.total_lessons} Lessons
+                        {t('learning.analytics.courseSummary', {
+                          modules: formatAppNumber(c.modules_count),
+                          completed: formatAppNumber(c.completed_lessons),
+                          total: formatAppNumber(c.total_lessons),
+                        })}
                       </p>
                     </div>
                     <Badge variant={c.progress === 100 ? 'success' : 'default'} size="sm">
-                      {c.progress}%
+                      {formatAppNumber(c.progress)}%
                     </Badge>
                   </div>
                   <div className="h-2 w-full bg-neutral-200 dark:bg-neutral-700/70 dark:bg-neutral-700 rounded-full overflow-hidden">
@@ -713,15 +741,15 @@ export default function LearningPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                  Associated Examination Results
+                  {t('learning.analytics.associatedExamsTitle')}
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Exam performance for subjects linked to your learning roadmap.
+                  {t('learning.analytics.associatedExamsSubtitle')}
                 </p>
               </div>
               <Link href="/examinations">
                 <Button variant="ghost" size="sm">
-                  View All Exams
+                  {t('learning.analytics.viewAllExams')}
                 </Button>
               </Link>
             </div>
@@ -729,14 +757,14 @@ export default function LearningPage() {
             {analytics?.recent_exam_results && analytics.recent_exam_results.length > 0 ? (
               <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
                 <div className="overflow-x-auto w-full">
-                  <table className="w-full text-left text-xs min-w-[500px]">
+                  <table className="w-full text-start text-xs min-w-[500px]">
                   <thead className="bg-neutral-50 dark:bg-neutral-800/30 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                     <tr>
-                      <th className="px-4 py-3">Examination</th>
-                      <th className="px-4 py-3">Subject</th>
-                      <th className="px-4 py-3">Score</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Action</th>
+                      <th className="px-4 py-3">{t('learning.analytics.table.examination')}</th>
+                      <th className="px-4 py-3">{t('learning.analytics.table.subject')}</th>
+                      <th className="px-4 py-3">{t('learning.analytics.table.score')}</th>
+                      <th className="px-4 py-3">{t('learning.analytics.table.status')}</th>
+                      <th className="px-4 py-3 text-end">{t('learning.analytics.table.action')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -744,16 +772,16 @@ export default function LearningPage() {
                       <tr key={exam.id} className="hover:bg-neutral-50 dark:bg-neutral-800/30/60">
                         <td className="px-4 py-3.5 font-bold text-foreground">{exam.title}</td>
                         <td className="px-4 py-3.5 text-neutral-600 dark:text-neutral-400">{exam.subject}</td>
-                        <td className="px-4 py-3.5 font-bold text-foreground">{exam.score_percentage}%</td>
+                        <td className="px-4 py-3.5 font-bold text-foreground">{formatAppNumber(exam.score_percentage)}%</td>
                         <td className="px-4 py-3.5">
                           <Badge variant={exam.is_passed ? 'success' : 'danger'} size="sm">
-                            {exam.is_passed ? 'Passed' : 'Failed'}
+                            {exam.is_passed ? t('learning.analytics.passed') : t('learning.analytics.failed')}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="px-4 py-3.5 text-end">
                           <Link href={`/examinations/review/${exam.id}`}>
                             <Button size="sm" variant="outline">
-                              Review
+                              {t('learning.analytics.review')}
                             </Button>
                           </Link>
                         </td>
@@ -764,7 +792,7 @@ export default function LearningPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-neutral-400 dark:text-neutral-500 italic py-3">No examination results recorded yet.</p>
+              <p className="text-xs text-neutral-400 dark:text-neutral-500 italic py-3">{t('learning.analytics.noExamResults')}</p>
             )}
           </div>
         </div>
@@ -774,42 +802,42 @@ export default function LearningPage() {
       <Modal
         isOpen={isCourseModalOpen}
         onClose={() => setIsCourseModalOpen(false)}
-        title="Create New Subject"
-        description="Add an academic subject or training course to your learning hub."
+        title={t('learning.courseModal.title')}
+        description={t('learning.courseModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsCourseModalOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingCourse} onClick={handleCreateCourse}>
-              Save Subject
+              {t('learning.courseModal.save')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateCourse} className="space-y-4">
           <Input
-            label="Subject Title"
-            placeholder="e.g. Distributed Systems Architecture"
+            label={t('learning.courseModal.subjectTitleLabel')}
+            placeholder={t('learning.courseModal.subjectTitlePlaceholder')}
             value={courseTitle}
             onChange={(e) => setCourseTitle(e.target.value)}
             required
           />
 
           <Input
-            label="Course Code / Subject Code"
-            placeholder="e.g. CS-501"
+            label={t('learning.courseModal.codeLabel')}
+            placeholder={t('learning.courseModal.codePlaceholder')}
             value={courseCode}
             onChange={(e) => setCourseCode(e.target.value)}
           />
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Description
+              {t('learning.courseModal.descriptionLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="Syllabus overview or learning objectives..."
+              placeholder={t('learning.courseModal.descriptionPlaceholder')}
               value={courseDescription}
               onChange={(e) => setCourseDescription(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none"
@@ -822,23 +850,23 @@ export default function LearningPage() {
       <Modal
         isOpen={!!activeModuleCourseId}
         onClose={() => setActiveModuleCourseId(null)}
-        title="Add Course Module"
-        description="Add a structured learning unit or chapter to this subject."
+        title={t('learning.moduleModal.title')}
+        description={t('learning.moduleModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setActiveModuleCourseId(null)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingModule} onClick={handleCreateModule}>
-              Add Module
+              {t('learning.moduleModal.submit')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateModule} className="space-y-4">
           <Input
-            label="Module Title"
-            placeholder="e.g. Concurrency & Mutexes"
+            label={t('learning.moduleModal.moduleTitleLabel')}
+            placeholder={t('learning.moduleModal.moduleTitlePlaceholder')}
             value={moduleTitle}
             onChange={(e) => setModuleTitle(e.target.value)}
             required
@@ -850,23 +878,23 @@ export default function LearningPage() {
       <Modal
         isOpen={!!activeLessonModuleId}
         onClose={() => setActiveLessonModuleId(null)}
-        title="Add Learning Lesson / Material"
-        description="Create a lesson with estimated study time and resource reference."
+        title={t('learning.lessonModal.title')}
+        description={t('learning.lessonModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setActiveLessonModuleId(null)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingLesson} onClick={handleCreateLesson}>
-              Save Lesson
+              {t('learning.lessonModal.save')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateLesson} className="space-y-4">
           <Input
-            label="Lesson Title"
-            placeholder="e.g. Peterson Algorithm Analysis"
+            label={t('learning.lessonModal.lessonTitleLabel')}
+            placeholder={t('learning.lessonModal.lessonTitlePlaceholder')}
             value={lessonTitle}
             onChange={(e) => setLessonTitle(e.target.value)}
             required
@@ -875,22 +903,22 @@ export default function LearningPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Lesson Type
+                {t('learning.lessonModal.typeLabel')}
               </label>
               <select
                 value={lessonType}
                 onChange={(e) => setLessonType(e.target.value as any)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface p-2.5 text-xs font-medium text-foreground"
               >
-                <option value="text">Structured Reading / Text</option>
-                <option value="video">Video Lecture</option>
-                <option value="quiz">Interactive Quiz</option>
-                <option value="assignment">Assignment</option>
+                <option value="text">{t('learning.lessonModal.types.text')}</option>
+                <option value="video">{t('learning.lessonModal.types.video')}</option>
+                <option value="quiz">{t('learning.lessonModal.types.quiz')}</option>
+                <option value="assignment">{t('learning.lessonModal.types.assignment')}</option>
               </select>
             </div>
 
             <Input
-              label="Estimated Duration (Min)"
+              label={t('learning.lessonModal.durationLabel')}
               type="number"
               min={1}
               value={lessonDuration}
@@ -900,33 +928,33 @@ export default function LearningPage() {
           </div>
 
           <Input
-            label="Video URL (Optional)"
-            placeholder="https://youtube.com/watch?v=... or direct mp4"
+            label={t('learning.lessonModal.videoUrlLabel')}
+            placeholder={t('learning.lessonModal.videoUrlPlaceholder')}
             value={lessonVideoUrl}
             onChange={(e) => setLessonVideoUrl(e.target.value)}
           />
 
           <Input
-            label="Resource Link URL (Optional)"
-            placeholder="https://mit.edu/notes/mutex.pdf"
+            label={t('learning.lessonModal.resourceUrlLabel')}
+            placeholder={t('learning.lessonModal.resourceUrlPlaceholder')}
             value={lessonResourceUrl}
             onChange={(e) => setLessonResourceUrl(e.target.value)}
           />
 
           <Input
-            label="Attachment URL (Optional)"
-            placeholder="https://storage.example.com/slides.pdf"
+            label={t('learning.lessonModal.attachmentUrlLabel')}
+            placeholder={t('learning.lessonModal.attachmentUrlPlaceholder')}
             value={lessonAttachmentUrl}
             onChange={(e) => setLessonAttachmentUrl(e.target.value)}
           />
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Structured Lesson Content
+              {t('learning.lessonModal.contentLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="Lecture notes, reading instructions, or theoretical summary..."
+              placeholder={t('learning.lessonModal.contentPlaceholder')}
               value={lessonContent}
               onChange={(e) => setLessonContent(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:border-white focus:outline-none"
@@ -935,11 +963,11 @@ export default function LearningPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Personal Study Notes
+              {t('learning.lessonModal.notesLabel')}
             </label>
             <textarea
               rows={2}
-              placeholder="Key takeaways, formulas, or reminders..."
+              placeholder={t('learning.lessonModal.notesPlaceholder')}
               value={lessonNotes}
               onChange={(e) => setLessonNotes(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:border-white focus:outline-none"
@@ -952,8 +980,11 @@ export default function LearningPage() {
       <Modal
         isOpen={!!viewingLesson}
         onClose={() => setViewingLesson(null)}
-        title={viewingLesson?.title || 'Lesson Overview'}
-        description={`Estimated Duration: ${viewingLesson?.duration_minutes || 15} minutes • Type: ${viewingLesson?.lesson_type || 'text'}`}
+        title={viewingLesson?.title || t('learning.viewLessonModal.defaultTitle')}
+        description={t('learning.viewLessonModal.description', {
+          minutes: viewingLesson?.duration_minutes || 15,
+          type: t(`learning.lessonModal.types.${viewingLesson?.lesson_type || 'text'}`),
+        })}
         footer={
           <div className="flex items-center justify-between w-full">
             <Button
@@ -967,10 +998,10 @@ export default function LearningPage() {
               }}
               leftIcon={<CheckCircle2 className="h-4 w-4" />}
             >
-              {viewingLesson?.is_completed ? 'Mark as Incomplete' : 'Mark as Completed'}
+              {viewingLesson?.is_completed ? t('learning.viewLessonModal.markIncomplete') : t('learning.viewLessonModal.markCompleted')}
             </Button>
             <Button variant="outline" size="sm" onClick={() => setViewingLesson(null)}>
-              Close
+              {t('common.close')}
             </Button>
           </div>
         }
@@ -982,7 +1013,7 @@ export default function LearningPage() {
               <div className="p-3 bg-neutral-900 text-white rounded-xl text-white space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-bold flex items-center gap-1.5">
-                    <PlayCircle className="h-4 w-4 text-rose-400" /> Video Lecture Resource
+                    <PlayCircle className="h-4 w-4 text-rose-400" /> {t('learning.viewLessonModal.videoLectureResource')}
                   </span>
                   <a
                     href={viewingLesson.video_url}
@@ -990,7 +1021,7 @@ export default function LearningPage() {
                     rel="noreferrer"
                     className="text-xs text-foreground hover:underline flex items-center gap-1 font-semibold"
                   >
-                    Open Link <ExternalLink className="h-3 w-3" />
+                    {t('learning.viewLessonModal.openLink')} <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
                 <p className="text-[11px] text-neutral-300 dark:text-neutral-600 break-all">{viewingLesson.video_url}</p>
@@ -1001,21 +1032,21 @@ export default function LearningPage() {
             {viewingLesson.content ? (
               <div className="space-y-1.5">
                 <span className="font-bold text-foreground uppercase tracking-wider text-[11px] block">
-                  Lesson Material & Summary:
+                  {t('learning.viewLessonModal.materialHeading')}
                 </span>
                 <div className="p-3.5 bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 rounded-xl leading-relaxed whitespace-pre-wrap">
                   {viewingLesson.content}
                 </div>
               </div>
             ) : (
-              <p className="italic text-neutral-400 dark:text-neutral-500">No written text content provided for this lesson.</p>
+              <p className="italic text-neutral-400 dark:text-neutral-500">{t('learning.viewLessonModal.noTextContent')}</p>
             )}
 
             {/* Notes */}
             {viewingLesson.notes && (
               <div className="space-y-1">
                 <span className="font-bold text-foreground uppercase tracking-wider text-[11px] block">
-                  Study Notes:
+                  {t('learning.viewLessonModal.studyNotesHeading')}
                 </span>
                 <div className="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-amber-950">
                   {viewingLesson.notes}
@@ -1033,7 +1064,7 @@ export default function LearningPage() {
                   className="px-3 py-1.5 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:bg-neutral-700 rounded-lg text-neutral-800 dark:text-neutral-200 font-semibold flex items-center gap-1.5"
                 >
                   <ExternalLink className="h-3.5 w-3.5 text-neutral-900 dark:text-white" />
-                  Reference Resource
+                  {t('learning.viewLessonModal.referenceResource')}
                 </a>
               )}
               {viewingLesson.attachment_url && (
@@ -1044,7 +1075,7 @@ export default function LearningPage() {
                   className="px-3 py-1.5 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:bg-neutral-700 rounded-lg text-neutral-800 dark:text-neutral-200 font-semibold flex items-center gap-1.5"
                 >
                   <FileText className="h-3.5 w-3.5 text-emerald-600" />
-                  Lesson Attachment
+                  {t('learning.viewLessonModal.lessonAttachment')}
                 </a>
               )}
             </div>
@@ -1056,23 +1087,23 @@ export default function LearningPage() {
       <Modal
         isOpen={isSessionModalOpen}
         onClose={() => setIsSessionModalOpen(false)}
-        title="Log Study Session"
-        description="Record your study time and topic."
+        title={t('learning.sessionModal.title')}
+        description={t('learning.sessionModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsSessionModalOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingSession} onClick={handleCreateSession}>
-              Log Session
+              {t('learning.sessionModal.submit')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateSession} className="space-y-4">
           <Input
-            label="Topic Studied"
-            placeholder="e.g. Raft Consensus Leader Election"
+            label={t('learning.sessionModal.topicLabel')}
+            placeholder={t('learning.sessionModal.topicPlaceholder')}
             value={sessionTopic}
             onChange={(e) => setSessionTopic(e.target.value)}
             required
@@ -1080,7 +1111,7 @@ export default function LearningPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Duration (Minutes)"
+              label={t('learning.sessionModal.durationLabel')}
               type="number"
               min={5}
               value={sessionDuration}
@@ -1088,7 +1119,7 @@ export default function LearningPage() {
               required
             />
             <Input
-              label="Session Date"
+              label={t('learning.sessionModal.dateLabel')}
               type="date"
               value={sessionDate}
               onChange={(e) => setSessionDate(e.target.value)}
@@ -1098,14 +1129,14 @@ export default function LearningPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Related Subject (Optional)
+              {t('learning.sessionModal.courseLabel')}
             </label>
             <select
               value={sessionCourseId || ''}
               onChange={(e) => setSessionCourseId(e.target.value ? parseInt(e.target.value) : undefined)}
               className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none"
             >
-              <option value="">None / General</option>
+              <option value="">{t('learning.sessionModal.courseNone')}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutGrid,
   FolderKanban,
@@ -24,7 +25,7 @@ import { SidebarTooltip } from './SidebarTooltip';
 
 export interface PrimaryNavItem {
   id: string;
-  name: string;
+  labelKey: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   matchPrefix?: string;
@@ -40,37 +41,38 @@ export const PRIMARY_NAV_GROUPS: PrimaryNavGroup[] = [
   {
     id: 'overview',
     items: [
-      { id: 'dashboard', name: 'Dashboard', href: '/dashboard', icon: LayoutGrid, matchPrefix: '/dashboard' },
+      { id: 'dashboard', labelKey: 'sidebar.primary.dashboard', href: '/dashboard', icon: LayoutGrid, matchPrefix: '/dashboard' },
     ],
   },
   {
     id: 'workspace',
     items: [
-      { id: 'projects', name: 'Projects', href: '/projects', icon: FolderKanban, matchPrefix: '/projects' },
-      { id: 'tasks', name: 'Tasks & Kanban', href: '/tasks', icon: CheckSquare, matchPrefix: '/tasks' },
-      { id: 'notes', name: 'Notes & Docs', href: '/notes', icon: FileText, matchPrefix: '/notes' },
-      { id: 'reports', name: 'Work Reports', href: '/reports', icon: ClipboardCheck, matchPrefix: '/reports' },
-      { id: 'calendar', name: 'Calendar & Deadlines', href: '/calendar', icon: Calendar, matchPrefix: '/calendar' },
+      { id: 'projects', labelKey: 'sidebar.primary.projects', href: '/projects', icon: FolderKanban, matchPrefix: '/projects' },
+      { id: 'tasks', labelKey: 'sidebar.primary.tasks', href: '/tasks', icon: CheckSquare, matchPrefix: '/tasks' },
+      { id: 'notes', labelKey: 'sidebar.primary.notes', href: '/notes', icon: FileText, matchPrefix: '/notes' },
+      { id: 'reports', labelKey: 'sidebar.primary.reports', href: '/reports', icon: ClipboardCheck, matchPrefix: '/reports' },
+      { id: 'calendar', labelKey: 'sidebar.primary.calendar', href: '/calendar', icon: Calendar, matchPrefix: '/calendar' },
     ],
   },
   {
     id: 'management',
     items: [
-      { id: 'habits', name: 'Habits & Streaks', href: '/habits', icon: Flame, matchPrefix: '/habits' },
-      { id: 'goals', name: 'Goals & OKRs', href: '/goals', icon: Target, matchPrefix: '/goals' },
-      { id: 'learning', name: 'Learning & Courses', href: '/learning', icon: BookOpen, matchPrefix: '/learning' },
-      { id: 'examinations', name: 'Examinations', href: '/examinations', icon: GraduationCap, matchPrefix: '/examinations' },
+      { id: 'habits', labelKey: 'sidebar.primary.habits', href: '/habits', icon: Flame, matchPrefix: '/habits' },
+      { id: 'goals', labelKey: 'sidebar.primary.goals', href: '/goals', icon: Target, matchPrefix: '/goals' },
+      { id: 'learning', labelKey: 'sidebar.primary.learning', href: '/learning', icon: BookOpen, matchPrefix: '/learning' },
+      { id: 'examinations', labelKey: 'sidebar.primary.examinations', href: '/examinations', icon: GraduationCap, matchPrefix: '/examinations' },
     ],
   },
   {
     id: 'insights',
     items: [
-      { id: 'analytics', name: 'Analytics & Telemetry', href: '/analytics', icon: BarChart3, matchPrefix: '/analytics' },
+      { id: 'analytics', labelKey: 'sidebar.primary.analytics', href: '/analytics', icon: BarChart3, matchPrefix: '/analytics' },
     ],
   },
 ];
 
 export function PrimarySidebar() {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const { isSecondaryCollapsed, setSecondaryCollapsed } = useSidebar();
 
@@ -88,7 +90,7 @@ export function PrimarySidebar() {
 
   const isSettingsActive = pathname?.startsWith('/settings');
 
-  const handleItemClick = (item: PrimaryNavItem) => {
+  const handleItemClick = () => {
     // If secondary sidebar was collapsed and user clicks a primary module, expand secondary panel
     if (isSecondaryCollapsed) {
       setSecondaryCollapsed(false);
@@ -97,15 +99,15 @@ export function PrimarySidebar() {
 
   return (
     <aside
-      aria-label="Primary Navigation Rail"
-      className="fixed inset-y-0 left-0 z-40 w-[76px] flex flex-col items-center justify-between py-4 bg-[#F4F4F5] dark:bg-[#171717] border-r border-[#E4E4E7] dark:border-[#303030] select-none transition-colors"
+      aria-label={t('sidebar.primaryNavAria')}
+      className="fixed inset-y-0 start-0 z-40 w-[76px] flex flex-col items-center justify-between py-4 bg-[#F4F4F5] dark:bg-[#171717] border-e border-[#E4E4E7] dark:border-[#303030] select-none transition-colors"
     >
       {/* Top: Tuntas Brand Compass Logo */}
       <div className="flex flex-col items-center gap-4 w-full">
-        <SidebarTooltip label="Tuntas Platform">
+        <SidebarTooltip label={t('sidebar.platformTooltip')}>
           <Link
             href="/dashboard"
-            aria-label="Tuntas Platform Home"
+            aria-label={t('sidebar.platformHomeAria')}
             className="group relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2563EB] text-white shadow-xs hover:bg-blue-700 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           >
             <Compass className="h-6 w-6 transition-transform group-hover:rotate-45 duration-300" />
@@ -125,24 +127,25 @@ export function PrimarySidebar() {
               {group.items.map((item) => {
                 const active = isItemActive(item);
                 const Icon = item.icon;
+                const itemLabel = t(item.labelKey);
 
                 return (
                   <div key={item.id} className="relative w-full flex items-center justify-center">
-                    {/* Active vertical blue indicator bar on the left edge */}
+                    {/* Active vertical blue indicator bar on the start edge */}
                     {active && (
                       <motion.div
                         layoutId="primary-active-indicator"
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-r bg-[#2563EB]"
+                        className="absolute start-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-e bg-[#2563EB]"
                         transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                       />
                     )}
 
-                    <SidebarTooltip label={item.name} shortcut={item.shortcut}>
+                    <SidebarTooltip label={itemLabel} shortcut={item.shortcut}>
                       <Link
                         href={item.href}
-                        onClick={() => handleItemClick(item)}
+                        onClick={handleItemClick}
                         aria-current={active ? 'page' : undefined}
-                        aria-label={item.name}
+                        aria-label={itemLabel}
                         className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                           active
                             ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
@@ -166,17 +169,17 @@ export function PrimarySidebar() {
           {isSettingsActive && (
             <motion.div
               layoutId="primary-active-indicator"
-              className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-r bg-[#2563EB]"
+              className="absolute start-0 top-1/2 -translate-y-1/2 w-1.5 h-7 rounded-e bg-[#2563EB]"
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
             />
           )}
 
-          <SidebarTooltip label="Settings & Account">
+          <SidebarTooltip label={t('sidebar.settingsAccount')}>
             <Link
               href="/settings"
-              onClick={() => handleItemClick({ id: 'settings', name: 'Settings', href: '/settings', icon: Settings })}
+              onClick={handleItemClick}
               aria-current={isSettingsActive ? 'page' : undefined}
-              aria-label="Settings & Account"
+              aria-label={t('sidebar.settingsAccount')}
               className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                 isSettingsActive
                   ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'

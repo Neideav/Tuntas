@@ -97,7 +97,8 @@ class Project extends Model
      */
     public function updateProgress(): void
     {
-        $tasksCount = $this->tasks()->count();
+        $activeTasksQuery = $this->tasks()->where('status', '!=', 'cancelled');
+        $tasksCount = (clone $activeTasksQuery)->count();
         $milestonesCount = $this->milestones()->count();
         $total = $tasksCount + $milestonesCount;
 
@@ -106,7 +107,7 @@ class Project extends Model
             return;
         }
 
-        $completedTasks = $this->tasks()->where('status', 'completed')->count();
+        $completedTasks = (clone $activeTasksQuery)->where('status', 'completed')->count();
         $completedMilestones = $this->milestones()->where('is_completed', true)->count();
         $completed = $completedTasks + $completedMilestones;
 

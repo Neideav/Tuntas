@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -10,11 +11,21 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import api from '@/lib/api';
+import {
+  formatAppDate,
+  formatAppNumber,
+  formatAppTime,
+  getActiveIntlLocale,
+  getLocalizedWeekdays,
+} from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 
 export default function CalendarPage() {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -69,7 +80,19 @@ export default function CalendarPage() {
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
   };
 
-  const monthName = currentDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const monthName = useMemo(
+    () =>
+      new Intl.DateTimeFormat(getActiveIntlLocale(activeLang), {
+        month: 'long',
+        year: 'numeric',
+      }).format(currentDate),
+    [currentDate, activeLang]
+  );
+
+  const weekdays = useMemo(
+    () => getLocalizedWeekdays('sunday', 'short', activeLang),
+    [activeLang]
+  );
 
   // Compute days in month
   const year = currentDate.getFullYear();
@@ -111,9 +134,9 @@ export default function CalendarPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Calendar & Schedule</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('calendar.page.title')}</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Unified schedule synchronizing task deadlines, project deliveries, and scheduled examinations.
+            {t('calendar.page.subtitle')}
           </p>
         </div>
 
@@ -125,24 +148,24 @@ export default function CalendarPage() {
             onClick={() => setCurrentDate(new Date())}
             className="text-xs font-semibold"
           >
-            Today
+            {t('calendar.controls.today')}
           </Button>
           <button
             onClick={prevMonth}
-            aria-label="Previous Month"
+            aria-label={t('calendar.controls.previousMonth')}
             className="rounded-xl border border-border bg-surface-elevated p-2 text-foreground hover:bg-surface transition shadow-xs cursor-pointer"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
           </button>
           <span className="min-w-36 text-center text-xs font-bold text-foreground">
             {monthName}
           </span>
           <button
             onClick={nextMonth}
-            aria-label="Next Month"
+            aria-label={t('calendar.controls.nextMonth')}
             className="rounded-xl border border-border bg-surface-elevated p-2 text-foreground hover:bg-surface transition shadow-xs cursor-pointer"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" />
           </button>
         </div>
       </div>
@@ -151,23 +174,23 @@ export default function CalendarPage() {
       <div className="flex flex-wrap items-center gap-5 p-4 rounded-2xl bg-card border border-border text-xs font-semibold shadow-xs">
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-neutral-900 dark:bg-white" />
-          <span className="text-neutral-700 dark:text-neutral-300">Task Deadline</span>
+          <span className="text-neutral-700 dark:text-neutral-300">{t('calendar.legend.taskDeadline')}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-neutral-600 dark:bg-neutral-400" />
-          <span className="text-neutral-700 dark:text-neutral-300">Project Delivery</span>
+          <span className="text-neutral-700 dark:text-neutral-300">{t('calendar.legend.projectDelivery')}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-neutral-400 dark:bg-neutral-600" />
-          <span className="text-neutral-700 dark:text-neutral-300">Examination Date</span>
+          <span className="text-neutral-700 dark:text-neutral-300">{t('calendar.legend.examinationDate')}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-neutral-500 dark:bg-neutral-500" />
-          <span className="text-neutral-700 dark:text-neutral-300">Study Session</span>
+          <span className="text-neutral-700 dark:text-neutral-300">{t('calendar.legend.studySession')}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-          <span className="text-neutral-700 dark:text-neutral-300">Habit Logged</span>
+          <span className="text-neutral-700 dark:text-neutral-300">{t('calendar.legend.habitLogged')}</span>
         </div>
       </div>
 
@@ -177,13 +200,9 @@ export default function CalendarPage() {
           <div className="min-w-[560px] space-y-4">
             {/* Days of Week Header */}
             <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-              <div>Sun</div>
-              <div>Mon</div>
-              <div>Tue</div>
-              <div>Wed</div>
-              <div>Thu</div>
-              <div>Fri</div>
-              <div>Sat</div>
+              {weekdays.map((dayLabel, idx) => (
+                <div key={idx}>{dayLabel}</div>
+              ))}
             </div>
 
             {/* Days Grid */}
@@ -220,11 +239,13 @@ export default function CalendarPage() {
                       isToday ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
-                    {day.getDate()}
+                    {formatAppNumber(day.getDate(), undefined, activeLang)}
                   </span>
                   {dayEvents.length > 0 && (
                     <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-semibold">
-                      {dayEvents.length} items
+                      {t('calendar.grid.itemsCount', {
+                        count: formatAppNumber(dayEvents.length, undefined, activeLang),
+                      })}
                     </span>
                   )}
                 </div>
@@ -254,8 +275,10 @@ export default function CalendarPage() {
                     );
                   })}
                   {dayEvents.length > 2 && (
-                    <span className="text-[9px] font-bold text-neutral-400 dark:text-neutral-500 pl-1 block">
-                      +{dayEvents.length - 2} more
+                    <span className="text-[9px] font-bold text-neutral-400 dark:text-neutral-500 ps-1 block">
+                      {t('calendar.grid.moreEvents', {
+                        count: formatAppNumber(dayEvents.length - 2, undefined, activeLang),
+                      })}
                     </span>
                   )}
                 </div>
@@ -272,16 +295,22 @@ export default function CalendarPage() {
         <Modal
           isOpen={isDetailOpen}
           onClose={() => setIsDetailOpen(false)}
-          title={`Schedule for ${selectedDay.toLocaleDateString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          })}`}
-          description="Detailed breakdown of scheduled tasks, deliveries, sessions, and examinations."
+          title={t('calendar.modal.title', {
+            date: formatAppDate(
+              selectedDay,
+              {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              },
+              activeLang
+            ),
+          })}
+          description={t('calendar.modal.description')}
           footer={
             <Button size="sm" onClick={() => setIsDetailOpen(false)}>
-              Close
+              {t('common.close')}
             </Button>
           }
         >
@@ -291,14 +320,18 @@ export default function CalendarPage() {
               return (
                 <div className="py-8 text-center space-y-2">
                   <CalendarIcon className="h-8 w-8 text-neutral-300 dark:text-neutral-600 mx-auto" />
-                  <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">No events scheduled for this day</p>
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500">Tasks with due dates or scheduled examinations will automatically populate here.</p>
+                  <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                    {t('calendar.modal.emptyTitle')}
+                  </p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500">
+                    {t('calendar.modal.emptyDescription')}
+                  </p>
                 </div>
               );
             }
 
             return (
-              <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-[60vh] overflow-y-auto pe-1">
                 {dayEvents.map((ev: any, idx: number) => {
                   const isExam = ev.type === 'examination' || ev.type === 'exam';
                   const isProject = ev.type === 'project';
@@ -307,24 +340,24 @@ export default function CalendarPage() {
 
                   let badgeVariant: any = 'todo';
                   let targetHref = '/tasks';
-                  let typeLabel = 'Task';
+                  let typeLabel = t('calendar.modal.types.task');
 
                   if (isExam) {
                     badgeVariant = 'urgent';
                     targetHref = '/examinations';
-                    typeLabel = 'Examination';
+                    typeLabel = t('calendar.modal.types.examination');
                   } else if (isProject) {
                     badgeVariant = 'in_progress';
                     targetHref = '/projects';
-                    typeLabel = 'Project Delivery';
+                    typeLabel = t('calendar.modal.types.project');
                   } else if (isSession) {
                     badgeVariant = 'secondary';
                     targetHref = '/learning';
-                    typeLabel = 'Study Session';
+                    typeLabel = t('calendar.modal.types.studySession');
                   } else if (isHabit) {
                     badgeVariant = 'completed';
                     targetHref = '/habits';
-                    typeLabel = 'Habit Routine';
+                    typeLabel = t('calendar.modal.types.habit');
                   }
 
                   return (
@@ -351,7 +384,7 @@ export default function CalendarPage() {
                           href={targetHref}
                           className="shrink-0 text-xs font-semibold text-foreground hover:opacity-80 flex items-center gap-1 hover:underline"
                         >
-                          View <ExternalLink className="h-3 w-3" />
+                          {t('calendar.modal.viewLink')} <ExternalLink className="h-3 w-3 rtl:-scale-x-100" />
                         </Link>
                       </div>
 
@@ -368,16 +401,20 @@ export default function CalendarPage() {
                             {(() => {
                               const raw = ev.start || ev.date;
                               if (typeof raw === 'string' && !raw.includes('T') && !raw.includes(':')) {
-                                return 'All Day';
+                                return t('calendar.modal.allDay');
                               }
                               const d = new Date(raw);
                               if (isNaN(d.getTime()) || (d.getHours() === 0 && d.getMinutes() === 0)) {
-                                return 'All Day';
+                                return t('calendar.modal.allDay');
                               }
-                              return d.toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              });
+                              return formatAppTime(
+                                d,
+                                {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                },
+                                activeLang
+                              );
                             })()}
                           </span>
                         </div>

@@ -108,11 +108,13 @@ class NoteController extends Controller
             'drafts_count' => (clone $baseQuery)->where('user_id', $userId)->where('status', Note::STATUS_DRAFT)->count(),
         ];
 
-        // Sorting: pinned notes always surface first, then requested order
+        // Sorting: pinned notes surface first unless browsing Recent Drafts (sort strictly by updated_at)
         $sortBy = $request->get('sort_by', 'updated_at');
         $sortOrder = $request->get('sort_order', 'desc') === 'asc' ? 'asc' : 'desc';
 
-        $query->orderBy('is_pinned', 'desc');
+        if ($request->get('status') !== Note::STATUS_DRAFT) {
+            $query->orderBy('is_pinned', 'desc');
+        }
         if (in_array($sortBy, ['title', 'created_at', 'updated_at', 'version'])) {
             $query->orderBy($sortBy, $sortOrder);
         } else {
@@ -151,7 +153,7 @@ class NoteController extends Controller
                 'project_notes' => (clone $baseQuery)->where('context_type', Note::CONTEXT_PROJECT)->count(),
                 'task_notes' => (clone $baseQuery)->where('context_type', Note::CONTEXT_TASK)->count(),
                 'pinned_notes' => (clone $baseQuery)->where('is_pinned', true)->count(),
-                'draft_notes' => (clone $baseQuery)->where('status', Note::STATUS_DRAFT)->count(),
+                'draft_notes' => (clone $baseQuery)->where('user_id', $user->id)->where('status', Note::STATUS_DRAFT)->count(),
             ],
         ]);
     }
@@ -171,7 +173,7 @@ class NoteController extends Controller
             'task_id' => 'nullable|exists:tasks,id',
             'status' => ['nullable', Rule::in([Note::STATUS_DRAFT, Note::STATUS_PUBLISHED, Note::STATUS_ARCHIVED])],
             'visibility' => ['nullable', Rule::in([Note::VISIBILITY_PRIVATE, Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC])],
-            'color' => 'nullable|string|max:30',
+            'color' => ['nullable', 'string', 'max:30', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'tags' => 'nullable|array',
             'tags.*' => 'string|max:50',
             'is_pinned' => 'nullable|boolean',
@@ -261,6 +263,7 @@ class NoteController extends Controller
         $title = !empty($validated['title']) ? trim($validated['title']) : 'Untitled Note';
 
         $note = DB::transaction(function () use ($user, $validated, $contextType, $projectId, $taskId, $contextId, $sanitizedContent, $title) {
+            $noteStatus = $validated['status'] ?? Note::STATUS_PUBLISHED;
             $note = Note::create([
                 'user_id' => $user->id,
                 'context_type' => $contextType,
@@ -269,10 +272,11 @@ class NoteController extends Controller
                 'task_id' => $taskId,
                 'title' => $title,
                 'content' => $sanitizedContent,
-                'status' => $validated['status'] ?? Note::STATUS_PUBLISHED,
+                'status' => $noteStatus,
+                'is_archived' => $noteStatus === Note::STATUS_ARCHIVED,
                 'visibility' => $validated['visibility'] ?? Note::VISIBILITY_TEAM,
                 'version' => 1,
-                'color' => $validated['color'] ?? '#ffffff',
+                'color' => !empty($validated['color']) ? strtolower($validated['color']) : '#ffffff',
                 'tags' => !empty($validated['tags']) ? array_values(array_unique($validated['tags'])) : [],
                 'is_pinned' => $validated['is_pinned'] ?? false,
             ]);
@@ -353,7 +357,7 @@ class NoteController extends Controller
             'content' => 'sometimes|required|string',
             'status' => ['nullable', Rule::in([Note::STATUS_DRAFT, Note::STATUS_PUBLISHED, Note::STATUS_ARCHIVED])],
             'visibility' => ['nullable', Rule::in([Note::VISIBILITY_PRIVATE, Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC])],
-            'color' => 'nullable|string|max:30',
+            'color' => ['nullable', 'string', 'max:30', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'tags' => 'nullable|array',
             'tags.*' => 'string|max:50',
             'is_pinned' => 'nullable|boolean',
@@ -404,7 +408,7 @@ class NoteController extends Controller
             }
 
             if (isset($validated['color'])) {
-                $updateData['color'] = $validated['color'];
+                $updateData['color'] = $validated['color'] ? strtolower($validated['color']) : '#ffffff';
             }
 
             if (array_key_exists('tags', $validated)) {
@@ -554,8 +558,8 @@ class NoteController extends Controller
     {
         $user = $request->user();
 
-        if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.view')) {
-            abort(403, 'Unauthorized.');
+        if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.update')) {
+            abort(403, 'Unauthorized to modify this note.');
         }
 
         // If note belongs to a project, check if user can create tasks in it
@@ -715,8 +719,8 @@ class NoteController extends Controller
     {
         $user = $request->user();
 
-        if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.view')) {
-            abort(403, 'Unauthorized.');
+        if (!$this->permissionService->userHasNotePermission($user, $note, 'notes.update')) {
+            abort(403, 'Unauthorized to modify this note.');
         }
 
         $validated = $request->validate([
@@ -955,16 +959,18 @@ class NoteController extends Controller
                             ->orWhereIn('project_id', $accessibleProjectIds);
                     });
             })
-            // 2. Project notes authored by other users
+            // 2. Project notes authored by other users (excluding unpublished drafts)
             ->orWhere(function ($projNotes) use ($userId, $accessibleProjectIds) {
                 $projNotes->where('user_id', '!=', $userId)
+                    ->where('status', '!=', Note::STATUS_DRAFT)
                     ->whereNotNull('project_id')
                     ->whereIn('project_id', $accessibleProjectIds)
                     ->whereIn('visibility', [Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC]);
             })
-            // 3. Task notes on personal tasks authored by other users where user is assignee
+            // 3. Task notes on personal tasks authored by other users where user is assignee (excluding unpublished drafts)
             ->orWhere(function ($taskNotes) use ($userId) {
                 $taskNotes->where('user_id', '!=', $userId)
+                    ->where('status', '!=', Note::STATUS_DRAFT)
                     ->whereNull('project_id')
                     ->whereNotNull('task_id')
                     ->whereHas('task', function ($tq) use ($userId) {
@@ -972,9 +978,10 @@ class NoteController extends Controller
                     })
                     ->whereIn('visibility', [Note::VISIBILITY_TEAM, Note::VISIBILITY_PUBLIC]);
             })
-            // 4. Workspace notes authored by other users
+            // 4. Workspace notes authored by other users (excluding unpublished drafts)
             ->orWhere(function ($wsNotes) use ($userId, $allTeammates) {
                 $wsNotes->where('user_id', '!=', $userId)
+                    ->where('status', '!=', Note::STATUS_DRAFT)
                     ->whereNull('project_id')
                     ->whereNull('task_id')
                     ->where(function ($v) use ($allTeammates) {

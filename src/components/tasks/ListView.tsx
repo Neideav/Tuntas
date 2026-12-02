@@ -10,9 +10,12 @@ import {
   Trash2,
   ChevronsUpDown,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Task, Subtask } from './types';
 import api from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
+import { formatAppDate, formatAppNumber } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 
 interface ListViewProps {
   tasks: Task[];
@@ -31,6 +34,8 @@ export function ListView({
   onDeleteTask,
   onRefreshTasks,
 }: ListViewProps) {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const [expandedTaskIds, setExpandedTaskIds] = useState<number[]>(() =>
     tasks.filter((t) => (t.subtasks?.length || 0) > 0).map((t) => t.id)
   );
@@ -63,7 +68,7 @@ export function ListView({
       await api.patch(`/subtasks/${subtask.id}/toggle`);
       onRefreshTasks();
     } catch {
-      showToast('Failed to update subtask status', 'error');
+      showToast(t('tasks.list.toasts.subtaskToggleError'), 'error');
     }
   };
 
@@ -72,10 +77,10 @@ export function ListView({
     e.stopPropagation();
     try {
       await api.delete(`/subtasks/${subtaskId}`);
-      showToast('Subtask deleted', 'success');
+      showToast(t('tasks.list.toasts.subtaskDeleted'), 'success');
       onRefreshTasks();
     } catch {
-      showToast('Failed to delete subtask', 'error');
+      showToast(t('tasks.list.toasts.subtaskDeleteError'), 'error');
     }
   };
 
@@ -96,9 +101,9 @@ export function ListView({
         setExpandedTaskIds((prev) => [...prev, taskId]);
       }
       onRefreshTasks();
-      showToast('Subtask added successfully', 'success');
+      showToast(t('tasks.list.toasts.subtaskAdded'), 'success');
     } catch {
-      showToast('Failed to add subtask', 'error');
+      showToast(t('tasks.list.toasts.subtaskAddError'), 'error');
     } finally {
       setIsSubmittingSubtask(false);
     }
@@ -125,7 +130,7 @@ export function ListView({
       <div className="flex items-center justify-between px-2 pt-1 pb-2">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-extrabold text-foreground tracking-tight">
-            All Tasks ({tasks.length})
+            {t('tasks.list.allTasks', { count: formatAppNumber(tasks.length, undefined, activeLang) })}
           </h2>
         </div>
 
@@ -136,7 +141,9 @@ export function ListView({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
           >
             <ChevronsUpDown className="h-3.5 w-3.5" />
-            <span>{expandedTaskIds.length > 0 ? 'Collapse All' : 'Expand All'}</span>
+            <span>
+              {expandedTaskIds.length > 0 ? t('tasks.list.collapseAll') : t('tasks.list.expandAll')}
+            </span>
           </button>
 
           <button
@@ -145,7 +152,7 @@ export function ListView({
             className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-            <span>Add Task</span>
+            <span>{t('tasks.list.addTask')}</span>
           </button>
         </div>
       </div>
@@ -156,7 +163,7 @@ export function ListView({
           <input
             type="text"
             autoFocus
-            placeholder="Type new task title... (Enter)"
+            placeholder={t('tasks.list.quickAddPlaceholder')}
             value={newParentTitle}
             onChange={(e) => setNewParentTitle(e.target.value)}
             onKeyDown={(e) => {
@@ -180,14 +187,14 @@ export function ListView({
             }}
             className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 cursor-pointer"
           >
-            Save
+            {t('common.save')}
           </button>
           <button
             type="button"
             onClick={() => setIsAddingParent(false)}
             className="px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       )}
@@ -216,7 +223,7 @@ export function ListView({
                 >
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 ${
-                      isExpanded ? 'rotate-0' : '-rotate-90'
+                      isExpanded ? 'rotate-0' : '-rotate-90 rtl:rotate-90'
                     }`}
                   />
                 </button>
@@ -230,7 +237,8 @@ export function ListView({
                       ? 'bg-neutral-900 border-neutral-900 dark:bg-white dark:border-white text-white dark:text-neutral-900 shadow-2xs'
                       : `${priorityRing} hover:scale-110 bg-transparent`
                   }`}
-                  title={isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
+                  title={isCompleted ? t('tasks.list.markIncomplete') : t('tasks.list.markCompleted')}
+                  aria-label={isCompleted ? t('tasks.list.markIncomplete') : t('tasks.list.markCompleted')}
                 >
                   {isCompleted && <Check className="h-3 w-3 stroke-[3]" />}
                 </button>
@@ -253,10 +261,7 @@ export function ListView({
                     {task.due_date && (
                       <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground shrink-0">
                         <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                        {new Date(task.due_date).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+                        {formatAppDate(task.due_date, { month: 'short', day: 'numeric' }, activeLang)}
                       </span>
                     )}
                   </div>
@@ -267,7 +272,7 @@ export function ListView({
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800/80 px-2 py-0.5 rounded-md">
                         <span>{task.project.title}</span>
                         <span>💼</span>
-                        {hasSubtasks && <span>· {subtasks.length}</span>}
+                        {hasSubtasks && <span>· {formatAppNumber(subtasks.length, undefined, activeLang)}</span>}
                       </span>
                     )}
 
@@ -287,17 +292,18 @@ export function ListView({
                           setExpandedTaskIds((prev) => [...prev, task.id]);
                         }
                       }}
-                      className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 ml-1 cursor-pointer"
+                      className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 ms-1 cursor-pointer"
                     >
                       <Plus className="h-3 w-3" />
-                      <span>Add subtask</span>
+                      <span>{t('tasks.list.addSubtask')}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onDeleteTask(task.id)}
-                      className="text-muted-foreground hover:text-rose-600 text-xs p-1 ml-auto transition cursor-pointer"
-                      title="Delete task"
+                      className="text-muted-foreground hover:text-rose-600 text-xs p-1 ms-auto transition cursor-pointer"
+                      title={t('tasks.list.deleteTaskTooltip')}
+                      aria-label={t('tasks.list.deleteTaskTooltip')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -313,7 +319,7 @@ export function ListView({
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.15 }}
-                    className="pl-12 pt-3 space-y-2 overflow-hidden"
+                    className="ps-12 pt-3 space-y-2 overflow-hidden"
                   >
                     {subtasks.map((sub) => (
                       <div
@@ -342,7 +348,8 @@ export function ListView({
                           type="button"
                           onClick={(e) => handleDeleteSubtask(e, sub.id)}
                           className="opacity-0 group-hover/sub:opacity-100 p-1 text-muted-foreground hover:text-rose-600 rounded transition cursor-pointer"
-                          title="Delete subtask"
+                          title={t('tasks.list.deleteSubtaskTooltip')}
+                          aria-label={t('tasks.list.deleteSubtaskTooltip')}
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -355,7 +362,7 @@ export function ListView({
                         <input
                           type="text"
                           autoFocus
-                          placeholder="New subtask title... (Enter)"
+                          placeholder={t('tasks.list.newSubtaskPlaceholder')}
                           value={subtaskTitle}
                           onChange={(e) => setSubtaskTitle(e.target.value)}
                           onKeyDown={(e) => {
@@ -370,14 +377,14 @@ export function ListView({
                           onClick={() => handleCreateSubtask(task.id)}
                           className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white cursor-pointer hover:bg-blue-700"
                         >
-                          Save
+                          {t('common.save')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setAddingSubtaskForId(null)}
                           className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                         >
-                          Cancel
+                          {t('common.cancel')}
                         </button>
                       </div>
                     )}

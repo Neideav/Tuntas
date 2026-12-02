@@ -1,0 +1,398 @@
+{
+  "settings": {
+    "loadError": "تعذّر تحميل بيانات الإعدادات.",
+    "page": {
+      "title": "مركز الإعدادات",
+      "subtitle": "أدِر ملفك الشخصي، والأمان، والإشعارات، ومظهر الواجهة، وتفضيلات مساحة عمل Tuntas.",
+      "timezoneBadge": "المنطقة الزمنية: {{timezone}}",
+      "loading": "جارٍ تحميل مركز الإعدادات..."
+    },
+    "nav": {
+      "menuTitle": "قائمة الإعدادات",
+      "categoriesAria": "فئات الإعدادات",
+      "tabsAria": "علامات تبويب التنقل في الإعدادات",
+      "profileLabel": "الملف الشخصي والحساب",
+      "profileDesc": "البيانات الشخصية، الصورة الرمزية والمنطقة الزمنية",
+      "languageLabel": "اللغة والمنطقة",
+      "languageDesc": "10 لغات، الكشف التلقائي وRTL",
+      "appearanceLabel": "المظهر",
+      "appearanceDesc": "أوضاع السمة، التمييز وكثافة العرض",
+      "notificationsLabel": "الإشعارات",
+      "notificationsDesc": "القنوات، الجداول وساعات الهدوء",
+      "securityLabel": "الأمان",
+      "securityDesc": "كلمة المرور، الجلسات والتشفير",
+      "workspaceLabel": "مساحة العمل",
+      "workspaceDesc": "طرق العرض الافتراضية، التاريخ والتنسيق",
+      "privacyLabel": "البيانات والخصوصية",
+      "privacyDesc": "تصدير بيانات CSV وأدوات الذاكرة المؤقتة",
+      "aboutLabel": "حول Tuntas",
+      "aboutDesc": "الإصدار، التقنيات وفحص الحالة"
+    },
+    "profile": {
+      "memberSinceFallback": "عضو منذ 2026",
+      "defaultUserName": "مستخدم Tuntas",
+      "changePhotoTitle": "تغيير الصورة الشخصية",
+      "changePhotoLabel": "تغيير",
+      "joinedLabel": "تاريخ الانضمام: {{date}}",
+      "uploadPhoto": "رفع صورة",
+      "removePhoto": "إزالة",
+      "fullNameLabel": "الاسم الكامل",
+      "fullNamePlaceholder": "مثال: Alex Morgan",
+      "emailLabel": "البريد الإلكتروني للحساب",
+      "emailPlaceholder": "name@company.com",
+      "timezoneLabel": "المنطقة الزمنية (معيار IANA)",
+      "timezoneHelper": "تتم مزامنة جداول المهام وسجلات النشاط والتذكيرات وفق هذه المنطقة الزمنية.",
+      "displayLanguageLabel": "لغة العرض",
+      "autoLanguageOption": "تلقائي (لغة الجهاز)",
+      "displayLanguageHelper": "لغة الواجهة المفضلة لتطبيق Tuntas.",
+      "saveChanges": "حفظ تغييرات الملف الشخصي",
+      "invalidFileFormat": "تنسيق ملف غير صالح. يُسمح فقط بملفات JPEG وPNG وWebP.",
+      "fileTooLarge": "يجب ألا يتجاوز حجم الصورة الشخصية 2 ميجابايت.",
+      "avatarUploadSuccess": "تم رفع الصورة الشخصية بنجاح.",
+      "avatarUploadError": "تعذّر رفع الصورة الشخصية.",
+      "avatarRemoveSuccess": "تمت إزالة الصورة الشخصية.",
+      "avatarRemoveError": "تعذّر إزالة الصورة الشخصية.",
+      "saveSuccessMessage": "تم تحديث الملف الشخصي وتفضيلات الحساب بنجاح.",
+      "saveSuccessToast": "تم حفظ ملف الحساب الشخصي",
+      "saveError": "تعذّر تحديث ملف الحساب الشخصي. يُرجى التحقق من البيانات المدخلة.",
+      "roles": {
+        "admin": "مدير",
+        "member": "عضو"
+      },
+      "timezones": {
+        "asiaJakarta": "Asia/Jakarta (WIB • UTC+07:00)",
+        "asiaMakassar": "Asia/Makassar (WITA • UTC+08:00)",
+        "asiaJayapura": "Asia/Jayapura (WIT • UTC+09:00)",
+        "asiaSingapore": "Asia/Singapore (SGT • UTC+08:00)",
+        "asiaTokyo": "Asia/Tokyo (JST • UTC+09:00)",
+        "utc": "UTC (التوقيت العالمي المنسق • UTC+00:00)",
+        "europeLondon": "Europe/London (GMT/BST • UTC+00:00 / +01:00)",
+        "americaNewYork": "America/New_York (EST/EDT • UTC-05:00 / -04:00)",
+        "americaLosAngeles": "America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)"
+      }
+    },
+    "appearance": {
+      "themeSectionTitle": "وضع سمة العرض",
+      "themeSectionSubtitle": "اختر سمة واجهة بصرية أحادية اللون، مصممة لتحقيق الاتساق في الوضعين الفاتح والداكن.",
+      "themes": {
+        "light": {
+          "label": "الوضع الفاتح",
+          "badge": "افتراضي",
+          "description": "خلفية بيضاء ناصعة (#FFFFFF)، سطح رمادي فاتح (#FAFAFA)، ونص أسود داكن (#111111)."
+        },
+        "dark": {
+          "label": "الوضع الداكن",
+          "description": "خلفية سوداء خالصة (#000000)، بطاقات داكنة (#171717)، حدود (#292929)، ونص أبيض (#FFFFFF)."
+        }
+      },
+      "densityTitle": "كثافة الواجهة",
+      "densities": {
+        "comfortable": {
+          "label": "مريح",
+          "description": "تباعد قياسي مع مساحات واسعة بين العناصر، مثالي لراحة القراءة."
+        },
+        "compact": {
+          "label": "مضغوط",
+          "description": "ارتفاعات صفوف ومسافات أكثر إحكامًا لعرض بيانات أكثر في شاشة واحدة."
+        }
+      },
+      "reduceMotionLabel": "تقليل الحركة",
+      "reduceMotionDesc": "يعطّل التأثيرات الحركية والانتقالات الديناميكية لتحقيق أقصى أداء وإمكانية وصول.",
+      "livePreviewLabel": "معاينة مباشرة",
+      "livePreviewWorkspace": "مساحة عمل Tuntas أحادية اللون",
+      "livePreviewActiveBadge": "نشط",
+      "livePreviewSummary": "المعاينة: السمة {{theme}}، الكثافة {{density}}، تقليل الحركة {{reducedMotion}}.",
+      "motionEnabled": "مُفعّل",
+      "motionDisabled": "مُعطّل",
+      "savedLabel": "تم الحفظ",
+      "saveButton": "تطبيق وحفظ المظهر",
+      "saveSuccessToast": "تم حفظ إعدادات المظهر بنجاح.",
+      "saveError": "تعذّر حفظ إعدادات المظهر."
+    },
+    "notifications": {
+      "loading": "جارٍ تحميل تفضيلات الإشعارات...",
+      "unsavedTitle": "لديك تغييرات تفضيلات غير محفوظة.",
+      "unsavedSubtitle": "احفظ إعداداتك لتحديث جداول تسليم الإشعارات وعوامل التصفية.",
+      "discardButton": "تجاهل",
+      "saveNowButton": "حفظ الآن",
+      "discardToast": "تم تجاهل التغييرات",
+      "resetToast": "تمت إعادة التفضيلات إلى الإعدادات الافتراضية. انقر على حفظ للتطبيق.",
+      "channelsTitle": "قنوات تسليم الإشعارات",
+      "channelsSubtitle": "اختر كيف تود استلام الإشعارات من Tuntas.",
+      "resetButton": "إعادة التعيين للافتراضي",
+      "channels": {
+        "email": {
+          "label": "إشعارات البريد الإلكتروني",
+          "description": "إرسال ملخصات المهام المهمة، ودعوات المشاريع، والتقارير إلى بريدك الإلكتروني المسجّل."
+        },
+        "inApp": {
+          "label": "مركز الإشعارات والتنبيهات داخل التطبيق",
+          "description": "عرض شارات شريط التنقل، ولافتات التنبيه، والإشعارات المنبثقة الفورية داخل التطبيق."
+        },
+        "dailyDigest": {
+          "label": "تقرير الملخص اليومي",
+          "description": "تجميع يومي لملخص الإنتاجية وجداول المهام وجدول الأعمال يُرسل كل صباح."
+        }
+      },
+      "modulesTitle": "فئات إشعارات الوحدات والمُشغّلات",
+      "modulesSubtitle": "اضبط الوحدات والأحداث المحددة المسموح لها بإطلاق الإشعارات.",
+      "modules": {
+        "taskReminders": {
+          "label": "المواعيد النهائية للمهام",
+          "description": "تذكيرات المواعيد النهائية للمهام وتحديثات الإنجاز"
+        },
+        "projectReminders": {
+          "label": "المشاريع والأعضاء",
+          "description": "دعوات الأعضاء الجدد، وتحديثات الحالة، والمعالم الرئيسية"
+        },
+        "habitReminders": {
+          "label": "متتبّع العادات",
+          "description": "تذكيرات روتينية للحفاظ على سلسلة عاداتك اليومية"
+        },
+        "goalReminders": {
+          "label": "الأهداف ونتائج OKRs",
+          "description": "تنبيهات تقدّم الأهداف وتواريخ استحقاق المعالم الرئيسية"
+        },
+        "learningReminders": {
+          "label": "وحدات التعلّم",
+          "description": "تذكيرات لجلسات الدراسة في الدورات الجارية"
+        },
+        "examReminders": {
+          "label": "الاختبارات والتقييمات",
+          "description": "إشعارات لمواعيد الاختبارات القادمة"
+        },
+        "mentionNotifications": {
+          "label": "الإشارات (@الإشارات)",
+          "description": "عند الإشارة إليك (@اسمك) في الملاحظات أو التقارير"
+        },
+        "reportNotifications": {
+          "label": "تقارير العمل",
+          "description": "مراجعات التقارير، وطلبات التعديل، والموافقات"
+        },
+        "noteNotifications": {
+          "label": "ملاحظات المستندات",
+          "description": "التعليقات الجديدة على ملاحظاتك التعاونية"
+        }
+      },
+      "quietHoursTitle": "ساعات الهدوء والتذكيرات المجدولة",
+      "quietHoursSubtitle": "كتم الإشعارات المنبثقة التلقائية أثناء ساعات الراحة أو التركيز.",
+      "quietHoursEnabled": "ساعات الهدوء مُفعّلة",
+      "quietHoursDisabled": "ساعات الهدوء مُعطّلة",
+      "quietStartLabel": "بداية ساعات الهدوء",
+      "quietStartHelper": "تنسيق 24 ساعة (مثال: 22:00)",
+      "quietEndLabel": "نهاية ساعات الهدوء",
+      "quietEndHelper": "تنسيق 24 ساعة (مثال: 07:00)",
+      "preferredTimeLabel": "وقت التذكير المفضّل",
+      "preferredTimeHelper": "وقت الملخص الصباحي (مثال: 09:00)",
+      "overnightBadgeLabel": "نطاق ليلي:",
+      "overnightDescription": "تمتد ساعات الهدوء من {{start}} حتى {{end}} في صباح اليوم التالي.",
+      "identicalQuietHoursWarning": "وقت البدء والانتهاء متطابقان. سيتم تجاهل ساعات الهدوء لأن المدة تساوي 0 دقيقة.",
+      "timezoneNotice": "تم ضبط الجداول أعلاه وفق المنطقة الزمنية لحسابك: {{timezone}}.",
+      "saveButton": "حفظ تفضيلات الإشعارات",
+      "saveSuccessMessage": "تم حفظ تفضيلات الإشعارات وساعات الهدوء بنجاح.",
+      "saveSuccessToast": "تم تحديث تفضيلات الإشعارات",
+      "saveError": "تعذّر تحديث تفضيلات الإشعارات.",
+      "validation": {
+        "quietStartFormat": "يجب أن يستخدم وقت بدء ساعات الهدوء تنسيق 24 ساعة (HH:MM، مثال: 22:00).",
+        "quietEndFormat": "يجب أن يستخدم وقت انتهاء ساعات الهدوء تنسيق 24 ساعة (HH:MM، مثال: 07:00).",
+        "preferredTimeFormat": "يجب أن يستخدم وقت التذكير المفضّل تنسيق 24 ساعة (HH:MM، مثال: 09:00).",
+        "quietHoursIdentical": "لا يمكن أن يكون وقت انتهاء ساعات الهدوء مطابقًا لوقت البدء."
+      },
+      "resetModal": {
+        "title": "إعادة تعيين تفضيلات الإشعارات؟",
+        "description": "سيؤدي هذا إلى استعادة جميع قنوات التسليم وفئات التذكير وساعات الهدوء إلى الإعدادات الافتراضية الموصى بها.",
+        "cancel": "إلغاء",
+        "confirm": "نعم، إعادة التعيين",
+        "defaultConfigHeading": "التكوين الافتراضي:",
+        "itemChannels": "القنوات: البريد الإلكتروني وداخل التطبيق مُفعّلان، الملخص اليومي مُعطّل",
+        "itemReminders": "التذكيرات: جميع الوحدات الـ 9 مُفعّلة",
+        "itemQuietHours": "ساعات الهدوء: مُعطّلة (الجدول الافتراضي 22:00 – 07:00)",
+        "itemPreferredTime": "وقت التذكير المفضّل: 09:00"
+      }
+    },
+    "security": {
+      "changePasswordTitle": "تغيير كلمة مرور الحساب",
+      "currentPasswordLabel": "كلمة المرور الحالية",
+      "currentPasswordPlaceholder": "أدخل كلمة المرور الحالية",
+      "showCurrentPassword": "إظهار كلمة المرور الحالية",
+      "hideCurrentPassword": "إخفاء كلمة المرور الحالية",
+      "newPasswordLabel": "كلمة المرور الجديدة",
+      "newPasswordPlaceholder": "8 أحرف على الأقل",
+      "showNewPassword": "إظهار كلمة المرور الجديدة",
+      "hideNewPassword": "إخفاء كلمة المرور الجديدة",
+      "confirmPasswordLabel": "تأكيد كلمة المرور الجديدة",
+      "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور الجديدة",
+      "showConfirmPassword": "إظهار تأكيد كلمة المرور",
+      "hideConfirmPassword": "إخفاء تأكيد كلمة المرور",
+      "passwordStrengthLabel": "قوة كلمة المرور:",
+      "strengthStrong": "قوية",
+      "strengthFair": "متوسطة",
+      "strengthWeak": "ضعيفة",
+      "checks": {
+        "minLength": "✓ 8 أحرف على الأقل",
+        "hasNumber": "✓ تحتوي على رقم",
+        "mixedCase": "✓ أحرف كبيرة وصغيرة",
+        "match": "✓ كلمتا المرور متطابقتان",
+        "noMatch": "✗ غير متطابقتين"
+      },
+      "logoutOtherDevices": "تسجيل الخروج من جميع جلسات الأجهزة الأخرى بعد تغيير كلمة المرور",
+      "updatePasswordButton": "تحديث كلمة المرور",
+      "validation": {
+        "minLength": "يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل.",
+        "mismatch": "تأكيد كلمة المرور الجديدة غير متطابق."
+      },
+      "passwordUpdateSuccessMessage": "تم تغيير كلمة المرور بنجاح.",
+      "passwordUpdateSuccessToast": "تم تحديث كلمة المرور بنجاح",
+      "passwordUpdateError": "تعذّر تحديث كلمة المرور. يُرجى التحقق من كلمة المرور الحالية.",
+      "sessionsTitle": "الجلسات النشطة والأجهزة",
+      "sessionsSubtitle": "قائمة رموز جلسات Sanctum المصادَق عليها عبر أجهزتك.",
+      "refreshSessions": "تحديث",
+      "signOutOthers": "تسجيل الخروج من جميع الجلسات الأخرى",
+      "loadingSessions": "جارٍ تحميل الجلسات النشطة...",
+      "noSessions": "لم يتم العثور على جلسات نشطة.",
+      "thisDeviceBadge": "هذا الجهاز",
+      "unknownDate": "غير معروف",
+      "createdAt": "تاريخ الإنشاء: {{date}}",
+      "lastActiveAt": "آخر نشاط: {{date}}",
+      "signOutThisSession": "تسجيل الخروج من هذه الجلسة",
+      "revokeAccess": "إلغاء الوصول",
+      "sessionRevokedRedirectToast": "تم إلغاء جلستك. جارٍ إعادة التوجيه إلى صفحة تسجيل الدخول...",
+      "sessionRevokedToast": "تم إلغاء جلسة الجهاز بنجاح.",
+      "sessionRevokeError": "تعذّر إلغاء جلسة الجهاز.",
+      "revokeOthersSuccessToast": "تم تسجيل الخروج من جميع جلسات الأجهزة الأخرى بنجاح.",
+      "revokeOthersError": "تعذّر تسجيل الخروج من الجلسات الأخرى.",
+      "cancel": "إلغاء",
+      "revokeCurrentModalTitle": "إنهاء الجلسة الحالية؟",
+      "revokeDeviceModalTitle": "إلغاء وصول الجهاز؟",
+      "confirmSignOutNow": "نعم، تسجيل الخروج الآن",
+      "confirmRevokeAccess": "نعم، إلغاء الوصول",
+      "revokeCurrentModalBody": "سيتم تسجيل خروجك من جلسة المتصفح هذه وإعادة توجيهك إلى صفحة تسجيل الدخول.",
+      "revokeDeviceModalBody": "سيفقد الجهاز «{{name}}» الوصول إلى حسابك فورًا.",
+      "revokeOthersModalTitle": "تسجيل الخروج من جميع الجلسات الأخرى؟",
+      "confirmSignOutAll": "تسجيل الخروج من الكل",
+      "revokeOthersModalBody": "سيتم إلغاء جميع جلسات الأجهزة المتصلة الأخرى فورًا، وستبقى جلسة المتصفح الحالية فقط نشطة."
+    },
+    "workspace": {
+      "title": "إعدادات مساحة العمل الافتراضية",
+      "subtitle": "خصّص السلوك الافتراضي لطرق عرض المهام والتقويم والتنقل في Tuntas.",
+      "defaultTaskViewLabel": "عرض المهام الافتراضي",
+      "taskViews": {
+        "list": {
+          "label": "عرض القائمة",
+          "description": "تخطيط جدولي متسلسل يعرض تواريخ الاستحقاق والوسوم بوضوح."
+        },
+        "board": {
+          "label": "عرض لوحة Kanban",
+          "description": "أعمدة بصرية تفاعلية منظمة حسب الحالة (قيد الانتظار، قيد التنفيذ، قيد المراجعة، مكتمل)."
+        }
+      },
+      "defaultSidebarLabel": "حالة الشريط الجانبي الافتراضية لسطح المكتب",
+      "sidebarStates": {
+        "expanded": {
+          "label": "مُوسّع",
+          "description": "يعرض تسميات قائمة التنقل الكاملة ومجموعات الفئات."
+        },
+        "collapsed": {
+          "label": "مطوي",
+          "description": "يعرض أيقونات التنقل فقط، مما يوفر مساحة عمل أوسع."
+        }
+      },
+      "calendarStartLabel": "يوم بداية التقويم",
+      "calendarStartOptions": {
+        "monday": "الإثنين (معيار ISO)",
+        "sunday": "الأحد"
+      },
+      "dateFormatLabel": "تنسيق التاريخ",
+      "dateFormatOptions": {
+        "ddmmyyyy": "DD/MM/YYYY (مثال: 29/11/2026)",
+        "yyyymmdd": "YYYY-MM-DD (ISO - مثال: 2026-11-29)",
+        "mmddyyyy": "MM/DD/YYYY (النظام الأمريكي - مثال: 11/29/2026)"
+      },
+      "timeFormatLabel": "تنسيق الوقت",
+      "timeFormatOptions": {
+        "24h": "24 ساعة (مثال: 14:30)",
+        "12h": "12 ساعة (مثال: 02:30 PM)"
+      },
+      "savedLabel": "تم الحفظ",
+      "saveButton": "حفظ تفضيلات مساحة العمل",
+      "saveSuccessToast": "تم حفظ تفضيلات مساحة العمل بنجاح.",
+      "saveError": "تعذّر حفظ تفضيلات مساحة العمل."
+    },
+    "privacy": {
+      "exportTitle": "تصدير بياناتك (تصدير CSV موثوق)",
+      "exportSubtitle": "نزّل بياناتك في أي وقت بتنسيق CSV القياسي المتوافق مع Excel أو Google Sheets أو غيرها من أدوات تحليل البيانات.",
+      "exports": {
+        "tasks": {
+          "title": "قائمة المهام",
+          "description": "جميع المهام والحالات والأولويات والمواعيد النهائية"
+        },
+        "projects": {
+          "title": "بيانات المشاريع",
+          "description": "المشاريع النشطة وأدوار الأعضاء والملخصات"
+        },
+        "productivity": {
+          "title": "مؤشرات الإنتاجية",
+          "description": "معدلات إنجاز المهام والدرجات ووقت التركيز"
+        },
+        "learning": {
+          "title": "تقدّم التعلّم",
+          "description": "أنشطة المواد التعليمية ووحدات الدورات"
+        },
+        "exams": {
+          "title": "سجل الاختبارات",
+          "description": "نتائج التقييمات ودرجات الاختبارات والمواعيد"
+        }
+      },
+      "downloadCsv": "تنزيل CSV",
+      "downloadingCsv": "جارٍ التنزيل...",
+      "exportSuccessToast": "تم تنزيل ملف تصدير CSV «{{filename}}» بنجاح.",
+      "exportError": "تعذّر تنزيل تصدير {{type}}.",
+      "pdfTitle": "تصدير التقارير السردية وتقارير العمل (تنسيق PDF)",
+      "pdfSubtitle": "يتم تصدير تقارير العمل وسرديات السبرينت وملخصات الأنشطة وموافقات المراجعة بتنسيق PDF الرسمي والاحترافي بمقاس A4.",
+      "openReportsButton": "فتح التقارير",
+      "cacheTitle": "إدارة الذاكرة المؤقتة والتخزين في المتصفح",
+      "clearCacheLabel": "مسح ذاكرة API المؤقتة المحلية",
+      "clearCacheDesc": "يمسح ذاكرة طلبات API المؤقتة في متصفحك لجلب أحدث البيانات من الخادم.",
+      "clearedLabel": "تم المسح",
+      "clearCacheButton": "مسح الذاكرة المؤقتة",
+      "clearCacheSuccessToast": "تم مسح ذاكرة API المؤقتة المحلية في المتصفح بنجاح.",
+      "clearCacheError": "تعذّر مسح الذاكرة المؤقتة المحلية.",
+      "policyTitle": "سياسة الخصوصية وعزل المستأجرين",
+      "policyDescription": "تم بناء Tuntas وفق مبدأ عزل المستأجرين المتعددين الصارم (Multi-Tenant Isolation). كل استعلام قاعدة بيانات وتقرير وملاحظة ومهمة محصور بشكل صريح في الحساب والمشاريع التي تحمل فيها عضوية نشطة.",
+      "policyBullets": {
+        "noTracking": "خالية تمامًا من أي نصوص برمجية للتتبع من جهات خارجية.",
+        "directCsv": "يتم إنشاء ملفات تصدير CSV بشكل مباشر وآمن دون وسطاء.",
+        "sanctumAuth": "تستخدم المصادقة رموز Laravel Sanctum المشفّرة مع إلغاء تلقائي عند تسجيل الخروج."
+      }
+    },
+    "about": {
+      "versionBadge": "v2.0.0 ENTERPRISE",
+      "subtitle": "مجموعة إنتاجية حديثة متكاملة لإدارة المهام ومساحات العمل التعاونية.",
+      "buildLabel": "الإصدار {{build}}",
+      "diagnosticsTitle": "التشخيص المباشر لصحة النظام",
+      "rerunCheck": "إعادة الفحص",
+      "apiStatusLabel": "حالة واجهة برمجة التطبيقات الخلفية",
+      "statusOperational": "يعمل بشكل طبيعي",
+      "statusDegraded": "أداء منخفض / بيئة تجريبية",
+      "databaseLabel": "قاعدة بيانات MariaDB/MySQL",
+      "databaseConnected": "متصلة",
+      "latencyLabel": "زمن استجابة الطلب",
+      "latencyValue": "{{ms}} مللي ثانية",
+      "measuring": "جارٍ القياس...",
+      "techStackTitle": "الحزمة التقنية والمكوّنات",
+      "techRoles": {
+        "nextjs": "موجّه تطبيق الواجهة الأمامية",
+        "react": "بنية مكوّنات واجهة المستخدم",
+        "tailwind": "نظام تصميم حديث",
+        "motion": "تفاعلات دقيقة سلسة",
+        "laravel": "محرّك واجهة RESTful البرمجية",
+        "database": "قاعدة بيانات علائقية",
+        "sanctum": "مصادقة آمنة بالرموز",
+        "typescript": "قاعدة برمجية صارمة الأنواع"
+      },
+      "docsTitle": "الوثائق الرسمية والمستودع",
+      "copyright": "حقوق النشر © 2026 Tuntas Suite. جميع الحقوق محفوظة.",
+      "githubRepo": "مستودع GitHub"
+    }
+  }
+}

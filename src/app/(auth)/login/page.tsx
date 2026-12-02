@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation, Trans } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
-import { AUTH_MESSAGES } from '@/lib/locale';
 import {
   AuthLayout,
   AuthUnderlineInput,
@@ -17,6 +17,7 @@ import {
 import { AlertCircle, ArrowRight, UserPlus } from 'lucide-react';
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -55,15 +56,15 @@ export default function LoginPage() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setEmailError(AUTH_MESSAGES.emailRequired);
+      setEmailError(t('auth.validation.emailRequired'));
       isValid = false;
     } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setEmailError(AUTH_MESSAGES.emailInvalid);
+      setEmailError(t('auth.validation.emailInvalid'));
       isValid = false;
     }
 
     if (!password) {
-      setPasswordError(AUTH_MESSAGES.passwordRequired);
+      setPasswordError(t('auth.validation.passwordRequired'));
       isValid = false;
     }
 
@@ -95,6 +96,7 @@ export default function LoginPage() {
 
         localStorage.setItem('tuntas_token', response.data.data.token);
         localStorage.setItem('tuntas_user', JSON.stringify(response.data.data.user));
+        window.dispatchEvent(new CustomEvent('tuntas:auth-changed'));
 
         if (rememberMe) {
           localStorage.setItem('tuntas_remember', 'true');
@@ -113,13 +115,10 @@ export default function LoginPage() {
       setInteractionState('error');
 
       if (err?.response?.status === 401) {
-        setServerError('Invalid email or password. Please try again.');
+        setServerError(t('auth.errors.invalidCredentials'));
       } else {
         setServerError(
-          extractApiErrorMessage(
-            err,
-            'Sign in failed. Please check your email and password and try again.'
-          )
+          extractApiErrorMessage(err, t('auth.errors.loginFailed'))
         );
       }
 
@@ -135,8 +134,8 @@ export default function LoginPage() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Welcome back!"
-      subtitle="Please enter your account credentials"
+      title={t('auth.welcomeBack')}
+      subtitle={t('auth.loginSubtitle')}
     >
       <div className="space-y-4">
         {/* Global Error Banner */}
@@ -153,9 +152,15 @@ export default function LoginPage() {
             <div className="flex items-start gap-2.5 text-xs text-foreground font-semibold leading-relaxed">
               <AlertCircle className="h-4 w-4 shrink-0 text-foreground mt-0.5" />
               <div>
-                <p className="font-bold text-[13px] text-foreground">Account Not Registered</p>
+                <p className="font-bold text-[13px] text-foreground">
+                  {t('auth.accountNotRegisteredTitle')}
+                </p>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
-                  The email <span className="font-semibold text-foreground">{email}</span> is not registered on Tuntas yet. Please create an account first to continue.
+                  <Trans
+                    i18nKey="auth.accountNotRegisteredDesc"
+                    values={{ email }}
+                    components={{ strong: <span className="font-semibold text-foreground" /> }}
+                  />
                 </p>
               </div>
             </div>
@@ -164,8 +169,8 @@ export default function LoginPage() {
               className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-full bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 active:scale-[0.99] text-xs font-bold transition shadow-xs cursor-pointer"
             >
               <UserPlus className="h-3.5 w-3.5" />
-              <span>Create Account Now</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>{t('auth.createAccountNow')}</span>
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Link>
           </div>
         )}
@@ -175,9 +180,9 @@ export default function LoginPage() {
           <AuthUnderlineInput
             id="login-email"
             name="email"
-            label="Email"
+            label={t('auth.emailLabel')}
             type="email"
-            placeholder="name@email.com"
+            placeholder={t('auth.emailPlaceholder')}
             value={email}
             error={emailError || undefined}
             onChange={(e) => {
@@ -196,8 +201,8 @@ export default function LoginPage() {
           <PasswordInput
             id="login-password"
             name="password"
-            label="Password"
-            placeholder="••••••••••••"
+            label={t('auth.passwordLabel')}
+            placeholder={t('auth.passwordPlaceholder')}
             value={password}
             error={passwordError || undefined}
             onChange={(e) => {
@@ -226,14 +231,14 @@ export default function LoginPage() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white focus:ring-0 accent-neutral-900 dark:accent-neutral-100 cursor-pointer"
               />
-              <span className="text-[11px] font-medium">Remember me for 30 days</span>
+              <span className="text-[11px] font-medium">{t('auth.rememberMe')}</span>
             </label>
 
             <Link
               href="/forgot-password"
               className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:text-foreground hover:underline transition"
             >
-              Forgot password?
+              {t('auth.forgotPasswordLink')}
             </Link>
           </div>
 
@@ -246,22 +251,22 @@ export default function LoginPage() {
             {loading ? (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
-              <span>Sign In</span>
+              <span>{t('auth.signIn')}</span>
             )}
           </button>
 
           {/* Google OAuth Button */}
-          <GoogleAuthButton label="Sign in with Google" disabled={loading} />
+          <GoogleAuthButton label={t('auth.signInWithGoogle')} disabled={loading} />
         </form>
 
         {/* Footer Registration Link */}
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-2">
-          Don&apos;t have an account?{' '}
+          {t('auth.noAccountPrompt')}{' '}
           <Link
             href={email ? `/register?email=${encodeURIComponent(email)}` : '/register'}
             className="font-bold text-foreground hover:underline transition"
           >
-            Sign Up
+            {t('auth.signUp')}
           </Link>
         </p>
       </div>

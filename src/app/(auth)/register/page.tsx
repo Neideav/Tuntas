@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
-import { AUTH_MESSAGES } from '@/lib/locale';
 import {
   AuthLayout,
   AuthUnderlineInput,
@@ -17,6 +17,7 @@ import {
 import { AlertCircle } from 'lucide-react';
 
 export default function RegisterPage() {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,32 +56,32 @@ export default function RegisterPage() {
     setConfirmError(null);
 
     if (!name.trim()) {
-      setNameError(AUTH_MESSAGES.nameRequired);
+      setNameError(t('auth.validation.nameRequired'));
       isValid = false;
     }
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setEmailError(AUTH_MESSAGES.emailRequired);
+      setEmailError(t('auth.validation.emailRequired'));
       isValid = false;
     } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setEmailError(AUTH_MESSAGES.emailInvalid);
+      setEmailError(t('auth.validation.emailInvalid'));
       isValid = false;
     }
 
     if (!password) {
-      setPasswordError(AUTH_MESSAGES.passwordRequired);
+      setPasswordError(t('auth.validation.passwordRequired'));
       isValid = false;
     } else if (password.length < 8) {
-      setPasswordError(AUTH_MESSAGES.passwordMinLength);
+      setPasswordError(t('auth.validation.passwordMinLength'));
       isValid = false;
     }
 
     if (!passwordConfirmation) {
-      setConfirmError('Please confirm your password.');
+      setConfirmError(t('auth.validation.confirmPasswordRequired'));
       isValid = false;
     } else if (password !== passwordConfirmation) {
-      setConfirmError(AUTH_MESSAGES.passwordMismatch);
+      setConfirmError(t('auth.validation.passwordMismatch'));
       isValid = false;
     }
 
@@ -113,6 +114,7 @@ export default function RegisterPage() {
 
         localStorage.setItem('tuntas_token', response.data.data.token);
         localStorage.setItem('tuntas_user', JSON.stringify(response.data.data.user));
+        window.dispatchEvent(new CustomEvent('tuntas:auth-changed'));
 
         const params = new URLSearchParams(window.location.search);
         const redirectParam = sanitizeRedirectPath(params.get('redirect'));
@@ -124,10 +126,7 @@ export default function RegisterPage() {
       setInteractionState('error');
 
       setServerError(
-        extractApiErrorMessage(
-          err,
-          'Account registration failed. Please check your details and try again.'
-        )
+        extractApiErrorMessage(err, t('auth.errors.registerFailed'))
       );
 
       setTimeout(() => {
@@ -141,8 +140,8 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Create Your Account"
-      subtitle="Start your productivity journey with Tuntas"
+      title={t('auth.createAccountTitle')}
+      subtitle={t('auth.registerSubtitle')}
     >
       <div className="space-y-4">
         {/* Global Error Alert */}
@@ -158,9 +157,9 @@ export default function RegisterPage() {
           <AuthUnderlineInput
             id="register-name"
             name="name"
-            label="Full Name"
+            label={t('auth.fullNameLabel')}
             type="text"
-            placeholder="Alex Morgan"
+            placeholder={t('auth.fullNamePlaceholder')}
             value={name}
             error={nameError || undefined}
             onChange={(e) => {
@@ -176,9 +175,9 @@ export default function RegisterPage() {
           <AuthUnderlineInput
             id="register-email"
             name="email"
-            label="Email Address"
+            label={t('auth.emailAddressLabel')}
             type="email"
-            placeholder="name@email.com"
+            placeholder={t('auth.emailPlaceholder')}
             value={email}
             error={emailError || undefined}
             onChange={(e) => {
@@ -197,8 +196,8 @@ export default function RegisterPage() {
           <PasswordInput
             id="register-password"
             name="password"
-            label="Password (Min. 8 Characters)"
-            placeholder="••••••••••••"
+            label={t('auth.passwordMinLabel')}
+            placeholder={t('auth.passwordPlaceholder')}
             value={password}
             error={passwordError || undefined}
             onChange={(e) => {
@@ -222,8 +221,8 @@ export default function RegisterPage() {
           <PasswordInput
             id="register-password-confirm"
             name="password_confirmation"
-            label="Confirm Password"
-            placeholder="••••••••••••"
+            label={t('auth.confirmPasswordLabel')}
+            placeholder={t('auth.passwordPlaceholder')}
             value={passwordConfirmation}
             error={confirmError || undefined}
             onChange={(e) => {
@@ -242,7 +241,7 @@ export default function RegisterPage() {
 
           {/* Terms & Privacy Notice */}
           <p className="text-[11px] text-neutral-500 dark:text-neutral-400 pt-1 leading-relaxed">
-            By signing up, you agree to the Tuntas Terms of Service and Privacy Policy.
+            {t('auth.termsNotice')}
           </p>
 
           {/* Submit Button */}
@@ -254,22 +253,22 @@ export default function RegisterPage() {
             {loading ? (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white dark:border-neutral-900 border-t-transparent" />
             ) : (
-              <span>Create Tuntas Account</span>
+              <span>{t('auth.createTuntasAccount')}</span>
             )}
           </button>
 
           {/* Google OAuth Button */}
-          <GoogleAuthButton label="Sign up with Google" disabled={loading} />
+          <GoogleAuthButton label={t('auth.signUpWithGoogle')} disabled={loading} />
         </form>
 
         {/* Footer Link to Login */}
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-2">
-          Already have an account?{' '}
+          {t('auth.haveAccountPrompt')}{' '}
           <Link
             href="/login"
             className="font-bold text-foreground hover:underline transition"
           >
-            Sign In
+            {t('auth.signIn')}
           </Link>
         </p>
       </div>

@@ -13,7 +13,9 @@ import {
   Activity,
   ExternalLink,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 
@@ -30,7 +32,25 @@ interface HealthData {
   environment?: string;
 }
 
+interface TechStackItemDef {
+  name: string;
+  labelKey: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const TECH_STACK: TechStackItemDef[] = [
+  { name: 'Next.js 15', labelKey: 'settings.about.techRoles.nextjs', icon: Layers },
+  { name: 'React 19', labelKey: 'settings.about.techRoles.react', icon: Code2 },
+  { name: 'Tailwind CSS v4', labelKey: 'settings.about.techRoles.tailwind', icon: Server },
+  { name: 'Motion / Framer', labelKey: 'settings.about.techRoles.motion', icon: Activity },
+  { name: 'Laravel 12', labelKey: 'settings.about.techRoles.laravel', icon: Server },
+  { name: 'MariaDB / MySQL', labelKey: 'settings.about.techRoles.database', icon: Cpu },
+  { name: 'Laravel Sanctum', labelKey: 'settings.about.techRoles.sanctum', icon: Shield },
+  { name: 'TypeScript 5.x', labelKey: 'settings.about.techRoles.typescript', icon: Code2 },
+];
+
 export function AboutSection() {
+  const { t } = useTranslation();
   const [health, setHealth] = useState<HealthData | null>(null);
   const [latency, setLatency] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -71,17 +91,17 @@ export function AboutSection() {
                 TUNTAS
               </h3>
               <Badge variant="in_progress" size="sm">
-                v2.0.0 ENTERPRISE
+                {t('settings.about.versionBadge')}
               </Badge>
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Modern Fullstack Task & Collaborative Workspace Productivity Suite.
+              {t('settings.about.subtitle')}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-              Build 2026.11
+              {t('settings.about.buildLabel', { build: '2026.11' })}
             </span>
           </div>
         </div>
@@ -92,7 +112,7 @@ export function AboutSection() {
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-foreground" />
               <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                Live System Health Diagnostics
+                {t('settings.about.diagnosticsTitle')}
               </h4>
             </div>
 
@@ -104,7 +124,7 @@ export function AboutSection() {
               leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
               className="text-xs"
             >
-              Re-run Check
+              {t('settings.about.rerunCheck')}
             </Button>
           </div>
 
@@ -112,21 +132,21 @@ export function AboutSection() {
             {/* Overall Status */}
             <div className="p-3.5 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                Backend API Status
+                {t('settings.about.apiStatusLabel')}
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 {isHealthy ? (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-foreground" />
                     <span className="text-xs font-bold text-foreground">
-                      Operational
+                      {t('settings.about.statusOperational')}
                     </span>
                   </>
                 ) : (
                   <>
                     <AlertCircle className="h-4 w-4 text-neutral-500" />
                     <span className="text-xs font-bold text-foreground">
-                      Degraded / Sandbox
+                      {t('settings.about.statusDegraded')}
                     </span>
                   </>
                 )}
@@ -136,12 +156,12 @@ export function AboutSection() {
             {/* Database Connection */}
             <div className="p-3.5 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                MariaDB/MySQL Database
+                {t('settings.about.databaseLabel')}
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 <CheckCircle2 className="h-4 w-4 text-foreground" />
                 <span className="text-xs font-bold text-foreground">
-                  Connected
+                  {t('settings.about.databaseConnected')}
                 </span>
               </div>
             </div>
@@ -149,11 +169,13 @@ export function AboutSection() {
             {/* Response Latency */}
             <div className="p-3.5 rounded-xl border border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-neutral-800/30">
               <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                Request Latency
+                {t('settings.about.latencyLabel')}
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 <span className="text-xs font-bold text-foreground">
-                  {latency !== null ? `${latency} ms` : 'Measuring...'}
+                  {latency !== null
+                    ? t('settings.about.latencyValue', { ms: formatAppNumber(latency) })
+                    : t('settings.about.measuring')}
                 </span>
               </div>
             </div>
@@ -166,21 +188,12 @@ export function AboutSection() {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <Cpu className="h-4 w-4 text-foreground" />
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Technology Stack & Components
+            {t('settings.about.techStackTitle')}
           </h3>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { name: 'Next.js 15', role: 'Frontend App Router', icon: Layers },
-            { name: 'React 19', role: 'UI Component Architecture', icon: Code2 },
-            { name: 'Tailwind CSS v4', role: 'Modern Design System', icon: Server },
-            { name: 'Motion / Framer', role: 'Fluid Micro-Interactions', icon: Activity },
-            { name: 'Laravel 12', role: 'RESTful API Engine', icon: Server },
-            { name: 'MariaDB / MySQL', role: 'Relational Database', icon: Cpu },
-            { name: 'Laravel Sanctum', role: 'Secure Token Authentication', icon: Shield },
-            { name: 'TypeScript 5.x', role: 'Strict Type-Safe Codebase', icon: Code2 },
-          ].map((tech) => {
+          {TECH_STACK.map((tech) => {
             const Icon = tech.icon;
             return (
               <div
@@ -194,7 +207,7 @@ export function AboutSection() {
                   </span>
                 </div>
                 <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
-                  {tech.role}
+                  {t(tech.labelKey)}
                 </p>
               </div>
             );
@@ -206,10 +219,10 @@ export function AboutSection() {
       <div className="bg-card rounded-2xl border border-border p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-0.5">
           <div className="text-xs font-bold text-foreground">
-            Official Documentation & Repository
+            {t('settings.about.docsTitle')}
           </div>
           <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-            Copyright © 2026 Tuntas Suite. All rights reserved.
+            {t('settings.about.copyright')}
           </p>
         </div>
 
@@ -219,7 +232,7 @@ export function AboutSection() {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800 transition-colors"
         >
-          <span>GitHub Repository</span>
+          <span>{t('settings.about.githubRepo')}</span>
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>

@@ -1,4 +1,12 @@
 import axios, { AxiosInstance, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import i18n from '@/lib/i18n/config';
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_ACTIVE_STORAGE_KEY,
+  LANGUAGE_MANUAL_STORAGE_KEY,
+  LANGUAGE_MODE_STORAGE_KEY,
+  normalizeLocaleCode,
+} from '@/lib/i18n/languages';
 
 /**
  * Determine the appropriate API base URL:
@@ -97,6 +105,11 @@ export async function logoutSession(redirect?: (path: string) => void): Promise<
     if (typeof window !== 'undefined') {
       localStorage.removeItem('tuntas_token');
       localStorage.removeItem('tuntas_user');
+      localStorage.removeItem(LANGUAGE_MODE_STORAGE_KEY);
+      localStorage.removeItem(LANGUAGE_MANUAL_STORAGE_KEY);
+      localStorage.removeItem(LANGUAGE_ACTIVE_STORAGE_KEY);
+      try { sessionStorage.removeItem('tuntas_language_guest_changed'); } catch {}
+      window.dispatchEvent(new CustomEvent('tuntas:auth-changed'));
     }
     clearApiCache();
     redirect?.('/login');
@@ -138,10 +151,19 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     url.includes('/auth/reset-password') ||
     url.includes('/health');
 
-  if (typeof window !== 'undefined' && !isPublicAuthEndpoint) {
-    const token = localStorage.getItem('tuntas_token');
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+  if (typeof window !== 'undefined') {
+    if (config.headers) {
+      const activeLang =
+        normalizeLocaleCode(localStorage.getItem(LANGUAGE_ACTIVE_STORAGE_KEY)) ||
+        normalizeLocaleCode(document.documentElement.lang) ||
+        DEFAULT_LANGUAGE;
+      config.headers['Accept-Language'] = activeLang;
+      if (!isPublicAuthEndpoint) {
+        const token = localStorage.getItem('tuntas_token');
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+      }
     }
   }
   return config;
@@ -310,50 +332,81 @@ const rawGet = api.get.bind(api);
   return promise as Promise<R>;
 };
 
+const SERVER_MESSAGE_KEY_MAP: Record<string, string> = {
+  'this email is not registered yet. please create an account first.': 'serverMessages.emailNotRegistered',
+  'the password you entered is incorrect. please try again.': 'serverMessages.wrongPassword',
+  'settings saved successfully.': 'serverMessages.settingsSaved',
+};
+
+export function localizeServerMessage(message: string): string {
+  if (!message) return message;
+  const key = SERVER_MESSAGE_KEY_MAP[message.trim().toLowerCase()];
+  if (key && i18n.isInitialized) {
+    const translated = i18n.t(key);
+    if (translated && translated !== key) {
+      return translated;
+    }
+  }
+  return message;
+}
+
 /**
  * Extract a human-readable error message from an API error response.
  */
-export function extractApiErrorMessage(err: unknown, fallback = 'A server error occurred.'): string {
-  if (!err) return fallback;
+export function extractApiErrorMessage(err: unknown, fallback?: string): string {
+  const defaultFallback = fallback || (i18n.isInitialized ? i18n.t('common.unexpectedError') : 'An unexpected error occurred.');
+  if (!err) return defaultFallback;
   const axiosErr = err as AxiosError<ApiErrorResponse>;
 
   if (axiosErr.response?.data?.errors) {
     const errMap = axiosErr.response.data.errors;
     const firstKey = Object.keys(errMap)[0];
     if (firstKey && errMap[firstKey]?.[0]) {
-      return errMap[firstKey][0];
+      return localizeServerMessage(errMap[firstKey][0]);
     }
   }
 
   if (axiosErr.response?.data?.message) {
-    return axiosErr.response.data.message;
+    return localizeServerMessage(axiosErr.response.data.message);
   }
 
   if (axiosErr.message === 'Network Error') {
-    return 'Unable to connect to the server. Please check your network connection.';
+    return i18n.isInitialized
+      ? i18n.t('common.networkError')
+      : 'Unable to connect to the server. Please check your network connection.';
   }
 
   if (axiosErr.code === 'ECONNABORTED') {
-    return 'The server request timed out. Please try again.';
+    return i18n.isInitialized
+      ? i18n.t('common.timeoutError')
+      : 'The server request timed out. Please try again.';
   }
 
   if (axiosErr.response?.status === 403) {
-    return 'You do not have permission to perform this action.';
+    return i18n.isInitialized
+      ? i18n.t('common.forbiddenError')
+      : 'You do not have permission to perform this action.';
   }
 
   if (axiosErr.response?.status === 404) {
-    return 'The requested resource was not found.';
+    return i18n.isInitialized
+      ? i18n.t('common.notFoundError')
+      : 'The requested resource was not found.';
   }
 
   if (axiosErr.response?.status === 429) {
-    return 'Too many requests. Please wait a moment and try again.';
+    return i18n.isInitialized
+      ? i18n.t('common.rateLimitError')
+      : 'Too many requests. Please wait a moment and try again.';
   }
 
   if (axiosErr.response && axiosErr.response.status >= 500) {
-    return 'The server encountered an internal error. Please try again later.';
+    return i18n.isInitialized
+      ? i18n.t('common.serverError')
+      : 'The server encountered an internal error. Please try again later.';
   }
 
-  return axiosErr.message || fallback;
+  return axiosErr.message || defaultFallback;
 }
 
 /**

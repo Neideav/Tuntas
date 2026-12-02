@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import { LucideIcon, Inbox } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 
 export interface EmptyStateProps {
@@ -15,14 +18,18 @@ export interface EmptyStateProps {
 
 export function EmptyState({
   icon: Icon = Inbox,
-  title = 'No data yet',
-  description = 'There are no records or items available to display right now.',
+  title,
+  description,
   actionLabel,
   onAction,
   secondaryActionLabel,
   onSecondaryAction,
   className = '',
 }: EmptyStateProps) {
+  const { t } = useTranslation();
+  const displayTitle = title ?? t('common.noDataTitle');
+  const displayDescription = description ?? t('common.noDataDescription');
+
   return (
     <div className={`flex flex-col items-center justify-center p-8 sm:p-12 text-center bg-surface rounded-2xl border border-border ${className}`}>
       {/* Icon Wrapper: Crisp elevated container */}
@@ -30,8 +37,8 @@ export function EmptyState({
         <Icon className="h-6 w-6 stroke-[1.75]" />
       </div>
 
-      <h4 className="text-sm font-bold text-foreground tracking-tight">{title}</h4>
-      <p className="mt-1 max-w-sm text-xs text-text-secondary leading-relaxed">{description}</p>
+      <h4 className="text-sm font-bold text-foreground tracking-tight">{displayTitle}</h4>
+      <p className="mt-1 max-w-sm text-xs text-text-secondary leading-relaxed">{displayDescription}</p>
 
       {/* Action Buttons */}
       {(actionLabel || secondaryActionLabel) && (

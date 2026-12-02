@@ -74,3 +74,32 @@ export interface CategoryItem {
   name: string;
   color?: string;
 }
+
+export const TASK_STATUS_OPTIONS: ReadonlyArray<{ value: Task['status']; labelKey: string }> = [
+  { value: 'todo', labelKey: 'workspace.status.todo' },
+  { value: 'in_progress', labelKey: 'workspace.status.in_progress' },
+  { value: 'in_review', labelKey: 'workspace.status.in_review' },
+  { value: 'completed', labelKey: 'workspace.status.completed' },
+];
+
+export const TASK_PRIORITY_OPTIONS: ReadonlyArray<{ value: Task['priority']; labelKey: string }> = [
+  { value: 'low', labelKey: 'workspace.priority.low' },
+  { value: 'medium', labelKey: 'workspace.priority.medium' },
+  { value: 'high', labelKey: 'workspace.priority.high' },
+  { value: 'urgent', labelKey: 'workspace.priority.urgent' },
+];
+
+export const TASK_STATUS_LABEL_KEYS: Record<string, string> = {
+  todo: 'workspace.status.todo',
+  in_progress: 'workspace.status.in_progress',
+  in_review: 'workspace.status.in_review',
+  completed: 'workspace.status.completed',
+  cancelled: 'workspace.status.cancelled',
+};
+
+export const TASK_PRIORITY_LABEL_KEYS: Record<string, string> = {
+  low: 'workspace.priority.low',
+  medium: 'workspace.priority.medium',
+  high: 'workspace.priority.high',
+  urgent: 'workspace.priority.urgent',
+};

@@ -18,14 +18,17 @@ import {
   LogOut,
   RefreshCw,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage, getApiValidationErrors } from '@/lib/api';
-import { APP_LOCALE } from '@/lib/locale';
+import { formatAppDateTime } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { showToast } from '@/components/ui/Toast';
 import { AuthSessionToken } from './types';
 
 export function SecuritySection() {
+  const { t } = useTranslation();
+
   // Password State
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -85,12 +88,12 @@ export function SecuritySection() {
     setPasswordFieldErrors({});
 
     if (!hasMinLength) {
-      setPasswordErrorMsg('New password must be at least 8 characters long.');
+      setPasswordErrorMsg(t('settings.security.validation.minLength'));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordErrorMsg('New password confirmation does not match.');
+      setPasswordErrorMsg(t('settings.security.validation.mismatch'));
       return;
     }
 
@@ -104,8 +107,8 @@ export function SecuritySection() {
       });
 
       if (res.data?.success) {
-        setPasswordStatusMsg('Password changed successfully.');
-        showToast('Password updated successfully', 'success');
+        setPasswordStatusMsg(t('settings.security.passwordUpdateSuccessMessage'));
+        showToast(t('settings.security.passwordUpdateSuccessToast'), 'success');
 
         // Clean up password input state immediately
         setCurrentPassword('');
@@ -125,7 +128,7 @@ export function SecuritySection() {
       }
       const msg = extractApiErrorMessage(
         err,
-        'Failed to update password. Please verify your current password.'
+        t('settings.security.passwordUpdateError')
       );
       setPasswordErrorMsg(msg);
       showToast(msg, 'error');
@@ -144,18 +147,18 @@ export function SecuritySection() {
 
       if (res.data?.success) {
         if (res.data.is_current) {
-          showToast('Your session has been revoked. Redirecting to sign in...', 'info');
+          showToast(t('settings.security.sessionRevokedRedirectToast'), 'info');
           localStorage.removeItem('tuntas_token');
           localStorage.removeItem('tuntas_user');
           window.location.href = '/login';
           return;
         }
 
-        showToast('Device session revoked successfully.', 'success');
-        setTokens((prev) => prev.filter((t) => t.id !== token.id));
+        showToast(t('settings.security.sessionRevokedToast'), 'success');
+        setTokens((prev) => prev.filter((item) => item.id !== token.id));
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to revoke device session.'), 'error');
+      showToast(extractApiErrorMessage(err, t('settings.security.sessionRevokeError')), 'error');
     } finally {
       setRevokingTokenId(null);
       setSelectedTokenToRevoke(null);
@@ -168,11 +171,11 @@ export function SecuritySection() {
       const res = await api.post('/auth/tokens/revoke-others');
 
       if (res.data?.success) {
-        showToast(res.data.message || 'All other device sessions signed out successfully.', 'success');
+        showToast(res.data.message || t('settings.security.revokeOthersSuccessToast'), 'success');
         fetchTokens();
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to sign out other sessions.'), 'error');
+      showToast(extractApiErrorMessage(err, t('settings.security.revokeOthersError')), 'error');
     } finally {
       setRevokingOthers(false);
       setIsRevokeOthersModalOpen(false);
@@ -194,18 +197,15 @@ export function SecuritySection() {
   };
 
   const formatDate = (isoString: string | null) => {
-    if (!isoString) return 'Unknown';
-    try {
-      return new Date(isoString).toLocaleString(APP_LOCALE, {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return isoString;
-    }
+    if (!isoString) return t('settings.security.unknownDate');
+    const formatted = formatAppDateTime(isoString, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return formatted === '—' ? isoString : formatted;
   };
 
   return (
@@ -215,7 +215,7 @@ export function SecuritySection() {
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <KeyRound className="h-4 w-4 text-foreground" />
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Change Account Password
+            {t('settings.security.changePasswordTitle')}
           </h3>
         </div>
 
@@ -249,22 +249,26 @@ export function SecuritySection() {
           {/* Current Password */}
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Current Password
+              {t('settings.security.currentPasswordLabel')}
             </label>
             <div className="relative">
               <input
                 type={showCurrent ? 'text' : 'password'}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter your current password"
+                placeholder={t('settings.security.currentPasswordPlaceholder')}
                 required
-                className="w-full h-10 px-3.5 pr-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
+                className="w-full h-10 ps-3.5 pe-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
               />
               <button
                 type="button"
                 onClick={() => setShowCurrent(!showCurrent)}
-                aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
+                aria-label={
+                  showCurrent
+                    ? t('settings.security.hideCurrentPassword')
+                    : t('settings.security.showCurrentPassword')
+                }
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
               >
                 {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -278,22 +282,26 @@ export function SecuritySection() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                New Password
+                {t('settings.security.newPasswordLabel')}
               </label>
               <div className="relative">
                 <input
                   type={showNew ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
+                  placeholder={t('settings.security.newPasswordPlaceholder')}
                   required
-                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
+                  className="w-full h-10 ps-3.5 pe-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew(!showNew)}
-                  aria-label={showNew ? 'Hide new password' : 'Show new password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
+                  aria-label={
+                    showNew
+                      ? t('settings.security.hideNewPassword')
+                      : t('settings.security.showNewPassword')
+                  }
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
                 >
                   {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -305,22 +313,26 @@ export function SecuritySection() {
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Confirm New Password
+                {t('settings.security.confirmPasswordLabel')}
               </label>
               <div className="relative">
                 <input
                   type={showConfirm ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
+                  placeholder={t('settings.security.confirmPasswordPlaceholder')}
                   required
-                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
+                  className="w-full h-10 ps-3.5 pe-10 rounded-xl border border-border bg-card text-foreground text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
+                  aria-label={
+                    showConfirm
+                      ? t('settings.security.hideConfirmPassword')
+                      : t('settings.security.showConfirmPassword')
+                  }
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 hover:text-foreground cursor-pointer"
                 >
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -339,7 +351,9 @@ export function SecuritySection() {
               className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 dark:bg-neutral-800/40 border border-border space-y-2 overflow-hidden"
             >
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-neutral-600 dark:text-neutral-300">Password Strength:</span>
+                <span className="text-neutral-600 dark:text-neutral-300">
+                  {t('settings.security.passwordStrengthLabel')}
+                </span>
                 <span
                   className={
                     strengthScore >= 4
@@ -349,7 +363,11 @@ export function SecuritySection() {
                       : 'text-rose-600 font-bold'
                   }
                 >
-                  {strengthScore >= 4 ? 'Strong' : strengthScore >= 2 ? 'Fair' : 'Weak'}
+                  {strengthScore >= 4
+                    ? t('settings.security.strengthStrong')
+                    : strengthScore >= 2
+                    ? t('settings.security.strengthFair')
+                    : t('settings.security.strengthWeak')}
                 </span>
               </div>
 
@@ -365,16 +383,18 @@ export function SecuritySection() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
                 <span className={hasMinLength ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
-                  ✓ Min. 8 characters
+                  {t('settings.security.checks.minLength')}
                 </span>
                 <span className={hasNumber ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
-                  ✓ Contains a number
+                  {t('settings.security.checks.hasNumber')}
                 </span>
                 <span className={hasMixedCase ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
-                  ✓ Upper & lowercase
+                  {t('settings.security.checks.mixedCase')}
                 </span>
                 <span className={passwordsMatch ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-neutral-400 dark:text-neutral-500'}>
-                  {passwordsMatch ? '✓ Passwords match' : '✗ Do not match'}
+                  {passwordsMatch
+                    ? t('settings.security.checks.match')
+                    : t('settings.security.checks.noMatch')}
                 </span>
               </div>
             </motion.div>
@@ -390,7 +410,7 @@ export function SecuritySection() {
                 className="h-4 w-4 text-neutral-900 dark:text-white rounded focus:ring-neutral-400 cursor-pointer"
               />
               <span className="text-xs text-neutral-700 dark:text-neutral-300">
-                Sign out all other device sessions after changing password
+                {t('settings.security.logoutOtherDevices')}
               </span>
             </label>
           </div>
@@ -401,7 +421,7 @@ export function SecuritySection() {
               loading={savingPassword}
               leftIcon={<Save className="h-4 w-4" />}
             >
-              Update Password
+              {t('settings.security.updatePasswordButton')}
             </Button>
           </div>
         </form>
@@ -414,10 +434,10 @@ export function SecuritySection() {
             <Shield className="h-4 w-4 text-foreground" />
             <div>
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-                Active Sessions & Devices
+                {t('settings.security.sessionsTitle')}
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                List of authenticated Sanctum session tokens across your devices.
+                {t('settings.security.sessionsSubtitle')}
               </p>
             </div>
           </div>
@@ -431,7 +451,7 @@ export function SecuritySection() {
               leftIcon={<RefreshCw className="h-3 w-3" />}
               className="text-xs h-8"
             >
-              Refresh
+              {t('settings.security.refreshSessions')}
             </Button>
 
             {tokens.length > 1 && (
@@ -442,7 +462,7 @@ export function SecuritySection() {
                 leftIcon={<LogOut className="h-3 w-3" />}
                 className="text-xs h-8"
               >
-                Sign Out All Other Sessions
+                {t('settings.security.signOutOthers')}
               </Button>
             )}
           </div>
@@ -450,11 +470,11 @@ export function SecuritySection() {
 
         {loadingTokens ? (
           <div className="p-8 text-center text-xs text-neutral-400 dark:text-neutral-500 animate-pulse">
-            Loading active sessions...
+            {t('settings.security.loadingSessions')}
           </div>
         ) : tokens.length === 0 ? (
           <div className="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-800/30 dark:bg-neutral-800/40 rounded-xl">
-            No active sessions found.
+            {t('settings.security.noSessions')}
           </div>
         ) : (
           <div className="space-y-3">
@@ -489,14 +509,14 @@ export function SecuritySection() {
                       </span>
                       {token.is_current && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-200 dark:bg-neutral-700 text-foreground border border-neutral-300 dark:border-neutral-600">
-                          This Device
+                          {t('settings.security.thisDeviceBadge')}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400 flex-wrap">
-                      <span>Created: {formatDate(token.created_at)}</span>
+                      <span>{t('settings.security.createdAt', { date: formatDate(token.created_at) })}</span>
                       {token.last_used_at && (
-                        <span>• Last active: {formatDate(token.last_used_at)}</span>
+                        <span>• {t('settings.security.lastActiveAt', { date: formatDate(token.last_used_at) })}</span>
                       )}
                     </div>
                   </div>
@@ -514,7 +534,9 @@ export function SecuritySection() {
                         : 'text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
                     }`}
                   >
-                    {token.is_current ? 'Sign Out This Session' : 'Revoke Access'}
+                    {token.is_current
+                      ? t('settings.security.signOutThisSession')
+                      : t('settings.security.revokeAccess')}
                   </Button>
                 </div>
               </motion.div>
@@ -527,7 +549,11 @@ export function SecuritySection() {
       <Modal
         isOpen={Boolean(selectedTokenToRevoke)}
         onClose={() => setSelectedTokenToRevoke(null)}
-        title={selectedTokenToRevoke?.is_current ? 'End Current Session?' : 'Revoke Device Access?'}
+        title={
+          selectedTokenToRevoke?.is_current
+            ? t('settings.security.revokeCurrentModalTitle')
+            : t('settings.security.revokeDeviceModalTitle')
+        }
         maxWidth="md"
         footer={
           <div className="flex justify-end gap-2">
@@ -536,7 +562,7 @@ export function SecuritySection() {
               size="sm"
               onClick={() => setSelectedTokenToRevoke(null)}
             >
-              Cancel
+              {t('settings.security.cancel')}
             </Button>
             <Button
               variant="danger"
@@ -544,15 +570,17 @@ export function SecuritySection() {
               loading={revokingTokenId === selectedTokenToRevoke?.id}
               onClick={handleConfirmRevokeSingle}
             >
-              {selectedTokenToRevoke?.is_current ? 'Yes, Sign Out Now' : 'Yes, Revoke Access'}
+              {selectedTokenToRevoke?.is_current
+                ? t('settings.security.confirmSignOutNow')
+                : t('settings.security.confirmRevokeAccess')}
             </Button>
           </div>
         }
       >
         <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
           {selectedTokenToRevoke?.is_current
-            ? 'You will be signed out of this browser session and redirected to the sign-in page.'
-            : `Device "${selectedTokenToRevoke?.name}" will immediately lose access to your account.`}
+            ? t('settings.security.revokeCurrentModalBody')
+            : t('settings.security.revokeDeviceModalBody', { name: selectedTokenToRevoke?.name })}
         </p>
       </Modal>
 
@@ -560,7 +588,7 @@ export function SecuritySection() {
       <Modal
         isOpen={isRevokeOthersModalOpen}
         onClose={() => setIsRevokeOthersModalOpen(false)}
-        title="Sign Out All Other Sessions?"
+        title={t('settings.security.revokeOthersModalTitle')}
         maxWidth="md"
         footer={
           <div className="flex justify-end gap-2">
@@ -569,7 +597,7 @@ export function SecuritySection() {
               size="sm"
               onClick={() => setIsRevokeOthersModalOpen(false)}
             >
-              Cancel
+              {t('settings.security.cancel')}
             </Button>
             <Button
               variant="danger"
@@ -577,13 +605,13 @@ export function SecuritySection() {
               loading={revokingOthers}
               onClick={handleConfirmRevokeOthers}
             >
-              Sign Out All
+              {t('settings.security.confirmSignOutAll')}
             </Button>
           </div>
         }
       >
         <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-          All other connected device sessions will be revoked immediately. Only your current browser session will remain active.
+          {t('settings.security.revokeOthersModalBody')}
         </p>
       </Modal>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   X,
   CheckCircle2,
@@ -20,11 +21,26 @@ import {
   Loader2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
-import { APP_LOCALE } from '@/lib/locale';
+import { formatAppDate, formatAppDateTime, formatAppNumber } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { downloadBlobResponse, parseBlobErrorMessage } from '@/lib/download';
 import { ReviewActionModal } from './ReviewActionModal';
 import { Badge } from '@/components/ui/Badge';
+
+const REPORT_TYPE_LABEL_KEYS: Record<string, string> = {
+  progress_report: 'reports.types.progress_report',
+  task_report: 'reports.types.task_report',
+  completion_report: 'reports.types.completion_report',
+};
+
+const REPORT_STATUS_META: Record<string, { variant: 'completed' | 'warning' | 'danger' | 'in_review' | 'in_progress' | 'default'; labelKey: string }> = {
+  approved: { variant: 'completed', labelKey: 'reports.statuses.approved' },
+  revision_requested: { variant: 'warning', labelKey: 'reports.statuses.revision_requested' },
+  rejected: { variant: 'danger', labelKey: 'reports.statuses.rejected' },
+  in_review: { variant: 'in_review', labelKey: 'reports.statuses.in_review' },
+  submitted: { variant: 'in_progress', labelKey: 'reports.statuses.submitted' },
+  draft: { variant: 'default', labelKey: 'reports.statuses.draft' },
+};
 
 interface ReportDetailModalProps {
   isOpen: boolean;
@@ -41,6 +57,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   currentUserId,
   onRefresh,
 }) => {
+  const { t } = useTranslation();
   const [report, setReport] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [actionModal, setActionModal] = useState<{
@@ -89,7 +106,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         setReport(res.data.data);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to load report details.'), 'error');
+      showToast(extractApiErrorMessage(err, t('reports.toast.loadDetailFailed')), 'error');
     } finally {
       setLoading(false);
     }
@@ -107,22 +124,22 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   const handleStartReview = async () => {
     try {
       await api.post(`/reports/${report.id}/start-review`);
-      showToast('Report review started.', 'success');
+      showToast(t('reports.toast.reviewStarted'), 'success');
       fetchReportDetails();
       onRefresh();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to start review.'), 'error');
+      showToast(extractApiErrorMessage(err, t('reports.toast.startReviewFailed')), 'error');
     }
   };
 
   const handleSubmitDraft = async () => {
     try {
       await api.post(`/reports/${report.id}/submit`);
-      showToast('Report submitted for review!', 'success');
+      showToast(t('reports.toast.submitted'), 'success');
       fetchReportDetails();
       onRefresh();
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to submit report.'), 'error');
+      showToast(extractApiErrorMessage(err, t('reports.toast.submitFailed')), 'error');
     }
   };
 
@@ -134,7 +151,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
     const summary = (report.summary || '').replace(/<[^>]*>/g, '').trim();
 
     if (!title && !content && !summary) {
-      showToast('Report does not have valid content to export to PDF.', 'error');
+      showToast(t('reports.toast.noPdfContent'), 'error');
       return;
     }
 
@@ -149,9 +166,9 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
       const defaultFilename = `Report-${cleanTitle}-${dateStr}.pdf`;
 
       const filename = await downloadBlobResponse(res, defaultFilename);
-      showToast(`PDF document "${filename}" downloaded successfully.`, 'success');
+      showToast(t('reports.toast.pdfDownloaded', { filename }), 'success');
     } catch (err) {
-      const msg = await parseBlobErrorMessage(err, 'Failed to export report PDF document.');
+      const msg = await parseBlobErrorMessage(err, t('reports.toast.pdfExportFailed'));
       showToast(msg, 'error');
     } finally {
       setExportingPdf(false);
@@ -159,20 +176,13 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   };
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return <Badge variant="completed">Approved</Badge>;
-      case 'revision_requested':
-        return <Badge variant="warning">Revision Requested</Badge>;
-      case 'rejected':
-        return <Badge variant="danger">Rejected</Badge>;
-      case 'in_review':
-        return <Badge variant="in_review">In Review</Badge>;
-      case 'submitted':
-        return <Badge variant="in_progress">Submitted</Badge>;
-      default:
-        return <Badge variant="default">Draft</Badge>;
-    }
+    const meta = REPORT_STATUS_META[status] ?? REPORT_STATUS_META.draft;
+    return <Badge variant={meta.variant}>{t(meta.labelKey)}</Badge>;
+  };
+
+  const getReportTypeLabel = (type?: string) => {
+    const key = type ? REPORT_TYPE_LABEL_KEYS[type] : undefined;
+    return key ? t(key) : type?.replace(/_/g, ' ') || t('reports.types.default');
   };
 
   const toggleSnapshot = (reviewId: number) => {
@@ -191,15 +201,15 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                  {report?.type?.replace('_', ' ') || 'Report'}
+                  {getReportTypeLabel(report?.type)}
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-neutral-200 dark:bg-neutral-700/80 text-[10px] font-bold text-neutral-700 dark:text-neutral-300">
-                  v{report?.version || 1}
+                  {t('reports.page.card.version', { version: report?.version || 1 })}
                 </span>
                 {report && getStatusBadge(report.status)}
               </div>
               <h2 className="text-lg font-bold text-foreground line-clamp-1 mt-0.5">
-                {report?.title || 'Loading...'}
+                {report?.title || t('common.loading')}
               </h2>
             </div>
           </div>
@@ -210,20 +220,22 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 onClick={handleExportPdf}
                 disabled={exportingPdf}
                 className="px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-surface-elevated hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-border shadow-2xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                title="Export official document as PDF"
+                title={t('reports.detail.exportPdfTooltip')}
               >
                 {exportingPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Download className="h-3.5 w-3.5" />
                 )}
-                <span className="hidden sm:inline">{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
+                <span className="hidden sm:inline">
+                  {exportingPdf ? t('reports.detail.exporting') : t('reports.detail.exportPdf')}
+                </span>
               </button>
             )}
             <button
               onClick={onClose}
-              aria-label="Close modal"
-              className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
+              aria-label={t('common.closeModal')}
+              className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -234,28 +246,28 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6">
           {loading ? (
             <div className="py-12 flex justify-center text-xs text-neutral-400 dark:text-neutral-500 animate-pulse">
-              Loading report data...
+              {t('reports.detail.loading')}
             </div>
           ) : report ? (
             <>
               {/* Meta Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-xs">
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Author</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">{t('reports.detail.author')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                     <User className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     {report.user?.name || '-'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Reviewer</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">{t('reports.detail.reviewer')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                     <User className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                    {report.reviewer?.name || 'Unassigned'}
+                    {report.reviewer?.name || t('reports.detail.unassigned')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Context</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">{t('reports.detail.context')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5 capitalize">
                     {report.project ? (
                       <span className="text-neutral-900 dark:text-white font-medium flex items-center gap-1">
@@ -268,21 +280,21 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                         {report.task.title}
                       </span>
                     ) : (
-                      'Workspace'
+                      t('reports.detail.workspace')
                     )}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">Submitted On</span>
+                  <span className="text-[11px] text-neutral-400 dark:text-neutral-500 block">{t('reports.detail.submittedOn')}</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                     <Calendar className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                     {report.submitted_at
-                      ? new Date(report.submitted_at).toLocaleDateString(APP_LOCALE, {
+                      ? formatAppDate(report.submitted_at, {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric',
                         })
-                      : 'Draft'}
+                      : t('reports.statuses.draft')}
                   </span>
                 </div>
               </div>
@@ -293,15 +305,15 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   <div className="flex items-center gap-2">
                     <CheckSquare className="h-4 w-4 text-foreground shrink-0" />
                     <div>
-                      <span className="font-bold">Linked Task: {report.task.title}</span>
-                      <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200">
-                        Task Status: {report.task.status}
+                      <span className="font-bold">{t('reports.detail.linkedTask', { title: report.task.title })}</span>
+                      <span className="ms-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200">
+                        {t('reports.detail.taskStatus', { status: report.task.status })}
                       </span>
                     </div>
                   </div>
                   {isApproved && (
                     <span className="text-[11px] font-bold text-neutral-900 dark:text-white bg-neutral-200 dark:bg-neutral-700 px-2 py-0.5 rounded-md">
-                      Report Requirement Met
+                      {t('reports.detail.requirementMet')}
                     </span>
                   )}
                 </div>
@@ -310,14 +322,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               {/* Executive Summary */}
               {report.summary && (
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-800">
-                  <h4 className="text-xs font-bold text-foreground mb-1">Executive Summary</h4>
+                  <h4 className="text-xs font-bold text-foreground mb-1">{t('reports.detail.executiveSummary')}</h4>
                   <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">{report.summary}</p>
                 </div>
               )}
 
               {/* Content Box */}
               <div>
-                <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">Report Content</h4>
+                <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">{t('reports.detail.reportContent')}</h4>
                 <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/40 text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap font-mono">
                   {report.content}
                 </div>
@@ -326,17 +338,22 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               {/* Metrics */}
               {report.metrics && (
                 <div className="p-4 rounded-xl border border-border bg-card space-y-2">
-                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Metrics & Deliverables</h4>
+                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{t('reports.detail.metricsTitle')}</h4>
                   <div className="flex flex-wrap gap-4 text-xs text-neutral-700 dark:text-neutral-300">
                     {report.metrics.hours_spent !== undefined && (
                       <div className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 font-medium">
-                        Hours Spent: <strong className="text-foreground">{report.metrics.hours_spent} hrs</strong>
+                        {t('reports.detail.hoursSpent')}{' '}
+                        <strong className="text-foreground">
+                          {t('reports.detail.hoursValue', { hours: formatAppNumber(report.metrics.hours_spent) })}
+                        </strong>
                       </div>
                     )}
                   </div>
                   {Array.isArray(report.metrics.deliverables) && report.metrics.deliverables.length > 0 && (
                     <div className="pt-2">
-                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold block mb-1">Deliverables List:</span>
+                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-semibold block mb-1">
+                        {t('reports.detail.deliverablesList')}
+                      </span>
                       <ul className="list-disc list-inside space-y-1 text-xs text-neutral-700 dark:text-neutral-300">
                         {report.metrics.deliverables.map((d: string, idx: number) => (
                           <li key={idx}>{d}</li>
@@ -351,7 +368,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               <div className="pt-2">
                 <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-3 flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-foreground" />
-                  <span>Review & Decision Audit History ({report.reviews?.length || 0})</span>
+                  <span>{t('reports.detail.auditHistoryTitle', { count: report.reviews?.length || 0 })}</span>
                 </h4>
 
                 {report.reviews && report.reviews.length > 0 ? (
@@ -359,17 +376,19 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     {report.reviews.map((rev: any) => (
                       <div
                         key={rev.id}
-                        className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white space-y-2 text-xs"
+                        className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-card space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             {getStatusBadge(rev.status)}
                             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                              by <strong>{rev.reviewer?.name || 'Reviewer'}</strong> (Version {rev.version})
+                              {t('reports.detail.reviewedBy')}{' '}
+                              <strong>{rev.reviewer?.name || t('reports.detail.reviewerFallback')}</strong>{' '}
+                              {t('reports.detail.versionBadge', { version: rev.version })}
                             </span>
                           </div>
                           <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                            {new Date(rev.created_at).toLocaleString(APP_LOCALE)}
+                            {formatAppDateTime(rev.created_at)}
                           </span>
                         </div>
 
@@ -388,21 +407,21 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                             >
                               {expandedSnapshots[rev.id] ? (
                                 <>
-                                  <ChevronUp className="h-3 w-3" /> Hide Content Snapshot at Review
+                                  <ChevronUp className="h-3 w-3" /> {t('reports.detail.hideSnapshot')}
                                 </>
                               ) : (
                                 <>
-                                  <ChevronDown className="h-3 w-3" /> View Content Snapshot at Review
+                                  <ChevronDown className="h-3 w-3" /> {t('reports.detail.viewSnapshot')}
                                 </>
                               )}
                             </button>
                             {expandedSnapshots[rev.id] && (
                               <div className="mt-2 p-3 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-[11px] font-mono whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">
                                 <p className="font-bold text-foreground mb-1">
-                                  Title: {rev.report_snapshot.title}
+                                  {t('reports.detail.snapshotTitle', { title: rev.report_snapshot.title })}
                                 </p>
                                 <p className="mb-1 text-neutral-800 dark:text-neutral-200">
-                                  {rev.report_snapshot.summary || 'No summary'}
+                                  {rev.report_snapshot.summary || t('reports.detail.snapshotNoSummary')}
                                 </p>
                                 <hr className="my-2 border-neutral-300 dark:border-neutral-700" />
                                 {rev.report_snapshot.content}
@@ -414,7 +433,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">No review history for this report yet.</p>
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 italic">{t('reports.detail.noReviewHistory')}</p>
                 )}
               </div>
             </>
@@ -429,7 +448,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer"
             >
-              Close
+              {t('common.close')}
             </button>
             {report && (
               <button
@@ -437,14 +456,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 onClick={handleExportPdf}
                 disabled={exportingPdf}
                 className="px-3.5 py-2 text-xs font-semibold text-foreground bg-surface hover:bg-surface-elevated border border-border rounded-xl shadow-2xs transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
-                title="Export report document as A4 PDF"
+                title={t('reports.detail.exportPdfA4Tooltip')}
               >
                 {exportingPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Download className="h-3.5 w-3.5" />
                 )}
-                <span>{exportingPdf ? 'Exporting PDF...' : 'Export PDF'}</span>
+                <span>{exportingPdf ? t('reports.detail.exportingPdf') : t('reports.detail.exportPdf')}</span>
               </button>
             )}
           </div>
@@ -457,8 +476,8 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 onClick={handleSubmitDraft}
                 className="px-4 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
-                <Send className="h-3.5 w-3.5" />
-                <span>Submit for Review</span>
+                <Send className="h-3.5 w-3.5 rtl:rotate-180" />
+                <span>{t('reports.detail.actions.submitForReview')}</span>
               </button>
             )}
 
@@ -469,12 +488,12 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 className="px-4 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Resubmit Revision</span>
+                <span>{t('reports.detail.actions.resubmitRevision')}</span>
               </button>
             )}
 
-            {/* Reviewer actions (ONLY if NOT author) */}
-            {!isAuthor && (isSubmitted || isInReview) && (
+            {/* Reviewer actions (ONLY if NOT author AND user has review/approve permission) */}
+            {!isAuthor && (isSubmitted || isInReview) && (report.can_review || report.can_approve) && (
               <>
                 {isSubmitted && (
                   <button
@@ -483,36 +502,38 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                     className="px-3.5 py-2 text-xs font-semibold text-foreground bg-surface hover:bg-surface-elevated border border-border rounded-xl transition cursor-pointer flex items-center gap-1.5"
                   >
                     <Clock className="h-3.5 w-3.5" />
-                    <span>Start Review</span>
+                    <span>{t('reports.detail.actions.startReview')}</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={() => setActionModal({ isOpen: true, action: 'request_revision' })}
-                  className="px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 border border-amber-200 dark:border-amber-800 rounded-xl transition cursor-pointer flex items-center gap-1.5"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  <span>Request Revision</span>
+                  <span>{t('reports.detail.actions.requestRevision')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActionModal({ isOpen: true, action: 'reject' })}
-                  className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 border border-rose-200 dark:border-rose-800 rounded-xl transition cursor-pointer flex items-center gap-1.5"
                 >
                   <XCircle className="h-3.5 w-3.5" />
-                  <span>Reject</span>
+                  <span>{t('reports.detail.actions.reject')}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setActionModal({ isOpen: true, action: 'approve' })}
-                  className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Approve Report</span>
-                </button>
+                {report.can_approve !== false && (
+                  <button
+                    type="button"
+                    onClick={() => setActionModal({ isOpen: true, action: 'approve' })}
+                    className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>{t('reports.detail.actions.approveReport')}</span>
+                  </button>
+                )}
               </>
             )}
           </div>

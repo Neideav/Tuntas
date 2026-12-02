@@ -105,6 +105,7 @@ class AnalyticsService
 
         $projectId = !empty($params['project_id']) ? (int) $params['project_id'] : null;
         $categoryId = !empty($params['category_id']) ? (int) $params['category_id'] : null;
+        $hasExplicitRange = !empty($params['range']) || !empty($params['start_date']) || !empty($params['end_date']);
 
         // Base query for tasks
         $taskQuery = Task::where('user_id', $userId);
@@ -113,6 +114,13 @@ class AnalyticsService
         }
         if ($categoryId) {
             $taskQuery->where('category_id', $categoryId);
+        }
+        if ($hasExplicitRange && ($params['range'] ?? 'this_month') !== 'this_month') {
+            $taskQuery->where(function ($q) use ($start, $end) {
+                $q->whereBetween('created_at', [$start, $end])
+                  ->orWhereBetween('due_date', [$start, $end])
+                  ->orWhereBetween('completed_at', [$start, $end]);
+            });
         }
 
         $allTasks = (clone $taskQuery)->get();
@@ -212,19 +220,20 @@ class AnalyticsService
         $bestStreak = $habits->max('best_streak') ?? 0;
         $totalFreezeTokens = (int) $habits->sum('freeze_tokens');
 
-        $thirtyDaysAgo = $now->copy()->subDays(29)->startOfDay();
+        $periodStartDate = $start->copy()->toDateString();
+        $periodEndDate = $end->copy()->toDateString();
+        $periodDays = max(1, $start->copy()->startOfDay()->diffInDays($end->copy()->startOfDay()) + 1);
         $recentHabitLogs = HabitLog::where('user_id', $userId)
-            ->where('log_date', '>=', $thirtyDaysAgo->toDateString())
+            ->whereBetween('log_date', [$periodStartDate, $periodEndDate])
             ->where('is_completed', true)
             ->count();
 
-        $prevThirtyDaysAgo = $thirtyDaysAgo->copy()->subDays(30);
         $prevHabitLogs = HabitLog::where('user_id', $userId)
-            ->whereBetween('log_date', [$prevThirtyDaysAgo->toDateString(), $thirtyDaysAgo->toDateString()])
+            ->whereBetween('log_date', [$prevStart->toDateString(), $prevEnd->toDateString()])
             ->where('is_completed', true)
             ->count();
 
-        $possibleHabitEvents = max(1, $totalHabits * 30);
+        $possibleHabitEvents = max(1, $totalHabits * $periodDays);
         $habitConsistencyRate = round(($recentHabitLogs / $possibleHabitEvents) * 100, 1);
         $prevHabitConsistencyRate = round(($prevHabitLogs / $possibleHabitEvents) * 100, 1);
 
@@ -249,11 +258,17 @@ class AnalyticsService
         $completedGoalMilestones = $goalMilestones->where('is_completed', true)->count();
 
         // Learning & Exams Overview (for unified analytics matrix)
-        $learningSessions = LearningSession::where('user_id', $userId)->get();
+        $learningQuery = LearningSession::where('user_id', $userId);
+        $examQuery = ExamAttempt::where('user_id', $userId)->where('status', 'completed');
+        if ($hasExplicitRange) {
+            $learningQuery->whereBetween('session_date', [$start->toDateString(), $end->toDateString()]);
+            $examQuery->whereBetween('submitted_at', [$start, $end]);
+        }
+        $learningSessions = $learningQuery->get();
         $totalStudyMinutes = (int) $learningSessions->sum('duration_minutes');
         $totalStudyHours = round($totalStudyMinutes / 60, 1);
 
-        $examAttempts = ExamAttempt::where('user_id', $userId)->where('status', 'completed')->get();
+        $examAttempts = $examQuery->get();
         $totalAttempts = $examAttempts->count();
         $passedAttempts = $examAttempts->where('is_passed', true)->count();
         $avgScore = $totalAttempts > 0 ? round($examAttempts->avg('score_percentage'), 1) : 0.0;
@@ -740,13 +755,26 @@ class AnalyticsService
     {
         $userId = $user->id;
         $output = fopen('php://temp', 'r+');
+        $hasRange = !empty($params['range']) || !empty($params['start_date']) || !empty($params['end_date']);
+        $window = $this->resolveDateRange($params, $user->settings->timezone ?? 'UTC');
+        $start = $window['start'];
+        $end = $window['end'];
 
         switch ($type) {
             case 'tasks':
                 fputcsv($output, ['ID', 'Title', 'Status', 'Priority', 'Category', 'Project', 'Due Date', 'Completed At']);
-                Task::where('user_id', $userId)
-                    ->with(['category', 'project'])
-                    ->chunk(100, function ($tasks) use ($output) {
+                $taskExportQ = Task::where('user_id', $userId)->with(['category', 'project']);
+                if (!empty($params['project_id'])) {
+                    $taskExportQ->where('project_id', (int) $params['project_id']);
+                }
+                if ($hasRange) {
+                    $taskExportQ->where(function ($q) use ($start, $end) {
+                        $q->whereBetween('created_at', [$start, $end])
+                          ->orWhereBetween('due_date', [$start, $end])
+                          ->orWhereBetween('completed_at', [$start, $end]);
+                    });
+                }
+                $taskExportQ->chunk(100, function ($tasks) use ($output) {
                         foreach ($tasks as $t) {
                             fputcsv($output, [
                                 $t->id,
@@ -764,9 +792,11 @@ class AnalyticsService
 
             case 'projects':
                 fputcsv($output, ['ID', 'Title', 'Status', 'Progress (%)', 'Deadline', 'Milestones Count', 'Created At']);
-                Project::where('user_id', $userId)
-                    ->withCount('milestones')
-                    ->chunk(100, function ($projects) use ($output) {
+                $projExportQ = Project::where('user_id', $userId)->withCount('milestones');
+                if ($hasRange) {
+                    $projExportQ->whereBetween('created_at', [$start, $end]);
+                }
+                $projExportQ->chunk(100, function ($projects) use ($output) {
                         foreach ($projects as $p) {
                             fputcsv($output, [
                                 $p->id,
@@ -783,9 +813,11 @@ class AnalyticsService
 
             case 'learning':
                 fputcsv($output, ['ID', 'Date', 'Topic', 'Course', 'Duration (Minutes)', 'Status', 'Notes']);
-                LearningSession::where('user_id', $userId)
-                    ->with('course')
-                    ->chunk(100, function ($sessions) use ($output) {
+                $learnExportQ = LearningSession::where('user_id', $userId)->with('course');
+                if ($hasRange) {
+                    $learnExportQ->whereBetween('session_date', [$start->toDateString(), $end->toDateString()]);
+                }
+                $learnExportQ->chunk(100, function ($sessions) use ($output) {
                         foreach ($sessions as $s) {
                             fputcsv($output, [
                                 $s->id,
@@ -802,10 +834,13 @@ class AnalyticsService
 
             case 'exams':
                 fputcsv($output, ['ID', 'Blueprint Title', 'Subject', 'Score (%)', 'Passed', 'Points Earned', 'Points Possible', 'Submitted At']);
-                ExamAttempt::where('user_id', $userId)
+                $examExportQ = ExamAttempt::where('user_id', $userId)
                     ->where('status', 'completed')
-                    ->with('blueprint')
-                    ->chunk(100, function ($attempts) use ($output) {
+                    ->with('blueprint');
+                if ($hasRange) {
+                    $examExportQ->whereBetween('submitted_at', [$start, $end]);
+                }
+                $examExportQ->chunk(100, function ($attempts) use ($output) {
                         foreach ($attempts as $a) {
                             fputcsv($output, [
                                 $a->id,
@@ -819,6 +854,32 @@ class AnalyticsService
                             ]);
                         }
                     });
+                break;
+
+            case 'reports':
+                fputcsv($output, ['ID', 'Title', 'Type', 'Context', 'Project', 'Status', 'Version', 'Submitted At', 'Reviewed At', 'Created At']);
+                $repExportQ = \App\Models\WorkReport::where(function ($q) use ($userId) {
+                    $q->where('user_id', $userId)->orWhere('reviewer_id', $userId);
+                })->with('project');
+                if ($hasRange) {
+                    $repExportQ->whereBetween('created_at', [$start, $end]);
+                }
+                $repExportQ->chunk(100, function ($reports) use ($output) {
+                    foreach ($reports as $r) {
+                        fputcsv($output, [
+                            $r->id,
+                            $r->title,
+                            $r->type,
+                            $r->context_type,
+                            $r->project?->title ?? '-',
+                            $r->status,
+                            $r->version,
+                            $r->submitted_at ? Carbon::parse($r->submitted_at)->toIso8601String() : '-',
+                            $r->reviewed_at ? Carbon::parse($r->reviewed_at)->toIso8601String() : '-',
+                            $r->created_at ? Carbon::parse($r->created_at)->toIso8601String() : '-',
+                        ]);
+                    }
+                });
                 break;
 
             case 'productivity':

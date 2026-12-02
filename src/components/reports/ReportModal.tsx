@@ -2,8 +2,21 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Save, AlertCircle, FileText, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
+
+const REPORT_TYPE_OPTIONS = [
+  { value: 'progress_report', labelKey: 'reports.types.progress_report' },
+  { value: 'task_report', labelKey: 'reports.types.task_report' },
+  { value: 'completion_report', labelKey: 'reports.types.completion_report' },
+] as const;
+
+const REPORT_CONTEXT_OPTIONS = [
+  { value: 'workspace', labelKey: 'reports.modal.contextWorkspace' },
+  { value: 'project', labelKey: 'reports.modal.contextProject' },
+  { value: 'task', labelKey: 'reports.modal.contextTask' },
+] as const;
 
 interface ReportModalProps {
   isOpen: boolean;
@@ -24,6 +37,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   defaultTaskId,
   onSuccess,
 }) => {
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [summary, setSummary] = useState('');
@@ -111,11 +125,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   const handleSubmit = async (targetStatus: 'draft' | 'submitted') => {
     if (loading) return;
     if (!title.trim()) {
-      setError('Report title is required.');
+      setError(t('reports.modal.validation.titleRequired'));
       return;
     }
     if (!content.trim()) {
-      setError('Report content is required.');
+      setError(t('reports.modal.validation.contentRequired'));
       return;
     }
 
@@ -138,7 +152,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
       finalProjectId = Number(projectId) || null;
     } else if (contextType === 'task') {
       finalTaskId = Number(taskId) || null;
-      const selectedTask = tasks.find((t) => t.id === finalTaskId);
+      const selectedTask = tasks.find((task) => task.id === finalTaskId);
       if (selectedTask?.project_id) {
         finalProjectId = selectedTask.project_id;
       }
@@ -159,18 +173,18 @@ export const ReportModal: React.FC<ReportModalProps> = ({
     try {
       if (report?.id) {
         await api.put(`/reports/${report.id}`, payload);
-        showToast('Report updated successfully!', 'success');
+        showToast(t('reports.toast.updated'), 'success');
       } else {
         await api.post('/reports', payload);
         showToast(
-          targetStatus === 'draft' ? 'Report draft saved!' : 'Report submitted for review!',
+          targetStatus === 'draft' ? t('reports.toast.draftSaved') : t('reports.toast.submitted'),
           'success'
         );
       }
       onSuccess();
       onClose();
     } catch (err) {
-      setError(extractApiErrorMessage(err, 'Failed to save report.'));
+      setError(extractApiErrorMessage(err, t('reports.toast.saveFailed')));
     } finally {
       setLoading(false);
     }
@@ -187,17 +201,17 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-foreground">
-                {report ? 'Edit Work Report' : 'Create New Work Report'}
+                {report ? t('reports.modal.editTitle') : t('reports.modal.createTitle')}
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Progress, task, or completion report with review & approval workflow.
+                {t('reports.modal.subtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
+            aria-label={t('common.closeModal')}
+            className="p-1.5 rounded-lg text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -215,14 +229,14 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {/* Title */}
           <div>
             <label htmlFor="report-title" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Report Title *
+              {t('reports.modal.titleLabel')}
             </label>
             <input
               id="report-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Sprint 4 Progress Report - Authentication Module"
+              placeholder={t('reports.modal.titlePlaceholder')}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 py-2.5 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 transition bg-surface"
             />
           </div>
@@ -231,7 +245,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label htmlFor="report-type" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Report Type
+                {t('reports.modal.typeLabel')}
               </label>
               <select
                 id="report-type"
@@ -239,15 +253,17 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 onChange={(e) => setType(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
-                <option value="progress_report">Progress Report</option>
-                <option value="task_report">Task Report</option>
-                <option value="completion_report">Completion Report</option>
+                {REPORT_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {t(opt.labelKey)}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div>
               <label htmlFor="report-context-type" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Report Context
+                {t('reports.modal.contextLabel')}
               </label>
               <select
                 id="report-context-type"
@@ -255,9 +271,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 onChange={(e) => setContextType(e.target.value as any)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
-                <option value="workspace">Workspace (Independent / Personal)</option>
-                <option value="project">Project (Project-linked)</option>
-                <option value="task">Task (Task-specific)</option>
+                {REPORT_CONTEXT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {t(opt.labelKey)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -266,7 +284,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {contextType === 'project' && (
             <div>
               <label htmlFor="report-project-id" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Select Project *
+                {t('reports.modal.selectProjectLabel')}
               </label>
               <select
                 id="report-project-id"
@@ -274,7 +292,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
-                <option value="">-- Select Related Project --</option>
+                <option value="">{t('reports.modal.selectProjectPlaceholder')}</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.title}
@@ -287,7 +305,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {contextType === 'task' && (
             <div>
               <label htmlFor="report-task-id" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Select Task *
+                {t('reports.modal.selectTaskLabel')}
               </label>
               <select
                 id="report-task-id"
@@ -295,10 +313,10 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 onChange={(e) => setTaskId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-foreground focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               >
-                <option value="">-- Select Related Task --</option>
-                {tasks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title} {t.requires_report ? '⚠️ (Report Required)' : ''}
+                <option value="">{t('reports.modal.selectTaskPlaceholder')}</option>
+                {tasks.map((task) => (
+                  <option key={task.id} value={task.id}>
+                    {task.title} {task.requires_report ? t('reports.modal.taskReportRequired') : ''}
                   </option>
                 ))}
               </select>
@@ -308,14 +326,14 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {/* Summary */}
           <div>
             <label htmlFor="report-summary" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Executive Summary (Optional)
+              {t('reports.modal.summaryLabel')}
             </label>
             <input
               id="report-summary"
               type="text"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="1-2 sentence summary of the report's key takeaways..."
+              placeholder={t('reports.modal.summaryPlaceholder')}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3.5 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
             />
           </div>
@@ -323,18 +341,21 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {/* Content */}
           <div>
             <label htmlFor="report-content" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Detailed Report Content *
+              {t('reports.modal.contentLabel')}
             </label>
             <textarea
               id="report-content"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Describe the background, completed work, blockers, test results, and findings..."
+              placeholder={t('reports.modal.contentPlaceholder')}
               rows={8}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3.5 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white focus:ring-1 focus:ring-neutral-400 transition font-mono leading-relaxed bg-surface"
             />
             <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1">
-              Supports mention tags such as <code className="text-neutral-900 dark:text-white font-semibold">@user</code> and <code className="text-neutral-900 dark:text-white font-semibold">@role:admin</code>.
+              {t('reports.modal.mentionHintPrefix')}{' '}
+              <code className="text-neutral-900 dark:text-white font-semibold">@user</code>{' '}
+              {t('reports.modal.mentionHintAnd')}{' '}
+              <code className="text-neutral-900 dark:text-white font-semibold">@role:admin</code>.
             </p>
           </div>
 
@@ -342,7 +363,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
             <div>
               <label htmlFor="report-hours-spent" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Estimated Hours Spent (Optional)
+                {t('reports.modal.hoursLabel')}
               </label>
               <input
                 id="report-hours-spent"
@@ -351,19 +372,19 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 step="0.5"
                 value={hoursSpent}
                 onChange={(e) => setHoursSpent(e.target.value ? Number(e.target.value) : '')}
-                placeholder="e.g. 12.5"
+                placeholder={t('reports.modal.hoursPlaceholder')}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               />
             </div>
             <div>
               <label htmlFor="report-deliverables" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Deliverables / Outcomes (1 per line)
+                {t('reports.modal.deliverablesLabel')}
               </label>
               <textarea
                 id="report-deliverables"
                 value={deliverables}
                 onChange={(e) => setDeliverables(e.target.value)}
-                placeholder="Repository link&#10;API documentation&#10;QA report"
+                placeholder={t('reports.modal.deliverablesPlaceholder')}
                 rows={2}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-neutral-900 dark:focus:border-white transition bg-surface"
               />
@@ -379,7 +400,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             disabled={loading}
             className="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer disabled:opacity-50"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <div className="flex items-center gap-2">
             {!report && (
@@ -390,7 +411,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 className="px-4 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 bg-white hover:bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />}
-                <span>Save Draft</span>
+                <span>{t('reports.modal.saveDraft')}</span>
               </button>
             )}
             <button
@@ -399,8 +420,8 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               disabled={loading}
               className="px-4.5 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-              <span>{report ? 'Save Changes' : 'Submit for Review'}</span>
+              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5 rtl:rotate-180" />}
+              <span>{report ? t('reports.modal.saveChanges') : t('reports.modal.submitForReview')}</span>
             </button>
           </div>
         </div>

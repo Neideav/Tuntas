@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import {
   FolderKanban,
   Plus,
@@ -17,6 +18,8 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import api, { getCachedData, extractApiErrorMessage } from '@/lib/api';
+import { formatAppDate, formatAppNumber } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 import { showToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -54,6 +57,7 @@ interface Project {
   milestones_count?: number;
   completed_milestones_count?: number;
   members_count?: number;
+  category?: { id: number; name: string; color: string } | null;
   goal?: { id: number; title: string };
 }
 
@@ -68,6 +72,8 @@ interface ProjectSummary {
 }
 
 export default function ProjectsPage() {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const [projects, setProjects] = useState<Project[]>(() => getCachedData<Project[]>('/projects') || []);
   const [summary, setSummary] = useState<ProjectSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(() => !getCachedData('/projects'));
@@ -91,7 +97,9 @@ export default function ProjectsPage() {
   const [startDate, setStartDate] = useState('');
   const [deadline, setDeadline] = useState('');
   const [goalId, setGoalId] = useState('');
+  const [categoryId, setCategoryId] = useState('');
   const [goalsList, setGoalsList] = useState<{ id: number; title: string }[]>([]);
+  const [categoriesList, setCategoriesList] = useState<{ id: number; name: string; color?: string }[]>([]);
   const [newMilestoneTitle, setNewMilestoneTitle] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -100,9 +108,10 @@ export default function ProjectsPage() {
       if (!silent && projects.length === 0) {
         setLoading(true);
       }
-      const [res, goalsRes] = await Promise.allSettled([
+      const [res, goalsRes, catsRes] = await Promise.allSettled([
         api.get(`/projects?archived=${showArchived ? 1 : 0}`),
         api.get('/goals'),
+        api.get('/categories'),
       ]);
 
       if (res.status === 'fulfilled' && res.value.data?.success) {
@@ -113,6 +122,9 @@ export default function ProjectsPage() {
       }
       if (goalsRes.status === 'fulfilled' && goalsRes.value.data?.success) {
         setGoalsList(goalsRes.value.data.data || []);
+      }
+      if (catsRes.status === 'fulfilled' && catsRes.value.data?.success) {
+        setCategoriesList(catsRes.value.data.data || []);
       }
     } catch (err) {
       console.error(err);
@@ -135,6 +147,7 @@ export default function ProjectsPage() {
     setStartDate('');
     setDeadline('');
     setGoalId('');
+    setCategoryId('');
     setIsModalOpen(true);
   };
 
@@ -148,6 +161,7 @@ export default function ProjectsPage() {
     setStartDate(project.start_date || '');
     setDeadline(project.deadline || '');
     setGoalId(project.goal?.id ? String(project.goal.id) : '');
+    setCategoryId(project.category?.id ? String(project.category.id) : '');
     setIsModalOpen(true);
   };
 
@@ -166,6 +180,7 @@ export default function ProjectsPage() {
         start_date: startDate || null,
         deadline: deadline || null,
         goal_id: goalId ? Number(goalId) : null,
+        category_id: categoryId ? Number(categoryId) : null,
       };
 
       if (editingProject) {
@@ -176,9 +191,13 @@ export default function ProjectsPage() {
 
       setIsModalOpen(false);
       fetchProjects();
-      showToast(editingProject ? 'Project updated successfully' : 'Project created successfully', 'success');
+      window.dispatchEvent(new CustomEvent('tuntas:projects-changed'));
+      showToast(
+        editingProject ? t('projects.toasts.updated') : t('projects.toasts.created'),
+        'success'
+      );
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to save project.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.toasts.saveError')), 'error');
     } finally {
       setSaving(false);
     }
@@ -190,6 +209,7 @@ export default function ProjectsPage() {
       if (res.data?.success) {
         setProjects((prev) => prev.filter((p) => p.id !== project.id));
         fetchProjects(true);
+        window.dispatchEvent(new CustomEvent('tuntas:projects-changed'));
       }
     } catch (err) {
       console.error(err);
@@ -243,7 +263,7 @@ export default function ProjectsPage() {
         );
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete milestone.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.toasts.deleteMilestoneError')), 'error');
     }
   };
 
@@ -277,13 +297,13 @@ export default function ProjectsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this project?')) return;
+    if (!confirm(t('projects.toasts.deleteConfirm'))) return;
     try {
       await api.delete(`/projects/${id}`);
       setProjects((prev) => prev.filter((p) => p.id !== id));
-      showToast('Project deleted successfully', 'info');
+      showToast(t('projects.toasts.deleted'), 'info');
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete project.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.toasts.deleteError')), 'error');
       console.error(err);
     }
   };
@@ -307,9 +327,9 @@ export default function ProjectsPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Project Management</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('projects.page.title')}</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Track multi-stage initiatives, monitor milestones & tasks, and align collaborative workflows.
+            {t('projects.page.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -321,7 +341,7 @@ export default function ProjectsPage() {
                 !showArchived ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
-              Active
+              {t('projects.tabs.active')}
             </button>
             <button
               onClick={() => setShowArchived(true)}
@@ -329,12 +349,12 @@ export default function ProjectsPage() {
                 showArchived ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
-              Archived ({summary?.archived || 0})
+              {t('projects.tabs.archived', { count: summary?.archived || 0 })}
             </button>
           </div>
 
           <Button onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />} className="bg-neutral-900 text-white hover:bg-black">
-            New Project
+            {t('projects.actions.newProject')}
           </Button>
         </div>
       </div>
@@ -343,20 +363,20 @@ export default function ProjectsPage() {
       {summary && !showArchived && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Active Projects</span>
-            <p className="text-2xl font-black text-foreground mt-1">{summary.total}</p>
+            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">{t('projects.kpi.activeProjects')}</span>
+            <p className="text-2xl font-black text-foreground mt-1">{formatAppNumber(summary.total, undefined, activeLang)}</p>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
-            <span className="text-xs font-semibold text-emerald-600">Completed</span>
-            <p className="text-2xl font-black text-foreground mt-1">{summary.completed}</p>
+            <span className="text-xs font-semibold text-emerald-600">{t('projects.kpi.completed')}</span>
+            <p className="text-2xl font-black text-foreground mt-1">{formatAppNumber(summary.completed, undefined, activeLang)}</p>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
-            <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">On Track</span>
-            <p className="text-2xl font-black text-foreground mt-1">{summary.on_track}</p>
+            <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{t('projects.kpi.onTrack')}</span>
+            <p className="text-2xl font-black text-foreground mt-1">{formatAppNumber(summary.on_track, undefined, activeLang)}</p>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-neutral-200 dark:border-neutral-800/80 shadow-2xs">
-            <span className="text-xs font-semibold text-amber-600">At Risk / Attention</span>
-            <p className="text-2xl font-black text-foreground mt-1">{summary.at_risk + summary.off_track}</p>
+            <span className="text-xs font-semibold text-amber-600">{t('projects.kpi.atRiskAttention')}</span>
+            <p className="text-2xl font-black text-foreground mt-1">{formatAppNumber(summary.at_risk + summary.off_track, undefined, activeLang)}</p>
           </div>
         </div>
       )}
@@ -364,13 +384,13 @@ export default function ProjectsPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
+          <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
-            placeholder="Search projects..."
+            placeholder={t('projects.filters.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white shadow-sm"
+            className="w-full h-10 ps-10 pe-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:border-neutral-900 dark:border-white shadow-sm"
           />
         </div>
 
@@ -380,11 +400,11 @@ export default function ProjectsPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 focus:outline-none shadow-sm cursor-pointer"
           >
-            <option value="all">All Statuses</option>
-            <option value="planning">Planning</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-            <option value="on_hold">On Hold</option>
+            <option value="all">{t('projects.filters.allStatuses')}</option>
+            <option value="planning">{t('workspace.status.planning')}</option>
+            <option value="in_progress">{t('workspace.status.in_progress')}</option>
+            <option value="completed">{t('workspace.status.completed')}</option>
+            <option value="on_hold">{t('workspace.status.on_hold')}</option>
           </select>
 
           <select
@@ -392,10 +412,10 @@ export default function ProjectsPage() {
             onChange={(e) => setHealthFilter(e.target.value)}
             className="h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 focus:outline-none shadow-sm cursor-pointer"
           >
-            <option value="all">All Health</option>
-            <option value="on_track">🟢 On Track</option>
-            <option value="at_risk">🟡 At Risk</option>
-            <option value="off_track">🔴 Off Track</option>
+            <option value="all">{t('projects.filters.allHealth')}</option>
+            <option value="on_track">{t('projects.filters.healthOnTrack')}</option>
+            <option value="at_risk">{t('projects.filters.healthAtRisk')}</option>
+            <option value="off_track">{t('projects.filters.healthOffTrack')}</option>
           </select>
         </div>
       </div>
@@ -406,9 +426,9 @@ export default function ProjectsPage() {
       ) : filteredProjects.length === 0 ? (
         <EmptyState
           icon={FolderKanban}
-          title={showArchived ? 'No archived projects' : 'No projects found'}
-          description={showArchived ? 'You have not archived any projects yet.' : 'Create your first project to organize your team goals and milestones.'}
-          actionLabel={showArchived ? undefined : 'Create Project'}
+          title={showArchived ? t('projects.empty.archivedTitle') : t('projects.empty.defaultTitle')}
+          description={showArchived ? t('projects.empty.archivedDesc') : t('projects.empty.defaultDesc')}
+          actionLabel={showArchived ? undefined : t('projects.actions.createProject')}
           onAction={showArchived ? undefined : openCreateModal}
         />
       ) : (
@@ -426,7 +446,7 @@ export default function ProjectsPage() {
                   {/* Top Bar: Status, Health & Priority Badges */}
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <Badge variant={project.status}>{project.status.replace('_', ' ')}</Badge>
+                      <Badge variant={project.status}>{t(`workspace.status.${project.status}`)}</Badge>
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                           project.health === 'off_track'
@@ -436,7 +456,7 @@ export default function ProjectsPage() {
                             : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-border'
                         }`}
                       >
-                        {project.health ? project.health.replace('_', ' ') : 'on track'}
+                        {t(`workspace.health.${project.health || 'on_track'}`)}
                       </span>
                     </div>
 
@@ -444,28 +464,28 @@ export default function ProjectsPage() {
                       <button
                         onClick={() => setMembersModalProject(project)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
-                        title="Manage Team & Roles"
+                        title={t('projects.card.manageTeamTooltip')}
                       >
                         <Users className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => openEditModal(project)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 transition cursor-pointer"
-                        title="Edit Project"
+                        title={t('projects.card.editTooltip')}
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleToggleArchive(project)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-amber-600 transition cursor-pointer"
-                        title={project.is_archived ? 'Restore Project' : 'Archive Project'}
+                        title={project.is_archived ? t('projects.card.restoreTooltip') : t('projects.card.archiveTooltip')}
                       >
                         {project.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
                       <button
                         onClick={() => handleDelete(project.id)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
-                        title="Delete Project"
+                        title={t('projects.card.deleteTooltip')}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -479,7 +499,7 @@ export default function ProjectsPage() {
                   >
                     <h3 className="text-base font-bold text-foreground group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition flex items-center justify-between">
                       <span>{project.title}</span>
-                      <ChevronRight className="h-4 w-4 text-neutral-400 dark:text-neutral-500 opacity-0 group-hover:opacity-100 transition" />
+                      <ChevronRight className="h-4 w-4 text-neutral-400 dark:text-neutral-500 opacity-0 group-hover:opacity-100 transition rtl:rotate-180" />
                     </h3>
                     {project.description && (
                       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
@@ -501,7 +521,7 @@ export default function ProjectsPage() {
                   {/* Progress Bar */}
                   <div className="mt-4 space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                      <span>Unified Progress</span>
+                      <span>{t('projects.card.unifiedProgress')}</span>
                       <span className="font-bold text-foreground">{project.progress}%</span>
                     </div>
                     <div className="h-2 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
@@ -516,7 +536,11 @@ export default function ProjectsPage() {
                   <div className="mt-4 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-neutral-700 dark:text-neutral-300">
                       <span className="flex items-center gap-1">
-                        <Flag className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" /> Milestones ({completedMilestones}/{milestones.length})
+                        <Flag className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />{' '}
+                        {t('projects.card.milestonesCount', {
+                          completed: completedMilestones,
+                          total: milestones.length,
+                        })}
                       </span>
                     </div>
 
@@ -542,7 +566,7 @@ export default function ProjectsPage() {
                               type="button"
                               onClick={() => handleDeleteMilestone(project.id, m.id)}
                               className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition"
-                              title="Delete milestone"
+                              title={t('projects.card.deleteMilestoneTooltip')}
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -555,7 +579,7 @@ export default function ProjectsPage() {
                     <div className="flex items-center gap-1 pt-1">
                       <input
                         type="text"
-                        placeholder="Add milestone..."
+                        placeholder={t('projects.card.addMilestonePlaceholder')}
                         value={editingProject?.id === project.id ? newMilestoneTitle : ''}
                         onFocus={() => setEditingProject(project)}
                         onChange={(e) => setNewMilestoneTitle(e.target.value)}
@@ -572,7 +596,7 @@ export default function ProjectsPage() {
                         onClick={() => handleAddMilestone(project.id)}
                         className="h-7 px-2 rounded-lg bg-neutral-900 text-white text-[11px] font-semibold hover:bg-black transition cursor-pointer"
                       >
-                        Add
+                        {t('projects.card.addMilestoneButton')}
                       </button>
                     </div>
                   </div>
@@ -585,8 +609,10 @@ export default function ProjectsPage() {
                       <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                       <span>
                         {project.deadline
-                          ? `Due ${new Date(project.deadline).toLocaleDateString()}`
-                          : 'No deadline'}
+                          ? t('projects.card.dueDate', {
+                              date: formatAppDate(project.deadline, undefined, activeLang),
+                            })
+                          : t('projects.card.noDeadline')}
                       </span>
                     </div>
 
@@ -596,15 +622,16 @@ export default function ProjectsPage() {
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 hover:text-foreground transition cursor-pointer"
                     >
                       <Users className="h-3 w-3" />
-                      <span>{project.members_count || 1} {(project.members_count || 1) === 1 ? 'member' : 'members'}</span>
+                      <span>{t('projects.card.membersCount', { count: project.members_count || 1 })}</span>
                     </button>
                   </div>
 
                   <Link
-                    href={`/tasks?project=${project.id}`}
-                    className="font-bold text-neutral-800 dark:text-neutral-200 hover:text-black transition"
+                    href={`/tasks?project_id=${project.id}`}
+                    className="font-bold text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white transition inline-flex items-center gap-1"
                   >
-                    View {project.tasks_count || 0} Tasks →
+                    <span>{t('projects.card.viewTasks', { count: project.tasks_count || 0 })}</span>
+                    <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
                   </Link>
                 </div>
               </div>
@@ -617,13 +644,13 @@ export default function ProjectsPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingProject ? 'Edit Project' : 'Create New Project'}
+        title={editingProject ? t('projects.modal.editTitle') : t('projects.modal.createTitle')}
         maxWidth="md"
       >
         <form onSubmit={handleSaveProject} className="space-y-4">
           <Input
-            label="Project Title"
-            placeholder="e.g. Mobile App Redesign Sprint"
+            label={t('projects.modal.titleLabel')}
+            placeholder={t('projects.modal.titlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -631,11 +658,11 @@ export default function ProjectsPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Description
+              {t('projects.modal.descriptionLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="Outline project deliverables and success criteria..."
+              placeholder={t('projects.modal.descriptionPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
@@ -645,32 +672,32 @@ export default function ProjectsPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Status
+                {t('projects.modal.statusLabel')}
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="planning">Planning</option>
-                <option value="in_progress">In Progress</option>
-                <option value="completed">Completed</option>
-                <option value="on_hold">On Hold</option>
+                <option value="planning">{t('workspace.status.planning')}</option>
+                <option value="in_progress">{t('workspace.status.in_progress')}</option>
+                <option value="completed">{t('workspace.status.completed')}</option>
+                <option value="on_hold">{t('workspace.status.on_hold')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Health Status
+                {t('projects.modal.healthLabel')}
               </label>
               <select
                 value={health}
                 onChange={(e) => setHealth(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="on_track">🟢 On Track</option>
-                <option value="at_risk">🟡 At Risk</option>
-                <option value="off_track">🔴 Off Track</option>
+                <option value="on_track">{t('projects.filters.healthOnTrack')}</option>
+                <option value="at_risk">{t('projects.filters.healthAtRisk')}</option>
+                <option value="off_track">{t('projects.filters.healthOffTrack')}</option>
               </select>
             </div>
           </div>
@@ -678,30 +705,30 @@ export default function ProjectsPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Priority
+                {t('projects.modal.priorityLabel')}
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
+                <option value="low">{t('workspace.priority.low')}</option>
+                <option value="medium">{t('workspace.priority.medium')}</option>
+                <option value="high">{t('workspace.priority.high')}</option>
+                <option value="urgent">{t('workspace.priority.urgent')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Link to Goal / OKR
+                {t('projects.modal.goalLabel')}
               </label>
               <select
                 value={goalId}
                 onChange={(e) => setGoalId(e.target.value)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="">No Linked Goal</option>
+                <option value="">{t('projects.modal.noGoal')}</option>
                 {goalsList.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.title}
@@ -711,15 +738,33 @@ export default function ProjectsPage() {
             </div>
           </div>
 
+          <div>
+            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
+              {t('projects.modal.categoryLabel', { defaultValue: 'Category (Optional)' })}
+            </label>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] text-foreground px-3 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none"
+            >
+              <option value="">{t('projects.modal.noCategory', { defaultValue: 'No Category (Uncategorized)' })}</option>
+              {categoriesList.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Start Date"
+              label={t('projects.modal.startDateLabel')}
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
             />
             <Input
-              label="Deadline"
+              label={t('projects.modal.deadlineLabel')}
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
@@ -728,10 +773,10 @@ export default function ProjectsPage() {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" loading={saving} className="bg-neutral-900 text-white hover:bg-black">
-              {editingProject ? 'Save Changes' : 'Create Project'}
+              {editingProject ? t('projects.actions.saveChanges') : t('projects.actions.createProject')}
             </Button>
           </div>
         </form>

@@ -139,10 +139,15 @@ class PermissionService
     {
         $normalizedPerm = str_replace(':', '.', $permission);
 
+        // Rule A0: Drafts are strictly author-only until published
+        if ($note->status === Note::STATUS_DRAFT && $note->user_id !== $user->id) {
+            return false;
+        }
+
         // Rule A: Strict Private Visibility Guard
-        // If note visibility is 'private', strictly ONLY the author can view or perform any action.
-        if ($note->visibility === Note::VISIBILITY_PRIVATE) {
-            return $note->user_id === $user->id;
+        // If note visibility is 'private', only the author can access it (and still requires active project membership if scoped to a project).
+        if ($note->visibility === Note::VISIBILITY_PRIVATE && $note->user_id !== $user->id) {
+            return false;
         }
 
         // Rule B: Project Context Note
@@ -152,9 +157,9 @@ class PermissionService
                 return false;
             }
 
-            // Project owner has full rights
+            // Project owner has full rights unless note is private to another member
             if ($project->user_id === $user->id) {
-                return true;
+                return $note->visibility !== Note::VISIBILITY_PRIVATE || $note->user_id === $user->id;
             }
 
             // User must be an active project member
@@ -168,7 +173,15 @@ class PermissionService
                 return false;
             }
 
+            if ($note->visibility === Note::VISIBILITY_PRIVATE && $note->user_id === $user->id) {
+                return true;
+            }
+
             return $member->hasPermission($normalizedPerm);
+        }
+
+        if ($note->visibility === Note::VISIBILITY_PRIVATE) {
+            return $note->user_id === $user->id;
         }
 
         // Rule C: Task Context Note

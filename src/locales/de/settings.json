@@ -1,0 +1,398 @@
+{
+  "settings": {
+    "loadError": "Einstellungsdaten konnten nicht geladen werden.",
+    "page": {
+      "title": "Einstellungszentrum",
+      "subtitle": "Verwalten Sie Ihr Profil, Ihre Sicherheit, Benachrichtigungen, das Oberflächendesign und Ihre Tuntas-Arbeitsbereichseinstellungen.",
+      "timezoneBadge": "Zeitzone: {{timezone}}",
+      "loading": "Einstellungszentrum wird geladen..."
+    },
+    "nav": {
+      "menuTitle": "Einstellungsmenü",
+      "categoriesAria": "Einstellungskategorien",
+      "tabsAria": "Navigations-Tabs der Einstellungen",
+      "profileLabel": "Profil & Konto",
+      "profileDesc": "Persönliche Daten, Avatar & Zeitzone",
+      "languageLabel": "Sprache & Region",
+      "languageDesc": "10 Sprachen, Auto-Erkennung & RTL",
+      "appearanceLabel": "Erscheinungsbild",
+      "appearanceDesc": "Designmodi, Akzente & Dichte",
+      "notificationsLabel": "Benachrichtigungen",
+      "notificationsDesc": "Kanäle, Zeitpläne & Ruhezeiten",
+      "securityLabel": "Sicherheit",
+      "securityDesc": "Passwort, Sitzungen & Verschlüsselung",
+      "workspaceLabel": "Arbeitsbereich",
+      "workspaceDesc": "Standardansichten, Datum & Format",
+      "privacyLabel": "Daten & Datenschutz",
+      "privacyDesc": "CSV-Datenexport & Cache-Tools",
+      "aboutLabel": "Über Tuntas",
+      "aboutDesc": "Version, Tech-Stack & Systemstatus"
+    },
+    "profile": {
+      "memberSinceFallback": "Mitglied seit 2026",
+      "defaultUserName": "Tuntas-Benutzer",
+      "changePhotoTitle": "Profilbild ändern",
+      "changePhotoLabel": "Ändern",
+      "joinedLabel": "Beigetreten: {{date}}",
+      "uploadPhoto": "Foto hochladen",
+      "removePhoto": "Entfernen",
+      "fullNameLabel": "Vollständiger Name",
+      "fullNamePlaceholder": "z. B. Alex Morgan",
+      "emailLabel": "E-Mail-Adresse des Kontos",
+      "emailPlaceholder": "name@firma.de",
+      "timezoneLabel": "Zeitzone (IANA-Standard)",
+      "timezoneHelper": "Aufgabenzeitpläne, Aktivitätsprotokolle und Erinnerungen werden mit dieser Zeitzone synchronisiert.",
+      "displayLanguageLabel": "Anzeigesprache",
+      "autoLanguageOption": "Automatisch (Gerätesprache)",
+      "displayLanguageHelper": "Bevorzugte Oberflächensprache für Tuntas.",
+      "saveChanges": "Profiländerungen speichern",
+      "invalidFileFormat": "Ungültiges Dateiformat. Es werden nur JPEG, PNG und WebP unterstützt.",
+      "fileTooLarge": "Das Profilbild darf maximal 2 MB groß sein.",
+      "avatarUploadSuccess": "Profilbild erfolgreich hochgeladen.",
+      "avatarUploadError": "Profilbild konnte nicht hochgeladen werden.",
+      "avatarRemoveSuccess": "Profilbild entfernt.",
+      "avatarRemoveError": "Profilbild konnte nicht entfernt werden.",
+      "saveSuccessMessage": "Profil- und Kontoeinstellungen wurden erfolgreich aktualisiert.",
+      "saveSuccessToast": "Kontoprofil gespeichert",
+      "saveError": "Kontoprofil konnte nicht aktualisiert werden. Bitte überprüfen Sie Ihre Eingaben.",
+      "roles": {
+        "admin": "ADMIN",
+        "member": "MITGLIED"
+      },
+      "timezones": {
+        "asiaJakarta": "Asia/Jakarta (WIB • UTC+07:00)",
+        "asiaMakassar": "Asia/Makassar (WITA • UTC+08:00)",
+        "asiaJayapura": "Asia/Jayapura (WIT • UTC+09:00)",
+        "asiaSingapore": "Asia/Singapore (SGT • UTC+08:00)",
+        "asiaTokyo": "Asia/Tokyo (JST • UTC+09:00)",
+        "utc": "UTC (Koordinierte Weltzeit • UTC+00:00)",
+        "europeLondon": "Europe/London (GMT/BST • UTC+00:00 / +01:00)",
+        "americaNewYork": "America/New_York (EST/EDT • UTC-05:00 / -04:00)",
+        "americaLosAngeles": "America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)"
+      }
+    },
+    "appearance": {
+      "themeSectionTitle": "Anzeigedesign-Modus",
+      "themeSectionSubtitle": "Wählen Sie ein monochromes visuelles Oberflächendesign. Entwickelt für Konsistenz im hellen und dunklen Modus.",
+      "themes": {
+        "light": {
+          "label": "Heller Modus",
+          "badge": "Standard",
+          "description": "Klares Weiß im Hintergrund (#FFFFFF), hellgraue Oberfläche (#FAFAFA), tiefschwarzer Text (#111111)."
+        },
+        "dark": {
+          "label": "Dunkler Modus",
+          "description": "Reines Schwarz im Hintergrund (#000000), dunkle Karten (#171717), Rahmen (#292929), weißer Text (#FFFFFF)."
+        }
+      },
+      "densityTitle": "Oberflächendichte",
+      "densities": {
+        "comfortable": {
+          "label": "Komfortabel",
+          "description": "Standardabstände mit großzügigem Raum zwischen Elementen, optimal für angenehmes Lesen."
+        },
+        "compact": {
+          "label": "Kompakt",
+          "description": "Geringere Zeilenhöhen und Abstände, um mehr Daten auf einem Bildschirm anzuzeigen."
+        }
+      },
+      "reduceMotionLabel": "Bewegung reduzieren",
+      "reduceMotionDesc": "Deaktiviert dynamische Feder- und Übergangseffekte für maximale Leistung und Barrierefreiheit.",
+      "livePreviewLabel": "Live-Vorschau",
+      "livePreviewWorkspace": "Monochromer Tuntas-Arbeitsbereich",
+      "livePreviewActiveBadge": "AKTIV",
+      "livePreviewSummary": "Vorschau: Design {{theme}}, Dichte {{density}}, Reduzierte Bewegung {{reducedMotion}}.",
+      "motionEnabled": "Aktiviert",
+      "motionDisabled": "Deaktiviert",
+      "savedLabel": "Gespeichert",
+      "saveButton": "Erscheinungsbild anwenden & speichern",
+      "saveSuccessToast": "Einstellungen zum Erscheinungsbild erfolgreich gespeichert.",
+      "saveError": "Einstellungen zum Erscheinungsbild konnten nicht gespeichert werden."
+    },
+    "notifications": {
+      "loading": "Benachrichtigungseinstellungen werden geladen...",
+      "unsavedTitle": "Sie haben ungespeicherte Einstellungsänderungen.",
+      "unsavedSubtitle": "Speichern Sie Ihre Konfiguration, um Zustellzeitpläne und Filter für Benachrichtigungen zu aktualisieren.",
+      "discardButton": "Verwerfen",
+      "saveNowButton": "Jetzt speichern",
+      "discardToast": "Änderungen verworfen",
+      "resetToast": "Einstellungen auf Standardwerte zurückgesetzt. Zum Übernehmen auf Speichern klicken.",
+      "channelsTitle": "Zustellkanäle für Benachrichtigungen",
+      "channelsSubtitle": "Wählen Sie aus, wie Sie Benachrichtigungen von Tuntas erhalten möchten.",
+      "resetButton": "Auf Standard zurücksetzen",
+      "channels": {
+        "email": {
+          "label": "E-Mail-Benachrichtigungen",
+          "description": "Wichtige Aufgabenzusammenfassungen, Projekteinladungen und Berichte an Ihre registrierte E-Mail-Adresse senden."
+        },
+        "inApp": {
+          "label": "In-App-Benachrichtigungszentrale & Hinweise",
+          "description": "Badges in der Navigationsleiste, Hinweisbanner und In-App-Pop-up-Benachrichtigungen in Echtzeit anzeigen."
+        },
+        "dailyDigest": {
+          "label": "Täglicher Zusammenfassungsbericht",
+          "description": "Tägliche Übersicht zu Produktivität, Aufgabenplänen und Agenda, jeden Morgen zugestellt."
+        }
+      },
+      "modulesTitle": "Modul-Benachrichtigungskategorien & Auslöser",
+      "modulesSubtitle": "Konfigurieren Sie bestimmte Module und Ereignisse, die Benachrichtigungen auslösen dürfen.",
+      "modules": {
+        "taskReminders": {
+          "label": "Aufgabenfristen",
+          "description": "Erinnerungen an Aufgabenfristen & Abschlussaktualisierungen"
+        },
+        "projectReminders": {
+          "label": "Projekte & Mitglieder",
+          "description": "Neue Mitgliedereinladungen, Statusaktualisierungen & Meilensteine"
+        },
+        "habitReminders": {
+          "label": "Gewohnheitstracker",
+          "description": "Routine-Erinnerungen, um Ihre tägliche Gewohnheitsserie fortzusetzen"
+        },
+        "goalReminders": {
+          "label": "Ziele & OKRs",
+          "description": "Fortschrittsmeldungen für Ziele & Fälligkeitsdaten von Meilensteinen"
+        },
+        "learningReminders": {
+          "label": "Lernmodule",
+          "description": "Erinnerungen für laufende Kurs-Lerneinheiten"
+        },
+        "examReminders": {
+          "label": "Prüfungen & Bewertungen",
+          "description": "Benachrichtigungen für bevorstehende Prüfungstermine"
+        },
+        "mentionNotifications": {
+          "label": "Erwähnungen (@Erwähnungen)",
+          "description": "Wenn Sie in Notizen oder Berichten erwähnt werden (@ihr_name)"
+        },
+        "reportNotifications": {
+          "label": "Arbeitsberichte",
+          "description": "Berichtsprüfungen, angeforderte Überarbeitungen und Freigaben"
+        },
+        "noteNotifications": {
+          "label": "Dokumentnotizen",
+          "description": "Neue Kommentare zu Ihren gemeinsamen Notizen"
+        }
+      },
+      "quietHoursTitle": "Ruhezeiten & Geplante Erinnerungen",
+      "quietHoursSubtitle": "Schalten Sie automatische Pop-up-Benachrichtigungen während Ihrer Ruhe- oder Fokuszeiten stumm.",
+      "quietHoursEnabled": "Ruhezeiten aktiviert",
+      "quietHoursDisabled": "Ruhezeiten deaktiviert",
+      "quietStartLabel": "Beginn der Ruhezeiten",
+      "quietStartHelper": "24-Stunden-Format (z. B. 22:00)",
+      "quietEndLabel": "Ende der Ruhezeiten",
+      "quietEndHelper": "24-Stunden-Format (z. B. 07:00)",
+      "preferredTimeLabel": "Bevorzugte Erinnerungszeit",
+      "preferredTimeHelper": "Uhrzeit für die morgendliche Zusammenfassung (z. B. 09:00)",
+      "overnightBadgeLabel": "Zeitraum über Nacht:",
+      "overnightDescription": "Ruhezeiten gelten von {{start}} bis {{end}} Uhr am nächsten Morgen.",
+      "identicalQuietHoursWarning": "Start- und Endzeit sind identisch. Ruhezeiten werden aufgrund einer Dauer von 0 Minuten ignoriert.",
+      "timezoneNotice": "Die obigen Zeitpläne richten sich nach Ihrer Konto-Zeitzone: {{timezone}}.",
+      "saveButton": "Benachrichtigungseinstellungen speichern",
+      "saveSuccessMessage": "Benachrichtigungseinstellungen und Ruhezeiten erfolgreich gespeichert.",
+      "saveSuccessToast": "Benachrichtigungseinstellungen aktualisiert",
+      "saveError": "Benachrichtigungseinstellungen konnten nicht aktualisiert werden.",
+      "validation": {
+        "quietStartFormat": "Die Startzeit der Ruhezeiten muss im 24-Stunden-Format angegeben werden (HH:MM, z. B. 22:00).",
+        "quietEndFormat": "Die Endzeit der Ruhezeiten muss im 24-Stunden-Format angegeben werden (HH:MM, z. B. 07:00).",
+        "preferredTimeFormat": "Die bevorzugte Erinnerungszeit muss im 24-Stunden-Format angegeben werden (HH:MM, z. B. 09:00).",
+        "quietHoursIdentical": "Die Endzeit der Ruhezeiten darf nicht mit der Startzeit identisch sein."
+      },
+      "resetModal": {
+        "title": "Benachrichtigungseinstellungen zurücksetzen?",
+        "description": "Dadurch werden alle Zustellkanäle, Erinnerungskategorien und Ruhezeiten auf die empfohlenen Standardwerte zurückgesetzt.",
+        "cancel": "Abbrechen",
+        "confirm": "Ja, zurücksetzen",
+        "defaultConfigHeading": "Standardkonfiguration:",
+        "itemChannels": "Kanäle: E-Mail & In-App aktiviert, Tägliche Zusammenfassung deaktiviert",
+        "itemReminders": "Erinnerungen: Alle 9 Module aktiviert",
+        "itemQuietHours": "Ruhezeiten: Deaktiviert (Standardzeitplan 22:00 – 07:00)",
+        "itemPreferredTime": "Bevorzugte Erinnerungszeit: 09:00"
+      }
+    },
+    "security": {
+      "changePasswordTitle": "Kontopasswort ändern",
+      "currentPasswordLabel": "Aktuelles Passwort",
+      "currentPasswordPlaceholder": "Geben Sie Ihr aktuelles Passwort ein",
+      "showCurrentPassword": "Aktuelles Passwort anzeigen",
+      "hideCurrentPassword": "Aktuelles Passwort ausblenden",
+      "newPasswordLabel": "Neues Passwort",
+      "newPasswordPlaceholder": "Mindestens 8 Zeichen",
+      "showNewPassword": "Neues Passwort anzeigen",
+      "hideNewPassword": "Neues Passwort ausblenden",
+      "confirmPasswordLabel": "Neues Passwort bestätigen",
+      "confirmPasswordPlaceholder": "Neues Passwort erneut eingeben",
+      "showConfirmPassword": "Passwortbestätigung anzeigen",
+      "hideConfirmPassword": "Passwortbestätigung ausblenden",
+      "passwordStrengthLabel": "Passwortstärke:",
+      "strengthStrong": "Stark",
+      "strengthFair": "Mittel",
+      "strengthWeak": "Schwach",
+      "checks": {
+        "minLength": "✓ Mind. 8 Zeichen",
+        "hasNumber": "✓ Enthält eine Zahl",
+        "mixedCase": "✓ Groß- & Kleinschreibung",
+        "match": "✓ Passwörter stimmen überein",
+        "noMatch": "✗ Stimmen nicht überein"
+      },
+      "logoutOtherDevices": "Alle anderen Gerätesitzungen nach der Passwortänderung abmelden",
+      "updatePasswordButton": "Passwort aktualisieren",
+      "validation": {
+        "minLength": "Das neue Passwort muss mindestens 8 Zeichen lang sein.",
+        "mismatch": "Die Bestätigung des neuen Passworts stimmt nicht überein."
+      },
+      "passwordUpdateSuccessMessage": "Passwort erfolgreich geändert.",
+      "passwordUpdateSuccessToast": "Passwort erfolgreich aktualisiert",
+      "passwordUpdateError": "Passwort konnte nicht aktualisiert werden. Bitte überprüfen Sie Ihr aktuelles Passwort.",
+      "sessionsTitle": "Aktive Sitzungen & Geräte",
+      "sessionsSubtitle": "Liste der authentifizierten Sanctum-Sitzungstoken auf Ihren Geräten.",
+      "refreshSessions": "Aktualisieren",
+      "signOutOthers": "Alle anderen Sitzungen abmelden",
+      "loadingSessions": "Aktive Sitzungen werden geladen...",
+      "noSessions": "Keine aktiven Sitzungen gefunden.",
+      "thisDeviceBadge": "Dieses Gerät",
+      "unknownDate": "Unbekannt",
+      "createdAt": "Erstellt: {{date}}",
+      "lastActiveAt": "Zuletzt aktiv: {{date}}",
+      "signOutThisSession": "Diese Sitzung abmelden",
+      "revokeAccess": "Zugriff widerrufen",
+      "sessionRevokedRedirectToast": "Ihre Sitzung wurde widerrufen. Weiterleitung zur Anmeldung...",
+      "sessionRevokedToast": "Gerätesitzung erfolgreich widerrufen.",
+      "sessionRevokeError": "Gerätesitzung konnte nicht widerrufen werden.",
+      "revokeOthersSuccessToast": "Alle anderen Gerätesitzungen wurden erfolgreich abgemeldet.",
+      "revokeOthersError": "Andere Sitzungen konnten nicht abgemeldet werden.",
+      "cancel": "Abbrechen",
+      "revokeCurrentModalTitle": "Aktuelle Sitzung beenden?",
+      "revokeDeviceModalTitle": "Gerätezugriff widerrufen?",
+      "confirmSignOutNow": "Ja, jetzt abmelden",
+      "confirmRevokeAccess": "Ja, Zugriff widerrufen",
+      "revokeCurrentModalBody": "Sie werden von dieser Browsersitzung abgemeldet und zur Anmeldeseite weitergeleitet.",
+      "revokeDeviceModalBody": "Das Gerät „{{name}}“ verliert sofort den Zugriff auf Ihr Konto.",
+      "revokeOthersModalTitle": "Alle anderen Sitzungen abmelden?",
+      "confirmSignOutAll": "Alle abmelden",
+      "revokeOthersModalBody": "Alle anderen verbundenen Gerätesitzungen werden sofort widerrufen. Nur Ihre aktuelle Browsersitzung bleibt aktiv."
+    },
+    "workspace": {
+      "title": "Arbeitsbereichs-Standards",
+      "subtitle": "Passen Sie das Standardverhalten für Aufgabenansichten, Kalender und die Tuntas-Navigation an.",
+      "defaultTaskViewLabel": "Standard-Aufgabenansicht",
+      "taskViews": {
+        "list": {
+          "label": "Listenansicht",
+          "description": "Sequenzielles Tabellenlayout mit übersichtlichen Fälligkeitsdaten und Tags."
+        },
+        "board": {
+          "label": "Kanban-Board-Ansicht",
+          "description": "Interaktive visuelle Spalten nach Status organisiert (Ausstehend, In Bearbeitung, Überprüfung, Abgeschlossen)."
+        }
+      },
+      "defaultSidebarLabel": "Standardstatus der Desktop-Seitenleiste",
+      "sidebarStates": {
+        "expanded": {
+          "label": "Ausgeklappt",
+          "description": "Zeigt vollständige Navigationsmenü-Beschriftungen und Kategoriegruppen an."
+        },
+        "collapsed": {
+          "label": "Eingeklappt",
+          "description": "Zeigt nur Navigationssymbole an und bietet so einen breiteren Arbeitsbereich."
+        }
+      },
+      "calendarStartLabel": "Erster Tag der Kalenderwoche",
+      "calendarStartOptions": {
+        "monday": "Montag (ISO-Standard)",
+        "sunday": "Sonntag"
+      },
+      "dateFormatLabel": "Datumsformat",
+      "dateFormatOptions": {
+        "ddmmyyyy": "TT/MM/JJJJ (z. B. 29/11/2026)",
+        "yyyymmdd": "JJJJ-MM-TT (ISO – z. B. 2026-11-29)",
+        "mmddyyyy": "MM/TT/JJJJ (US – z. B. 11/29/2026)"
+      },
+      "timeFormatLabel": "Zeitformat",
+      "timeFormatOptions": {
+        "24h": "24-Stunden-Format (z. B. 14:30)",
+        "12h": "12-Stunden-Format (z. B. 02:30 PM)"
+      },
+      "savedLabel": "Gespeichert",
+      "saveButton": "Arbeitsbereichseinstellungen speichern",
+      "saveSuccessToast": "Arbeitsbereichseinstellungen erfolgreich gespeichert.",
+      "saveError": "Arbeitsbereichseinstellungen konnten nicht gespeichert werden."
+    },
+    "privacy": {
+      "exportTitle": "Daten exportieren (Autoritativer CSV-Export)",
+      "exportSubtitle": "Laden Sie Ihre Daten jederzeit im standardmäßigen CSV-Format herunter, kompatibel mit Excel, Google Sheets oder anderen Datenanalysetools.",
+      "exports": {
+        "tasks": {
+          "title": "Aufgabenliste",
+          "description": "Alle Aufgaben, Status, Prioritäten und Fristen"
+        },
+        "projects": {
+          "title": "Projektdaten",
+          "description": "Aktive Projekte, Mitgliederrollen und Zusammenfassungen"
+        },
+        "productivity": {
+          "title": "Produktivitätskennzahlen",
+          "description": "Abschlussraten von Aufgaben, Bewertungen und Fokuszeit"
+        },
+        "learning": {
+          "title": "Lernfortschritt",
+          "description": "Aktivitäten zu Lernmaterialien und Kursmodulen"
+        },
+        "exams": {
+          "title": "Prüfungsverlauf",
+          "description": "Bewertungsergebnisse, Prüfungspunktzahlen und Termine"
+        }
+      },
+      "downloadCsv": "CSV herunterladen",
+      "downloadingCsv": "Wird heruntergeladen...",
+      "exportSuccessToast": "CSV-Export „{{filename}}“ erfolgreich heruntergeladen.",
+      "exportError": "Export für {{type}} konnte nicht heruntergeladen werden.",
+      "pdfTitle": "Berichte & Arbeitsprotokolle exportieren (PDF-Format)",
+      "pdfSubtitle": "Arbeitsberichte, Sprint-Dokumentationen, Aktivitätszusammenfassungen und Prüfungsfreigaben werden im offiziellen, professionellen A4-PDF-Format exportiert.",
+      "openReportsButton": "Berichte öffnen",
+      "cacheTitle": "Browser-Cache & Speicherverwaltung",
+      "clearCacheLabel": "Lokalen API-Cache leeren",
+      "clearCacheDesc": "Löscht den temporären API-Anfrage-Cache in Ihrem Browser, um die neuesten Daten vom Server abzurufen.",
+      "clearedLabel": "Geleert",
+      "clearCacheButton": "Cache leeren",
+      "clearCacheSuccessToast": "Lokaler Browser-API-Cache erfolgreich geleert.",
+      "clearCacheError": "Lokaler Cache konnte nicht geleert werden.",
+      "policyTitle": "Datenschutzrichtlinie & Mandantentrennung",
+      "policyDescription": "Tuntas basiert auf strikter Mandantentrennung (Multi-Tenant Isolation). Jede Datenbankabfrage, jeder Bericht, jede Notiz und jede Aufgabe ist ausdrücklich auf das Konto und die Projekte beschränkt, in denen Sie eine aktive Mitgliedschaft besitzen.",
+      "policyBullets": {
+        "noTracking": "Keine Tracking-Skripte von Drittanbietern.",
+        "directCsv": "CSV-Exporte werden direkt und sicher ohne Zwischenstellen generiert.",
+        "sanctumAuth": "Die Authentifizierung verwendet kryptografische Laravel Sanctum-Token mit automatischem Widerruf bei der Abmeldung."
+      }
+    },
+    "about": {
+      "versionBadge": "v2.0.0 ENTERPRISE",
+      "subtitle": "Moderne Fullstack-Produktivitätssuite für Aufgaben und kollaborative Arbeitsbereiche.",
+      "buildLabel": "Build {{build}}",
+      "diagnosticsTitle": "Live-Systemdiagnose",
+      "rerunCheck": "Prüfung wiederholen",
+      "apiStatusLabel": "Backend-API-Status",
+      "statusOperational": "Betriebsbereit",
+      "statusDegraded": "Eingeschränkt / Sandbox",
+      "databaseLabel": "MariaDB/MySQL-Datenbank",
+      "databaseConnected": "Verbunden",
+      "latencyLabel": "Anfragelatenz",
+      "latencyValue": "{{ms}} ms",
+      "measuring": "Wird gemessen...",
+      "techStackTitle": "Technologie-Stack & Komponenten",
+      "techRoles": {
+        "nextjs": "Frontend App Router",
+        "react": "UI-Komponentenarchitektur",
+        "tailwind": "Modernes Designsystem",
+        "motion": "Flüssige Mikro-Interaktionen",
+        "laravel": "RESTful-API-Engine",
+        "database": "Relationale Datenbank",
+        "sanctum": "Sichere Token-Authentifizierung",
+        "typescript": "Streng typisierte Codebasis"
+      },
+      "docsTitle": "Offizielle Dokumentation & Repository",
+      "copyright": "Copyright © 2026 Tuntas Suite. Alle Rechte vorbehalten.",
+      "githubRepo": "GitHub-Repository"
+    }
+  }
+}

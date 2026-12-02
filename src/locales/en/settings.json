@@ -1,0 +1,398 @@
+{
+  "settings": {
+    "loadError": "Failed to load settings data.",
+    "page": {
+      "title": "Settings Center",
+      "subtitle": "Manage your profile, security, notifications, interface theme, and Tuntas workspace preferences.",
+      "timezoneBadge": "Timezone: {{timezone}}",
+      "loading": "Loading Settings Center..."
+    },
+    "nav": {
+      "menuTitle": "Settings Menu",
+      "categoriesAria": "Settings Categories",
+      "tabsAria": "Settings navigation tabs",
+      "profileLabel": "Profile & Account",
+      "profileDesc": "Personal details, avatar & timezone",
+      "languageLabel": "Language & Region",
+      "languageDesc": "10 languages, auto-detect & RTL",
+      "appearanceLabel": "Appearance",
+      "appearanceDesc": "Theme modes, accents & density",
+      "notificationsLabel": "Notifications",
+      "notificationsDesc": "Channels, schedules & quiet hours",
+      "securityLabel": "Security",
+      "securityDesc": "Password, sessions & encryption",
+      "workspaceLabel": "Workspace",
+      "workspaceDesc": "Default views, date & format",
+      "privacyLabel": "Data & Privacy",
+      "privacyDesc": "CSV data export & cache tools",
+      "aboutLabel": "About Tuntas",
+      "aboutDesc": "Version, stack & health check"
+    },
+    "profile": {
+      "memberSinceFallback": "Member since 2026",
+      "defaultUserName": "Tuntas User",
+      "changePhotoTitle": "Change profile photo",
+      "changePhotoLabel": "Change",
+      "joinedLabel": "Joined: {{date}}",
+      "uploadPhoto": "Upload Photo",
+      "removePhoto": "Remove",
+      "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "e.g. Alex Morgan",
+      "emailLabel": "Account Email Address",
+      "emailPlaceholder": "name@company.com",
+      "timezoneLabel": "Timezone (IANA Standard)",
+      "timezoneHelper": "Task schedules, activity logs, and reminders are synced to this timezone.",
+      "displayLanguageLabel": "Display Language",
+      "autoLanguageOption": "Automatic (Device Language)",
+      "displayLanguageHelper": "Preferred interface language for Tuntas.",
+      "saveChanges": "Save Profile Changes",
+      "invalidFileFormat": "Invalid file format. Only JPEG, PNG, and WebP are supported.",
+      "fileTooLarge": "Profile photo size must not exceed 2MB.",
+      "avatarUploadSuccess": "Profile photo uploaded successfully.",
+      "avatarUploadError": "Failed to upload profile photo.",
+      "avatarRemoveSuccess": "Profile photo removed.",
+      "avatarRemoveError": "Failed to remove profile photo.",
+      "saveSuccessMessage": "Profile and account preferences updated successfully.",
+      "saveSuccessToast": "Account profile saved",
+      "saveError": "Failed to update account profile. Please check your input.",
+      "roles": {
+        "admin": "ADMIN",
+        "member": "MEMBER"
+      },
+      "timezones": {
+        "asiaJakarta": "Asia/Jakarta (WIB • UTC+07:00)",
+        "asiaMakassar": "Asia/Makassar (WITA • UTC+08:00)",
+        "asiaJayapura": "Asia/Jayapura (WIT • UTC+09:00)",
+        "asiaSingapore": "Asia/Singapore (SGT • UTC+08:00)",
+        "asiaTokyo": "Asia/Tokyo (JST • UTC+09:00)",
+        "utc": "UTC (Coordinated Universal Time • UTC+00:00)",
+        "europeLondon": "Europe/London (GMT/BST • UTC+00:00 / +01:00)",
+        "americaNewYork": "America/New_York (EST/EDT • UTC-05:00 / -04:00)",
+        "americaLosAngeles": "America/Los_Angeles (PST/PDT • UTC-08:00 / -07:00)"
+      }
+    },
+    "appearance": {
+      "themeSectionTitle": "Display Theme Mode",
+      "themeSectionSubtitle": "Choose a monochrome visual interface theme. Designed for consistency across Light and Dark modes.",
+      "themes": {
+        "light": {
+          "label": "Light Mode",
+          "badge": "Default",
+          "description": "Crisp white background (#FFFFFF), light gray surface (#FAFAFA), deep black text (#111111)."
+        },
+        "dark": {
+          "label": "Dark Mode",
+          "description": "Pure black background (#000000), dark cards (#171717), border (#292929), white text (#FFFFFF)."
+        }
+      },
+      "densityTitle": "Interface Density",
+      "densities": {
+        "comfortable": {
+          "label": "Comfortable",
+          "description": "Standard padding with generous spacing between items, optimal for reading comfort."
+        },
+        "compact": {
+          "label": "Compact",
+          "description": "Tighter row heights and padding to display more data on a single screen."
+        }
+      },
+      "reduceMotionLabel": "Reduce Motion",
+      "reduceMotionDesc": "Disables dynamic spring and transition effects for maximum performance and accessibility.",
+      "livePreviewLabel": "Live Preview",
+      "livePreviewWorkspace": "Tuntas Monochrome Workspace",
+      "livePreviewActiveBadge": "ACTIVE",
+      "livePreviewSummary": "Preview: Theme {{theme}}, Density {{density}}, Reduced Motion {{reducedMotion}}.",
+      "motionEnabled": "Enabled",
+      "motionDisabled": "Disabled",
+      "savedLabel": "Saved",
+      "saveButton": "Apply & Save Appearance",
+      "saveSuccessToast": "Appearance settings saved successfully.",
+      "saveError": "Failed to save appearance settings."
+    },
+    "notifications": {
+      "loading": "Loading notification preferences...",
+      "unsavedTitle": "You have unsaved preference changes.",
+      "unsavedSubtitle": "Save your configuration to update notification delivery schedules and filters.",
+      "discardButton": "Discard",
+      "saveNowButton": "Save Now",
+      "discardToast": "Changes discarded",
+      "resetToast": "Preferences reset to defaults. Click Save to apply.",
+      "channelsTitle": "Notification Delivery Channels",
+      "channelsSubtitle": "Choose how you want to receive notifications from Tuntas.",
+      "resetButton": "Reset to Defaults",
+      "channels": {
+        "email": {
+          "label": "Email Notifications",
+          "description": "Send important task summaries, project invitations, and reports to your registered email address."
+        },
+        "inApp": {
+          "label": "In-App Notification Center & Alerts",
+          "description": "Display navbar badges, alert banners, and real-time in-app notification popups."
+        },
+        "dailyDigest": {
+          "label": "Daily Digest Report",
+          "description": "Daily summary compilation of productivity, task schedules, and agenda delivered every morning."
+        }
+      },
+      "modulesTitle": "Module Notification Categories & Triggers",
+      "modulesSubtitle": "Configure specific modules and events allowed to trigger notifications.",
+      "modules": {
+        "taskReminders": {
+          "label": "Task Deadlines",
+          "description": "Task deadline reminders & completion updates"
+        },
+        "projectReminders": {
+          "label": "Projects & Members",
+          "description": "New member invitations, status updates, & milestones"
+        },
+        "habitReminders": {
+          "label": "Habit Tracker",
+          "description": "Routine reminders to keep up your daily habit streak"
+        },
+        "goalReminders": {
+          "label": "Goals & OKRs",
+          "description": "Goal progress alerts & milestone due dates"
+        },
+        "learningReminders": {
+          "label": "Learning Modules",
+          "description": "Reminders for ongoing course study sessions"
+        },
+        "examReminders": {
+          "label": "Exams & Evaluations",
+          "description": "Notifications for upcoming exam schedules"
+        },
+        "mentionNotifications": {
+          "label": "Mentions (@Mentions)",
+          "description": "When you are mentioned (@your_name) in notes or reports"
+        },
+        "reportNotifications": {
+          "label": "Work Reports",
+          "description": "Report reviews, requested revisions, and approvals"
+        },
+        "noteNotifications": {
+          "label": "Document Notes",
+          "description": "New comments on your collaborative notes"
+        }
+      },
+      "quietHoursTitle": "Quiet Hours & Scheduled Reminders",
+      "quietHoursSubtitle": "Silence automatic pop-up notifications during your rest or focus hours.",
+      "quietHoursEnabled": "Quiet Hours Enabled",
+      "quietHoursDisabled": "Quiet Hours Disabled",
+      "quietStartLabel": "Quiet Hours Start",
+      "quietStartHelper": "24-hour format (e.g. 22:00)",
+      "quietEndLabel": "Quiet Hours End",
+      "quietEndHelper": "24-hour format (e.g. 07:00)",
+      "preferredTimeLabel": "Preferred Reminder Time",
+      "preferredTimeHelper": "Morning digest time (e.g. 09:00)",
+      "overnightBadgeLabel": "Overnight Range:",
+      "overnightDescription": "Quiet hours run from {{start}} until {{end}} the next morning.",
+      "identicalQuietHoursWarning": "Start and end times are identical. Quiet hours will be ignored due to a 0-minute duration.",
+      "timezoneNotice": "Schedules above are configured according to your account timezone: {{timezone}}.",
+      "saveButton": "Save Notification Preferences",
+      "saveSuccessMessage": "Notification preferences and quiet hours saved successfully.",
+      "saveSuccessToast": "Notification preferences updated",
+      "saveError": "Failed to update notification preferences.",
+      "validation": {
+        "quietStartFormat": "Quiet Hours start time must use 24-hour format (HH:MM, e.g. 22:00).",
+        "quietEndFormat": "Quiet Hours end time must use 24-hour format (HH:MM, e.g. 07:00).",
+        "preferredTimeFormat": "Preferred Reminder Time must use 24-hour format (HH:MM, e.g. 09:00).",
+        "quietHoursIdentical": "Quiet Hours end time cannot be the same as the start time."
+      },
+      "resetModal": {
+        "title": "Reset Notification Preferences?",
+        "description": "This will restore all delivery channels, reminder categories, and quiet hours to the recommended default settings.",
+        "cancel": "Cancel",
+        "confirm": "Yes, Reset",
+        "defaultConfigHeading": "Default configuration:",
+        "itemChannels": "Channels: Email & In-App enabled, Daily Digest disabled",
+        "itemReminders": "Reminders: All 9 modules enabled",
+        "itemQuietHours": "Quiet Hours: Disabled (default schedule 22:00 – 07:00)",
+        "itemPreferredTime": "Preferred Reminder Time: 09:00"
+      }
+    },
+    "security": {
+      "changePasswordTitle": "Change Account Password",
+      "currentPasswordLabel": "Current Password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "showCurrentPassword": "Show current password",
+      "hideCurrentPassword": "Hide current password",
+      "newPasswordLabel": "New Password",
+      "newPasswordPlaceholder": "Minimum 8 characters",
+      "showNewPassword": "Show new password",
+      "hideNewPassword": "Hide new password",
+      "confirmPasswordLabel": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Re-enter new password",
+      "showConfirmPassword": "Show confirm password",
+      "hideConfirmPassword": "Hide confirm password",
+      "passwordStrengthLabel": "Password Strength:",
+      "strengthStrong": "Strong",
+      "strengthFair": "Fair",
+      "strengthWeak": "Weak",
+      "checks": {
+        "minLength": "✓ Min. 8 characters",
+        "hasNumber": "✓ Contains a number",
+        "mixedCase": "✓ Upper & lowercase",
+        "match": "✓ Passwords match",
+        "noMatch": "✗ Do not match"
+      },
+      "logoutOtherDevices": "Sign out all other device sessions after changing password",
+      "updatePasswordButton": "Update Password",
+      "validation": {
+        "minLength": "New password must be at least 8 characters long.",
+        "mismatch": "New password confirmation does not match."
+      },
+      "passwordUpdateSuccessMessage": "Password changed successfully.",
+      "passwordUpdateSuccessToast": "Password updated successfully",
+      "passwordUpdateError": "Failed to update password. Please verify your current password.",
+      "sessionsTitle": "Active Sessions & Devices",
+      "sessionsSubtitle": "List of authenticated Sanctum session tokens across your devices.",
+      "refreshSessions": "Refresh",
+      "signOutOthers": "Sign Out All Other Sessions",
+      "loadingSessions": "Loading active sessions...",
+      "noSessions": "No active sessions found.",
+      "thisDeviceBadge": "This Device",
+      "unknownDate": "Unknown",
+      "createdAt": "Created: {{date}}",
+      "lastActiveAt": "Last active: {{date}}",
+      "signOutThisSession": "Sign Out This Session",
+      "revokeAccess": "Revoke Access",
+      "sessionRevokedRedirectToast": "Your session has been revoked. Redirecting to sign in...",
+      "sessionRevokedToast": "Device session revoked successfully.",
+      "sessionRevokeError": "Failed to revoke device session.",
+      "revokeOthersSuccessToast": "All other device sessions signed out successfully.",
+      "revokeOthersError": "Failed to sign out other sessions.",
+      "cancel": "Cancel",
+      "revokeCurrentModalTitle": "End Current Session?",
+      "revokeDeviceModalTitle": "Revoke Device Access?",
+      "confirmSignOutNow": "Yes, Sign Out Now",
+      "confirmRevokeAccess": "Yes, Revoke Access",
+      "revokeCurrentModalBody": "You will be signed out of this browser session and redirected to the sign-in page.",
+      "revokeDeviceModalBody": "Device \"{{name}}\" will immediately lose access to your account.",
+      "revokeOthersModalTitle": "Sign Out All Other Sessions?",
+      "confirmSignOutAll": "Sign Out All",
+      "revokeOthersModalBody": "All other connected device sessions will be revoked immediately. Only your current browser session will remain active."
+    },
+    "workspace": {
+      "title": "Workspace Defaults",
+      "subtitle": "Customize default behavior for task views, calendar, and Tuntas navigation.",
+      "defaultTaskViewLabel": "Default Task View",
+      "taskViews": {
+        "list": {
+          "label": "List View",
+          "description": "Sequential tabular layout with clean due dates and tags."
+        },
+        "board": {
+          "label": "Kanban Board View",
+          "description": "Interactive visual columns organized by status (Pending, In Progress, Review, Completed)."
+        }
+      },
+      "defaultSidebarLabel": "Default Desktop Sidebar State",
+      "sidebarStates": {
+        "expanded": {
+          "label": "Expanded",
+          "description": "Displays full navigation menu labels and category groups."
+        },
+        "collapsed": {
+          "label": "Collapsed",
+          "description": "Displays navigation icons only, providing a wider workspace area."
+        }
+      },
+      "calendarStartLabel": "Calendar Start Day",
+      "calendarStartOptions": {
+        "monday": "Monday (ISO Standard)",
+        "sunday": "Sunday"
+      },
+      "dateFormatLabel": "Date Format",
+      "dateFormatOptions": {
+        "ddmmyyyy": "DD/MM/YYYY (e.g. 29/11/2026)",
+        "yyyymmdd": "YYYY-MM-DD (ISO - e.g. 2026-11-29)",
+        "mmddyyyy": "MM/DD/YYYY (US - e.g. 11/29/2026)"
+      },
+      "timeFormatLabel": "Time Format",
+      "timeFormatOptions": {
+        "24h": "24-hour (e.g. 14:30)",
+        "12h": "12-hour (e.g. 02:30 PM)"
+      },
+      "savedLabel": "Saved",
+      "saveButton": "Save Workspace Preferences",
+      "saveSuccessToast": "Workspace preferences saved successfully.",
+      "saveError": "Failed to save workspace preferences."
+    },
+    "privacy": {
+      "exportTitle": "Export Your Data (Authoritative CSV Export)",
+      "exportSubtitle": "Download your data anytime in standard CSV format compatible with Excel, Google Sheets, or other data analysis tools.",
+      "exports": {
+        "tasks": {
+          "title": "Tasks List",
+          "description": "All tasks, statuses, priorities, and deadlines"
+        },
+        "projects": {
+          "title": "Projects Data",
+          "description": "Active projects, member roles, and summaries"
+        },
+        "productivity": {
+          "title": "Productivity Metrics",
+          "description": "Task completion rates, scores, and focus time"
+        },
+        "learning": {
+          "title": "Learning Progress",
+          "description": "Learning material activities and course modules"
+        },
+        "exams": {
+          "title": "Exam History",
+          "description": "Evaluation results, exam scores, and schedules"
+        }
+      },
+      "downloadCsv": "Download CSV",
+      "downloadingCsv": "Downloading...",
+      "exportSuccessToast": "CSV export \"{{filename}}\" downloaded successfully.",
+      "exportError": "Failed to download {{type}} export.",
+      "pdfTitle": "Export Narrative & Work Reports (PDF Format)",
+      "pdfSubtitle": "Work reports, sprint narratives, activity summaries, and review approvals are exported in official, professional A4 PDF format.",
+      "openReportsButton": "Open Reports",
+      "cacheTitle": "Browser Cache & Storage Management",
+      "clearCacheLabel": "Clear Local API Cache",
+      "clearCacheDesc": "Clears temporary API request cache in your browser to fetch the latest data from the server.",
+      "clearedLabel": "Cleared",
+      "clearCacheButton": "Clear Cache",
+      "clearCacheSuccessToast": "Local browser API cache cleared successfully.",
+      "clearCacheError": "Failed to clear local cache.",
+      "policyTitle": "Privacy Policy & Tenant Isolation",
+      "policyDescription": "Tuntas is built with strict Multi-Tenant Isolation. Every database query, report, note, and task is explicitly scoped to the account and projects where you hold active membership.",
+      "policyBullets": {
+        "noTracking": "Zero third-party tracking scripts.",
+        "directCsv": "CSV exports are generated directly and securely without intermediaries.",
+        "sanctumAuth": "Authentication uses cryptographic Laravel Sanctum tokens with automatic revocation on sign out."
+      }
+    },
+    "about": {
+      "versionBadge": "v2.0.0 ENTERPRISE",
+      "subtitle": "Modern Fullstack Task & Collaborative Workspace Productivity Suite.",
+      "buildLabel": "Build {{build}}",
+      "diagnosticsTitle": "Live System Health Diagnostics",
+      "rerunCheck": "Re-run Check",
+      "apiStatusLabel": "Backend API Status",
+      "statusOperational": "Operational",
+      "statusDegraded": "Degraded / Sandbox",
+      "databaseLabel": "MariaDB/MySQL Database",
+      "databaseConnected": "Connected",
+      "latencyLabel": "Request Latency",
+      "latencyValue": "{{ms}} ms",
+      "measuring": "Measuring...",
+      "techStackTitle": "Technology Stack & Components",
+      "techRoles": {
+        "nextjs": "Frontend App Router",
+        "react": "UI Component Architecture",
+        "tailwind": "Modern Design System",
+        "motion": "Fluid Micro-Interactions",
+        "laravel": "RESTful API Engine",
+        "database": "Relational Database",
+        "sanctum": "Secure Token Authentication",
+        "typescript": "Strict Type-Safe Codebase"
+      },
+      "docsTitle": "Official Documentation & Repository",
+      "copyright": "Copyright © 2026 Tuntas Suite. All rights reserved.",
+      "githubRepo": "GitHub Repository"
+    }
+  }
+}

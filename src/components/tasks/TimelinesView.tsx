@@ -6,8 +6,11 @@ import {
   ChevronRight,
   AlertTriangle,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Task, ProjectMilestoneItem } from './types';
-import { APP_LOCALE } from '@/lib/locale';
+import { formatAppDate, formatAppNumber } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 
 interface TimelinesViewProps {
   tasks: Task[];
@@ -19,6 +22,14 @@ interface TimelinesViewProps {
 
 type ZoomLevel = 'D' | 'W' | 'M' | 'Q' | 'Y';
 
+const ZOOM_LEVELS: ReadonlyArray<{ id: ZoomLevel; shortKey: string; labelKey: string }> = [
+  { id: 'D', shortKey: 'tasks.timelines.zoomShort.D', labelKey: 'tasks.timelines.zoom.D' },
+  { id: 'W', shortKey: 'tasks.timelines.zoomShort.W', labelKey: 'tasks.timelines.zoom.W' },
+  { id: 'M', shortKey: 'tasks.timelines.zoomShort.M', labelKey: 'tasks.timelines.zoom.M' },
+  { id: 'Q', shortKey: 'tasks.timelines.zoomShort.Q', labelKey: 'tasks.timelines.zoom.Q' },
+  { id: 'Y', shortKey: 'tasks.timelines.zoomShort.Y', labelKey: 'tasks.timelines.zoom.Y' },
+];
+
 export function TimelinesView({
   tasks,
   milestones = [],
@@ -26,6 +37,8 @@ export function TimelinesView({
   onOpenTaskDetail,
   onQuickAddTask,
 }: TimelinesViewProps) {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const [zoomLevel, setZoomLevel] = useState<ZoomLevel>('W');
   const [baseDate, setBaseDate] = useState<Date>(() => new Date());
   const [draggingTask, setDraggingTask] = useState<{
@@ -78,8 +91,8 @@ export function TimelinesView({
       const curDate = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
       intervalList.push({
         date: curDate,
-        label: curDate.toLocaleDateString(APP_LOCALE, { month: 'short', year: 'numeric' }),
-        subLabel: curDate.toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' }),
+        label: formatAppDate(curDate, { month: 'short', year: 'numeric' }, activeLang),
+        subLabel: formatAppDate(curDate, { day: 'numeric', month: 'short' }, activeLang),
         leftPx: i * pxPerDay,
       });
     }
@@ -90,7 +103,7 @@ export function TimelinesView({
       totalDays: diffDays,
       intervals: intervalList,
     };
-  }, [baseDate, zoomLevel, pxPerDay]);
+  }, [baseDate, zoomLevel, pxPerDay, activeLang]);
 
   // Today position in pixels
   const todayPx = useMemo(() => {
@@ -284,56 +297,49 @@ export function TimelinesView({
             type="button"
             onClick={() => shiftTimeline(-14)}
             className="p-1.5 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-muted-foreground hover:text-foreground transition cursor-pointer"
-            title="Shift backward"
+            title={t('tasks.timelines.shiftBackward')}
+            aria-label={t('tasks.timelines.shiftBackward')}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
             onClick={jumpToToday}
             className="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition cursor-pointer"
           >
-            Today
+            {t('tasks.timelines.today')}
           </button>
           <button
             type="button"
             onClick={() => shiftTimeline(14)}
             className="p-1.5 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-muted-foreground hover:text-foreground transition cursor-pointer"
-            title="Shift forward"
+            title={t('tasks.timelines.shiftForward')}
+            aria-label={t('tasks.timelines.shiftForward')}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" />
           </button>
 
-          <span className="text-xs font-bold text-foreground ml-2">
-            {baseDate.toLocaleDateString(APP_LOCALE, { month: 'long', year: 'numeric' })}
+          <span className="text-xs font-bold text-foreground ms-2">
+            {formatAppDate(baseDate, { month: 'long', year: 'numeric' }, activeLang)}
           </span>
         </div>
 
         {/* Zoom Level Selector matching Image 3 bottom right buttons [D] [W] [M] [Q] [Y] */}
         <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-border text-xs">
-          {(['D', 'W', 'M', 'Q', 'Y'] as ZoomLevel[]).map((lvl) => (
+          {ZOOM_LEVELS.map((lvl) => (
             <button
-              key={lvl}
+              key={lvl.id}
               type="button"
-              onClick={() => setZoomLevel(lvl)}
+              onClick={() => setZoomLevel(lvl.id)}
               className={`h-7 px-2.5 rounded-lg font-extrabold transition cursor-pointer text-xs ${
-                zoomLevel === lvl
+                zoomLevel === lvl.id
                   ? 'bg-foreground text-background shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-              title={
-                lvl === 'D'
-                  ? 'Daily View'
-                  : lvl === 'W'
-                  ? 'Weekly View'
-                  : lvl === 'M'
-                  ? 'Monthly View'
-                  : lvl === 'Q'
-                  ? 'Quarterly View'
-                  : 'Yearly View'
-              }
+              title={t(lvl.labelKey)}
+              aria-label={t(lvl.labelKey)}
             >
-              {lvl}
+              {t(lvl.shortKey)}
             </button>
           ))}
         </div>
@@ -380,7 +386,7 @@ export function TimelinesView({
               >
                 <div className="sticky top-1 -translate-x-1/2 px-2 py-0.5 rounded-full bg-blue-600 text-white font-extrabold text-[9px] shadow-sm flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-                  Today
+                  {t('tasks.timelines.today')}
                 </div>
               </div>
             )}
@@ -391,7 +397,7 @@ export function TimelinesView({
                 key={`milestone-${m.id}`}
                 style={{ left: `${m.leftPx}px` }}
                 className="absolute top-12 z-25 -translate-x-1/2 flex flex-col items-center group cursor-pointer"
-                title={`Milestone: ${m.title}`}
+                title={t('tasks.timelines.milestoneTooltip', { title: m.title })}
               >
                 <div className="h-4 w-4 bg-amber-500 rotate-45 rounded-xs shadow-md border-2 border-white dark:border-neutral-900 group-hover:scale-125 transition-transform" />
                 <span className="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 mt-1 whitespace-nowrap bg-surface/90 px-1.5 py-0.5 rounded shadow-2xs">
@@ -481,11 +487,11 @@ export function TimelinesView({
                     <div
                       onMouseDown={(e) => handleMouseDown(e, task.id, 'resize-start', row.sDate, row.dDate)}
                       className="absolute left-0 top-0 bottom-0 w-2.5 cursor-ew-resize hover:bg-white/30 rounded-l-xl"
-                      title="Change Start Date"
+                      title={t('tasks.timelines.changeStartDate')}
                     />
 
                     {/* Task Title & Details */}
-                    <div className="flex items-center gap-1.5 min-w-0 pr-1 select-none">
+                    <div className="flex items-center gap-1.5 min-w-0 pe-1 select-none">
                       {hasConflict && <AlertTriangle className="h-3.5 w-3.5 text-white shrink-0" />}
                       <span className="text-xs font-bold truncate leading-none">
                         {task.title}
@@ -494,14 +500,15 @@ export function TimelinesView({
 
                     {/* Assignee Avatar on Bar (matching Image 3 e.g. "PS", "JN") */}
                     {task.assignee ? (
-                      <div
-                        className="h-5.5 w-5.5 rounded-full bg-white text-neutral-900 font-extrabold text-[9px] flex items-center justify-center shrink-0 shadow-sm border border-neutral-300 ml-1"
+                      <UserAvatar
+                        src={task.assignee.avatar}
+                        name={task.assignee.name}
+                        size="xs"
+                        className="shadow-sm border border-neutral-300 ms-1"
                         title={task.assignee.name}
-                      >
-                        {(task.assignee.name || 'U').slice(0, 2).toUpperCase()}
-                      </div>
+                      />
                     ) : (
-                      <div className="h-5 w-5 rounded-full bg-black/20 text-white/80 font-bold text-[8px] flex items-center justify-center shrink-0 ml-1">
+                      <div className="h-5 w-5 rounded-full bg-black/20 text-white/80 font-bold text-[8px] flex items-center justify-center shrink-0 ms-1">
                         +
                       </div>
                     )}
@@ -510,7 +517,7 @@ export function TimelinesView({
                     <div
                       onMouseDown={(e) => handleMouseDown(e, task.id, 'resize-due', row.sDate, row.dDate)}
                       className="absolute right-0 top-0 bottom-0 w-2.5 cursor-ew-resize hover:bg-white/30 rounded-r-xl"
-                      title="Change Due Date"
+                      title={t('tasks.timelines.changeDueDate')}
                     />
                   </div>
                 );
@@ -522,20 +529,32 @@ export function TimelinesView({
         {/* Footer info matching Image 3 (Total tasks, dependencies count) */}
         <div className="px-4 py-2.5 bg-surface border-t border-border flex items-center justify-between text-xs text-muted-foreground flex-wrap gap-2">
           <div className="flex items-center gap-4">
-            <span className="font-semibold">{tasks.length} tasks</span>
-            <span className="font-semibold">{dependencyLines.length} dependencies</span>
-            <span className="font-semibold">{milestones.length} milestones</span>
+            <span className="font-semibold">
+              {t('tasks.timelines.stats.tasks', {
+                count: formatAppNumber(tasks.length, undefined, activeLang),
+              })}
+            </span>
+            <span className="font-semibold">
+              {t('tasks.timelines.stats.dependencies', {
+                count: formatAppNumber(dependencyLines.length, undefined, activeLang),
+              })}
+            </span>
+            <span className="font-semibold">
+              {t('tasks.timelines.stats.milestones', {
+                count: formatAppNumber(milestones.length, undefined, activeLang),
+              })}
+            </span>
           </div>
 
           <div className="flex items-center gap-3 text-[11px]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" /> In Progress
+              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" /> {t('tasks.timelines.legend.inProgress')}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Schedule Conflict
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> {t('tasks.timelines.legend.conflict')}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500 rotate-45" /> Milestone
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500 rotate-45" /> {t('tasks.timelines.legend.milestone')}
             </span>
           </div>
         </div>

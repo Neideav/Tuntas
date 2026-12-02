@@ -1,0 +1,681 @@
+{
+  "workspace": {
+    "status": {
+      "todo": "To-Do",
+      "in_progress": "In Progress",
+      "in_review": "In Review",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "planning": "Planning",
+      "on_hold": "On Hold"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "health": {
+      "on_track": "On Track",
+      "at_risk": "At Risk",
+      "off_track": "Off Track"
+    },
+    "recurrence": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    }
+  },
+  "dashboard": {
+    "hero": {
+      "title": "Welcome back to your workspace!",
+      "summary": "You have <tasksSpan><tasksNum/> tasks</tasksSpan> in progress, <examsSpan><examsNum/> scheduled exams</examsSpan>, and <hoursSpan><hoursNum/> hours</hoursSpan> studied.",
+      "newTask": "New Task",
+      "exams": "Exams",
+      "alerts": "Alerts"
+    },
+    "insights": {
+      "detail": "Detail"
+    },
+    "metrics": {
+      "taskCompletion": "Task Completion",
+      "activeProjects": "Active Projects",
+      "avgProgress": "{{percent}}% avg",
+      "habitStreaks": "Habit Streaks",
+      "daysShort": "{{count}}d",
+      "todayCount": "{{count}} today",
+      "upcomingExams": "Upcoming Exams",
+      "activeWindow": "Active Window",
+      "studySessions": "Study Sessions",
+      "hoursShort": "{{count}}h",
+      "deepFocus": "Deep focus"
+    },
+    "todayPriorities": {
+      "title": "Today's Priorities & Deadlines",
+      "viewAll": "View all tasks",
+      "generalTask": "General Task",
+      "dueAt": "Due {{time}}",
+      "dueToday": "Due Today",
+      "empty": "No priority tasks scheduled for today. Great job!"
+    },
+    "activeProjects": {
+      "title": "Active Projects",
+      "viewAll": "All projects",
+      "progress": "Progress",
+      "tasksRatio": "{{completed}}/{{total}} Tasks",
+      "noDate": "No date",
+      "empty": "No active projects in progress."
+    },
+    "velocity": {
+      "title": "Weekly Completion Velocity",
+      "subtitle": "Tasks completed over the past 7 days."
+    },
+    "habits": {
+      "title": "Habit Streaks",
+      "all": "All",
+      "done": "Done ✓",
+      "check": "Check",
+      "empty": "No habits registered yet."
+    },
+    "goals": {
+      "title": "Goals & OKRs",
+      "all": "All",
+      "empty": "No active goals configured."
+    },
+    "exams": {
+      "title": "Upcoming Exams",
+      "portal": "Portal",
+      "meta": "{{minutes}} mins • Passing: {{score}}%",
+      "prepare": "Prepare",
+      "empty": "No scheduled exams in this window."
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "Project Management",
+      "subtitle": "Track multi-stage initiatives, monitor milestones & tasks, and align collaborative workflows."
+    },
+    "tabs": {
+      "active": "Active",
+      "archived": "Archived ({{count}})"
+    },
+    "actions": {
+      "newProject": "New Project",
+      "createProject": "Create Project",
+      "saveChanges": "Save Changes"
+    },
+    "kpi": {
+      "activeProjects": "Active Projects",
+      "completed": "Completed",
+      "onTrack": "On Track",
+      "atRiskAttention": "At Risk / Attention"
+    },
+    "filters": {
+      "searchPlaceholder": "Search projects...",
+      "allStatuses": "All Statuses",
+      "allHealth": "All Health",
+      "healthOnTrack": "🟢 On Track",
+      "healthAtRisk": "🟡 At Risk",
+      "healthOffTrack": "🔴 Off Track"
+    },
+    "empty": {
+      "archivedTitle": "No archived projects",
+      "archivedDesc": "You have not archived any projects yet.",
+      "defaultTitle": "No projects found",
+      "defaultDesc": "Create your first project to organize your team goals and milestones."
+    },
+    "card": {
+      "manageTeamTooltip": "Manage Team & Roles",
+      "editTooltip": "Edit Project",
+      "restoreTooltip": "Restore Project",
+      "archiveTooltip": "Archive Project",
+      "deleteTooltip": "Delete Project",
+      "unifiedProgress": "Unified Progress",
+      "milestonesCount": "Milestones ({{completed}}/{{total}})",
+      "deleteMilestoneTooltip": "Delete milestone",
+      "addMilestonePlaceholder": "Add milestone...",
+      "addMilestoneButton": "Add",
+      "dueDate": "Due {{date}}",
+      "noDeadline": "No deadline",
+      "membersCount_one": "{{count}} member",
+      "membersCount_other": "{{count}} members",
+      "viewTasks": "View {{count}} Tasks"
+    },
+    "modal": {
+      "editTitle": "Edit Project",
+      "createTitle": "Create New Project",
+      "titleLabel": "Project Title",
+      "titlePlaceholder": "e.g. Mobile App Redesign Sprint",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Outline project deliverables and success criteria...",
+      "statusLabel": "Status",
+      "healthLabel": "Health Status",
+      "priorityLabel": "Priority",
+      "goalLabel": "Link to Goal / OKR",
+      "noGoal": "No Linked Goal",
+      "startDateLabel": "Start Date",
+      "deadlineLabel": "Deadline",
+      "categoryLabel": "Category (Optional)",
+      "noCategory": "No Category (Uncategorized)"
+    },
+    "toasts": {
+      "updated": "Project updated successfully",
+      "created": "Project created successfully",
+      "saveError": "Failed to save project.",
+      "deleteMilestoneError": "Failed to delete milestone.",
+      "deleteConfirm": "Are you sure you want to delete this project?",
+      "deleted": "Project deleted successfully",
+      "deleteError": "Failed to delete project."
+    },
+    "detail": {
+      "fallbackDescription": "Collaborative project",
+      "closeAria": "Close modal",
+      "tabs": {
+        "overview": "Overview",
+        "tasks": "Tasks",
+        "members": "Members",
+        "roles": "Roles & Permissions",
+        "notes": "Notes",
+        "reports": "Reports",
+        "activity": "Activity",
+        "settings": "Settings"
+      },
+      "overview": {
+        "overallProgress": "Overall Progress",
+        "completedLabel": "completed",
+        "projectHealth": "Project Health",
+        "priorityPrefix": "Priority:",
+        "deadline": "Deadline",
+        "noDeadline": "None",
+        "startPrefix": "Start: {{date}}",
+        "milestonesTitle": "Project Milestones",
+        "noMilestones": "No milestones in this project yet."
+      },
+      "tasks": {
+        "title": "Project Tasks ({{count}})",
+        "manageLink": "Manage in Tasks Page",
+        "empty": "No tasks in this project yet.",
+        "noDescription": "No description"
+      },
+      "members": {
+        "title": "Team Members ({{count}})"
+      },
+      "roles": {
+        "title": "Roles & Permission Matrix",
+        "subtitle": "Configure roles and permissions for this project.",
+        "addRole": "Add Role",
+        "builtin": "Built-in",
+        "noDescription": "No description",
+        "membersCount_one": "{{count}} member",
+        "membersCount_other": "{{count}} members",
+        "edit": "Edit",
+        "matrixTitle": "Project Permission Matrix",
+        "loadingMatrix": "Loading permission matrix..."
+      },
+      "notes": {
+        "title": "Project Notes & Documentation ({{count}})",
+        "openModule": "Open Notes Module",
+        "empty": "No notes for this project yet.",
+        "pinned": "📌 Pinned",
+        "emptyContent": "Empty",
+        "meta": "Version {{version}} • {{status}}"
+      },
+      "reports": {
+        "title": "Project Reports ({{count}})",
+        "openModule": "Open Reports Module",
+        "empty": "No reports for this project yet.",
+        "meta": "{{type}} • Author: {{author}}",
+        "defaultAuthor": "User"
+      },
+      "settings": {
+        "title": "Project Settings",
+        "nameLabel": "Project Name",
+        "descriptionLabel": "Description",
+        "statusLabel": "Status",
+        "healthLabel": "Health",
+        "priorityLabel": "Priority",
+        "saveChanges": "Save Changes"
+      },
+      "toasts": {
+        "settingsSaved": "Project settings saved successfully.",
+        "settingsError": "Failed to save settings."
+      }
+    },
+    "members": {
+      "ownerRole": "Owner",
+      "subtitle": "Manage team members, invite collaborators, and configure role permission matrices",
+      "closeAria": "Close modal",
+      "tabs": {
+        "members": "Team Members",
+        "invitations": "Invitations",
+        "roles": "Roles & Permissions"
+      },
+      "loading": "Loading membership data...",
+      "searchPlaceholder": "Search members by name or email...",
+      "inviteButton": "Invite Member",
+      "emptySearch": "No members match your search.",
+      "changeRoleTooltip": "Change Member Role",
+      "removeTooltip": "Remove from Project",
+      "invitations": {
+        "title": "Send New Invitation",
+        "emailPlaceholder": "name@email.com",
+        "sendButton": "Invite",
+        "activeTitle": "Active Invitations ({{count}})",
+        "empty": "No active invitations at the moment.",
+        "roleMeta": "Role: <role>{{role}}</role> • Invited by {{inviter}}",
+        "defaultInviter": "Admin",
+        "copied": "Copied",
+        "copyLink": "Copy Link",
+        "cancelTooltip": "Cancel Invitation"
+      },
+      "roles": {
+        "title": "Project Roles",
+        "subtitle": "Built-in system roles include a default permission set, while custom roles can be fully configured.",
+        "createCustom": "Create Custom Role",
+        "builtin": "Built-in",
+        "custom": "Custom",
+        "noDescription": "No description",
+        "fullAccess": "Full Access (*)",
+        "permissionsCount": "{{count}} Permissions",
+        "viewPermissions": "View Permissions",
+        "edit": "Edit",
+        "view": "View",
+        "deleteTooltip": "Delete Role",
+        "builtinTag": "(Built-in)",
+        "customTag": "(Custom)"
+      },
+      "footer": {
+        "currentRole": "Your current role:",
+        "done": "Done"
+      },
+      "removeModal": {
+        "title": "Remove Member?",
+        "message": "Remove <name>{{name}}</name> from this project? Access to project tasks and reports will be revoked immediately.",
+        "removing": "Removing...",
+        "remove": "Remove"
+      },
+      "changeRoleModal": {
+        "title": "Change Member Role",
+        "subtitle": "Select a new role for <name>{{name}}</name>",
+        "selectLabel": "Select Role",
+        "saving": "Saving...",
+        "apply": "Apply Role"
+      },
+      "toasts": {
+        "emailRequired": "Please enter an email address to invite.",
+        "inviteSent": "Invitation sent successfully!",
+        "inviteError": "Failed to send invitation.",
+        "inviteCancelled": "Invitation cancelled.",
+        "inviteCancelError": "Failed to cancel invitation.",
+        "linkCopied": "Invitation link copied to clipboard!",
+        "memberRemoved": "Member '{{name}}' has been removed from the project.",
+        "removeError": "Failed to remove member.",
+        "roleUpdated": "Member role updated successfully.",
+        "roleUpdateError": "Failed to update member role.",
+        "deleteRoleConfirm": "Delete role '{{name}}'? This action cannot be undone.",
+        "roleDeleted": "Role '{{name}}' deleted successfully.",
+        "roleDeleteError": "Failed to delete role."
+      }
+    }
+  },
+  "roles": {
+    "matrix": {
+      "selectedLabel": "Selected Permissions:",
+      "fullAccess": "Full Access (*)",
+      "selectedCount": "{{selected}} of {{total}}",
+      "selectAll": "Select All",
+      "clearAll": "Clear All",
+      "clear": "Clear",
+      "ownerOnly": "Owner Only"
+    },
+    "modal": {
+      "colors": {
+        "indigo": "Indigo",
+        "sky": "Sky",
+        "emerald": "Emerald",
+        "amber": "Amber",
+        "rose": "Rose",
+        "violet": "Violet",
+        "pink": "Pink",
+        "teal": "Teal",
+        "slate": "Slate"
+      },
+      "editTitle": "Edit Role: {{name}}",
+      "createTitle": "Create Custom Role",
+      "editSubtitle": "Customize permission matrix and project role attributes",
+      "createSubtitle": "Define a new role along with member access levels",
+      "closeAria": "Close modal",
+      "protectedTitle": "Protected Owner Role",
+      "protectedDesc": "The Owner role has full access (*) to all project modules and cannot be restricted to preserve project ownership integrity.",
+      "nameLabel": "Role Name",
+      "namePlaceholder": "e.g. Project Manager, QA Engineer",
+      "slugLabel": "Identifier Slug",
+      "slugPlaceholder": "e.g. project-manager",
+      "descriptionLabel": "Role Description",
+      "descriptionPlaceholder": "Describe the scope of responsibilities for this role...",
+      "colorLabel": "Badge Color",
+      "matrixTitle": "Module Permission Matrix",
+      "ownerAllEnabled": "All Permissions Automatically Enabled",
+      "saveChanges": "Save Changes",
+      "createRole": "Create Role",
+      "unsaved": {
+        "title": "Unsaved Changes",
+        "description": "You have unsaved permission changes. Are you sure you want to leave?",
+        "keepEditing": "Keep Editing",
+        "discard": "Discard Changes"
+      },
+      "toasts": {
+        "nameRequired": "Role name is required.",
+        "ownerProtected": "The Owner role is protected by the system.",
+        "updated": "Role '{{name}}' updated successfully.",
+        "created": "New role '{{name}}' created successfully.",
+        "saveError": "Failed to save role configuration."
+      }
+    }
+  },
+  "tasks": {
+    "searchPlaceholder": "Search here...",
+    "filterButton": "Filter",
+    "filterPopover": {
+      "title": "Filter Tasks",
+      "reset": "Reset",
+      "priority": "Priority",
+      "allPriorities": "All",
+      "tags": "Tags",
+      "allTags": "All Tags"
+    },
+    "newTask": "New Task",
+    "tabs": {
+      "kanban": "Kanban",
+      "table": "Table",
+      "list": "List",
+      "timelines": "Timelines"
+    },
+    "empty": {
+      "title": "No tasks found",
+      "description": "Create your first task to start organizing your work and collaboration.",
+      "action": "Create New Task"
+    },
+    "bulk": {
+      "selected_one": "{{count}} task selected",
+      "selected_other": "{{count}} tasks selected",
+      "markComplete": "Mark Complete",
+      "delete": "Delete",
+      "clearAria": "Clear selection"
+    },
+    "buckets": {
+      "overdue": "Overdue",
+      "today": "Today's Schedule",
+      "thisWeek": "Coming Up Next (7 Days)",
+      "later": "Later Horizons",
+      "noDate": "No Due Date Assigned"
+    },
+    "createModal": {
+      "title": "Create New Task",
+      "taskTitleLabel": "Task Title",
+      "taskTitlePlaceholder": "e.g. Set Up Architecture Design",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Provide context or instructions for this task...",
+      "priorityLabel": "Priority",
+      "statusLabel": "Status",
+      "projectLabel": "Project Link",
+      "noProject": "No Project",
+      "goalLabel": "Goal / OKR Link",
+      "noGoal": "No Goal",
+      "dueDateLabel": "Due Date",
+      "recurrenceTitle": "Recurring Task Engine",
+      "repeatPattern": "Repeat Pattern:",
+      "criteriaTitle": "Completion Criteria",
+      "requiresReport": "Requires Approved Work Report",
+      "requiresReview": "Requires Review",
+      "tagsLabel": "Tags (comma-separated)",
+      "tagsPlaceholder": "e.g. Frontend, API, Sprint-3",
+      "subtasksLabel": "Subtasks Checklist",
+      "addItem": "Add Item",
+      "subtaskPlaceholder": "Subtask {{index}}",
+      "removeSubtaskAria": "Remove subtask",
+      "submit": "Create Task"
+    },
+    "detailModal": {
+      "title": "Task Details",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Task title",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Description",
+      "statusLabel": "Status",
+      "priorityLabel": "Priority",
+      "projectLabel": "Project",
+      "noProject": "No Project",
+      "goalLabel": "Goal / OKR",
+      "noGoal": "No Goal",
+      "dueDateLabel": "Due Date",
+      "requiresReportTitle": "Requires Report & Approval (Gatekeeping)",
+      "requiresReportDesc": "Task cannot be completed until a completion report is approved by a reviewer.",
+      "requiresReviewTitle": "Requires Review",
+      "requiresReviewDesc": "Task cannot be completed until the review process is approved.",
+      "linkedNotes": "Linked Notes ({{count}})",
+      "openNotes": "Open Notes",
+      "noNotes": "No notes linked to this task yet.",
+      "workReports": "Work Reports & Approval ({{count}})",
+      "openReports": "Open Reports",
+      "reportVersion": "Version {{version}}",
+      "noReports": "No completion reports submitted yet.",
+      "subtasksHeading": "Subtasks ({{completed}}/{{total}})",
+      "noSubtasks": "No subtasks added yet.",
+      "addSubtaskPlaceholder": "Add a new subtask item...",
+      "addSubtaskButton": "Add",
+      "deleteTask": "Delete Task",
+      "saveChanges": "Save Changes"
+    },
+    "toasts": {
+      "updated": "Task updated successfully",
+      "updateError": "Failed to save task changes.",
+      "created": "Task created successfully",
+      "quickCreated": "New task created successfully.",
+      "createError": "Failed to create task.",
+      "blockedPrereq": "Task cannot be completed because prerequisite tasks are still incomplete.",
+      "moveError": "Failed to move task.",
+      "statusError": "Failed to update task status.",
+      "genericUpdateError": "Failed to update task.",
+      "scheduleUpdated": "Task schedule updated successfully.",
+      "deleteConfirm": "Are you sure you want to delete this task?",
+      "deleted": "Task deleted successfully",
+      "deleteError": "Failed to delete task.",
+      "bulkDeleteConfirm": "Delete {{count}} selected tasks?",
+      "bulkPartial": "{{succeeded}} succeeded, {{failed}} failed: {{reason}}",
+      "bulkSuccess": "Bulk action completed successfully.",
+      "bulkError": "Failed to process bulk action."
+    },
+    "kanban": {
+      "progressTitle": "Kanban Workflow Progress",
+      "progressSummary": "{{completed}} of {{total}} tasks completed",
+      "moveLeftTooltip": "Move column left",
+      "moveRightTooltip": "Move column right",
+      "setWipTooltip": "Set WIP Limit",
+      "wipExceeded": "WIP Limit Exceeded ({{current}} > {{limit}})!",
+      "wipLabel": "WIP Limit:",
+      "wipPlaceholder": "0 (unlimited)",
+      "projectTooltip": "Project: {{title}}",
+      "deleteTaskTooltip": "Delete task",
+      "waitingDependencies_one": "Waiting on {{count}} dependency",
+      "waitingDependencies_other": "Waiting on {{count}} dependencies",
+      "subtasks": "Subtasks",
+      "noDueDate": "No due date",
+      "assignedTo": "Assigned to: {{name}}",
+      "unassigned": "Unassigned",
+      "quickAddPlaceholder": "Type new task title... (Enter)",
+      "add": "Add",
+      "addTask": "Add Task"
+    },
+    "list": {
+      "allTasks": "All Tasks ({{count}})",
+      "collapseAll": "Collapse All",
+      "expandAll": "Expand All",
+      "addTask": "Add Task",
+      "quickAddPlaceholder": "Type new task title... (Enter)",
+      "markIncomplete": "Mark as incomplete",
+      "markCompleted": "Mark as completed",
+      "addSubtask": "Add subtask",
+      "deleteTaskTooltip": "Delete task",
+      "deleteSubtaskTooltip": "Delete subtask",
+      "newSubtaskPlaceholder": "New subtask title... (Enter)",
+      "toasts": {
+        "subtaskToggleError": "Failed to update subtask status",
+        "subtaskDeleted": "Subtask deleted",
+        "subtaskDeleteError": "Failed to delete subtask",
+        "subtaskAdded": "Subtask added successfully",
+        "subtaskAddError": "Failed to add subtask"
+      }
+    },
+    "table": {
+      "groupByLabel": "Group by:",
+      "groupBy": {
+        "project": "Project",
+        "status": "Status",
+        "priority": "Priority",
+        "none": "Flat"
+      },
+      "groups": {
+        "allTasks": "All Tasks",
+        "other": "Other",
+        "noProject": "No Project",
+        "priorityGroup": "{{priority}} Priority"
+      },
+      "columnsButton": "Columns",
+      "showColumns": "Show Columns",
+      "columns": {
+        "taskName": "Task Name",
+        "assignee": "Assignee",
+        "status": "Status",
+        "priority": "Priority",
+        "category": "Category",
+        "subtasks": "Subtasks",
+        "dueDate": "Due Date",
+        "actions": "Actions"
+      },
+      "bulk": {
+        "selected_one": "task selected",
+        "selected_other": "tasks selected",
+        "markCompleted": "Mark Completed",
+        "setInProgress": "Set In Progress",
+        "setUrgent": "Set Urgent",
+        "delete": "Delete",
+        "clearTooltip": "Clear selection"
+      },
+      "addToGroupTooltip": "Add task to this group",
+      "quickEditTooltip": "Quick edit title",
+      "unassigned": "Unassigned",
+      "deleteTaskTooltip": "Delete Task",
+      "newTaskPlaceholder": "New task title... (Enter)",
+      "addNewTask": "Add new task"
+    },
+    "timelines": {
+      "shiftBackward": "Shift backward",
+      "today": "Today",
+      "shiftForward": "Shift forward",
+      "zoom": {
+        "D": "Daily View",
+        "W": "Weekly View",
+        "M": "Monthly View",
+        "Q": "Quarterly View",
+        "Y": "Yearly View"
+      },
+      "zoomShort": {
+        "D": "D",
+        "W": "W",
+        "M": "M",
+        "Q": "Q",
+        "Y": "Y"
+      },
+      "milestoneTooltip": "Milestone: {{title}}",
+      "changeStartDate": "Change Start Date",
+      "changeDueDate": "Change Due Date",
+      "stats": {
+        "tasks": "{{count}} tasks",
+        "dependencies": "{{count}} dependencies",
+        "milestones": "{{count}} milestones"
+      },
+      "legend": {
+        "inProgress": "In Progress",
+        "conflict": "Schedule Conflict",
+        "milestone": "Milestone"
+      }
+    }
+  },
+  "calendar": {
+    "page": {
+      "title": "Calendar & Schedule",
+      "subtitle": "Unified schedule synchronizing task deadlines, project deliveries, and scheduled examinations."
+    },
+    "controls": {
+      "today": "Today",
+      "previousMonth": "Previous Month",
+      "nextMonth": "Next Month"
+    },
+    "legend": {
+      "taskDeadline": "Task Deadline",
+      "projectDelivery": "Project Delivery",
+      "examinationDate": "Examination Date",
+      "studySession": "Study Session",
+      "habitLogged": "Habit Logged"
+    },
+    "grid": {
+      "itemsCount": "{{count}} items",
+      "moreEvents": "+{{count}} more"
+    },
+    "modal": {
+      "title": "Schedule for {{date}}",
+      "description": "Detailed breakdown of scheduled tasks, deliveries, sessions, and examinations.",
+      "emptyTitle": "No events scheduled for this day",
+      "emptyDescription": "Tasks with due dates or scheduled examinations will automatically populate here.",
+      "types": {
+        "task": "Task",
+        "examination": "Examination",
+        "project": "Project Delivery",
+        "studySession": "Study Session",
+        "habit": "Habit Routine"
+      },
+      "viewLink": "View",
+      "allDay": "All Day"
+    }
+  },
+  "categories": {
+    "page": {
+      "title": "Categories & Tags",
+      "subtitle": "Organize tasks, projects, and learning materials with division categories and custom tags."
+    },
+    "actions": {
+      "newCategory": "New Category"
+    },
+    "sections": {
+      "categoriesTitle": "Division Categories ({{count}})",
+      "loading": "Loading categories...",
+      "empty": "No categories created.",
+      "tasksCount": "{{count}} tasks",
+      "editTooltip": "Edit Category",
+      "deleteTooltip": "Delete Category",
+      "tagsTitle": "Quick Tags ({{count}})",
+      "tagPlaceholder": "Add new tag name...",
+      "addTag": "Add Tag",
+      "deleteTagAria": "Delete tag {{name}}"
+    },
+    "modal": {
+      "createTitle": "Create Category",
+      "createDescription": "Add a division or subject grouping.",
+      "createSubmit": "Create Category",
+      "editTitle": "Edit Category",
+      "editDescription": "Update name and accent color for \"{{name}}\".",
+      "editSubmit": "Save Changes",
+      "nameLabel": "Category Name",
+      "namePlaceholder": "e.g. Administrator, Engineering, Marketing",
+      "colorLabel": "Accent Color"
+    },
+    "toasts": {
+      "createCategoryError": "Failed to create category.",
+      "updateCategoryError": "Failed to update category.",
+      "deleteConfirm": "Are you sure you want to delete this category?",
+      "deleteCategoryError": "Failed to delete category.",
+      "createTagError": "Failed to create tag."
+    }
+  }
+}

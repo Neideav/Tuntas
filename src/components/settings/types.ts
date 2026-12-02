@@ -1,5 +1,8 @@
+import type { LanguageMode, SupportedLanguage } from '@/lib/i18n/languages';
+
 export type SettingsTabId =
   | 'profile'
+  | 'language'
   | 'appearance'
   | 'notifications'
   | 'security'
@@ -34,7 +37,8 @@ export interface WorkspacePreferences {
   interface_density?: 'comfortable' | 'compact';
   accent_color?: 'sky' | 'indigo' | 'emerald' | 'violet' | 'rose' | 'amber';
   reduced_motion?: boolean;
-  language?: 'id' | 'en';
+  language?: SupportedLanguage | null;
+  language_mode?: LanguageMode | null;
   quiet_hours_start?: string;
   quiet_hours_end?: string;
   preferred_reminder_time?: string;

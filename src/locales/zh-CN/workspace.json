@@ -1,0 +1,681 @@
+{
+  "workspace": {
+    "status": {
+      "todo": "待办",
+      "in_progress": "进行中",
+      "in_review": "审核中",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "planning": "规划中",
+      "on_hold": "已暂停"
+    },
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "urgent": "紧急"
+    },
+    "health": {
+      "on_track": "正常",
+      "at_risk": "有风险",
+      "off_track": "偏离轨道"
+    },
+    "recurrence": {
+      "daily": "每天",
+      "weekly": "每周",
+      "monthly": "每月"
+    }
+  },
+  "dashboard": {
+    "hero": {
+      "title": "欢迎回到您的工作区！",
+      "summary": "您有 <tasksSpan><tasksNum/> 项任务</tasksSpan>进行中、<examsSpan><examsNum/> 场已安排的考试</examsSpan>，以及累计学习 <hoursSpan><hoursNum/> 小时</hoursSpan>。",
+      "newTask": "新建任务",
+      "exams": "考试",
+      "alerts": "提醒"
+    },
+    "insights": {
+      "detail": "详情"
+    },
+    "metrics": {
+      "taskCompletion": "任务完成率",
+      "activeProjects": "活跃项目",
+      "avgProgress": "平均 {{percent}}%",
+      "habitStreaks": "习惯连续打卡",
+      "daysShort": "{{count}} 天",
+      "todayCount": "今日 {{count}} 项",
+      "upcomingExams": "即将到来的考试",
+      "activeWindow": "当前周期",
+      "studySessions": "学习会话",
+      "hoursShort": "{{count}} 小时",
+      "deepFocus": "深度专注"
+    },
+    "todayPriorities": {
+      "title": "今日优先事项与截止日期",
+      "viewAll": "查看全部任务",
+      "generalTask": "常规任务",
+      "dueAt": "截止时间 {{time}}",
+      "dueToday": "今日截止",
+      "empty": "今天没有安排优先任务，干得漂亮！"
+    },
+    "activeProjects": {
+      "title": "活跃项目",
+      "viewAll": "全部项目",
+      "progress": "进度",
+      "tasksRatio": "{{completed}}/{{total}} 项任务",
+      "noDate": "无日期",
+      "empty": "暂无进行中的活跃项目。"
+    },
+    "velocity": {
+      "title": "每周完成速率",
+      "subtitle": "过去 7 天内完成的任务。"
+    },
+    "habits": {
+      "title": "习惯连续打卡",
+      "all": "全部",
+      "done": "已完成 ✓",
+      "check": "打卡",
+      "empty": "暂未登记任何习惯。"
+    },
+    "goals": {
+      "title": "目标与 OKR",
+      "all": "全部",
+      "empty": "暂未配置活跃目标。"
+    },
+    "exams": {
+      "title": "即将到来的考试",
+      "portal": "考试门户",
+      "meta": "{{minutes}} 分钟 • 及格线：{{score}}%",
+      "prepare": "备考",
+      "empty": "当前周期内没有已安排的考试。"
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "项目管理",
+      "subtitle": "跟踪多阶段计划、监控里程碑与任务，并协调团队协作流程。"
+    },
+    "tabs": {
+      "active": "活跃",
+      "archived": "已归档 ({{count}})"
+    },
+    "actions": {
+      "newProject": "新建项目",
+      "createProject": "创建项目",
+      "saveChanges": "保存更改"
+    },
+    "kpi": {
+      "activeProjects": "活跃项目",
+      "completed": "已完成",
+      "onTrack": "正常",
+      "atRiskAttention": "有风险 / 需关注"
+    },
+    "filters": {
+      "searchPlaceholder": "搜索项目...",
+      "allStatuses": "全部状态",
+      "allHealth": "全部健康度",
+      "healthOnTrack": "🟢 正常",
+      "healthAtRisk": "🟡 有风险",
+      "healthOffTrack": "🔴 偏离轨道"
+    },
+    "empty": {
+      "archivedTitle": "暂无已归档项目",
+      "archivedDesc": "您尚未归档任何项目。",
+      "defaultTitle": "未找到项目",
+      "defaultDesc": "创建您的第一个项目，开始整理团队目标与里程碑。"
+    },
+    "card": {
+      "manageTeamTooltip": "管理团队与角色",
+      "editTooltip": "编辑项目",
+      "restoreTooltip": "恢复项目",
+      "archiveTooltip": "归档项目",
+      "deleteTooltip": "删除项目",
+      "unifiedProgress": "综合进度",
+      "milestonesCount": "里程碑 ({{completed}}/{{total}})",
+      "deleteMilestoneTooltip": "删除里程碑",
+      "addMilestonePlaceholder": "添加里程碑...",
+      "addMilestoneButton": "添加",
+      "dueDate": "截止 {{date}}",
+      "noDeadline": "无截止日期",
+      "membersCount_one": "{{count}} 名成员",
+      "membersCount_other": "{{count}} 名成员",
+      "viewTasks": "查看 {{count}} 项任务"
+    },
+    "modal": {
+      "editTitle": "编辑项目",
+      "createTitle": "创建新项目",
+      "titleLabel": "项目名称",
+      "titlePlaceholder": "例如：移动应用改版冲刺",
+      "descriptionLabel": "描述",
+      "descriptionPlaceholder": "概述项目交付物与成功标准...",
+      "statusLabel": "状态",
+      "healthLabel": "健康状态",
+      "priorityLabel": "优先级",
+      "goalLabel": "关联目标 / OKR",
+      "noGoal": "无关联目标",
+      "startDateLabel": "开始日期",
+      "deadlineLabel": "截止日期",
+      "categoryLabel": "分类（可选）",
+      "noCategory": "无分类（未分类）"
+    },
+    "toasts": {
+      "updated": "项目更新成功",
+      "created": "项目创建成功",
+      "saveError": "保存项目失败。",
+      "deleteMilestoneError": "删除里程碑失败。",
+      "deleteConfirm": "确定要删除此项目吗？",
+      "deleted": "项目删除成功",
+      "deleteError": "删除项目失败。"
+    },
+    "detail": {
+      "fallbackDescription": "协作项目",
+      "closeAria": "关闭弹窗",
+      "tabs": {
+        "overview": "概览",
+        "tasks": "任务",
+        "members": "成员",
+        "roles": "角色与权限",
+        "notes": "笔记",
+        "reports": "报告",
+        "activity": "动态",
+        "settings": "设置"
+      },
+      "overview": {
+        "overallProgress": "总体进度",
+        "completedLabel": "已完成",
+        "projectHealth": "项目健康度",
+        "priorityPrefix": "优先级：",
+        "deadline": "截止日期",
+        "noDeadline": "无",
+        "startPrefix": "开始：{{date}}",
+        "milestonesTitle": "项目里程碑",
+        "noMilestones": "此项目暂无里程碑。"
+      },
+      "tasks": {
+        "title": "项目任务 ({{count}})",
+        "manageLink": "在任务页面中管理",
+        "empty": "此项目暂无任务。",
+        "noDescription": "暂无描述"
+      },
+      "members": {
+        "title": "团队成员 ({{count}})"
+      },
+      "roles": {
+        "title": "角色与权限矩阵",
+        "subtitle": "为此项目配置角色和权限。",
+        "addRole": "添加角色",
+        "builtin": "内置",
+        "noDescription": "暂无描述",
+        "membersCount_one": "{{count}} 名成员",
+        "membersCount_other": "{{count}} 名成员",
+        "edit": "编辑",
+        "matrixTitle": "项目权限矩阵",
+        "loadingMatrix": "正在加载权限矩阵..."
+      },
+      "notes": {
+        "title": "项目笔记与文档 ({{count}})",
+        "openModule": "打开笔记模块",
+        "empty": "此项目暂无笔记。",
+        "pinned": "📌 已置顶",
+        "emptyContent": "暂无内容",
+        "meta": "版本 {{version}} • {{status}}"
+      },
+      "reports": {
+        "title": "项目报告 ({{count}})",
+        "openModule": "打开报告模块",
+        "empty": "此项目暂无报告。",
+        "meta": "{{type}} • 作者：{{author}}",
+        "defaultAuthor": "用户"
+      },
+      "settings": {
+        "title": "项目设置",
+        "nameLabel": "项目名称",
+        "descriptionLabel": "描述",
+        "statusLabel": "状态",
+        "healthLabel": "健康度",
+        "priorityLabel": "优先级",
+        "saveChanges": "保存更改"
+      },
+      "toasts": {
+        "settingsSaved": "项目设置保存成功。",
+        "settingsError": "保存设置失败。"
+      }
+    },
+    "members": {
+      "ownerRole": "所有者",
+      "subtitle": "管理团队成员、邀请协作者并配置角色权限矩阵",
+      "closeAria": "关闭弹窗",
+      "tabs": {
+        "members": "团队成员",
+        "invitations": "邀请",
+        "roles": "角色与权限"
+      },
+      "loading": "正在加载成员数据...",
+      "searchPlaceholder": "按姓名或邮箱搜索成员...",
+      "inviteButton": "邀请成员",
+      "emptySearch": "没有符合搜索条件的成员。",
+      "changeRoleTooltip": "更改成员角色",
+      "removeTooltip": "从项目中移除",
+      "invitations": {
+        "title": "发送新邀请",
+        "emailPlaceholder": "name@email.com",
+        "sendButton": "邀请",
+        "activeTitle": "有效邀请 ({{count}})",
+        "empty": "当前没有有效邀请。",
+        "roleMeta": "角色：<role>{{role}}</role> • 邀请人：{{inviter}}",
+        "defaultInviter": "管理员",
+        "copied": "已复制",
+        "copyLink": "复制链接",
+        "cancelTooltip": "取消邀请"
+      },
+      "roles": {
+        "title": "项目角色",
+        "subtitle": "系统内置角色包含默认权限集，自定义角色则支持完全配置。",
+        "createCustom": "创建自定义角色",
+        "builtin": "内置",
+        "custom": "自定义",
+        "noDescription": "暂无描述",
+        "fullAccess": "完全访问权限 (*)",
+        "permissionsCount": "{{count}} 项权限",
+        "viewPermissions": "查看权限",
+        "edit": "编辑",
+        "view": "查看",
+        "deleteTooltip": "删除角色",
+        "builtinTag": "（内置）",
+        "customTag": "（自定义）"
+      },
+      "footer": {
+        "currentRole": "您当前的角色：",
+        "done": "完成"
+      },
+      "removeModal": {
+        "title": "移除成员？",
+        "message": "确定要将 <name>{{name}}</name> 从此项目中移除吗？其对项目任务和报告的访问权限将立即被撤销。",
+        "removing": "正在移除...",
+        "remove": "移除"
+      },
+      "changeRoleModal": {
+        "title": "更改成员角色",
+        "subtitle": "为 <name>{{name}}</name> 选择新角色",
+        "selectLabel": "选择角色",
+        "saving": "正在保存...",
+        "apply": "应用角色"
+      },
+      "toasts": {
+        "emailRequired": "请输入要邀请的邮箱地址。",
+        "inviteSent": "邀请发送成功！",
+        "inviteError": "发送邀请失败。",
+        "inviteCancelled": "邀请已取消。",
+        "inviteCancelError": "取消邀请失败。",
+        "linkCopied": "邀请链接已复制到剪贴板！",
+        "memberRemoved": "成员“{{name}}”已从项目中移除。",
+        "removeError": "移除成员失败。",
+        "roleUpdated": "成员角色更新成功。",
+        "roleUpdateError": "更新成员角色失败。",
+        "deleteRoleConfirm": "确定要删除角色“{{name}}”吗？此操作无法撤销。",
+        "roleDeleted": "角色“{{name}}”删除成功。",
+        "roleDeleteError": "删除角色失败。"
+      }
+    }
+  },
+  "roles": {
+    "matrix": {
+      "selectedLabel": "已选权限：",
+      "fullAccess": "完全访问权限 (*)",
+      "selectedCount": "{{selected}} / {{total}}",
+      "selectAll": "全选",
+      "clearAll": "全部清除",
+      "clear": "清除",
+      "ownerOnly": "仅限所有者"
+    },
+    "modal": {
+      "colors": {
+        "indigo": "靛蓝",
+        "sky": "天蓝",
+        "emerald": "翠绿",
+        "amber": "琥珀",
+        "rose": "玫瑰红",
+        "violet": "紫罗兰",
+        "pink": "粉红",
+        "teal": "蓝绿",
+        "slate": "石板灰"
+      },
+      "editTitle": "编辑角色：{{name}}",
+      "createTitle": "创建自定义角色",
+      "editSubtitle": "自定义权限矩阵与项目角色属性",
+      "createSubtitle": "定义新角色及其成员访问级别",
+      "closeAria": "关闭弹窗",
+      "protectedTitle": "受保护的所有者角色",
+      "protectedDesc": "所有者角色对所有项目模块拥有完全访问权限 (*)，为保证项目所有权完整性，不可对其进行限制。",
+      "nameLabel": "角色名称",
+      "namePlaceholder": "例如：项目经理、QA 工程师",
+      "slugLabel": "标识 Slug",
+      "slugPlaceholder": "例如：project-manager",
+      "descriptionLabel": "角色描述",
+      "descriptionPlaceholder": "描述该角色的职责范围...",
+      "colorLabel": "徽章颜色",
+      "matrixTitle": "模块权限矩阵",
+      "ownerAllEnabled": "所有权限已自动启用",
+      "saveChanges": "保存更改",
+      "createRole": "创建角色",
+      "unsaved": {
+        "title": "未保存的更改",
+        "description": "您有未保存的权限更改。确定要离开吗？",
+        "keepEditing": "继续编辑",
+        "discard": "放弃更改"
+      },
+      "toasts": {
+        "nameRequired": "角色名称为必填项。",
+        "ownerProtected": "所有者角色受系统保护。",
+        "updated": "角色“{{name}}”更新成功。",
+        "created": "新角色“{{name}}”创建成功。",
+        "saveError": "保存角色配置失败。"
+      }
+    }
+  },
+  "tasks": {
+    "searchPlaceholder": "在此搜索...",
+    "filterButton": "筛选",
+    "filterPopover": {
+      "title": "筛选任务",
+      "reset": "重置",
+      "priority": "优先级",
+      "allPriorities": "全部",
+      "tags": "标签",
+      "allTags": "全部标签"
+    },
+    "newTask": "新建任务",
+    "tabs": {
+      "kanban": "看板",
+      "table": "表格",
+      "list": "列表",
+      "timelines": "时间线"
+    },
+    "empty": {
+      "title": "未找到任务",
+      "description": "创建您的第一个任务，开始整理您的工作与协作。",
+      "action": "创建新任务"
+    },
+    "bulk": {
+      "selected_one": "已选择 {{count}} 项任务",
+      "selected_other": "已选择 {{count}} 项任务",
+      "markComplete": "标记为已完成",
+      "delete": "删除",
+      "clearAria": "清除选择"
+    },
+    "buckets": {
+      "overdue": "已逾期",
+      "today": "今日安排",
+      "thisWeek": "即将到来（7 天内）",
+      "later": "更晚安排",
+      "noDate": "未设置截止日期"
+    },
+    "createModal": {
+      "title": "创建新任务",
+      "taskTitleLabel": "任务标题",
+      "taskTitlePlaceholder": "例如：搭建架构设计",
+      "descriptionLabel": "描述",
+      "descriptionPlaceholder": "为此任务提供背景信息或说明...",
+      "priorityLabel": "优先级",
+      "statusLabel": "状态",
+      "projectLabel": "关联项目",
+      "noProject": "无项目",
+      "goalLabel": "关联目标 / OKR",
+      "noGoal": "无目标",
+      "dueDateLabel": "截止日期",
+      "recurrenceTitle": "周期性任务引擎",
+      "repeatPattern": "重复模式：",
+      "criteriaTitle": "完成条件",
+      "requiresReport": "需要已批准的工作报告",
+      "requiresReview": "需要审核",
+      "tagsLabel": "标签（逗号分隔）",
+      "tagsPlaceholder": "例如：Frontend, API, Sprint-3",
+      "subtasksLabel": "子任务清单",
+      "addItem": "添加项目",
+      "subtaskPlaceholder": "子任务 {{index}}",
+      "removeSubtaskAria": "移除子任务",
+      "submit": "创建任务"
+    },
+    "detailModal": {
+      "title": "任务详情",
+      "titleLabel": "标题",
+      "titlePlaceholder": "任务标题",
+      "descriptionLabel": "描述",
+      "descriptionPlaceholder": "描述",
+      "statusLabel": "状态",
+      "priorityLabel": "优先级",
+      "projectLabel": "项目",
+      "noProject": "无项目",
+      "goalLabel": "目标 / OKR",
+      "noGoal": "无目标",
+      "dueDateLabel": "截止日期",
+      "requiresReportTitle": "需要报告与审批（门控）",
+      "requiresReportDesc": "在完成报告获得审核人批准之前，任务无法标记为完成。",
+      "requiresReviewTitle": "需要审核",
+      "requiresReviewDesc": "在审核流程获得批准之前，任务无法标记为完成。",
+      "linkedNotes": "关联笔记 ({{count}})",
+      "openNotes": "打开笔记",
+      "noNotes": "此任务暂未关联笔记。",
+      "workReports": "工作报告与审批 ({{count}})",
+      "openReports": "打开报告",
+      "reportVersion": "版本 {{version}}",
+      "noReports": "暂未提交完成报告。",
+      "subtasksHeading": "子任务 ({{completed}}/{{total}})",
+      "noSubtasks": "暂未添加子任务。",
+      "addSubtaskPlaceholder": "添加新的子任务项...",
+      "addSubtaskButton": "添加",
+      "deleteTask": "删除任务",
+      "saveChanges": "保存更改"
+    },
+    "toasts": {
+      "updated": "任务更新成功",
+      "updateError": "保存任务更改失败。",
+      "created": "任务创建成功",
+      "quickCreated": "新任务创建成功。",
+      "createError": "创建任务失败。",
+      "blockedPrereq": "由于前置任务尚未完成，无法完成此任务。",
+      "moveError": "移动任务失败。",
+      "statusError": "更新任务状态失败。",
+      "genericUpdateError": "更新任务失败。",
+      "scheduleUpdated": "任务日程更新成功。",
+      "deleteConfirm": "确定要删除此任务吗？",
+      "deleted": "任务删除成功",
+      "deleteError": "删除任务失败。",
+      "bulkDeleteConfirm": "确定要删除选中的 {{count}} 项任务吗？",
+      "bulkPartial": "{{succeeded}} 项成功，{{failed}} 项失败：{{reason}}",
+      "bulkSuccess": "批量操作已成功完成。",
+      "bulkError": "处理批量操作失败。"
+    },
+    "kanban": {
+      "progressTitle": "看板工作流进度",
+      "progressSummary": "已完成 {{completed}} / {{total}} 项任务",
+      "moveLeftTooltip": "左移列",
+      "moveRightTooltip": "右移列",
+      "setWipTooltip": "设置 WIP 上限",
+      "wipExceeded": "超出 WIP 上限 ({{current}} > {{limit}})！",
+      "wipLabel": "WIP 上限：",
+      "wipPlaceholder": "0（无限制）",
+      "projectTooltip": "项目：{{title}}",
+      "deleteTaskTooltip": "删除任务",
+      "waitingDependencies_one": "等待 {{count}} 个依赖项",
+      "waitingDependencies_other": "等待 {{count}} 个依赖项",
+      "subtasks": "子任务",
+      "noDueDate": "无截止日期",
+      "assignedTo": "指派给：{{name}}",
+      "unassigned": "未指派",
+      "quickAddPlaceholder": "输入新任务标题...（按回车）",
+      "add": "添加",
+      "addTask": "添加任务"
+    },
+    "list": {
+      "allTasks": "全部任务 ({{count}})",
+      "collapseAll": "全部折叠",
+      "expandAll": "全部展开",
+      "addTask": "添加任务",
+      "quickAddPlaceholder": "输入新任务标题...（按回车）",
+      "markIncomplete": "标记为未完成",
+      "markCompleted": "标记为已完成",
+      "addSubtask": "添加子任务",
+      "deleteTaskTooltip": "删除任务",
+      "deleteSubtaskTooltip": "删除子任务",
+      "newSubtaskPlaceholder": "新子任务标题...（按回车）",
+      "toasts": {
+        "subtaskToggleError": "更新子任务状态失败",
+        "subtaskDeleted": "子任务已删除",
+        "subtaskDeleteError": "删除子任务失败",
+        "subtaskAdded": "子任务添加成功",
+        "subtaskAddError": "添加子任务失败"
+      }
+    },
+    "table": {
+      "groupByLabel": "分组方式：",
+      "groupBy": {
+        "project": "项目",
+        "status": "状态",
+        "priority": "优先级",
+        "none": "平铺"
+      },
+      "groups": {
+        "allTasks": "全部任务",
+        "other": "其他",
+        "noProject": "无项目",
+        "priorityGroup": "{{priority}}优先级"
+      },
+      "columnsButton": "列",
+      "showColumns": "显示列",
+      "columns": {
+        "taskName": "任务名称",
+        "assignee": "负责人",
+        "status": "状态",
+        "priority": "优先级",
+        "category": "分类",
+        "subtasks": "子任务",
+        "dueDate": "截止日期",
+        "actions": "操作"
+      },
+      "bulk": {
+        "selected_one": "项任务已选择",
+        "selected_other": "项任务已选择",
+        "markCompleted": "标记为已完成",
+        "setInProgress": "设为进行中",
+        "setUrgent": "设为紧急",
+        "delete": "删除",
+        "clearTooltip": "清除选择"
+      },
+      "addToGroupTooltip": "向此分组添加任务",
+      "quickEditTooltip": "快速编辑标题",
+      "unassigned": "未指派",
+      "deleteTaskTooltip": "删除任务",
+      "newTaskPlaceholder": "新任务标题...（按回车）",
+      "addNewTask": "添加新任务"
+    },
+    "timelines": {
+      "shiftBackward": "向前移动",
+      "today": "今天",
+      "shiftForward": "向后移动",
+      "zoom": {
+        "D": "日视图",
+        "W": "周视图",
+        "M": "月视图",
+        "Q": "季视图",
+        "Y": "年视图"
+      },
+      "zoomShort": {
+        "D": "日",
+        "W": "周",
+        "M": "月",
+        "Q": "季",
+        "Y": "年"
+      },
+      "milestoneTooltip": "里程碑：{{title}}",
+      "changeStartDate": "更改开始日期",
+      "changeDueDate": "更改截止日期",
+      "stats": {
+        "tasks": "{{count}} 项任务",
+        "dependencies": "{{count}} 个依赖项",
+        "milestones": "{{count}} 个里程碑"
+      },
+      "legend": {
+        "inProgress": "进行中",
+        "conflict": "日程冲突",
+        "milestone": "里程碑"
+      }
+    }
+  },
+  "calendar": {
+    "page": {
+      "title": "日历与日程",
+      "subtitle": "统一日程视图，同步任务截止日期、项目交付时间以及已安排的考试。"
+    },
+    "controls": {
+      "today": "今天",
+      "previousMonth": "上个月",
+      "nextMonth": "下个月"
+    },
+    "legend": {
+      "taskDeadline": "任务截止",
+      "projectDelivery": "项目交付",
+      "examinationDate": "考试日期",
+      "studySession": "学习会话",
+      "habitLogged": "习惯打卡"
+    },
+    "grid": {
+      "itemsCount": "{{count}} 项",
+      "moreEvents": "另有 {{count}} 项"
+    },
+    "modal": {
+      "title": "{{date}} 的日程",
+      "description": "已安排任务、交付事项、学习会话和考试的详细列表。",
+      "emptyTitle": "当天暂无安排的事件",
+      "emptyDescription": "带有截止日期的任务或已安排的考试将自动显示在此处。",
+      "types": {
+        "task": "任务",
+        "examination": "考试",
+        "project": "项目交付",
+        "studySession": "学习会话",
+        "habit": "习惯例程"
+      },
+      "viewLink": "查看",
+      "allDay": "全天"
+    }
+  },
+  "categories": {
+    "page": {
+      "title": "分类与标签",
+      "subtitle": "使用部门分类和自定义标签来整理任务、项目与学习资料。"
+    },
+    "actions": {
+      "newCategory": "新建分类"
+    },
+    "sections": {
+      "categoriesTitle": "部门分类 ({{count}})",
+      "loading": "正在加载分类...",
+      "empty": "尚未创建任何分类。",
+      "tasksCount": "{{count}} 项任务",
+      "editTooltip": "编辑分类",
+      "deleteTooltip": "删除分类",
+      "tagsTitle": "快捷标签 ({{count}})",
+      "tagPlaceholder": "添加新标签名称...",
+      "addTag": "添加标签",
+      "deleteTagAria": "删除标签 {{name}}"
+    },
+    "modal": {
+      "createTitle": "创建分类",
+      "createDescription": "添加一个部门或学科分组。",
+      "createSubmit": "创建分类",
+      "editTitle": "编辑分类",
+      "editDescription": "更新“{{name}}”的名称和强调色。",
+      "editSubmit": "保存更改",
+      "nameLabel": "分类名称",
+      "namePlaceholder": "例如：行政、工程、市场",
+      "colorLabel": "强调色"
+    },
+    "toasts": {
+      "createCategoryError": "创建分类失败。",
+      "updateCategoryError": "更新分类失败。",
+      "deleteConfirm": "确定要删除此分类吗？",
+      "deleteCategoryError": "删除分类失败。",
+      "createTagError": "创建标签失败。"
+    }
+  }
+}

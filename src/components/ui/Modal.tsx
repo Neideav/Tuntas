@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useId } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { modalBackdrop, modalDialog } from '@/lib/animations';
 
 export interface ModalProps {
@@ -26,6 +27,7 @@ export function Modal({
   footer,
   closeOnBackdrop = true,
 }: ModalProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -166,7 +168,7 @@ export function Modal({
             {/* Header */}
             {(title || description) && (
               <div className="flex items-start justify-between border-b border-border px-5 sm:px-6 py-4 shrink-0">
-                <div className="min-w-0 pr-4">
+                <div className="min-w-0 pe-4">
                   {title && (
                     <h3 id={titleId} className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
                       {title}
@@ -182,7 +184,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close dialog"
+                  aria-label={t('ui.closeDialog')}
                   className="rounded-lg p-1 text-text-secondary hover:text-foreground hover:bg-surface focus:outline-none focus-visible:ring-1 focus-visible:ring-ring transition cursor-pointer shrink-0"
                 >
                   <X className="h-4.5 w-4.5" />

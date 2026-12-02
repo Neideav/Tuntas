@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation, Trans } from 'react-i18next';
 import {
   X,
   Mail,
@@ -55,6 +56,7 @@ interface InvitationRecord {
 type TabType = 'email' | 'link' | 'code';
 
 export function InviteModal({ isOpen, onClose }: InviteModalProps) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>('link');
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<number | string>('');
@@ -209,10 +211,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     try {
       await navigator.clipboard.writeText(fullInviteUrl);
       setCopiedLink(true);
-      showToast('Invitation link copied to clipboard!', 'success');
+      showToast(t('inviteModal.toasts.linkCopied'), 'success');
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      showToast('Failed to copy link.', 'error');
+      showToast(t('inviteModal.toasts.linkCopyFailed'), 'error');
     }
   };
 
@@ -222,8 +224,8 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Tuntas Collaboration Invitation',
-          text: 'Join my project on Tuntas:',
+          title: t('inviteModal.link.shareNativeTitle'),
+          text: t('inviteModal.link.shareNativeText'),
           url: fullInviteUrl,
         });
       } catch {
@@ -249,11 +251,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         const inv = res.data.data?.invitation;
         setLinkToken(inv.token);
         setLinkUsesCount(0);
-        showToast('New invitation link created!', 'success');
+        showToast(t('inviteModal.toasts.linkCreated'), 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to generate invitation link.'), 'error');
+      showToast(extractApiErrorMessage(err, t('inviteModal.toasts.linkGenerateFailed')), 'error');
     } finally {
       setGeneratingLink(false);
     }
@@ -265,10 +267,10 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     try {
       await navigator.clipboard.writeText(invitationCode);
       setCopiedCode(true);
-      showToast('Invitation code copied to clipboard!', 'success');
+      showToast(t('inviteModal.toasts.codeCopied'), 'success');
       setTimeout(() => setCopiedCode(false), 2000);
     } catch {
-      showToast('Failed to copy code.', 'error');
+      showToast(t('inviteModal.toasts.codeCopyFailed'), 'error');
     }
   };
 
@@ -287,11 +289,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         const inv = res.data.data?.invitation;
         setInvitationCode(inv.code);
         setCodeUsesCount(0);
-        showToast('New invitation code created!', 'success');
+        showToast(t('inviteModal.toasts.codeCreated'), 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to generate invitation code.'), 'error');
+      showToast(extractApiErrorMessage(err, t('inviteModal.toasts.codeGenerateFailed')), 'error');
     } finally {
       setGeneratingCode(false);
     }
@@ -301,11 +303,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
   const handleSendEmailInvites = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProjectId) {
-      showToast('Please select a project first.', 'error');
+      showToast(t('inviteModal.toasts.selectProjectFirst'), 'error');
       return;
     }
     if (!emailInput.trim()) {
-      showToast('Please enter at least one email address.', 'error');
+      showToast(t('inviteModal.toasts.enterEmailFirst'), 'error');
       return;
     }
 
@@ -319,13 +321,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
       });
 
       if (res.data?.success) {
-        showToast(res.data.message || 'Invitations sent successfully!', 'success');
+        showToast(res.data.message || t('inviteModal.toasts.emailsSent'), 'success');
         setEmailInput('');
         setEmailMessage('');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to send email invitations.'), 'error');
+      showToast(extractApiErrorMessage(err, t('inviteModal.toasts.emailsSendFailed')), 'error');
     } finally {
       setSendingEmail(false);
     }
@@ -337,11 +339,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
     try {
       const res = await api.delete(`/projects/${selectedProjectId}/invitations/${invitationId}`);
       if (res.data?.success) {
-        showToast('Invitation revoked successfully.', 'success');
+        showToast(t('inviteModal.toasts.revoked'), 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to revoke invitation.'), 'error');
+      showToast(extractApiErrorMessage(err, t('inviteModal.toasts.revokeFailed')), 'error');
     }
   };
 
@@ -353,11 +355,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         `/projects/${selectedProjectId}/invitations/${invitationId}/resend`
       );
       if (res.data?.success) {
-        showToast('Invitation resent successfully.', 'success');
+        showToast(t('inviteModal.toasts.resent'), 'success');
         loadProjectData(selectedProjectId);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to resend invitation.'), 'error');
+      showToast(extractApiErrorMessage(err, t('inviteModal.toasts.resendFailed')), 'error');
     }
   };
 
@@ -376,7 +378,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Invite Members"
+        aria-label={t('inviteModal.title')}
         initial={{ opacity: 0, scale: 0.95, y: 14 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 14 }}
@@ -386,15 +388,15 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         {/* Top Header: Title + Close Button */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground">Invite Members</h2>
+            <h2 className="text-xl font-bold tracking-tight text-foreground">{t('inviteModal.title')}</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Invite people to collaborate in your workspace.
+              {t('inviteModal.subtitle')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('common.close')}
             className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
           >
             <X className="h-5 w-5" />
@@ -405,13 +407,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
         {projects.length > 1 && (
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
-              Target Project
+              {t('inviteModal.targetProject')}
             </label>
             <div className="relative">
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(Number(e.target.value))}
-                className="w-full h-10 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-blue-600 transition appearance-none cursor-pointer"
+                className="w-full h-10 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-blue-600 transition appearance-none cursor-pointer"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -419,7 +421,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             </div>
           </div>
         )}
@@ -436,7 +438,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             }`}
           >
             <Mail className="h-4 w-4" />
-            <span>Email</span>
+            <span>{t('inviteModal.tabs.email')}</span>
           </button>
 
           <button
@@ -449,7 +451,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             }`}
           >
             <LinkIcon className="h-4 w-4" />
-            <span>Link</span>
+            <span>{t('inviteModal.tabs.link')}</span>
           </button>
 
           <button
@@ -462,7 +464,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
             }`}
           >
             <Hash className="h-4 w-4" />
-            <span>Code</span>
+            <span>{t('inviteModal.tabs.code')}</span>
           </button>
         </div>
 
@@ -473,30 +475,30 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           <form onSubmit={handleSendEmailInvites} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground block">
-                Email addresses
+                {t('inviteModal.email.addressesLabel')}
               </label>
               <textarea
                 rows={3}
                 required
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="colleague@example.com, developer@company.com"
+                placeholder={t('inviteModal.email.addressesPlaceholder')}
                 className="w-full p-3 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition resize-none"
               />
               <span className="text-[11px] text-muted-foreground block">
-                Separate multiple emails with commas or new lines.
+                {t('inviteModal.email.addressesHint')}
               </span>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground block">
-                Assigned Role
+                {t('inviteModal.email.assignedRole')}
               </label>
               <div className="relative">
                 <select
                   value={selectedRoleId}
                   onChange={(e) => setSelectedRoleId(e.target.value)}
-                  className="w-full h-10 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 transition appearance-none cursor-pointer"
+                  className="w-full h-10 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 transition appearance-none cursor-pointer"
                 >
                   {availableRoles.length > 0 ? (
                     availableRoles.map((r) => (
@@ -506,25 +508,25 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     ))
                   ) : (
                     <>
-                      <option value="member">Member</option>
-                      <option value="viewer">Viewer</option>
-                      <option value="admin">Admin</option>
+                      <option value="member">{t('inviteModal.roles.member')}</option>
+                      <option value="viewer">{t('inviteModal.roles.viewer')}</option>
+                      <option value="admin">{t('inviteModal.roles.admin')}</option>
                     </>
                   )}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
               </div>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground block">
-                Personal message (optional)
+                {t('inviteModal.email.personalMessage')}
               </label>
               <input
                 type="text"
                 value={emailMessage}
                 onChange={(e) => setEmailMessage(e.target.value)}
-                placeholder="Hi, let's collaborate on this project!"
+                placeholder={t('inviteModal.email.personalMessagePlaceholder')}
                 className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
               />
             </div>
@@ -539,7 +541,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>Send Email Invitations</span>
+                  <span>{t('inviteModal.email.sendButton')}</span>
                 </>
               )}
             </button>
@@ -553,12 +555,14 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           <div className="space-y-5">
             {/* Share invitation link Section */}
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-foreground">Share invitation link</h3>
+              <h3 className="text-sm font-bold text-foreground">{t('inviteModal.link.sectionTitle')}</h3>
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-muted-foreground block">Invitation URL</span>
+                <span className="text-[11px] font-semibold text-muted-foreground block">
+                  {t('inviteModal.link.urlLabel')}
+                </span>
                 <div className="flex items-center gap-2 p-3 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border min-w-0">
                   <span className="text-xs text-foreground font-mono truncate select-all flex-1">
-                    {linkToken ? fullInviteUrl : 'No active link yet. Generate one below.'}
+                    {linkToken ? fullInviteUrl : t('inviteModal.link.noActiveLink')}
                   </span>
                   {linkToken && (
                     <a
@@ -566,7 +570,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-muted-foreground hover:text-foreground p-1 rounded-lg transition"
-                      title="Open link preview"
+                      title={t('inviteModal.link.openPreview')}
                     >
                       <ExternalLink className="h-4 w-4" />
                     </a>
@@ -583,13 +587,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     className="flex-1 h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {copiedLink ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-                    <span>{copiedLink ? 'Link Copied!' : 'Copy Link'}</span>
+                    <span>{copiedLink ? t('inviteModal.link.copied') : t('inviteModal.link.copy')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleShareLink}
-                    title="Share Link"
+                    title={t('inviteModal.link.shareTitle')}
                     className="h-11 w-11 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-foreground hover:bg-neutral-200 dark:hover:bg-[#202024] transition flex items-center justify-center cursor-pointer shrink-0"
                   >
                     <Share2 className="h-4.5 w-4.5" />
@@ -607,7 +611,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   ) : (
                     <>
                       <LinkIcon className="h-4 w-4" />
-                      <span>Generate Invitation Link</span>
+                      <span>{t('inviteModal.link.generate')}</span>
                     </>
                   )}
                 </button>
@@ -616,55 +620,61 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
             {/* Invitation settings Section */}
             <div className="space-y-3 pt-3 border-t border-border">
-              <h3 className="text-sm font-bold text-foreground">Invitation settings</h3>
+              <h3 className="text-sm font-bold text-foreground">{t('inviteModal.link.settingsTitle')}</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Expiration */}
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground block">Expiration</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">
+                    {t('inviteModal.link.expiration')}
+                  </label>
                   <div className="relative">
                     <select
                       value={linkExpirationDays}
                       onChange={(e) => setLinkExpirationDays(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
-                      <option value={1}>1 day</option>
-                      <option value={7}>7 days (default)</option>
-                      <option value={30}>30 days</option>
-                      <option value={0}>No expiration</option>
+                      <option value={1}>{t('inviteModal.expirationOptions.oneDay')}</option>
+                      <option value={7}>{t('inviteModal.expirationOptions.sevenDaysDefault')}</option>
+                      <option value={30}>{t('inviteModal.expirationOptions.thirtyDays')}</option>
+                      <option value={0}>{t('inviteModal.expirationOptions.none')}</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
 
                 {/* Maximum uses */}
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground block">Maximum uses</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">
+                    {t('inviteModal.link.maxUses')}
+                  </label>
                   <div className="relative">
                     <select
                       value={linkMaxUses}
                       onChange={(e) => setLinkMaxUses(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
-                      <option value={1}>1 person</option>
-                      <option value={5}>5 people</option>
-                      <option value={10}>10 people (default)</option>
-                      <option value={50}>50 people</option>
-                      <option value={0}>Unlimited</option>
+                      <option value={1}>{t('inviteModal.maxUsesOptions.onePerson')}</option>
+                      <option value={5}>{t('inviteModal.maxUsesOptions.fivePeople')}</option>
+                      <option value={10}>{t('inviteModal.maxUsesOptions.tenPeopleDefault')}</option>
+                      <option value={50}>{t('inviteModal.maxUsesOptions.fiftyPeople')}</option>
+                      <option value={0}>{t('inviteModal.maxUsesOptions.unlimited')}</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
               </div>
 
               {/* Assigned Role */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-muted-foreground block">Assigned Role</label>
+                <label className="text-[11px] font-semibold text-muted-foreground block">
+                  {t('inviteModal.link.assignedRole')}
+                </label>
                 <div className="relative">
                   <select
                     value={linkRole}
                     onChange={(e) => setLinkRole(e.target.value)}
-                    className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                    className="w-full h-9.5 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                   >
                     {availableRoles.length > 0 ? (
                       availableRoles.map((r) => (
@@ -674,13 +684,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       ))
                     ) : (
                       <>
-                        <option value="member">Member</option>
-                        <option value="viewer">Viewer</option>
-                        <option value="admin">Admin</option>
+                        <option value="member">{t('inviteModal.roles.member')}</option>
+                        <option value="viewer">{t('inviteModal.roles.viewer')}</option>
+                        <option value="admin">{t('inviteModal.roles.admin')}</option>
                       </>
                     )}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
 
@@ -688,7 +698,11 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               {linkToken && (
                 <div className="flex items-center justify-between pt-1 text-xs">
                   <span className="text-muted-foreground">
-                    Uses: <strong className="text-foreground">{linkUsesCount}</strong> / {linkMaxUses === 0 ? '∞' : linkMaxUses}
+                    <Trans
+                      i18nKey="inviteModal.link.usesCount"
+                      values={{ count: linkUsesCount, max: linkMaxUses === 0 ? '∞' : linkMaxUses }}
+                      components={{ strong: <strong className="text-foreground" /> }}
+                    />
                   </span>
                   <button
                     type="button"
@@ -697,7 +711,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     className="text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Update Settings &amp; Link</span>
+                    <span>{t('inviteModal.link.updateButton')}</span>
                   </button>
                 </div>
               )}
@@ -712,22 +726,26 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
           <div className="space-y-5">
             {/* Share invitation code Section */}
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-foreground">Share invitation code</h3>
+              <h3 className="text-sm font-bold text-foreground">{t('inviteModal.code.sectionTitle')}</h3>
               <p className="text-xs text-muted-foreground">
-                Share this unique code with new members so they can join via the Join page.
+                {t('inviteModal.code.description')}
               </p>
 
               {/* Code Display Card */}
               <div className="p-4 rounded-2xl bg-neutral-100 dark:bg-[#18181B] border border-border text-center space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                  Invitation Code
+                  {t('inviteModal.code.cardLabel')}
                 </span>
                 <div className="text-2xl font-mono font-extrabold tracking-widest text-blue-600 dark:text-blue-400">
                   {invitationCode || 'TNT-••••-••••'}
                 </div>
                 {invitationCode && (
                   <span className="text-[11px] text-muted-foreground block">
-                    Used: <strong className="text-foreground">{codeUsesCount}</strong> / {codeMaxUses === 0 ? '∞' : codeMaxUses} times
+                    <Trans
+                      i18nKey="inviteModal.code.usedTimes"
+                      values={{ count: codeUsesCount, max: codeMaxUses === 0 ? '∞' : codeMaxUses }}
+                      components={{ strong: <strong className="text-foreground" /> }}
+                    />
                   </span>
                 )}
               </div>
@@ -740,7 +758,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   className="w-full h-11 rounded-2xl bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-[0.99] text-xs font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {copiedCode ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-                  <span>{copiedCode ? 'Code Copied!' : 'Copy Code'}</span>
+                  <span>{copiedCode ? t('inviteModal.code.copied') : t('inviteModal.code.copy')}</span>
                 </button>
               ) : (
                 <button
@@ -754,7 +772,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                   ) : (
                     <>
                       <Hash className="h-4 w-4" />
-                      <span>Generate New Invitation Code</span>
+                      <span>{t('inviteModal.code.generate')}</span>
                     </>
                   )}
                 </button>
@@ -763,53 +781,59 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
 
             {/* Code Settings */}
             <div className="space-y-3 pt-3 border-t border-border">
-              <h3 className="text-sm font-bold text-foreground">Code settings</h3>
+              <h3 className="text-sm font-bold text-foreground">{t('inviteModal.code.settingsTitle')}</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground block">Expiration</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">
+                    {t('inviteModal.link.expiration')}
+                  </label>
                   <div className="relative">
                     <select
                       value={codeExpirationDays}
                       onChange={(e) => setCodeExpirationDays(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
-                      <option value={1}>1 day</option>
-                      <option value={7}>7 days (default)</option>
-                      <option value={30}>30 days</option>
-                      <option value={0}>No expiration</option>
+                      <option value={1}>{t('inviteModal.expirationOptions.oneDay')}</option>
+                      <option value={7}>{t('inviteModal.expirationOptions.sevenDaysDefault')}</option>
+                      <option value={30}>{t('inviteModal.expirationOptions.thirtyDays')}</option>
+                      <option value={0}>{t('inviteModal.expirationOptions.none')}</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground block">Maximum uses</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">
+                    {t('inviteModal.link.maxUses')}
+                  </label>
                   <div className="relative">
                     <select
                       value={codeMaxUses}
                       onChange={(e) => setCodeMaxUses(Number(e.target.value))}
-                      className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                      className="w-full h-9.5 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                     >
-                      <option value={1}>1 person</option>
-                      <option value={5}>5 people</option>
-                      <option value={10}>10 people (default)</option>
-                      <option value={50}>50 people</option>
-                      <option value={0}>Unlimited</option>
+                      <option value={1}>{t('inviteModal.maxUsesOptions.onePerson')}</option>
+                      <option value={5}>{t('inviteModal.maxUsesOptions.fivePeople')}</option>
+                      <option value={10}>{t('inviteModal.maxUsesOptions.tenPeopleDefault')}</option>
+                      <option value={50}>{t('inviteModal.maxUsesOptions.fiftyPeople')}</option>
+                      <option value={0}>{t('inviteModal.maxUsesOptions.unlimited')}</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   </div>
                 </div>
               </div>
 
               {/* Assigned Role */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-muted-foreground block">Assigned Role</label>
+                <label className="text-[11px] font-semibold text-muted-foreground block">
+                  {t('inviteModal.link.assignedRole')}
+                </label>
                 <div className="relative">
                   <select
                     value={codeRole}
                     onChange={(e) => setCodeRole(e.target.value)}
-                    className="w-full h-9.5 px-3 pr-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
+                    className="w-full h-9.5 px-3 pe-8 rounded-xl bg-neutral-100 dark:bg-[#18181B] border border-border text-xs text-foreground focus:outline-none focus:border-blue-600 appearance-none cursor-pointer"
                   >
                     {availableRoles.length > 0 ? (
                       availableRoles.map((r) => (
@@ -819,13 +843,13 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                       ))
                     ) : (
                       <>
-                        <option value="member">Member</option>
-                        <option value="viewer">Viewer</option>
-                        <option value="admin">Admin</option>
+                        <option value="member">{t('inviteModal.roles.member')}</option>
+                        <option value="viewer">{t('inviteModal.roles.viewer')}</option>
+                        <option value="admin">{t('inviteModal.roles.admin')}</option>
                       </>
                     )}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
 
@@ -838,7 +862,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                     className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Generate New Code</span>
+                    <span>{t('inviteModal.code.generateNew')}</span>
                   </button>
                 </div>
               )}
@@ -856,7 +880,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               onClick={() => setShowManageSection((prev) => !prev)}
               className="text-xs font-bold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition cursor-pointer"
             >
-              <span>Project Invitations ({invitationsList.length})</span>
+              <span>{t('inviteModal.manage.heading', { count: invitationsList.length })}</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform ${showManageSection ? 'rotate-180' : ''}`}
               />
@@ -873,7 +897,7 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
               >
                 {/* Status Filter Tabs */}
                 <div className="flex items-center gap-1 text-[11px]">
-                  {['all', 'pending', 'accepted', 'expired', 'revoked'].map((st) => (
+                  {(['all', 'pending', 'accepted', 'expired', 'revoked'] as const).map((st) => (
                     <button
                       key={st}
                       type="button"
@@ -884,75 +908,94 @@ export function InviteModal({ isOpen, onClose }: InviteModalProps) {
                           : 'text-muted-foreground hover:text-foreground hover:bg-neutral-100 dark:hover:bg-neutral-800'
                       }`}
                     >
-                      {st}
+                      {t(`inviteModal.manage.filters.${st}`)}
                     </button>
                   ))}
                 </div>
 
                 {/* Invitations List */}
-                <div className="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar pr-1">
+                <div className="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar pe-1">
                   {invitationsList
                     .filter((inv) => statusFilter === 'all' || inv.status === statusFilter)
-                    .map((inv) => (
-                      <div
-                        key={inv.id}
-                        className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#18181B] border border-border text-xs flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="px-1.5 py-0.2 rounded-md bg-neutral-200 dark:bg-[#27272A] text-[9px] font-bold uppercase text-neutral-700 dark:text-[#A1A1AA]">
-                              {inv.invitation_method}
-                            </span>
-                            <span className="font-semibold text-foreground truncate">
-                              {inv.invitation_method === 'email'
-                                ? inv.email
-                                : inv.invitation_method === 'code'
-                                ? inv.code
-                                : 'Invitation Link'}
-                            </span>
+                    .map((inv) => {
+                      const methodLabel =
+                        inv.invitation_method === 'email' ||
+                        inv.invitation_method === 'link' ||
+                        inv.invitation_method === 'code'
+                          ? t(`inviteModal.manage.methods.${inv.invitation_method}`)
+                          : inv.invitation_method;
+                      const statusLabel =
+                        inv.status === 'pending' ||
+                        inv.status === 'accepted' ||
+                        inv.status === 'expired' ||
+                        inv.status === 'revoked'
+                          ? t(`inviteModal.manage.filters.${inv.status}`)
+                          : inv.status;
+
+                      return (
+                        <div
+                          key={inv.id}
+                          className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#18181B] border border-border text-xs flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-1.5 py-0.2 rounded-md bg-neutral-200 dark:bg-[#27272A] text-[9px] font-bold uppercase text-neutral-700 dark:text-[#A1A1AA]">
+                                {methodLabel}
+                              </span>
+                              <span className="font-semibold text-foreground truncate">
+                                {inv.invitation_method === 'email'
+                                  ? inv.email
+                                  : inv.invitation_method === 'code'
+                                  ? inv.code
+                                  : t('inviteModal.manage.invitationLinkLabel')}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-muted-foreground flex items-center gap-2 mt-0.5">
+                              <span>{t('inviteModal.manage.roleValue', { role: inv.role })}</span>
+                              <span>•</span>
+                              <span>
+                                {inv.max_uses > 0
+                                  ? t('inviteModal.manage.usedFraction', {
+                                      current: inv.current_uses,
+                                      max: inv.max_uses,
+                                    })
+                                  : t('inviteModal.manage.usedCount', { current: inv.current_uses })}
+                              </span>
+                              <span>•</span>
+                              <span className="capitalize">{statusLabel}</span>
+                            </div>
                           </div>
-                          <div className="text-[10px] text-muted-foreground flex items-center gap-2 mt-0.5">
-                            <span>Role: {inv.role}</span>
-                            <span>•</span>
-                            <span>
-                              {inv.max_uses > 0
-                                ? `${inv.current_uses}/${inv.max_uses} used`
-                                : `${inv.current_uses} used`}
-                            </span>
-                            <span>•</span>
-                            <span className="capitalize">{inv.status}</span>
+
+                          <div className="flex items-center gap-1 shrink-0">
+                            {inv.invitation_method === 'email' && inv.status === 'pending' && (
+                              <button
+                                type="button"
+                                onClick={() => handleResendInvitation(inv.id)}
+                                title={t('inviteModal.manage.resendEmail')}
+                                className="p-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-[#27272A] text-muted-foreground hover:text-foreground transition cursor-pointer"
+                              >
+                                <Send className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+
+                            {inv.status === 'pending' && (
+                              <button
+                                type="button"
+                                onClick={() => handleRevokeInvitation(inv.id)}
+                                title={t('inviteModal.manage.revokeInvitation')}
+                                className="p-1 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/40 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          {inv.invitation_method === 'email' && inv.status === 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() => handleResendInvitation(inv.id)}
-                              title="Resend Email"
-                              className="p-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-[#27272A] text-muted-foreground hover:text-foreground transition cursor-pointer"
-                            >
-                              <Send className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-
-                          {inv.status === 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() => handleRevokeInvitation(inv.id)}
-                              title="Revoke Invitation"
-                              className="p-1 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/40 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
 
                   {invitationsList.length === 0 && (
                     <div className="p-4 text-center text-xs text-muted-foreground">
-                      No invitations have been created for this project yet.
+                      {t('inviteModal.manage.empty')}
                     </div>
                   )}
                 </div>

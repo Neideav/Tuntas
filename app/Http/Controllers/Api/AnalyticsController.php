@@ -20,6 +20,14 @@ class AnalyticsController extends Controller
      */
     public function productivity(Request $request)
     {
+        $request->validate([
+            'range' => 'nullable|string|in:today,this_week,this_month,last_30_days,custom',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'project_id' => 'nullable|integer',
+            'category_id' => 'nullable|integer',
+        ]);
+
         $data = $this->analyticsService->getProductivityAnalytics($request->user(), $request->all());
 
         return response()->json([
@@ -33,6 +41,13 @@ class AnalyticsController extends Controller
      */
     public function learning(Request $request)
     {
+        $request->validate([
+            'range' => 'nullable|string|in:today,this_week,this_month,last_30_days,custom',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'course_id' => 'nullable|integer',
+        ]);
+
         $data = $this->analyticsService->getLearningAnalytics($request->user(), $request->all());
 
         return response()->json([
@@ -47,10 +62,10 @@ class AnalyticsController extends Controller
     public function export(Request $request)
     {
         $validated = $request->validate([
-            'type' => 'required|string|in:productivity,tasks,projects,learning,exams',
+            'type' => 'required|string|in:productivity,tasks,projects,learning,exams,reports',
             'range' => 'nullable|string|in:today,this_week,this_month,last_30_days,custom',
             'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
             'project_id' => 'nullable|integer',
             'course_id' => 'nullable|integer',
         ]);

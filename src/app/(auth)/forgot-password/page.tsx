@@ -2,15 +2,17 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import {
   AuthLayout,
   AuthUnderlineInput,
   AuthInteractionState,
 } from '@/components/auth';
-import { AlertCircle, CheckCircle2, ArrowLeft, Mail } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ArrowLeft, ArrowRight, Mail } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,17 +30,13 @@ export default function ForgotPasswordPage() {
       if (response.data?.success) {
         setInteractionState('success');
         setStatusMsg(
-          response.data.message ||
-            'Password recovery instructions have been sent to your email.'
+          response.data.message || t('auth.success.forgotSent')
         );
       }
     } catch (err: unknown) {
       setInteractionState('error');
       setError(
-        extractApiErrorMessage(
-          err,
-          'Failed to send recovery link. Please verify your email address.'
-        )
+        extractApiErrorMessage(err, t('auth.errors.forgotFailed'))
       );
       setTimeout(() => {
         setInteractionState((curr) => (curr === 'error' ? 'idle' : curr));
@@ -51,8 +49,8 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout
       interactionState={interactionState}
-      title="Reset password"
-      subtitle="Enter your email to receive recovery instructions"
+      title={t('auth.forgotPasswordTitle')}
+      subtitle={t('auth.forgotPasswordSubtitle')}
     >
       <div className="space-y-5">
         {/* Success Alert */}
@@ -61,7 +59,7 @@ export default function ForgotPasswordPage() {
             <div className="flex items-start gap-2.5 text-xs text-foreground font-semibold leading-relaxed">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground mt-0.5" />
               <div>
-                <p className="font-bold text-foreground">Instructions Dispatched</p>
+                <p className="font-bold text-foreground">{t('auth.instructionsDispatched')}</p>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
                   {statusMsg}
                 </p>
@@ -70,7 +68,8 @@ export default function ForgotPasswordPage() {
                     href={`/reset-password?email=${encodeURIComponent(email)}`}
                     className="text-[11px] font-bold text-foreground underline hover:opacity-80 inline-flex items-center gap-1"
                   >
-                    Already have a token? Enter it here &rarr;
+                    <span>{t('auth.alreadyHaveToken')}</span>
+                    <ArrowRight className="h-3 w-3 rtl:rotate-180" />
                   </Link>
                 </div>
               </div>
@@ -88,9 +87,9 @@ export default function ForgotPasswordPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <AuthUnderlineInput
-            label="Email Address"
+            label={t('auth.emailAddressLabel')}
             type="email"
-            placeholder="anna@gmail.com"
+            placeholder={t('auth.forgotEmailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onFocus={() => setInteractionState('emailFocus')}
@@ -111,7 +110,7 @@ export default function ForgotPasswordPage() {
             ) : (
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                <span>Send Recovery Link</span>
+                <span>{t('auth.sendRecoveryLink')}</span>
               </div>
             )}
           </button>
@@ -123,8 +122,8 @@ export default function ForgotPasswordPage() {
             href="/login"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline transition"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Sign In</span>
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+            <span>{t('auth.backToSignIn')}</span>
           </Link>
         </div>
       </div>

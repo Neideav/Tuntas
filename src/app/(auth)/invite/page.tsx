@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { KeyRound, Check, AlertCircle, Search } from 'lucide-react';
+import { useTranslation, Trans } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
-import { INVITE_MESSAGES } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { InvitePreviewCard, type InvitePreviewData } from '@/components/auth';
 
@@ -22,6 +22,7 @@ interface CodePreview extends InvitePreviewData {
 }
 
 export default function JoinByCodePage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [code, setCode] = useState('');
   const [validating, setValidating] = useState(false);
@@ -32,32 +33,10 @@ export default function JoinByCodePage() {
   const [projectName, setProjectName] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedToken = localStorage.getItem('tuntas_token');
-      setIsLoggedIn(!!storedToken);
-
-      // Check URL query param ?code=...
-      const params = new URLSearchParams(window.location.search);
-      const codeParam = params.get('code');
-      if (codeParam) {
-        setCode(codeParam.toUpperCase());
-        // Automatically validate if code parameter is present
-        validateInvitationCode(codeParam.toUpperCase());
-      }
-    }
-  }, []);
-
-  const formatCodeInput = (value: string) => {
-    // Keep uppercase alphanumeric and dashes
-    const cleaned = value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
-    return cleaned;
-  };
-
-  const validateInvitationCode = async (codeToValidate: string) => {
+  const validateInvitationCode = useCallback(async (codeToValidate: string) => {
     const trimmed = codeToValidate.trim().toUpperCase();
     if (!trimmed) {
-      setError(INVITE_MESSAGES.codeRequired);
+      setError(t('invite.codeRequired'));
       return;
     }
 
@@ -73,14 +52,36 @@ export default function JoinByCodePage() {
         const valid = Boolean(data.is_valid ?? data.can_join);
         setPreview({ ...data, is_valid: valid });
         if (!valid) {
-          setError(data.error_reason || 'This invitation code cannot be used.');
+          setError(data.error_reason || t('invite.codeCannotBeUsed'));
         }
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, INVITE_MESSAGES.invalidCode));
+      setError(extractApiErrorMessage(err, t('invite.invalidCode')));
     } finally {
       setValidating(false);
     }
+  }, [t]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedToken = localStorage.getItem('tuntas_token');
+      setIsLoggedIn(!!storedToken);
+
+      // Check URL query param ?code=...
+      const params = new URLSearchParams(window.location.search);
+      const codeParam = params.get('code');
+      if (codeParam) {
+        setCode(codeParam.toUpperCase());
+        // Automatically validate if code parameter is present
+        validateInvitationCode(codeParam.toUpperCase());
+      }
+    }
+  }, [validateInvitationCode]);
+
+  const formatCodeInput = (value: string) => {
+    // Keep uppercase alphanumeric and dashes
+    const cleaned = value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    return cleaned;
   };
 
   const handleJoin = async () => {
@@ -95,9 +96,9 @@ export default function JoinByCodePage() {
 
       if (res.data?.success) {
         setSuccess(true);
-        const title = res.data.data?.project_title || preview?.project_title || 'Project';
+        const title = res.data.data?.project_title || preview?.project_title || t('invite.projectFallback');
         setProjectName(title);
-        showToast(res.data.message || 'Successfully joined the project!', 'success');
+        showToast(res.data.message || t('invite.joinedSuccessToast'), 'success');
         setTimeout(() => {
           router.push('/projects');
         }, 1500);
@@ -108,9 +109,9 @@ export default function JoinByCodePage() {
         localStorage.removeItem('tuntas_token');
         localStorage.removeItem('tuntas_user');
         setIsLoggedIn(false);
-        setError(INVITE_MESSAGES.sessionExpiredForInvite);
+        setError(t('invite.sessionExpiredForInvite'));
       } else {
-        setError(extractApiErrorMessage(err, INVITE_MESSAGES.joinFailed));
+        setError(extractApiErrorMessage(err, t('invite.joinFailed')));
       }
     } finally {
       setJoining(false);
@@ -132,9 +133,9 @@ export default function JoinByCodePage() {
 
         {/* Title */}
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-foreground">Join with Invitation Code</h2>
+          <h2 className="text-xl font-bold text-foreground">{t('invite.joinWithCodeTitle')}</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Enter the 12-character invitation code shared by the project owner (e.g. TNT-7K9P-X2MW).
+            {t('invite.joinWithCodeSubtitle')}
           </p>
         </div>
 
@@ -142,9 +143,13 @@ export default function JoinByCodePage() {
         {success ? (
           <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-5 space-y-2 text-emerald-800 dark:text-emerald-300">
             <Check className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
-            <h4 className="font-bold text-sm">Welcome Aboard!</h4>
+            <h4 className="font-bold text-sm">{t('invite.welcomeAboard')}</h4>
             <p className="text-xs text-muted-foreground">
-              You are now a member of <strong className="text-foreground">{projectName}</strong>. Redirecting to your workspace...
+              <Trans
+                i18nKey="invite.joinedMemberNotice"
+                values={{ project: projectName }}
+                components={{ strong: <strong className="text-foreground" /> }}
+              />
             </p>
           </div>
         ) : (
@@ -162,7 +167,7 @@ export default function JoinByCodePage() {
                   type="text"
                   value={code}
                   maxLength={17}
-                  placeholder="TNT-XXXX-XXXX"
+                  placeholder={t('invite.codePlaceholder')}
                   onChange={(e) => {
                     setCode(formatCodeInput(e.target.value));
                     if (preview) setPreview(null);
@@ -184,7 +189,7 @@ export default function JoinByCodePage() {
                   ) : (
                     <>
                       <Search className="h-4 w-4" />
-                      <span>Verify Code</span>
+                      <span>{t('invite.verifyCode')}</span>
                     </>
                   )}
                 </button>
@@ -193,7 +198,7 @@ export default function JoinByCodePage() {
 
             {/* Error Message */}
             {error && (
-              <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-3.5 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300 text-left">
+              <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-3.5 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300 text-start">
                 <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{error}</span>
               </div>
@@ -207,10 +212,10 @@ export default function JoinByCodePage() {
                   isLoggedIn={isLoggedIn}
                   submitting={joining}
                   onJoin={handleJoin}
-                  actionLabel="Join Project Now"
+                  actionLabel={t('invite.joinProjectNow')}
                   actionClassName="bg-blue-600 hover:bg-blue-700 text-white"
                   redirectPath={`/invite?code=${preview.code}`}
-                  authPromptText="Please sign in to link this project membership to your account."
+                  authPromptText={t('invite.authPromptCode')}
                 />
               </motion.div>
             )}
@@ -223,7 +228,7 @@ export default function JoinByCodePage() {
             href="/dashboard"
             className="hover:text-foreground font-medium transition"
           >
-            Back to Home
+            {t('common.backHome')}
           </Link>
         </div>
       </motion.div>

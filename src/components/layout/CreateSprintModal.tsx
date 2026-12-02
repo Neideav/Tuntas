@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Check, AlertCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
@@ -21,6 +22,7 @@ export function CreateSprintModal({
   projectTitle,
   onSprintCreated,
 }: CreateSprintModalProps) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -42,7 +44,7 @@ export function CreateSprintModal({
       });
 
       if (res.data?.success) {
-        showToast(`Sprint '${title}' created successfully!`, 'success');
+        showToast(t('modals.createSprint.createdToast', { title }), 'success');
         setTitle('');
         setDescription('');
         setDueDate('');
@@ -50,7 +52,7 @@ export function CreateSprintModal({
         onClose();
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Failed to create sprint.'));
+      setError(extractApiErrorMessage(err, t('modals.createSprint.createFailed')));
     } finally {
       setSaving(false);
     }
@@ -60,8 +62,12 @@ export function CreateSprintModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Create New Sprint"
-      description={projectTitle ? `Project: ${projectTitle}` : 'Add a sprint cycle for the active project'}
+      title={t('modals.createSprint.title')}
+      description={
+        projectTitle
+          ? t('modals.createSprint.projectDescription', { title: projectTitle })
+          : t('modals.createSprint.defaultDescription')
+      }
       maxWidth="md"
     >
       <div className="space-y-4">
@@ -75,21 +81,21 @@ export function CreateSprintModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Sprint Name <span className="text-rose-500">*</span>
+              {t('modals.createSprint.nameLabel')} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Sprint 1 — User Authentication"
+              placeholder={t('modals.createSprint.namePlaceholder')}
               className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Target End Date / Deadline
+              {t('modals.createSprint.dueDateLabel')}
             </label>
             <input
               type="date"
@@ -101,13 +107,13 @@ export function CreateSprintModal({
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Description &amp; Goals (Optional)
+              {t('modals.createSprint.descriptionLabel')}
             </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Sprint notes, work scope, and completion criteria..."
+              placeholder={t('modals.createSprint.descriptionPlaceholder')}
               className="w-full p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition resize-none"
             />
           </div>
@@ -119,7 +125,7 @@ export function CreateSprintModal({
               disabled={saving}
               className="px-4 h-10 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-bold text-foreground transition cursor-pointer"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -131,7 +137,7 @@ export function CreateSprintModal({
               ) : (
                 <>
                   <Check className="h-4 w-4" />
-                  <span>Save Sprint</span>
+                  <span>{t('modals.createSprint.saveButton')}</span>
                 </>
               )}
             </button>

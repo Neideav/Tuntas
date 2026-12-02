@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Check, AlertCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
@@ -28,6 +29,7 @@ export function CreateCategoryModal({
   onClose,
   onCategoryCreated,
 }: CreateCategoryModalProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [color, setColor] = useState(CATEGORY_COLORS[0]);
   const [saving, setSaving] = useState(false);
@@ -48,14 +50,14 @@ export function CreateCategoryModal({
       });
 
       if (res.data?.success) {
-        showToast(`Category '${name}' created successfully!`, 'success');
+        showToast(t('modals.createCategory.createdToast', { name }), 'success');
         setName('');
         setColor(CATEGORY_COLORS[0]);
         onCategoryCreated?.();
         onClose();
       }
     } catch (err: unknown) {
-      setError(extractApiErrorMessage(err, 'Failed to create category.'));
+      setError(extractApiErrorMessage(err, t('modals.createCategory.createFailed')));
     } finally {
       setSaving(false);
     }
@@ -65,8 +67,8 @@ export function CreateCategoryModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Create New Category"
-      description="Organize tasks and activities with color-coded categories"
+      title={t('modals.createCategory.title')}
+      description={t('modals.createCategory.description')}
       maxWidth="md"
     >
       <div className="space-y-4">
@@ -80,21 +82,21 @@ export function CreateCategoryModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground block">
-              Category Name <span className="text-rose-500">*</span>
+              {t('modals.createCategory.nameLabel')} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Frontend Development, DevOps, Marketing"
+              placeholder={t('modals.createCategory.namePlaceholder')}
               className="w-full h-10 px-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-blue-600 transition"
             />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground block">
-              Color
+              {t('modals.createCategory.colorLabel')}
             </label>
             <div className="flex items-center gap-2 flex-wrap">
               {CATEGORY_COLORS.map((c) => (
@@ -102,6 +104,7 @@ export function CreateCategoryModal({
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
+                  aria-label={t('modals.createCategory.selectColorAria', { color: c })}
                   style={{ backgroundColor: c }}
                   className={`h-7 w-7 rounded-xl transition-all cursor-pointer flex items-center justify-center text-white ${
                     color === c ? 'scale-115 ring-2 ring-offset-2 ring-neutral-400 dark:ring-white shadow-xs' : 'opacity-80 hover:opacity-100'
@@ -120,7 +123,7 @@ export function CreateCategoryModal({
               disabled={saving}
               className="px-4 h-10 rounded-xl border border-border hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-bold text-foreground transition cursor-pointer"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -132,7 +135,7 @@ export function CreateCategoryModal({
               ) : (
                 <>
                   <Check className="h-4 w-4" />
-                  <span>Save Category</span>
+                  <span>{t('modals.createCategory.saveButton')}</span>
                 </>
               )}
             </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Flame,
   Shield,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import api, { getCachedData, extractApiErrorMessage } from '@/lib/api';
+import { formatAppDate, formatAppNumber } from '@/lib/locale';
 import { showToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -49,16 +51,17 @@ interface Habit {
 }
 
 const DAYS_OF_WEEK = [
-  { id: 1, label: 'Mon' },
-  { id: 2, label: 'Tue' },
-  { id: 3, label: 'Wed' },
-  { id: 4, label: 'Thu' },
-  { id: 5, label: 'Fri' },
-  { id: 6, label: 'Sat' },
-  { id: 0, label: 'Sun' },
-];
+  { id: 1, labelKey: 'habits.weekdays.mon' },
+  { id: 2, labelKey: 'habits.weekdays.tue' },
+  { id: 3, labelKey: 'habits.weekdays.wed' },
+  { id: 4, labelKey: 'habits.weekdays.thu' },
+  { id: 5, labelKey: 'habits.weekdays.fri' },
+  { id: 6, labelKey: 'habits.weekdays.sat' },
+  { id: 0, labelKey: 'habits.weekdays.sun' },
+] as const;
 
 export default function HabitsPage() {
+  const { t } = useTranslation();
   const [habits, setHabits] = useState<Habit[]>(() => getCachedData<Habit[]>('/habits') || []);
   const [loading, setLoading] = useState<boolean>(() => !getCachedData('/habits'));
   const [showArchived, setShowArchived] = useState(false);
@@ -175,10 +178,10 @@ export default function HabitsPage() {
         setSelectedDays([]);
         setFreezeTokens(2);
         fetchHabits();
-        showToast('New habit created successfully', 'success');
+        showToast(t('habits.toast.created'), 'success');
       }
     } catch (err: any) {
-      showToast(extractApiErrorMessage(err, 'Failed to create new habit.'), 'error');
+      showToast(extractApiErrorMessage(err, t('habits.toast.createFailed')), 'error');
     } finally {
       setSaving(false);
     }
@@ -265,12 +268,12 @@ export default function HabitsPage() {
         fetchHabits();
       }
     } catch (err: any) {
-      setFreezeError(err.response?.data?.message || 'Could not apply freeze token.');
+      setFreezeError(err.response?.data?.message || t('habits.freezeModal.errorFallback'));
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this habit?')) return;
+    if (!confirm(t('habits.confirmDelete'))) return;
     try {
       await api.delete(`/habits/${id}`);
       setHabits((prev) => prev.filter((h) => h.id !== id));
@@ -284,29 +287,29 @@ export default function HabitsPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
         <div>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Habit Tracker</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('habits.title')}</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Build consistency, protect streaks with freeze shields, and measure daily routines with targets.
+            {t('habits.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {/* Active vs Archived Filter Tabs */}
-          <div className="flex rounded-xl bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] p-1 border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
+          <div className="flex rounded-xl bg-neutral-100 dark:bg-[#202020] p-1 border border-neutral-200 dark:border-neutral-700">
             <button
               onClick={() => setShowArchived(false)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                !showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
+                !showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
-              Active
+              {t('habits.tabs.active')}
             </button>
             <button
               onClick={() => setShowArchived(true)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-foreground shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
+                showArchived ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
               }`}
             >
-              Archived
+              {t('habits.tabs.archived')}
             </button>
           </div>
 
@@ -315,7 +318,7 @@ export default function HabitsPage() {
             leftIcon={<Plus className="h-4 w-4" />}
             className="bg-neutral-900 text-white hover:bg-black dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
-            New Habit
+            {t('habits.newHabit')}
           </Button>
         </div>
       </div>
@@ -326,9 +329,9 @@ export default function HabitsPage() {
       ) : habits.length === 0 ? (
         <EmptyState
           icon={Flame}
-          title={showArchived ? 'No archived habits' : 'No habits tracked yet'}
-          description={showArchived ? 'You have no archived habits.' : 'Start building daily momentum by creating your first habit.'}
-          actionLabel={showArchived ? undefined : 'Create Habit'}
+          title={showArchived ? t('habits.empty.archivedTitle') : t('habits.empty.activeTitle')}
+          description={showArchived ? t('habits.empty.archivedDescription') : t('habits.empty.activeDescription')}
+          actionLabel={showArchived ? undefined : t('habits.empty.createAction')}
           onAction={showArchived ? undefined : () => setIsCreateOpen(true)}
         />
       ) : (
@@ -349,11 +352,11 @@ export default function HabitsPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[10px] font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] uppercase tracking-wider px-2 py-0.5 rounded-md">
-                        {habit.frequency}
+                        {t(`habits.frequencies.${habit.frequency}`)}
                       </span>
                       {isNumeric && (
                         <span className="text-[10px] font-bold text-foreground bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 px-1.5 py-0.5 rounded-md">
-                          Target {targetVal} {habit.unit}
+                          {t('habits.card.targetBadge', { value: formatAppNumber(targetVal), unit: habit.unit || '' })}
                         </span>
                       )}
                     </div>
@@ -362,28 +365,28 @@ export default function HabitsPage() {
                       <button
                         onClick={() => openHistoryModal(habit)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
-                        title="View Consistency History"
+                        title={t('habits.card.historyTitle')}
                       >
                         <History className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => openEditModal(habit)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-foreground transition cursor-pointer"
-                        title="Edit Habit"
+                        title={t('habits.card.editTitle')}
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleToggleArchive(habit)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer"
-                        title={habit.is_archived ? 'Restore' : 'Archive'}
+                        title={habit.is_archived ? t('habits.card.restoreTitle') : t('habits.card.archiveTitle')}
                       >
                         {habit.is_archived ? <RotateCcw className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                       </button>
                       <button
                         onClick={() => handleDelete(habit.id)}
                         className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
-                        title="Delete Habit"
+                        title={t('habits.card.deleteTitle')}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -414,7 +417,7 @@ export default function HabitsPage() {
                               isScheduled ? 'bg-neutral-900 text-white dark:bg-white text-white dark:text-foreground' : 'bg-neutral-100 dark:bg-neutral-800 dark:bg-[#202020] text-neutral-400 dark:text-neutral-500'
                             }`}
                           >
-                            {d.label}
+                            {t(d.labelKey)}
                           </span>
                         );
                       })}
@@ -425,9 +428,9 @@ export default function HabitsPage() {
                   {isNumeric && (
                     <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020]/60 border border-border">
                       <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                        <span>Today&apos;s Progress</span>
+                        <span>{t('habits.card.todaysProgress')}</span>
                         <span className="font-bold text-foreground">
-                          {currentVal} / {targetVal} {habit.unit} ({progressPct}%)
+                          {formatAppNumber(currentVal)} / {formatAppNumber(targetVal)} {habit.unit} ({formatAppNumber(progressPct)}%)
                         </span>
                       </div>
                       <div className="h-2 w-full bg-neutral-200 dark:bg-neutral-700 dark:bg-neutral-700 rounded-full overflow-hidden">
@@ -447,10 +450,10 @@ export default function HabitsPage() {
                       </div>
                       <div>
                         <span className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                          Streak
+                          {t('habits.card.streakLabel')}
                         </span>
                         <span className="text-sm font-black text-foreground">
-                          {habit.current_streak} days
+                          {t('habits.card.streakDays', { count: habit.current_streak })}
                         </span>
                       </div>
                     </div>
@@ -461,10 +464,10 @@ export default function HabitsPage() {
                       </div>
                       <div>
                         <span className="block text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                          Shields
+                          {t('habits.card.shieldsLabel')}
                         </span>
                         <span className="text-sm font-black text-foreground">
-                          {habit.freeze_tokens} left
+                          {t('habits.card.shieldsLeft', { count: habit.freeze_tokens })}
                         </span>
                       </div>
                     </div>
@@ -479,14 +482,14 @@ export default function HabitsPage() {
                     className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-foreground disabled:opacity-40 transition cursor-pointer"
                   >
                     <Snowflake className="h-3.5 w-3.5 text-foreground" />
-                    <span>Freeze Token</span>
+                    <span>{t('habits.card.freezeToken')}</span>
                   </button>
 
                   {isNumeric ? (
                     <div className="flex items-center gap-1">
                       <input
                         type="number"
-                        placeholder="Log value"
+                        placeholder={t('habits.card.logPlaceholder')}
                         defaultValue={currentVal || ''}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
@@ -505,7 +508,7 @@ export default function HabitsPage() {
                         }`}
                       >
                         <Check className="h-3.5 w-3.5" />
-                        <span>{habit.is_completed_today ? 'Done' : 'Target'}</span>
+                        <span>{habit.is_completed_today ? t('habits.card.done') : t('habits.card.target')}</span>
                       </button>
                     </div>
                   ) : (
@@ -518,7 +521,7 @@ export default function HabitsPage() {
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
-                      <span>{habit.is_completed_today ? 'Completed' : 'Check Today'}</span>
+                      <span>{habit.is_completed_today ? t('habits.card.completed') : t('habits.card.checkToday')}</span>
                     </button>
                   )}
                 </div>
@@ -532,13 +535,13 @@ export default function HabitsPage() {
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Create New Habit"
+        title={t('habits.createModal.title')}
         maxWidth="md"
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <Input
-            label="Habit Title"
-            placeholder="e.g. Read 20 Pages of Book"
+            label={t('habits.createModal.habitTitleLabel')}
+            placeholder={t('habits.createModal.habitTitlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -546,11 +549,11 @@ export default function HabitsPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Description
+              {t('habits.createModal.descriptionLabel')}
             </label>
             <textarea
               rows={2}
-              placeholder="Why is this routine important?"
+              placeholder={t('habits.createModal.descriptionPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none focus:ring-2 focus:ring-neutral-100 dark:ring-neutral-800"
@@ -560,30 +563,30 @@ export default function HabitsPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Habit Type
+                {t('habits.createModal.typeLabel')}
               </label>
               <select
                 value={habitType}
                 onChange={(e) => setHabitType(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="boolean">Checkmark (Yes / No)</option>
-                <option value="numeric">Numeric Measurement Target</option>
+                <option value="boolean">{t('habits.createModal.typeBoolean')}</option>
+                <option value="numeric">{t('habits.createModal.typeNumeric')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Frequency
+                {t('habits.createModal.frequencyLabel')}
               </label>
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as any)}
                 className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
               >
-                <option value="daily">Daily (Every Day)</option>
-                <option value="weekdays">Weekdays (Mon-Fri)</option>
-                <option value="weekly">Weekly</option>
+                <option value="daily">{t('habits.createModal.freqDaily')}</option>
+                <option value="weekdays">{t('habits.createModal.freqWeekdays')}</option>
+                <option value="weekly">{t('habits.createModal.freqWeekly')}</option>
               </select>
             </div>
           </div>
@@ -591,16 +594,16 @@ export default function HabitsPage() {
           {habitType === 'numeric' && (
             <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800">
               <Input
-                label="Target Value"
+                label={t('habits.createModal.targetValueLabel')}
                 type="number"
-                placeholder="e.g. 2000"
+                placeholder={t('habits.createModal.targetValuePlaceholder')}
                 value={targetValue}
                 onChange={(e) => setTargetValue(e.target.value)}
                 required
               />
               <Input
-                label="Unit of Measurement"
-                placeholder="e.g. ml, pages, steps"
+                label={t('habits.createModal.unitLabel')}
+                placeholder={t('habits.createModal.unitPlaceholder')}
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 required
@@ -611,7 +614,7 @@ export default function HabitsPage() {
           {/* Custom Scheduled Days */}
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Scheduled Days (Optional Custom Schedule)
+              {t('habits.createModal.scheduledDaysLabel')}
             </label>
             <div className="flex items-center gap-1.5 flex-wrap">
               {DAYS_OF_WEEK.map((d) => {
@@ -631,7 +634,7 @@ export default function HabitsPage() {
                         : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700'
                     }`}
                   >
-                    {d.label}
+                    {t(d.labelKey)}
                   </button>
                 );
               })}
@@ -640,7 +643,7 @@ export default function HabitsPage() {
 
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Initial Streak Freeze Shields
+              {t('habits.createModal.initialShieldsLabel')}
             </label>
             <Input
               type="number"
@@ -653,10 +656,10 @@ export default function HabitsPage() {
 
           <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
             <Button variant="secondary" onClick={() => setIsCreateOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" loading={saving} className="bg-neutral-900 text-white hover:bg-black">
-              Create Habit
+              {t('habits.createModal.submit')}
             </Button>
           </div>
         </form>
@@ -667,12 +670,12 @@ export default function HabitsPage() {
         <Modal
           isOpen={!!editHabit}
           onClose={() => setEditHabit(null)}
-          title="Edit Habit"
+          title={t('habits.editModal.title')}
           maxWidth="md"
         >
           <form onSubmit={handleSaveEdit} className="space-y-4">
             <Input
-              label="Habit Title"
+              label={t('habits.createModal.habitTitleLabel')}
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
               required
@@ -680,7 +683,7 @@ export default function HabitsPage() {
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Description
+                {t('habits.createModal.descriptionLabel')}
               </label>
               <textarea
                 rows={2}
@@ -693,40 +696,40 @@ export default function HabitsPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Habit Type
+                  {t('habits.createModal.typeLabel')}
                 </label>
                 <select
                   value={editHabitType}
                   onChange={(e) => setEditHabitType(e.target.value as any)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
-                  <option value="boolean">Checkmark</option>
-                  <option value="numeric">Numeric Target</option>
+                  <option value="boolean">{t('habits.editModal.typeBooleanShort')}</option>
+                  <option value="numeric">{t('habits.editModal.typeNumericShort')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Frequency
+                  {t('habits.createModal.frequencyLabel')}
                 </label>
                 <select
                   value={editFrequency}
                   onChange={(e) => setEditFrequency(e.target.value as any)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-sm focus:border-neutral-900 dark:border-white focus:outline-none"
                 >
-                  <option value="daily">Daily</option>
-                  <option value="weekdays">Weekdays</option>
-                  <option value="weekly">Weekly</option>
+                  <option value="daily">{t('habits.frequencies.daily')}</option>
+                  <option value="weekdays">{t('habits.frequencies.weekdays')}</option>
+                  <option value="weekly">{t('habits.frequencies.weekly')}</option>
                 </select>
               </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setEditHabit(null)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" loading={savingEdit} className="bg-neutral-900 text-white hover:bg-black">
-                Save Changes
+                {t('habits.editModal.saveChanges')}
               </Button>
             </div>
           </form>
@@ -738,16 +741,16 @@ export default function HabitsPage() {
         <Modal
           isOpen={!!isFreezeModalOpen}
           onClose={() => setIsFreezeModalOpen(null)}
-          title="Apply Streak Freeze Shield"
+          title={t('habits.freezeModal.title')}
           maxWidth="sm"
         >
           <div className="space-y-4">
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
-              Protect your streak for a missed date. Freeze shields bridge gaps without breaking your momentum.
+              {t('habits.freezeModal.description')}
             </p>
 
             <Input
-              label="Missed Date"
+              label={t('habits.freezeModal.missedDateLabel')}
               type="date"
               max={new Date().toISOString().split('T')[0]}
               value={freezeDate}
@@ -763,10 +766,10 @@ export default function HabitsPage() {
 
             <div className="flex justify-end gap-2 pt-4 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setIsFreezeModalOpen(null)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button onClick={handleApplyFreeze} className="bg-neutral-900 text-white hover:bg-black">
-                Apply Freeze Shield
+                {t('habits.freezeModal.applyButton')}
               </Button>
             </div>
           </div>
@@ -778,36 +781,36 @@ export default function HabitsPage() {
         <Modal
           isOpen={!!historyHabit}
           onClose={() => setHistoryHabit(null)}
-          title={`Consistency Analytics: ${historyHabit.title}`}
+          title={t('habits.historyModal.title', { title: historyHabit.title })}
           maxWidth="lg"
         >
           <div className="space-y-4">
             {loadingHistory ? (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 py-6 text-center">Loading analytics...</p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 py-6 text-center">{t('habits.historyModal.loading')}</p>
             ) : historyData ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-3">
                   <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-center">
-                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">Current Streak</span>
-                    <p className="text-xl font-black text-foreground mt-0.5">{historyData.statistics?.current_streak} days</p>
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">{t('habits.historyModal.currentStreak')}</span>
+                    <p className="text-xl font-black text-foreground mt-0.5">{t('habits.historyModal.daysValue', { count: historyData.statistics?.current_streak })}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-center">
-                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">Best Record</span>
-                    <p className="text-xl font-black text-foreground mt-0.5">{historyData.statistics?.best_streak} days</p>
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">{t('habits.historyModal.bestRecord')}</span>
+                    <p className="text-xl font-black text-foreground mt-0.5">{t('habits.historyModal.daysValue', { count: historyData.statistics?.best_streak })}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800 text-center">
-                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">Consistency Rate</span>
-                    <p className="text-xl font-black text-foreground mt-0.5">{historyData.statistics?.consistency_rate}%</p>
+                    <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase">{t('habits.historyModal.consistencyRate')}</span>
+                    <p className="text-xl font-black text-foreground mt-0.5">{formatAppNumber(historyData.statistics?.consistency_rate)}%</p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">Completion Log Heatmap (Last 60 Days)</h4>
+                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 mb-2">{t('habits.historyModal.heatmapTitle')}</h4>
                   <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto p-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800">
                     {historyData.logs?.map((log: any) => (
                       <div
                         key={log.id}
-                        title={`${log.log_date}: ${log.is_completed ? 'Completed' : log.used_freeze ? 'Freeze Applied' : 'Incomplete'}`}
+                        title={`${formatAppDate(log.log_date)}: ${log.is_completed ? t('habits.historyModal.statusCompleted') : log.used_freeze ? t('habits.historyModal.statusFreeze') : t('habits.historyModal.statusIncomplete')}`}
                         className={`h-5 w-5 rounded text-[9px] flex items-center justify-center font-bold ${
                           log.is_completed
                             ? 'bg-emerald-500 text-white'
@@ -826,7 +829,7 @@ export default function HabitsPage() {
 
             <div className="flex justify-end pt-3 border-t border-neutral-200 dark:border-neutral-800">
               <Button variant="secondary" onClick={() => setHistoryHabit(null)}>
-                Close
+                {t('common.close')}
               </Button>
             </div>
           </div>

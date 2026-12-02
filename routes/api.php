@@ -212,6 +212,8 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('notes', NoteController::class);
 
         // Reports Module (Workspace, Project, Task Reports with Review & Approval Workflow)
+        Route::get('reports/summary', [WorkReportController::class, 'summary']);
+        Route::get('reports/export-csv', [WorkReportController::class, 'exportCsv']);
         Route::get('reports/{report}/export-pdf', [WorkReportController::class, 'exportPdf']);
         Route::post('reports/{report}/submit', [WorkReportController::class, 'submit']);
         Route::post('reports/{report}/start-review', [WorkReportController::class, 'startReview']);

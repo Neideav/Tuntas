@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import {
   GraduationCap,
   Plus,
@@ -19,6 +20,7 @@ import {
   Edit2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage, getCachedData } from '@/lib/api';
+import { formatAppDate, formatAppDateTime, formatAppNumber } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -28,7 +30,25 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Tabs } from '@/components/ui/Tabs';
 import { ExaminationsSkeleton } from '@/components/ui/Skeleton';
 
+const EXAM_TABS = [
+  { id: 'schedules', labelKey: 'examinations.tabs.schedules' },
+  { id: 'blueprints', labelKey: 'examinations.tabs.blueprints' },
+  { id: 'banks', labelKey: 'examinations.tabs.banks' },
+  { id: 'grading', labelKey: 'examinations.tabs.grading' },
+  { id: 'history', labelKey: 'examinations.tabs.history' },
+] as const;
+
+const QUESTION_TYPE_OPTIONS = [
+  { value: 'multiple_choice_single', labelKey: 'examinations.questionTypes.multiple_choice_single' },
+  { value: 'multiple_choice_multiple', labelKey: 'examinations.questionTypes.multiple_choice_multiple' },
+  { value: 'true_false', labelKey: 'examinations.questionTypes.true_false' },
+  { value: 'short_answer', labelKey: 'examinations.questionTypes.short_answer' },
+  { value: 'essay', labelKey: 'examinations.questionTypes.essay' },
+  { value: 'code_analysis', labelKey: 'examinations.questionTypes.code_analysis' },
+] as const;
+
 export default function ExaminationsPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'schedules' | 'blueprints' | 'banks' | 'grading' | 'history'>('schedules');
   const [loading, setLoading] = useState<boolean>(() => !getCachedData('/examinations'));
@@ -129,7 +149,7 @@ export default function ExaminationsPage() {
         router.push(`/examinations/take/${res.data.data.id}`);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Could not start examination attempt.'), 'error');
+      showToast(extractApiErrorMessage(err, t('examinations.toast.startFailed')), 'error');
     }
   };
 
@@ -246,7 +266,7 @@ export default function ExaminationsPage() {
   };
 
   const handleDeleteBank = async (bankId: number) => {
-    if (!confirm('Are you sure you want to delete this question bank? All associated questions will be removed.')) return;
+    if (!confirm(t('examinations.confirmDeleteBank'))) return;
     try {
       await api.delete(`/question-banks/${bankId}`);
       fetchData();
@@ -256,32 +276,32 @@ export default function ExaminationsPage() {
   };
 
   const handleDeleteSchedule = async (scheduleId: number) => {
-    if (!confirm('Are you sure you want to delete this scheduled examination?')) return;
+    if (!confirm(t('examinations.confirmDeleteSchedule'))) return;
     try {
       await api.delete(`/examinations/${scheduleId}`);
       fetchData();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete scheduled examination.'), 'error');
+      showToast(extractApiErrorMessage(err, t('examinations.toast.deleteScheduleFailed')), 'error');
     }
   };
 
   const handleDeleteBlueprint = async (blueprintId: number) => {
-    if (!confirm('Are you sure you want to delete this exam blueprint?')) return;
+    if (!confirm(t('examinations.confirmDeleteBlueprint'))) return;
     try {
       await api.delete(`/exam-blueprints/${blueprintId}`);
       fetchData();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete exam blueprint.'), 'error');
+      showToast(extractApiErrorMessage(err, t('examinations.toast.deleteBlueprintFailed')), 'error');
     }
   };
 
   const handleDeleteQuestion = async (questionId: number) => {
-    if (!confirm('Are you sure you want to delete this question?')) return;
+    if (!confirm(t('examinations.confirmDeleteQuestion'))) return;
     try {
       await api.delete(`/questions/${questionId}`);
       fetchData();
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete question.'), 'error');
+      showToast(extractApiErrorMessage(err, t('examinations.toast.deleteQuestionFailed')), 'error');
     }
   };
 
@@ -338,7 +358,7 @@ export default function ExaminationsPage() {
         setGradesInput(initialGrades);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to load attempt details for grading.'), 'error');
+      showToast(extractApiErrorMessage(err, t('examinations.toast.loadGradingFailed')), 'error');
     }
   };
 
@@ -363,32 +383,40 @@ export default function ExaminationsPage() {
         fetchData();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to submit evaluation.'), 'error');
+      showToast(extractApiErrorMessage(err, t('examinations.toast.submitEvaluationFailed')), 'error');
     } finally {
       setSubmittingGrade(false);
     }
   };
 
-  const tabs = [
-    { id: 'schedules', label: 'Scheduled Examinations', icon: <Calendar className="h-4 w-4" /> },
-    { id: 'blueprints', label: 'Assessment Engine & Tests', icon: <Play className="h-4 w-4" /> },
-    { id: 'banks', label: 'Question Banks & Repository', icon: <Layers className="h-4 w-4" /> },
-    {
-      id: 'grading',
-      label: `Grading Queue ${gradingQueue.length > 0 ? `(${gradingQueue.length})` : ''}`,
-      icon: <FileCheck className="h-4 w-4" />,
-    },
-    { id: 'history', label: 'Past Attempts & Scorecards', icon: <History className="h-4 w-4" /> },
-  ];
+  const tabs = EXAM_TABS.map((tab) => ({
+    id: tab.id,
+    label:
+      tab.id === 'grading' && gradingQueue.length > 0
+        ? t('examinations.tabs.gradingWithCount', { count: gradingQueue.length })
+        : t(tab.labelKey),
+    icon:
+      tab.id === 'schedules' ? (
+        <Calendar className="h-4 w-4" />
+      ) : tab.id === 'blueprints' ? (
+        <Play className="h-4 w-4" />
+      ) : tab.id === 'banks' ? (
+        <Layers className="h-4 w-4" />
+      ) : tab.id === 'grading' ? (
+        <FileCheck className="h-4 w-4" />
+      ) : (
+        <History className="h-4 w-4" />
+      ),
+  }));
 
   return (
     <div className="space-y-6">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-3xl border border-border shadow-xs">
         <div>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Examination Platform</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('examinations.title')}</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Author multi-type question banks, configure proctored exam blueprints, and evaluate student essay submissions.
+            {t('examinations.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -398,7 +426,7 @@ export default function ExaminationsPage() {
               onClick={() => setIsScheduleModalOpen(true)}
               leftIcon={<Plus className="h-4 w-4" />}
             >
-              Schedule Exam
+              {t('examinations.actions.scheduleExam')}
             </Button>
           )}
           {activeTab === 'blueprints' && (
@@ -407,7 +435,7 @@ export default function ExaminationsPage() {
               onClick={() => setIsBlueprintModalOpen(true)}
               leftIcon={<Plus className="h-4 w-4" />}
             >
-              New Blueprint
+              {t('examinations.actions.newBlueprint')}
             </Button>
           )}
           {activeTab === 'banks' && (
@@ -421,7 +449,7 @@ export default function ExaminationsPage() {
               }}
               leftIcon={<Plus className="h-4 w-4" />}
             >
-              New Question Bank
+              {t('examinations.actions.newBank')}
             </Button>
           )}
         </div>
@@ -441,9 +469,9 @@ export default function ExaminationsPage() {
         examinations.length === 0 ? (
           <EmptyState
             icon={Calendar}
-            title="No scheduled examinations"
-            description="Add your upcoming certifications, school exams, or university tests."
-            actionLabel="Schedule Exam"
+            title={t('examinations.schedules.emptyTitle')}
+            description={t('examinations.schedules.emptyDescription')}
+            actionLabel={t('examinations.schedules.emptyAction')}
             onAction={() => setIsScheduleModalOpen(true)}
           />
         ) : (
@@ -459,13 +487,13 @@ export default function ExaminationsPage() {
                   </span>
                   <div className="flex items-center gap-1.5">
                     <Badge variant={exam.status === 'completed' ? 'success' : 'default'}>
-                      {exam.status}
+                      {t(`examinations.schedules.statuses.${exam.status || 'upcoming'}`)}
                     </Badge>
                     <button
                       type="button"
                       onClick={() => handleDeleteSchedule(exam.id)}
                       className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
-                      title="Delete Schedule"
+                      title={t('examinations.schedules.deleteTitle')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -475,11 +503,11 @@ export default function ExaminationsPage() {
                 <div className="space-y-1.5 text-xs text-neutral-500 dark:text-neutral-400 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                    <span>{exam.examination_date}</span>
+                    <span>{formatAppDate(exam.examination_date)}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                    <span>{exam.start_time} ({exam.duration_minutes} mins)</span>
+                    <span>{exam.start_time} {t('examinations.schedules.durationMins', { minutes: formatAppNumber(exam.duration_minutes) })}</span>
                   </div>
                   {exam.location_platform && (
                     <div className="flex items-center gap-2">
@@ -497,9 +525,9 @@ export default function ExaminationsPage() {
         blueprints.length === 0 ? (
           <EmptyState
             icon={GraduationCap}
-            title="No exam blueprints created"
-            description="Create an exam blueprint to configure questions, duration, and launch tests."
-            actionLabel="Create Blueprint"
+            title={t('examinations.blueprints.emptyTitle')}
+            description={t('examinations.blueprints.emptyDescription')}
+            actionLabel={t('examinations.blueprints.emptyAction')}
             onAction={() => setIsBlueprintModalOpen(true)}
           />
         ) : (
@@ -515,7 +543,7 @@ export default function ExaminationsPage() {
                       {bp.subject}
                     </span>
                     <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md">
-                      <ShieldCheck className="h-3 w-3" /> Anti-Leak Snapshot
+                      <ShieldCheck className="h-3 w-3" /> {t('examinations.blueprints.antiLeak')}
                     </span>
                   </div>
 
@@ -523,20 +551,20 @@ export default function ExaminationsPage() {
 
                   <div className="grid grid-cols-2 gap-2 text-xs text-neutral-600 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020] p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Duration</p>
-                      <p className="font-bold text-foreground">{bp.duration_minutes} Mins</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">{t('examinations.blueprints.duration')}</p>
+                      <p className="font-bold text-foreground">{t('examinations.blueprints.durationMins', { minutes: formatAppNumber(bp.duration_minutes) })}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Passing Score</p>
-                      <p className="font-bold text-foreground">{bp.passing_score}%</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">{t('examinations.blueprints.passingScore')}</p>
+                      <p className="font-bold text-foreground">{formatAppNumber(bp.passing_score)}%</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Questions</p>
-                      <p className="font-bold text-foreground">{bp.questions_count || 1} Items</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">{t('examinations.blueprints.questions')}</p>
+                      <p className="font-bold text-foreground">{t('examinations.blueprints.questionsItems', { count: bp.questions_count || 1 })}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">Attempts</p>
-                      <p className="font-bold text-foreground">{bp.attempts_count || 0} Taken</p>
+                      <p className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500">{t('examinations.blueprints.attempts')}</p>
+                      <p className="font-bold text-foreground">{t('examinations.blueprints.attemptsTaken', { count: bp.attempts_count || 0 })}</p>
                     </div>
                   </div>
                 </div>
@@ -547,12 +575,12 @@ export default function ExaminationsPage() {
                     leftIcon={<Play className="h-4 w-4" />}
                     className="flex-1 font-bold"
                   >
-                    Start Examination
+                    {t('examinations.blueprints.startExam')}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => handleDeleteBlueprint(bp.id)}
-                    title="Delete Blueprint"
+                    title={t('examinations.blueprints.deleteTitle')}
                     className="px-3"
                   >
                     <Trash2 className="h-4 w-4 text-neutral-400 dark:text-neutral-500 hover:text-rose-600" />
@@ -567,9 +595,9 @@ export default function ExaminationsPage() {
         banks.length === 0 ? (
           <EmptyState
             icon={Layers}
-            title="No question banks"
-            description="Create a question bank to organize multiple-choice and subjective questions."
-            actionLabel="Create Bank"
+            title={t('examinations.banks.emptyTitle')}
+            description={t('examinations.banks.emptyDescription')}
+            actionLabel={t('examinations.banks.emptyAction')}
             onAction={() => {
               setBankTitle('');
               setBankSubject('');
@@ -594,7 +622,7 @@ export default function ExaminationsPage() {
                       <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{bank.description}</p>
                     )}
                     <p className="text-[11px] font-semibold text-foreground mt-1">
-                      {bank.questions_count || bank.questions?.length || 0} Questions in Repository
+                      {t('examinations.banks.questionsInRepo', { count: bank.questions_count || bank.questions?.length || 0 })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -609,7 +637,7 @@ export default function ExaminationsPage() {
                       }}
                       leftIcon={<Edit2 className="h-3.5 w-3.5" />}
                     >
-                      Edit Bank
+                      {t('examinations.banks.editBank')}
                     </Button>
                     <Button
                       size="sm"
@@ -617,13 +645,13 @@ export default function ExaminationsPage() {
                       onClick={() => setIsQuestionModalOpen(bank)}
                       leftIcon={<Plus className="h-3.5 w-3.5" />}
                     >
-                      Add Question
+                      {t('examinations.banks.addQuestion')}
                     </Button>
                     <Button
                       size="sm"
                       variant="danger"
                       onClick={() => handleDeleteBank(bank.id)}
-                      title="Delete Bank"
+                      title={t('examinations.banks.deleteBankTitle')}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -633,7 +661,7 @@ export default function ExaminationsPage() {
                 {bank.questions && bank.questions.length > 0 && (
                   <div className="space-y-2 pt-1 border-t border-neutral-200 dark:border-neutral-800 max-h-60 overflow-y-auto">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                      Questions ({bank.questions.length})
+                      {t('examinations.banks.questionsList', { count: bank.questions.length })}
                     </p>
                     {bank.questions.map((q: any, idx: number) => (
                       <div
@@ -644,10 +672,10 @@ export default function ExaminationsPage() {
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-neutral-500 dark:text-neutral-400">#{idx + 1}</span>
                             <Badge variant="outline" className="text-[10px] uppercase">
-                              {q.type}
+                              {t(`examinations.questionTypes.${q.type}`)}
                             </Badge>
                             <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-                              {q.points || 1} pt(s)
+                              {t('examinations.banks.pointsShort', { points: formatAppNumber(q.points || 1) })}
                             </span>
                           </div>
                           <p className="text-neutral-800 dark:text-neutral-200 font-medium line-clamp-2">{q.prompt}</p>
@@ -656,7 +684,7 @@ export default function ExaminationsPage() {
                           type="button"
                           onClick={() => handleDeleteQuestion(q.id)}
                           className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 dark:text-neutral-500 hover:text-rose-600 transition cursor-pointer"
-                          title="Delete Question"
+                          title={t('examinations.banks.deleteQuestionTitle')}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -673,14 +701,14 @@ export default function ExaminationsPage() {
         gradingQueue.length === 0 ? (
           <EmptyState
             icon={FileCheck}
-            title="Grading Queue is Clear"
-            description="No examination attempts are currently pending manual evaluation. Objective questions are auto-graded immediately."
+            title={t('examinations.grading.emptyTitle')}
+            description={t('examinations.grading.emptyDescription')}
           />
         ) : (
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between">
               <span className="font-semibold">
-                {gradingQueue.length} student submission(s) awaiting subjective answer review (Essay / Code Analysis).
+                {t('examinations.grading.pendingBanner', { count: gradingQueue.length })}
               </span>
             </div>
 
@@ -696,23 +724,23 @@ export default function ExaminationsPage() {
                         {item.blueprint?.subject}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
-                        Pending Evaluation
+                        {t('examinations.grading.pendingEvaluation')}
                       </span>
                     </div>
 
                     <h3 className="text-base font-bold text-foreground">{item.blueprint?.title}</h3>
                     <p className="text-xs text-neutral-600 dark:text-neutral-300">
-                      Student: <span className="font-semibold text-foreground">{item.student?.name}</span> ({item.student?.email})
+                      {t('examinations.grading.studentLabel')} <span className="font-semibold text-foreground">{item.student?.name}</span> ({item.student?.email})
                     </p>
 
                     <div className="grid grid-cols-2 gap-2 text-xs bg-neutral-50 dark:bg-neutral-800/30 dark:bg-[#202020] p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 dark:border-neutral-700">
                       <div>
-                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 block font-semibold">Submitted</span>
-                        <span className="font-bold text-neutral-700 dark:text-neutral-300">{item.submitted_at?.slice(0, 16)}</span>
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 block font-semibold">{t('examinations.grading.submittedLabel')}</span>
+                        <span className="font-bold text-neutral-700 dark:text-neutral-300">{formatAppDateTime(item.submitted_at)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 block font-semibold">Pending Questions</span>
-                        <span className="font-bold text-amber-600 dark:text-amber-400">{item.pending_questions_count} Items</span>
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 block font-semibold">{t('examinations.grading.pendingQuestionsLabel')}</span>
+                        <span className="font-bold text-amber-600 dark:text-amber-400">{t('examinations.grading.pendingItems', { count: item.pending_questions_count })}</span>
                       </div>
                     </div>
                   </div>
@@ -722,7 +750,7 @@ export default function ExaminationsPage() {
                     leftIcon={<FileCheck className="h-4 w-4" />}
                     className="w-full font-bold"
                   >
-                    Grade Student Attempt
+                    {t('examinations.grading.gradeAttempt')}
                   </Button>
                 </div>
               ))}
@@ -734,17 +762,17 @@ export default function ExaminationsPage() {
         attempts.length === 0 ? (
           <EmptyState
             icon={History}
-            title="No past examination attempts"
-            description="Start an assessment from the Assessment Engine tab to record your results and scorecards."
-            actionLabel="Browse Blueprints"
+            title={t('examinations.history.emptyTitle')}
+            description={t('examinations.history.emptyDescription')}
+            actionLabel={t('examinations.history.emptyAction')}
             onAction={() => setActiveTab('blueprints')}
           />
         ) : (
           <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Examination History</h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">Authoritative attempt records and evaluation scorecards.</p>
+                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">{t('examinations.history.title')}</h3>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">{t('examinations.history.subtitle')}</p>
               </div>
             </div>
 
@@ -755,18 +783,23 @@ export default function ExaminationsPage() {
                     <div className="flex items-center gap-2">
                       <h4 className="text-sm font-bold text-foreground">{att.blueprint?.title}</h4>
                       <Badge variant={att.status === 'completed' ? (att.is_passed ? 'success' : 'danger') : 'warning'}>
-                        {att.status === 'grading' ? 'Under Review' : att.is_passed ? 'Passed' : 'Not Passed'}
+                        {att.status === 'grading' ? t('examinations.history.underReview') : att.is_passed ? t('examinations.history.passed') : t('examinations.history.notPassed')}
                       </Badge>
                     </div>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      Score: <span className="font-bold text-neutral-800 dark:text-neutral-200">{att.score_percentage}%</span> ({att.total_points_earned} / {att.total_points_possible} Pts) • {att.started_at?.slice(0, 10)}
+                      {t('examinations.history.scoreSummary', {
+                        percentage: formatAppNumber(att.score_percentage),
+                        earned: formatAppNumber(att.total_points_earned),
+                        possible: formatAppNumber(att.total_points_possible),
+                        date: formatAppDate(att.started_at),
+                      })}
                     </p>
                   </div>
 
                   {att.status === 'completed' && (
                     <Link href={`/examinations/review/${att.id}`}>
-                      <Button size="sm" variant="outline" rightIcon={<ChevronRight className="h-3.5 w-3.5" />}>
-                        View Scorecard & Review
+                      <Button size="sm" variant="outline" rightIcon={<ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />}>
+                        {t('examinations.history.viewScorecard')}
                       </Button>
                     </Link>
                   )}
@@ -781,44 +814,44 @@ export default function ExaminationsPage() {
       <Modal
         isOpen={isScheduleModalOpen}
         onClose={() => setIsScheduleModalOpen(false)}
-        title="Schedule New Examination"
-        description="Add a date for an upcoming certification or examination."
+        title={t('examinations.scheduleModal.title')}
+        description={t('examinations.scheduleModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsScheduleModalOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingSchedule} onClick={handleCreateSchedule}>
-              Save Schedule
+              {t('examinations.scheduleModal.save')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateSchedule} className="space-y-4">
           <Input
-            label="Examination Title"
-            placeholder="e.g. AWS Certified Solutions Architect"
+            label={t('examinations.scheduleModal.examTitleLabel')}
+            placeholder={t('examinations.scheduleModal.examTitlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
           />
           <Input
-            label="Subject / Topic"
-            placeholder="e.g. Cloud Architecture"
+            label={t('examinations.scheduleModal.subjectLabel')}
+            placeholder={t('examinations.scheduleModal.subjectPlaceholder')}
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             required
           />
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Examination Date"
+              label={t('examinations.scheduleModal.dateLabel')}
               type="date"
               value={examinationDate}
               onChange={(e) => setExaminationDate(e.target.value)}
               required
             />
             <Input
-              label="Start Time"
+              label={t('examinations.scheduleModal.startTimeLabel')}
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
@@ -826,14 +859,14 @@ export default function ExaminationsPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Duration (Minutes)"
+              label={t('examinations.scheduleModal.durationLabel')}
               type="number"
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(e.target.value)}
             />
             <Input
-              label="Platform / Location"
-              placeholder="e.g. Pearson VUE"
+              label={t('examinations.scheduleModal.platformLabel')}
+              placeholder={t('examinations.scheduleModal.platformPlaceholder')}
               value={locationPlatform}
               onChange={(e) => setLocationPlatform(e.target.value)}
             />
@@ -845,44 +878,44 @@ export default function ExaminationsPage() {
       <Modal
         isOpen={isBlueprintModalOpen}
         onClose={() => setIsBlueprintModalOpen(false)}
-        title="Create Exam Blueprint"
-        description="Configure duration, passing percentage, and question shuffling."
+        title={t('examinations.blueprintModal.title')}
+        description={t('examinations.blueprintModal.description')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setIsBlueprintModalOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button loading={savingBp} onClick={handleCreateBlueprint}>
-              Save Blueprint
+              {t('examinations.blueprintModal.save')}
             </Button>
           </>
         }
       >
         <form onSubmit={handleCreateBlueprint} className="space-y-4">
           <Input
-            label="Exam Title"
-            placeholder="e.g. Distributed Systems Midterm"
+            label={t('examinations.blueprintModal.examTitleLabel')}
+            placeholder={t('examinations.blueprintModal.examTitlePlaceholder')}
             value={bpTitle}
             onChange={(e) => setBpTitle(e.target.value)}
             required
           />
           <Input
-            label="Subject"
-            placeholder="e.g. Computer Science"
+            label={t('examinations.blueprintModal.subjectLabel')}
+            placeholder={t('examinations.blueprintModal.subjectPlaceholder')}
             value={bpSubject}
             onChange={(e) => setBpSubject(e.target.value)}
             required
           />
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Associated Learning Subject (Optional)
+              {t('examinations.blueprintModal.courseLabel')}
             </label>
             <select
               value={bpCourseId || ''}
               onChange={(e) => setBpCourseId(e.target.value ? parseInt(e.target.value, 10) : undefined)}
               className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
             >
-              <option value="">None / Standalone Certification</option>
+              <option value="">{t('examinations.blueprintModal.courseNone')}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title} {c.code ? `(${c.code})` : ''}
@@ -892,14 +925,14 @@ export default function ExaminationsPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Duration (Minutes)"
+              label={t('examinations.blueprintModal.durationLabel')}
               type="number"
               value={bpDuration}
               onChange={(e) => setBpDuration(e.target.value)}
               required
             />
             <Input
-              label="Passing Score (%)"
+              label={t('examinations.blueprintModal.passingScoreLabel')}
               type="number"
               value={bpPassingScore}
               onChange={(e) => setBpPassingScore(e.target.value)}
@@ -916,8 +949,8 @@ export default function ExaminationsPage() {
           setIsBankModalOpen(false);
           setIsEditBankModalOpen(null);
         }}
-        title={isEditBankModalOpen ? 'Edit Question Bank' : 'Create Question Bank'}
-        description="Organize questions by subject and curriculum."
+        title={isEditBankModalOpen ? t('examinations.bankModal.editTitle') : t('examinations.bankModal.createTitle')}
+        description={t('examinations.bankModal.description')}
         footer={
           <>
             <Button
@@ -927,39 +960,39 @@ export default function ExaminationsPage() {
                 setIsEditBankModalOpen(null);
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button
               loading={savingBank}
               onClick={isEditBankModalOpen ? handleUpdateBank : handleCreateBank}
             >
-              {isEditBankModalOpen ? 'Update Bank' : 'Save Bank'}
+              {isEditBankModalOpen ? t('examinations.bankModal.update') : t('examinations.bankModal.save')}
             </Button>
           </>
         }
       >
         <form onSubmit={isEditBankModalOpen ? handleUpdateBank : handleCreateBank} className="space-y-4">
           <Input
-            label="Bank Title"
-            placeholder="e.g. Distributed System Design Bank"
+            label={t('examinations.bankModal.bankTitleLabel')}
+            placeholder={t('examinations.bankModal.bankTitlePlaceholder')}
             value={bankTitle}
             onChange={(e) => setBankTitle(e.target.value)}
             required
           />
           <Input
-            label="Subject"
-            placeholder="e.g. Computer Science"
+            label={t('examinations.bankModal.subjectLabel')}
+            placeholder={t('examinations.bankModal.subjectPlaceholder')}
             value={bankSubject}
             onChange={(e) => setBankSubject(e.target.value)}
             required
           />
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-              Description (Optional)
+              {t('examinations.bankModal.descriptionLabel')}
             </label>
             <textarea
               rows={2}
-              placeholder="Overview of questions in this bank..."
+              placeholder={t('examinations.bankModal.descriptionPlaceholder')}
               value={bankDescription}
               onChange={(e) => setBankDescription(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
@@ -973,42 +1006,39 @@ export default function ExaminationsPage() {
         <Modal
           isOpen={!!isQuestionModalOpen}
           onClose={() => setIsQuestionModalOpen(null)}
-          title={`Add Question to "${isQuestionModalOpen.title}"`}
-          description="Supports Single Choice, Multiple Choice, True/False, Short Answer, Essay, and Code Analysis."
+          title={t('examinations.questionModal.title', { title: isQuestionModalOpen.title })}
+          description={t('examinations.questionModal.description')}
           footer={
             <>
               <Button variant="secondary" onClick={() => setIsQuestionModalOpen(null)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button loading={savingQuestion} onClick={handleAddQuestion}>
-                Save Question
+                {t('examinations.questionModal.save')}
               </Button>
             </>
           }
         >
-          <form onSubmit={handleAddQuestion} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+          <form onSubmit={handleAddQuestion} className="space-y-4 max-h-[70vh] overflow-y-auto pe-1">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Question Type
+                  {t('examinations.questionModal.typeLabel')}
                 </label>
                 <select
                   value={qType}
                   onChange={(e) => setQType(e.target.value)}
                   className="w-full h-10 rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
                 >
-                  <option value="multiple_choice_single">Single Choice MCQ</option>
-                  <option value="multiple_choice_multiple">Multiple Choice (Multiple Key)</option>
-                  <option value="true_false">True / False</option>
-                  <option value="short_answer">Short Answer</option>
-                  <option value="essay">Essay (Instructor Evaluation)</option>
-                  <option value="code_analysis">Code Analysis (Instructor Evaluation)</option>
+                  {QUESTION_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{t(opt.labelKey)}</option>
+                  ))}
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Points Possible
+                  {t('examinations.questionModal.pointsLabel')}
                 </label>
                 <input
                   type="number"
@@ -1024,11 +1054,11 @@ export default function ExaminationsPage() {
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Question Prompt
+                {t('examinations.questionModal.promptLabel')}
               </label>
               <textarea
                 rows={3}
-                placeholder="What is the prompt for this question?"
+                placeholder={t('examinations.questionModal.promptPlaceholder')}
                 value={qPrompt}
                 onChange={(e) => setQPrompt(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
@@ -1040,11 +1070,11 @@ export default function ExaminationsPage() {
             {qType === 'code_analysis' && (
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Code Snippet to Analyze
+                  {t('examinations.questionModal.codeSnippetLabel')}
                 </label>
                 <textarea
                   rows={4}
-                  placeholder="Paste snippet (e.g., Python, TypeScript, SQL, etc.)..."
+                  placeholder={t('examinations.questionModal.codeSnippetPlaceholder')}
                   value={qCodeSnippet}
                   onChange={(e) => setQCodeSnippet(e.target.value)}
                   className="w-full rounded-xl border border-neutral-800 bg-neutral-900 text-white p-3 font-mono text-xs text-emerald-400 focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
@@ -1056,7 +1086,7 @@ export default function ExaminationsPage() {
             {['multiple_choice_single', 'multiple_choice_multiple', 'true_false', 'short_answer'].includes(qType) && (
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                  Options (Mark the authoritative correct key)
+                  {t('examinations.questionModal.optionsLabel')}
                 </label>
                 {qOptions.map((opt, idx) => (
                   <div key={idx} className="flex items-center gap-2">
@@ -1080,7 +1110,7 @@ export default function ExaminationsPage() {
                       className="h-4 w-4 text-neutral-900 dark:text-white focus:ring-neutral-400 cursor-pointer"
                     />
                     <Input
-                      placeholder={`Option ${idx + 1}`}
+                      placeholder={t('examinations.questionModal.optionPlaceholder', { number: idx + 1 })}
                       value={opt.option_text}
                       onChange={(e) => {
                         const updated = [...qOptions];
@@ -1096,20 +1126,20 @@ export default function ExaminationsPage() {
 
             {['essay', 'code_analysis'].includes(qType) && (
               <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-foreground">
-                <p className="font-semibold">Subjective Question</p>
+                <p className="font-semibold">{t('examinations.questionModal.subjectiveTitle')}</p>
                 <p className="mt-0.5 text-neutral-500 dark:text-neutral-400 text-[11px]">
-                  Students will provide a free-text response. This question will be automatically queued in the Instructor Grading Queue upon test submission.
+                  {t('examinations.questionModal.subjectiveInfo')}
                 </p>
               </div>
             )}
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-1.5">
-                Explanation (Shown during post-exam review)
+                {t('examinations.questionModal.explanationLabel')}
               </label>
               <textarea
                 rows={2}
-                placeholder="Authoritative explanation and scoring guide..."
+                placeholder={t('examinations.questionModal.explanationPlaceholder')}
                 value={qExplanation}
                 onChange={(e) => setQExplanation(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 text-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
@@ -1124,20 +1154,23 @@ export default function ExaminationsPage() {
         <Modal
           isOpen={!!activeGradingAttempt}
           onClose={() => setActiveGradingAttempt(null)}
-          title={`Evaluating ${activeGradingAttempt.student?.name}'s Attempt`}
-          description={`Exam: ${activeGradingAttempt.blueprint?.title} (Passing Score: ${activeGradingAttempt.blueprint?.passing_score}%)`}
+          title={t('examinations.grading.modalTitle', { name: activeGradingAttempt.student?.name || '' })}
+          description={t('examinations.grading.modalDescription', {
+            title: activeGradingAttempt.blueprint?.title || '',
+            score: activeGradingAttempt.blueprint?.passing_score || 0,
+          })}
           footer={
             <>
               <Button variant="secondary" onClick={() => setActiveGradingAttempt(null)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button loading={submittingGrade} onClick={handleSubmitEvaluation}>
-                Finalize & Save Grades
+                {t('examinations.grading.finalizeGrades')}
               </Button>
             </>
           }
         >
-          <form onSubmit={handleSubmitEvaluation} className="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
+          <form onSubmit={handleSubmitEvaluation} className="space-y-6 max-h-[70vh] overflow-y-auto pe-1">
             {(activeGradingAttempt.questions || []).map((q: any, idx: number) => {
               const currentGrade = gradesInput[q.question_id] || { awarded_points: 0, feedback: '' };
 
@@ -1145,10 +1178,13 @@ export default function ExaminationsPage() {
                 <div key={q.question_id} className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/30 space-y-3">
                   <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
                     <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                      Question {idx + 1} ({q.type.replace('_', ' ').toUpperCase()})
+                      {t('examinations.grading.questionHeader', {
+                        number: idx + 1,
+                        type: t(`examinations.questionTypes.${q.type}`),
+                      })}
                     </span>
                     <span className="text-xs font-bold text-foreground">
-                      Max Possible: {q.points_possible} Pts
+                      {t('examinations.grading.maxPossible', { points: formatAppNumber(q.points_possible) })}
                     </span>
                   </div>
 
@@ -1164,10 +1200,10 @@ export default function ExaminationsPage() {
                   {/* Student response */}
                   <div className="p-3 rounded-xl bg-card border border-neutral-200 dark:border-neutral-800 text-xs space-y-1">
                     <span className="text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
-                      Student Submitted Response:
+                      {t('examinations.grading.studentResponse')}
                     </span>
                     <p className="text-neutral-800 dark:text-neutral-200 leading-relaxed font-medium">
-                      {q.text_response || 'No response submitted.'}
+                      {q.text_response || t('examinations.grading.noResponse')}
                     </p>
                   </div>
 
@@ -1175,7 +1211,7 @@ export default function ExaminationsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <div>
                       <label className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                        Awarded Points (0 - {q.points_possible})
+                        {t('examinations.grading.awardedPoints', { max: q.points_possible })}
                       </label>
                       <input
                         type="number"
@@ -1200,11 +1236,11 @@ export default function ExaminationsPage() {
 
                     <div>
                       <label className="text-[11px] font-bold text-neutral-700 dark:text-neutral-300 block mb-1">
-                        Evaluator Feedback
+                        {t('examinations.grading.evaluatorFeedback')}
                       </label>
                       <input
                         type="text"
-                        placeholder="Constructive feedback for student..."
+                        placeholder={t('examinations.grading.feedbackPlaceholder')}
                         value={currentGrade.feedback}
                         onChange={(e) => {
                           setGradesInput({

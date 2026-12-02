@@ -1,0 +1,701 @@
+{
+  "workspace": {
+    "status": {
+      "todo": "قيد الانتظار",
+      "in_progress": "قيد التنفيذ",
+      "in_review": "قيد المراجعة",
+      "completed": "مكتمل",
+      "cancelled": "ملغى",
+      "planning": "قيد التخطيط",
+      "on_hold": "معلّق"
+    },
+    "priority": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية",
+      "urgent": "عاجلة"
+    },
+    "health": {
+      "on_track": "وفق الخطة",
+      "at_risk": "معرّض للخطر",
+      "off_track": "متأخر عن الخطة"
+    },
+    "recurrence": {
+      "daily": "يومي",
+      "weekly": "أسبوعي",
+      "monthly": "شهري"
+    }
+  },
+  "dashboard": {
+    "hero": {
+      "title": "مرحبًا بعودتك إلى مساحة عملك!",
+      "summary": "لديك <tasksSpan><tasksNum/> مهام</tasksSpan> قيد التنفيذ، و<examsSpan><examsNum/> اختبارات مجدولة</examsSpan>، و<hoursSpan><hoursNum/> ساعات</hoursSpan> من الدراسة.",
+      "newTask": "مهمة جديدة",
+      "exams": "الاختبارات",
+      "alerts": "التنبيهات"
+    },
+    "insights": {
+      "detail": "التفاصيل"
+    },
+    "metrics": {
+      "taskCompletion": "إنجاز المهام",
+      "activeProjects": "المشاريع النشطة",
+      "avgProgress": "{{percent}}% متوسط",
+      "habitStreaks": "سلاسل العادات",
+      "daysShort": "{{count}} ي",
+      "todayCount": "{{count}} اليوم",
+      "upcomingExams": "الاختبارات القادمة",
+      "activeWindow": "الفترة النشطة",
+      "studySessions": "جلسات الدراسة",
+      "hoursShort": "{{count}} س",
+      "deepFocus": "تركيز عميق"
+    },
+    "todayPriorities": {
+      "title": "أولويات ومواعيد اليوم",
+      "viewAll": "عرض كل المهام",
+      "generalTask": "مهمة عامة",
+      "dueAt": "تستحق الساعة {{time}}",
+      "dueToday": "تستحق اليوم",
+      "empty": "لا توجد مهام ذات أولوية مجدولة لليوم. عمل رائع!"
+    },
+    "activeProjects": {
+      "title": "المشاريع النشطة",
+      "viewAll": "كل المشاريع",
+      "progress": "التقدم",
+      "tasksRatio": "{{completed}}/{{total}} مهام",
+      "noDate": "بدون تاريخ",
+      "empty": "لا توجد مشاريع نشطة قيد التنفيذ."
+    },
+    "velocity": {
+      "title": "معدل الإنجاز الأسبوعي",
+      "subtitle": "المهام المكتملة خلال الأيام السبعة الماضية."
+    },
+    "habits": {
+      "title": "سلاسل العادات",
+      "all": "الكل",
+      "done": "تم ✓",
+      "check": "تسجيل",
+      "empty": "لم تُسجّل أي عادات بعد."
+    },
+    "goals": {
+      "title": "الأهداف وOKRs",
+      "all": "الكل",
+      "empty": "لا توجد أهداف نشطة مُعدّة."
+    },
+    "exams": {
+      "title": "الاختبارات القادمة",
+      "portal": "البوابة",
+      "meta": "{{minutes}} دقيقة • درجة النجاح: {{score}}%",
+      "prepare": "استعد",
+      "empty": "لا توجد اختبارات مجدولة في هذه الفترة."
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "إدارة المشاريع",
+      "subtitle": "تتبّع المبادرات متعددة المراحل، وراقب المعالم والمهام، ونسّق سير العمل التعاوني."
+    },
+    "tabs": {
+      "active": "نشط",
+      "archived": "مؤرشف ({{count}})"
+    },
+    "actions": {
+      "newProject": "مشروع جديد",
+      "createProject": "إنشاء مشروع",
+      "saveChanges": "حفظ التغييرات"
+    },
+    "kpi": {
+      "activeProjects": "المشاريع النشطة",
+      "completed": "مكتمل",
+      "onTrack": "وفق الخطة",
+      "atRiskAttention": "معرّض للخطر / يحتاج انتباهًا"
+    },
+    "filters": {
+      "searchPlaceholder": "ابحث في المشاريع...",
+      "allStatuses": "كل الحالات",
+      "allHealth": "كل المؤشرات",
+      "healthOnTrack": "🟢 وفق الخطة",
+      "healthAtRisk": "🟡 معرّض للخطر",
+      "healthOffTrack": "🔴 متأخر عن الخطة"
+    },
+    "empty": {
+      "archivedTitle": "لا توجد مشاريع مؤرشفة",
+      "archivedDesc": "لم تقم بأرشفة أي مشاريع بعد.",
+      "defaultTitle": "لم يتم العثور على مشاريع",
+      "defaultDesc": "أنشئ مشروعك الأول لتنظيم أهداف فريقك ومعالمه."
+    },
+    "card": {
+      "manageTeamTooltip": "إدارة الفريق والأدوار",
+      "editTooltip": "تعديل المشروع",
+      "restoreTooltip": "استعادة المشروع",
+      "archiveTooltip": "أرشفة المشروع",
+      "deleteTooltip": "حذف المشروع",
+      "unifiedProgress": "التقدم الموحّد",
+      "milestonesCount": "المعالم ({{completed}}/{{total}})",
+      "deleteMilestoneTooltip": "حذف المعلم",
+      "addMilestonePlaceholder": "إضافة معلم...",
+      "addMilestoneButton": "إضافة",
+      "dueDate": "يستحق في {{date}}",
+      "noDeadline": "بدون موعد نهائي",
+      "membersCount_one": "عضو واحد ({{count}})",
+      "membersCount_other": "{{count}} أعضاء",
+      "viewTasks": "عرض {{count}} مهام",
+      "membersCount_zero": "{{count}} أعضاء",
+      "membersCount_two": "{{count}} أعضاء",
+      "membersCount_few": "{{count}} أعضاء",
+      "membersCount_many": "{{count}} أعضاء"
+    },
+    "modal": {
+      "editTitle": "تعديل المشروع",
+      "createTitle": "إنشاء مشروع جديد",
+      "titleLabel": "عنوان المشروع",
+      "titlePlaceholder": "مثال: سباق إعادة تصميم تطبيق الجوال",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "حدّد مخرجات المشروع ومعايير النجاح...",
+      "statusLabel": "الحالة",
+      "healthLabel": "حالة السلامة",
+      "priorityLabel": "الأولوية",
+      "goalLabel": "ربط بهدف / OKR",
+      "noGoal": "بدون هدف مرتبط",
+      "startDateLabel": "تاريخ البدء",
+      "deadlineLabel": "الموعد النهائي",
+      "categoryLabel": "الفئة (اختياري)",
+      "noCategory": "بدون فئة"
+    },
+    "toasts": {
+      "updated": "تم تحديث المشروع بنجاح",
+      "created": "تم إنشاء المشروع بنجاح",
+      "saveError": "فشل حفظ المشروع.",
+      "deleteMilestoneError": "فشل حذف المعلم.",
+      "deleteConfirm": "هل أنت متأكد من رغبتك في حذف هذا المشروع؟",
+      "deleted": "تم حذف المشروع بنجاح",
+      "deleteError": "فشل حذف المشروع."
+    },
+    "detail": {
+      "fallbackDescription": "مشروع تعاوني",
+      "closeAria": "إغلاق النافذة",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "tasks": "المهام",
+        "members": "الأعضاء",
+        "roles": "الأدوار والصلاحيات",
+        "notes": "الملاحظات",
+        "reports": "التقارير",
+        "activity": "النشاط",
+        "settings": "الإعدادات"
+      },
+      "overview": {
+        "overallProgress": "التقدم العام",
+        "completedLabel": "مكتمل",
+        "projectHealth": "سلامة المشروع",
+        "priorityPrefix": "الأولوية:",
+        "deadline": "الموعد النهائي",
+        "noDeadline": "لا يوجد",
+        "startPrefix": "البدء: {{date}}",
+        "milestonesTitle": "معالم المشروع",
+        "noMilestones": "لا توجد معالم في هذا المشروع بعد."
+      },
+      "tasks": {
+        "title": "مهام المشروع ({{count}})",
+        "manageLink": "الإدارة في صفحة المهام",
+        "empty": "لا توجد مهام في هذا المشروع بعد.",
+        "noDescription": "بدون وصف"
+      },
+      "members": {
+        "title": "أعضاء الفريق ({{count}})"
+      },
+      "roles": {
+        "title": "الأدوار ومصفوفة الصلاحيات",
+        "subtitle": "اضبط الأدوار والصلاحيات لهذا المشروع.",
+        "addRole": "إضافة دور",
+        "builtin": "مضمّن",
+        "noDescription": "بدون وصف",
+        "membersCount_one": "عضو واحد ({{count}})",
+        "membersCount_other": "{{count}} أعضاء",
+        "edit": "تعديل",
+        "matrixTitle": "مصفوفة صلاحيات المشروع",
+        "loadingMatrix": "جارٍ تحميل مصفوفة الصلاحيات...",
+        "membersCount_zero": "{{count}} أعضاء",
+        "membersCount_two": "{{count}} أعضاء",
+        "membersCount_few": "{{count}} أعضاء",
+        "membersCount_many": "{{count}} أعضاء"
+      },
+      "notes": {
+        "title": "ملاحظات المشروع والوثائق ({{count}})",
+        "openModule": "فتح وحدة الملاحظات",
+        "empty": "لا توجد ملاحظات لهذا المشروع بعد.",
+        "pinned": "📌 مثبّت",
+        "emptyContent": "فارغ",
+        "meta": "الإصدار {{version}} • {{status}}"
+      },
+      "reports": {
+        "title": "تقارير المشروع ({{count}})",
+        "openModule": "فتح وحدة التقارير",
+        "empty": "لا توجد تقارير لهذا المشروع بعد.",
+        "meta": "{{type}} • الكاتب: {{author}}",
+        "defaultAuthor": "المستخدم"
+      },
+      "settings": {
+        "title": "إعدادات المشروع",
+        "nameLabel": "اسم المشروع",
+        "descriptionLabel": "الوصف",
+        "statusLabel": "الحالة",
+        "healthLabel": "السلامة",
+        "priorityLabel": "الأولوية",
+        "saveChanges": "حفظ التغييرات"
+      },
+      "toasts": {
+        "settingsSaved": "تم حفظ إعدادات المشروع بنجاح.",
+        "settingsError": "فشل حفظ الإعدادات."
+      }
+    },
+    "members": {
+      "ownerRole": "المالك",
+      "subtitle": "أدِر أعضاء الفريق، وادعُ المتعاونين، واضبط مصفوفات صلاحيات الأدوار",
+      "closeAria": "إغلاق النافذة",
+      "tabs": {
+        "members": "أعضاء الفريق",
+        "invitations": "الدعوات",
+        "roles": "الأدوار والصلاحيات"
+      },
+      "loading": "جارٍ تحميل بيانات العضوية...",
+      "searchPlaceholder": "ابحث عن الأعضاء بالاسم أو البريد الإلكتروني...",
+      "inviteButton": "دعوة عضو",
+      "emptySearch": "لا يوجد أعضاء يطابقون بحثك.",
+      "changeRoleTooltip": "تغيير دور العضو",
+      "removeTooltip": "إزالة من المشروع",
+      "invitations": {
+        "title": "إرسال دعوة جديدة",
+        "emailPlaceholder": "name@email.com",
+        "sendButton": "دعوة",
+        "activeTitle": "الدعوات النشطة ({{count}})",
+        "empty": "لا توجد دعوات نشطة في الوقت الحالي.",
+        "roleMeta": "الدور: <role>{{role}}</role> • بدعوة من {{inviter}}",
+        "defaultInviter": "المسؤول",
+        "copied": "تم النسخ",
+        "copyLink": "نسخ الرابط",
+        "cancelTooltip": "إلغاء الدعوة"
+      },
+      "roles": {
+        "title": "أدوار المشروع",
+        "subtitle": "تتضمن أدوار النظام المضمّنة مجموعة صلاحيات افتراضية، بينما يمكن تهيئة الأدوار المخصّصة بالكامل.",
+        "createCustom": "إنشاء دور مخصّص",
+        "builtin": "مضمّن",
+        "custom": "مخصّص",
+        "noDescription": "بدون وصف",
+        "fullAccess": "وصول كامل (*)",
+        "permissionsCount": "{{count}} صلاحيات",
+        "viewPermissions": "عرض الصلاحيات",
+        "edit": "تعديل",
+        "view": "عرض",
+        "deleteTooltip": "حذف الدور",
+        "builtinTag": "(مضمّن)",
+        "customTag": "(مخصّص)"
+      },
+      "footer": {
+        "currentRole": "دورك الحالي:",
+        "done": "تم"
+      },
+      "removeModal": {
+        "title": "إزالة العضو؟",
+        "message": "هل تريد إزالة <name>{{name}}</name> من هذا المشروع؟ سيتم إلغاء الوصول إلى مهام المشروع وتقاريره فورًا.",
+        "removing": "جارٍ الإزالة...",
+        "remove": "إزالة"
+      },
+      "changeRoleModal": {
+        "title": "تغيير دور العضو",
+        "subtitle": "اختر دورًا جديدًا لـ <name>{{name}}</name>",
+        "selectLabel": "اختر الدور",
+        "saving": "جارٍ الحفظ...",
+        "apply": "تطبيق الدور"
+      },
+      "toasts": {
+        "emailRequired": "يرجى إدخال عنوان بريد إلكتروني للدعوة.",
+        "inviteSent": "تم إرسال الدعوة بنجاح!",
+        "inviteError": "فشل إرسال الدعوة.",
+        "inviteCancelled": "تم إلغاء الدعوة.",
+        "inviteCancelError": "فشل إلغاء الدعوة.",
+        "linkCopied": "تم نسخ رابط الدعوة إلى الحافظة!",
+        "memberRemoved": "تمت إزالة العضو '{{name}}' من المشروع.",
+        "removeError": "فشل إزالة العضو.",
+        "roleUpdated": "تم تحديث دور العضو بنجاح.",
+        "roleUpdateError": "فشل تحديث دور العضو.",
+        "deleteRoleConfirm": "هل تريد حذف الدور '{{name}}'؟ لا يمكن التراجع عن هذا الإجراء.",
+        "roleDeleted": "تم حذف الدور '{{name}}' بنجاح.",
+        "roleDeleteError": "فشل حذف الدور."
+      }
+    }
+  },
+  "roles": {
+    "matrix": {
+      "selectedLabel": "الصلاحيات المحددة:",
+      "fullAccess": "وصول كامل (*)",
+      "selectedCount": "{{selected}} من {{total}}",
+      "selectAll": "تحديد الكل",
+      "clearAll": "مسح الكل",
+      "clear": "مسح",
+      "ownerOnly": "للمالك فقط"
+    },
+    "modal": {
+      "colors": {
+        "indigo": "نيلي",
+        "sky": "سماوي",
+        "emerald": "زمردي",
+        "amber": "كهرماني",
+        "rose": "وردي داكن",
+        "violet": "بنفسجي",
+        "pink": "وردي",
+        "teal": "أزرق مخضر",
+        "slate": "رمادي أردوازي"
+      },
+      "editTitle": "تعديل الدور: {{name}}",
+      "createTitle": "إنشاء دور مخصّص",
+      "editSubtitle": "تخصيص مصفوفة الصلاحيات وسمات دور المشروع",
+      "createSubtitle": "تعريف دور جديد مع مستويات وصول الأعضاء",
+      "closeAria": "إغلاق النافذة",
+      "protectedTitle": "دور المالك المحمي",
+      "protectedDesc": "يمتلك دور المالك وصولًا كاملًا (*) إلى جميع وحدات المشروع ولا يمكن تقييده للحفاظ على سلامة ملكية المشروع.",
+      "nameLabel": "اسم الدور",
+      "namePlaceholder": "مثال: مدير المشروع، مهندس ضمان الجودة",
+      "slugLabel": "المعرّف المختصر",
+      "slugPlaceholder": "مثال: project-manager",
+      "descriptionLabel": "وصف الدور",
+      "descriptionPlaceholder": "صف نطاق المسؤوليات لهذا الدور...",
+      "colorLabel": "لون الشارة",
+      "matrixTitle": "مصفوفة صلاحيات الوحدات",
+      "ownerAllEnabled": "جميع الصلاحيات مفعّلة تلقائيًا",
+      "saveChanges": "حفظ التغييرات",
+      "createRole": "إنشاء الدور",
+      "unsaved": {
+        "title": "تغييرات غير محفوظة",
+        "description": "لديك تغييرات غير محفوظة في الصلاحيات. هل أنت متأكد من المغادرة؟",
+        "keepEditing": "متابعة التعديل",
+        "discard": "تجاهل التغييرات"
+      },
+      "toasts": {
+        "nameRequired": "اسم الدور مطلوب.",
+        "ownerProtected": "دور المالك محمي بواسطة النظام.",
+        "updated": "تم تحديث الدور '{{name}}' بنجاح.",
+        "created": "تم إنشاء الدور الجديد '{{name}}' بنجاح.",
+        "saveError": "فشل حفظ تهيئة الدور."
+      }
+    }
+  },
+  "tasks": {
+    "searchPlaceholder": "ابحث هنا...",
+    "filterButton": "تصفية",
+    "filterPopover": {
+      "title": "تصفية المهام",
+      "reset": "إعادة تعيين",
+      "priority": "الأولوية",
+      "allPriorities": "الكل",
+      "tags": "الوسوم",
+      "allTags": "كل الوسوم"
+    },
+    "newTask": "مهمة جديدة",
+    "tabs": {
+      "kanban": "كانبان",
+      "table": "جدول",
+      "list": "قائمة",
+      "timelines": "الجداول الزمنية"
+    },
+    "empty": {
+      "title": "لم يتم العثور على مهام",
+      "description": "أنشئ مهمتك الأولى لبدء تنظيم عملك والتعاون.",
+      "action": "إنشاء مهمة جديدة"
+    },
+    "bulk": {
+      "selected_one": "مهمة واحدة محددة ({{count}})",
+      "selected_other": "{{count}} مهام محددة",
+      "markComplete": "تحديد كمكتملة",
+      "delete": "حذف",
+      "clearAria": "إلغاء التحديد",
+      "selected_zero": "{{count}} مهام محددة",
+      "selected_two": "{{count}} مهام محددة",
+      "selected_few": "{{count}} مهام محددة",
+      "selected_many": "{{count}} مهام محددة"
+    },
+    "buckets": {
+      "overdue": "متأخرة",
+      "today": "جدول اليوم",
+      "thisWeek": "القادمة قريبًا (7 أيام)",
+      "later": "آفاق لاحقة",
+      "noDate": "بدون تاريخ استحقاق"
+    },
+    "createModal": {
+      "title": "إنشاء مهمة جديدة",
+      "taskTitleLabel": "عنوان المهمة",
+      "taskTitlePlaceholder": "مثال: إعداد تصميم البنية المعمارية",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "قدّم سياقًا أو تعليمات لهذه المهمة...",
+      "priorityLabel": "الأولوية",
+      "statusLabel": "الحالة",
+      "projectLabel": "ربط المشروع",
+      "noProject": "بدون مشروع",
+      "goalLabel": "ربط الهدف / OKR",
+      "noGoal": "بدون هدف",
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "recurrenceTitle": "محرك المهام المتكررة",
+      "repeatPattern": "نمط التكرار:",
+      "criteriaTitle": "معايير الإكمال",
+      "requiresReport": "يتطلب تقرير عمل معتمدًا",
+      "requiresReview": "يتطلب مراجعة",
+      "tagsLabel": "الوسوم (مفصولة بفواصل)",
+      "tagsPlaceholder": "مثال: Frontend, API, Sprint-3",
+      "subtasksLabel": "قائمة المهام الفرعية",
+      "addItem": "إضافة عنصر",
+      "subtaskPlaceholder": "مهمة فرعية {{index}}",
+      "removeSubtaskAria": "إزالة المهمة الفرعية",
+      "submit": "إنشاء المهمة"
+    },
+    "detailModal": {
+      "title": "تفاصيل المهمة",
+      "titleLabel": "العنوان",
+      "titlePlaceholder": "عنوان المهمة",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "الوصف",
+      "statusLabel": "الحالة",
+      "priorityLabel": "الأولوية",
+      "projectLabel": "المشروع",
+      "noProject": "بدون مشروع",
+      "goalLabel": "الهدف / OKR",
+      "noGoal": "بدون هدف",
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "requiresReportTitle": "يتطلب تقريرًا وموافقة (بوابة اعتماد)",
+      "requiresReportDesc": "لا يمكن إكمال المهمة حتى يعتمد المراجع تقرير الإنجاز.",
+      "requiresReviewTitle": "يتطلب مراجعة",
+      "requiresReviewDesc": "لا يمكن إكمال المهمة حتى تتم الموافقة على عملية المراجعة.",
+      "linkedNotes": "الملاحظات المرتبطة ({{count}})",
+      "openNotes": "فتح الملاحظات",
+      "noNotes": "لا توجد ملاحظات مرتبطة بهذه المهمة بعد.",
+      "workReports": "تقارير العمل والاعتماد ({{count}})",
+      "openReports": "فتح التقارير",
+      "reportVersion": "الإصدار {{version}}",
+      "noReports": "لم تُقدّم تقارير إنجاز بعد.",
+      "subtasksHeading": "المهام الفرعية ({{completed}}/{{total}})",
+      "noSubtasks": "لم تُضف مهام فرعية بعد.",
+      "addSubtaskPlaceholder": "أضف عنصر مهمة فرعية جديدًا...",
+      "addSubtaskButton": "إضافة",
+      "deleteTask": "حذف المهمة",
+      "saveChanges": "حفظ التغييرات"
+    },
+    "toasts": {
+      "updated": "تم تحديث المهمة بنجاح",
+      "updateError": "فشل حفظ تغييرات المهمة.",
+      "created": "تم إنشاء المهمة بنجاح",
+      "quickCreated": "تم إنشاء المهمة الجديدة بنجاح.",
+      "createError": "فشل إنشاء المهمة.",
+      "blockedPrereq": "لا يمكن إكمال المهمة لأن المهام المتطلبة مسبقًا لم تكتمل بعد.",
+      "moveError": "فشل نقل المهمة.",
+      "statusError": "فشل تحديث حالة المهمة.",
+      "genericUpdateError": "فشل تحديث المهمة.",
+      "scheduleUpdated": "تم تحديث جدول المهمة بنجاح.",
+      "deleteConfirm": "هل أنت متأكد من رغبتك في حذف هذه المهمة؟",
+      "deleted": "تم حذف المهمة بنجاح",
+      "deleteError": "فشل حذف المهمة.",
+      "bulkDeleteConfirm": "حذف {{count}} مهام محددة؟",
+      "bulkPartial": "نجح {{succeeded}}، وفشل {{failed}}: {{reason}}",
+      "bulkSuccess": "تم تنفيذ الإجراء الجماعي بنجاح.",
+      "bulkError": "فشلت معالجة الإجراء الجماعي."
+    },
+    "kanban": {
+      "progressTitle": "تقدم سير عمل كانبان",
+      "progressSummary": "تم إكمال {{completed}} من أصل {{total}} مهام",
+      "moveLeftTooltip": "نقل العمود لليسار",
+      "moveRightTooltip": "نقل العمود لليمين",
+      "setWipTooltip": "تعيين حد العمل قيد التنفيذ (WIP)",
+      "wipExceeded": "تم تجاوز حد WIP ({{current}} > {{limit}})!",
+      "wipLabel": "حد WIP:",
+      "wipPlaceholder": "0 (غير محدود)",
+      "projectTooltip": "المشروع: {{title}}",
+      "deleteTaskTooltip": "حذف المهمة",
+      "waitingDependencies_one": "بانتظار اعتمادية واحدة ({{count}})",
+      "waitingDependencies_other": "بانتظار {{count}} اعتماديات",
+      "subtasks": "المهام الفرعية",
+      "noDueDate": "بدون تاريخ استحقاق",
+      "assignedTo": "مسندة إلى: {{name}}",
+      "unassigned": "غير مسندة",
+      "quickAddPlaceholder": "اكتب عنوان المهمة الجديدة... (Enter)",
+      "add": "إضافة",
+      "addTask": "إضافة مهمة",
+      "waitingDependencies_zero": "بانتظار {{count}} اعتماديات",
+      "waitingDependencies_two": "بانتظار {{count}} اعتماديات",
+      "waitingDependencies_few": "بانتظار {{count}} اعتماديات",
+      "waitingDependencies_many": "بانتظار {{count}} اعتماديات"
+    },
+    "list": {
+      "allTasks": "كل المهام ({{count}})",
+      "collapseAll": "طي الكل",
+      "expandAll": "توسيع الكل",
+      "addTask": "إضافة مهمة",
+      "quickAddPlaceholder": "اكتب عنوان المهمة الجديدة... (Enter)",
+      "markIncomplete": "تحديد كغير مكتملة",
+      "markCompleted": "تحديد كمكتملة",
+      "addSubtask": "إضافة مهمة فرعية",
+      "deleteTaskTooltip": "حذف المهمة",
+      "deleteSubtaskTooltip": "حذف المهمة الفرعية",
+      "newSubtaskPlaceholder": "عنوان المهمة الفرعية الجديدة... (Enter)",
+      "toasts": {
+        "subtaskToggleError": "فشل تحديث حالة المهمة الفرعية",
+        "subtaskDeleted": "تم حذف المهمة الفرعية",
+        "subtaskDeleteError": "فشل حذف المهمة الفرعية",
+        "subtaskAdded": "تمت إضافة المهمة الفرعية بنجاح",
+        "subtaskAddError": "فشل إضافة المهمة الفرعية"
+      }
+    },
+    "table": {
+      "groupByLabel": "تجميع حسب:",
+      "groupBy": {
+        "project": "المشروع",
+        "status": "الحالة",
+        "priority": "الأولوية",
+        "none": "مسطّح"
+      },
+      "groups": {
+        "allTasks": "كل المهام",
+        "other": "أخرى",
+        "noProject": "بدون مشروع",
+        "priorityGroup": "أولوية {{priority}}"
+      },
+      "columnsButton": "الأعمدة",
+      "showColumns": "إظهار الأعمدة",
+      "columns": {
+        "taskName": "اسم المهمة",
+        "assignee": "المسؤول",
+        "status": "الحالة",
+        "priority": "الأولوية",
+        "category": "الفئة",
+        "subtasks": "المهام الفرعية",
+        "dueDate": "تاريخ الاستحقاق",
+        "actions": "الإجراءات"
+      },
+      "bulk": {
+        "selected_one": "مهمة محددة",
+        "selected_other": "مهام محددة",
+        "markCompleted": "تحديد كمكتملة",
+        "setInProgress": "تعيين قيد التنفيذ",
+        "setUrgent": "تعيين كعاجلة",
+        "delete": "حذف",
+        "clearTooltip": "إلغاء التحديد",
+        "selected_zero": "مهام محددة",
+        "selected_two": "مهام محددة",
+        "selected_few": "مهام محددة",
+        "selected_many": "مهام محددة"
+      },
+      "addToGroupTooltip": "إضافة مهمة إلى هذه المجموعة",
+      "quickEditTooltip": "تعديل سريع للعنوان",
+      "unassigned": "غير مسندة",
+      "deleteTaskTooltip": "حذف المهمة",
+      "newTaskPlaceholder": "عنوان المهمة الجديدة... (Enter)",
+      "addNewTask": "إضافة مهمة جديدة"
+    },
+    "timelines": {
+      "shiftBackward": "إزاحة للخلف",
+      "today": "اليوم",
+      "shiftForward": "إزاحة للأمام",
+      "zoom": {
+        "D": "عرض يومي",
+        "W": "عرض أسبوعي",
+        "M": "عرض شهري",
+        "Q": "عرض ربع سنوي",
+        "Y": "عرض سنوي"
+      },
+      "zoomShort": {
+        "D": "ي",
+        "W": "أ",
+        "M": "ش",
+        "Q": "ر",
+        "Y": "س"
+      },
+      "milestoneTooltip": "المعلم: {{title}}",
+      "changeStartDate": "تغيير تاريخ البدء",
+      "changeDueDate": "تغيير تاريخ الاستحقاق",
+      "stats": {
+        "tasks": "{{count}} مهام",
+        "dependencies": "{{count}} اعتماديات",
+        "milestones": "{{count}} معالم"
+      },
+      "legend": {
+        "inProgress": "قيد التنفيذ",
+        "conflict": "تعارض في الجدول",
+        "milestone": "معلم"
+      }
+    }
+  },
+  "calendar": {
+    "page": {
+      "title": "التقويم والجدول",
+      "subtitle": "جدول موحّد يزامن مواعيد استحقاق المهام وتسليمات المشاريع والاختبارات المجدولة."
+    },
+    "controls": {
+      "today": "اليوم",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي"
+    },
+    "legend": {
+      "taskDeadline": "موعد استحقاق المهمة",
+      "projectDelivery": "تسليم المشروع",
+      "examinationDate": "موعد الاختبار",
+      "studySession": "جلسة دراسة",
+      "habitLogged": "عادة مسجّلة"
+    },
+    "grid": {
+      "itemsCount": "{{count}} عناصر",
+      "moreEvents": "+{{count}} المزيد"
+    },
+    "modal": {
+      "title": "جدول يوم {{date}}",
+      "description": "تفصيل شامل للمهام والتسليمات والجلسات والاختبارات المجدولة.",
+      "emptyTitle": "لا توجد أحداث مجدولة لهذا اليوم",
+      "emptyDescription": "ستظهر المهام ذات تواريخ الاستحقاق أو الاختبارات المجدولة هنا تلقائيًا.",
+      "types": {
+        "task": "مهمة",
+        "examination": "اختبار",
+        "project": "تسليم مشروع",
+        "studySession": "جلسة دراسة",
+        "habit": "روتين عادة"
+      },
+      "viewLink": "عرض",
+      "allDay": "طوال اليوم"
+    }
+  },
+  "categories": {
+    "page": {
+      "title": "الفئات والوسوم",
+      "subtitle": "نظّم المهام والمشاريع والمواد التعليمية باستخدام فئات الأقسام والوسوم المخصّصة."
+    },
+    "actions": {
+      "newCategory": "فئة جديدة"
+    },
+    "sections": {
+      "categoriesTitle": "فئات الأقسام ({{count}})",
+      "loading": "جارٍ تحميل الفئات...",
+      "empty": "لم يتم إنشاء أي فئات.",
+      "tasksCount": "{{count}} مهام",
+      "editTooltip": "تعديل الفئة",
+      "deleteTooltip": "حذف الفئة",
+      "tagsTitle": "الوسوم السريعة ({{count}})",
+      "tagPlaceholder": "أضف اسم وسم جديد...",
+      "addTag": "إضافة وسم",
+      "deleteTagAria": "حذف الوسم {{name}}"
+    },
+    "modal": {
+      "createTitle": "إنشاء فئة",
+      "createDescription": "أضف تجميعًا لقسم أو مادة.",
+      "createSubmit": "إنشاء الفئة",
+      "editTitle": "تعديل الفئة",
+      "editDescription": "تحديث الاسم ولون التمييز لـ \"{{name}}\".",
+      "editSubmit": "حفظ التغييرات",
+      "nameLabel": "اسم الفئة",
+      "namePlaceholder": "مثال: الإدارة، الهندسة، التسويق",
+      "colorLabel": "لون التمييز"
+    },
+    "toasts": {
+      "createCategoryError": "فشل إنشاء الفئة.",
+      "updateCategoryError": "فشل تحديث الفئة.",
+      "deleteConfirm": "هل أنت متأكد من رغبتك في حذف هذه الفئة؟",
+      "deleteCategoryError": "فشل حذف الفئة.",
+      "createTagError": "فشل إنشاء الوسم."
+    }
+  }
+}

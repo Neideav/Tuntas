@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Sun, Moon, Check, SlidersHorizontal, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import api, { extractApiErrorMessage } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
@@ -17,7 +18,51 @@ interface AppearanceSectionProps {
 
 type Density = 'comfortable' | 'compact';
 
+interface ThemeCardDef {
+  id: 'light' | 'dark';
+  labelKey: string;
+  badgeKey?: string;
+  descriptionKey: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const THEME_CARDS: ThemeCardDef[] = [
+  {
+    id: 'light',
+    labelKey: 'settings.appearance.themes.light.label',
+    badgeKey: 'settings.appearance.themes.light.badge',
+    descriptionKey: 'settings.appearance.themes.light.description',
+    icon: Sun,
+  },
+  {
+    id: 'dark',
+    labelKey: 'settings.appearance.themes.dark.label',
+    descriptionKey: 'settings.appearance.themes.dark.description',
+    icon: Moon,
+  },
+];
+
+interface DensityOptionDef {
+  id: Density;
+  labelKey: string;
+  descriptionKey: string;
+}
+
+const DENSITY_OPTIONS: DensityOptionDef[] = [
+  {
+    id: 'comfortable',
+    labelKey: 'settings.appearance.densities.comfortable.label',
+    descriptionKey: 'settings.appearance.densities.comfortable.description',
+  },
+  {
+    id: 'compact',
+    labelKey: 'settings.appearance.densities.compact.label',
+    descriptionKey: 'settings.appearance.densities.compact.description',
+  },
+];
+
 export function AppearanceSection({ preferences, onPreferencesUpdated }: AppearanceSectionProps) {
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
 
   const [density, setDensity] = useState<Density>(
@@ -47,15 +92,27 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
       if (res.data?.success) {
         onPreferencesUpdated(updatedPrefs);
         setSavedSuccess(true);
-        showToast('Appearance settings saved successfully.', 'success');
+        showToast(t('settings.appearance.saveSuccessToast'), 'success');
         setTimeout(() => setSavedSuccess(false), 3000);
       }
     } catch (err) {
-      showToast(extractApiErrorMessage(err, 'Failed to save appearance settings.'), 'error');
+      showToast(extractApiErrorMessage(err, t('settings.appearance.saveError')), 'error');
     } finally {
       setSaving(false);
     }
   };
+
+  const activeThemeLabel =
+    theme === 'light'
+      ? t('settings.appearance.themes.light.label')
+      : t('settings.appearance.themes.dark.label');
+  const activeDensityLabel =
+    density === 'comfortable'
+      ? t('settings.appearance.densities.comfortable.label')
+      : t('settings.appearance.densities.compact.label');
+  const activeMotionLabel = reducedMotion
+    ? t('settings.appearance.motionEnabled')
+    : t('settings.appearance.motionDisabled');
 
   return (
     <div className="space-y-6">
@@ -63,96 +120,73 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
       <div className="bg-card rounded-2xl border border-border p-6 shadow-xs space-y-4">
         <div>
           <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-            Display Theme Mode
+            {t('settings.appearance.themeSectionTitle')}
           </h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Choose a monochrome visual interface theme. Designed for consistency across Light and Dark modes.
+            {t('settings.appearance.themeSectionSubtitle')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          {/* Light Theme */}
-          <button
-            type="button"
-            onClick={() => setTheme('light')}
-            className={`group relative flex flex-col p-5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-              theme === 'light'
-                ? 'border-neutral-900 dark:border-white bg-surface shadow-xs'
-                : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600'
-            }`}
-          >
-            {theme === 'light' && (
-              <span className="absolute top-4 right-4 h-5 w-5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center">
-                <Check className="h-3 w-3 stroke-[3]" />
-              </span>
-            )}
-            {/* Visual Miniature Light Mode */}
-            <div className="w-full h-24 rounded-xl bg-white border border-[#E5E5E5] p-3 flex flex-col justify-between mb-4 shadow-2xs">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-neutral-300" />
-                <span className="h-2 w-2 rounded-full bg-neutral-300" />
-                <span className="h-2 w-2 rounded-full bg-neutral-300" />
-                <div className="ml-auto h-2 w-12 bg-neutral-200 rounded" />
-              </div>
-              <div className="space-y-1.5">
-                <div className="h-2.5 w-3/4 bg-neutral-900 rounded" />
-                <div className="h-2 w-1/2 bg-neutral-300 rounded" />
-              </div>
-            </div>
+          {THEME_CARDS.map((card) => {
+            const Icon = card.icon;
+            const isSelected = theme === card.id;
+            const isLight = card.id === 'light';
 
-            <div className="flex items-center gap-2">
-              <Sun className="h-4 w-4 text-foreground" />
-              <span className="text-sm font-bold text-foreground">
-                Light Mode
-              </span>
-              <span className="text-[10px] font-bold text-neutral-800 dark:text-neutral-200 bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded-md">
-                Default
-              </span>
-            </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Crisp white background (#FFFFFF), light gray surface (#FAFAFA), deep black text (#111111).
-            </p>
-          </button>
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => setTheme(card.id)}
+                className={`group relative flex flex-col p-5 rounded-2xl border-2 text-start transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-neutral-900 dark:border-white bg-surface shadow-xs'
+                    : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600'
+                }`}
+              >
+                {isSelected && (
+                  <span className="absolute top-4 end-4 h-5 w-5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                )}
 
-          {/* Dark Theme */}
-          <button
-            type="button"
-            onClick={() => setTheme('dark')}
-            className={`group relative flex flex-col p-5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-              theme === 'dark'
-                ? 'border-neutral-900 dark:border-white bg-surface shadow-xs'
-                : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600'
-            }`}
-          >
-            {theme === 'dark' && (
-              <span className="absolute top-4 right-4 h-5 w-5 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center">
-                <Check className="h-3 w-3 stroke-[3]" />
-              </span>
-            )}
-            {/* Visual Miniature Dark Mode */}
-            <div className="w-full h-24 rounded-xl bg-[#0A0A0A] border border-[#292929] p-3 flex flex-col justify-between mb-4 shadow-2xs">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-neutral-700" />
-                <span className="h-2 w-2 rounded-full bg-neutral-700" />
-                <span className="h-2 w-2 rounded-full bg-neutral-700" />
-                <div className="ml-auto h-2 w-12 bg-neutral-800 rounded" />
-              </div>
-              <div className="space-y-1.5">
-                <div className="h-2.5 w-3/4 bg-white rounded" />
-                <div className="h-2 w-1/2 bg-neutral-600 rounded" />
-              </div>
-            </div>
+                {/* Visual Miniature Mode Preview */}
+                <div
+                  className={`w-full h-24 rounded-xl border p-3 flex flex-col justify-between mb-4 shadow-2xs ${
+                    isLight
+                      ? 'bg-white border-[#E5E5E5]'
+                      : 'bg-[#0A0A0A] border-[#292929]'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className={`h-2 w-2 rounded-full ${isLight ? 'bg-neutral-300' : 'bg-neutral-700'}`} />
+                    <span className={`h-2 w-2 rounded-full ${isLight ? 'bg-neutral-300' : 'bg-neutral-700'}`} />
+                    <span className={`h-2 w-2 rounded-full ${isLight ? 'bg-neutral-300' : 'bg-neutral-700'}`} />
+                    <div className={`ms-auto h-2 w-12 rounded ${isLight ? 'bg-neutral-200' : 'bg-neutral-800'}`} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className={`h-2.5 w-3/4 rounded ${isLight ? 'bg-neutral-900' : 'bg-white'}`} />
+                    <div className={`h-2 w-1/2 rounded ${isLight ? 'bg-neutral-300' : 'bg-neutral-600'}`} />
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-2">
-              <Moon className="h-4 w-4 text-foreground" />
-              <span className="text-sm font-bold text-foreground">
-                Dark Mode
-              </span>
-            </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Pure black background (#000000), dark cards (#171717), border (#292929), white text (#FFFFFF).
-            </p>
-          </button>
+                <div className="flex items-center gap-2">
+                  <Icon className="h-4 w-4 text-foreground" />
+                  <span className="text-sm font-bold text-foreground">
+                    {t(card.labelKey)}
+                  </span>
+                  {card.badgeKey && (
+                    <span className="text-[10px] font-bold text-neutral-800 dark:text-neutral-200 bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded-md">
+                      {t(card.badgeKey)}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+                  {t(card.descriptionKey)}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -163,56 +197,42 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-foreground" />
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-              Interface Density
+              {t('settings.appearance.densityTitle')}
             </h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setDensity('comfortable')}
-              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                density === 'comfortable'
-                  ? 'border-neutral-900 dark:border-white bg-surface shadow-xs'
-                  : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600'
-              }`}
-            >
-              <div className="font-bold text-xs text-foreground">
-                Comfortable
-              </div>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-                Standard padding with generous spacing between items, optimal for reading comfort.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDensity('compact')}
-              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                density === 'compact'
-                  ? 'border-neutral-900 dark:border-white bg-surface shadow-xs'
-                  : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600'
-              }`}
-            >
-              <div className="font-bold text-xs text-foreground">
-                Compact
-              </div>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-                Tighter row heights and padding to display more data on a single screen.
-              </p>
-            </button>
+            {DENSITY_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setDensity(opt.id)}
+                className={`p-4 rounded-xl border text-start transition-all cursor-pointer ${
+                  density === opt.id
+                    ? 'border-neutral-900 dark:border-white bg-surface shadow-xs'
+                    : 'border-border bg-card hover:border-neutral-400 dark:hover:border-neutral-600'
+                }`}
+              >
+                <div className="font-bold text-xs text-foreground">
+                  {t(opt.labelKey)}
+                </div>
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
+                  {t(opt.descriptionKey)}
+                </p>
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Reduced Motion Toggle */}
         <div className="pt-4 border-t border-border">
           <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-surface">
-            <div className="space-y-0.5 pr-4">
+            <div className="space-y-0.5 pe-4">
               <span className="text-xs font-bold text-foreground">
-                Reduce Motion
+                {t('settings.appearance.reduceMotionLabel')}
               </span>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Disables dynamic spring and transition effects for maximum performance and accessibility.
+                {t('settings.appearance.reduceMotionDesc')}
               </p>
             </div>
             <AnimatedToggle
@@ -226,7 +246,7 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
         {/* Live Preview Card */}
         <div className="pt-4 border-t border-border space-y-2">
           <div className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
-            Live Preview
+            {t('settings.appearance.livePreviewLabel')}
           </div>
           <div
             className={`rounded-xl border transition-all ${
@@ -236,14 +256,20 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-foreground" />
-                <span className="text-xs font-bold text-foreground">Tuntas Monochrome Workspace</span>
+                <span className="text-xs font-bold text-foreground">
+                  {t('settings.appearance.livePreviewWorkspace')}
+                </span>
               </div>
               <Badge variant="completed" size="sm">
-                ACTIVE
+                {t('settings.appearance.livePreviewActiveBadge')}
               </Badge>
             </div>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              Preview: Theme {theme.toUpperCase()}, Density {density === 'comfortable' ? 'Comfortable' : 'Compact'}, Reduced Motion {reducedMotion ? 'Enabled' : 'Disabled'}.
+              {t('settings.appearance.livePreviewSummary', {
+                theme: activeThemeLabel,
+                density: activeDensityLabel,
+                reducedMotion: activeMotionLabel,
+              })}
             </p>
           </div>
         </div>
@@ -253,11 +279,11 @@ export function AppearanceSection({ preferences, onPreferencesUpdated }: Appeara
           {savedSuccess && (
             <span className="text-xs font-semibold text-neutral-900 dark:text-white flex items-center gap-1">
               <CheckCircle2 className="h-4 w-4" />
-              Saved
+              {t('settings.appearance.savedLabel')}
             </span>
           )}
           <Button onClick={handleSave} loading={saving}>
-            Apply & Save Appearance
+            {t('settings.appearance.saveButton')}
           </Button>
         </div>
       </div>

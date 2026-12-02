@@ -34,7 +34,7 @@ export const AuthUnderlineInput = forwardRef<
         }`}
       >
         {label}
-        {required && <span className="text-rose-500 ml-1" aria-hidden="true">*</span>}
+        {required && <span className="text-rose-500 ms-1" aria-hidden="true">*</span>}
       </label>
 
       <div className="relative">

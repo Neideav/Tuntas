@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   Plus,
   Search,
@@ -53,7 +54,23 @@ interface CategoryItem {
 
 const PROJECT_PALETTE = ['#2563EB', '#EC4899', '#6B7280', '#10B981', '#8B5CF6', '#F59E0B', '#06B6D4'];
 
+const MODULE_TITLE_KEYS: Record<string, string> = {
+  dashboard: 'sidebar.modules.dashboard',
+  projects: 'sidebar.modules.projects',
+  tasks: 'sidebar.modules.tasks',
+  notes: 'sidebar.modules.notes',
+  reports: 'sidebar.modules.reports',
+  calendar: 'sidebar.modules.calendar',
+  habits: 'sidebar.modules.habits',
+  goals: 'sidebar.modules.goals',
+  learning: 'sidebar.modules.learning',
+  examinations: 'sidebar.modules.examinations',
+  analytics: 'sidebar.modules.analytics',
+  settings: 'sidebar.modules.settings',
+};
+
 export function SecondarySidebar() {
+  const { t } = useTranslation();
   const pathname = usePathname() || '';
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -123,10 +140,22 @@ export function SecondarySidebar() {
     fetchData();
   }, [fetchData]);
 
+  useEffect(() => {
+    const handleRefresh = () => {
+      fetchData();
+    };
+    window.addEventListener('tuntas:projects-changed', handleRefresh);
+    window.addEventListener('tuntas:categories-changed', handleRefresh);
+    return () => {
+      window.removeEventListener('tuntas:projects-changed', handleRefresh);
+      window.removeEventListener('tuntas:categories-changed', handleRefresh);
+    };
+  }, [fetchData]);
+
   // Synchronize initial active and expanded project from URL or first project only once
   useEffect(() => {
     if (projects.length > 0 && !isInitialLoadedRef.current) {
-      const urlProjId = searchParams?.get('project_id');
+      const urlProjId = searchParams?.get('project_id') || searchParams?.get('project');
       const initialId = urlProjId ? Number(urlProjId) : projects[0].id;
       setSelectedProjectId(initialId);
       setExpandedProjectIds([initialId]);
@@ -136,7 +165,7 @@ export function SecondarySidebar() {
 
   // When URL project_id changes externally, sync selected and ensure expanded
   useEffect(() => {
-    const urlProjId = searchParams?.get('project_id');
+    const urlProjId = searchParams?.get('project_id') || searchParams?.get('project');
     if (urlProjId) {
       const numId = Number(urlProjId);
       setSelectedProjectId(numId);
@@ -197,36 +226,7 @@ export function SecondarySidebar() {
   }, [currentModule, selectedProjectId]);
 
   // Human-readable module header title
-  const moduleHeaderTitle = useMemo(() => {
-    switch (currentModule) {
-      case 'dashboard':
-        return 'Home';
-      case 'projects':
-        return 'Project';
-      case 'tasks':
-        return 'Tasks';
-      case 'notes':
-        return 'Notes';
-      case 'reports':
-        return 'Reports';
-      case 'calendar':
-        return 'Calendar';
-      case 'habits':
-        return 'Habits';
-      case 'goals':
-        return 'Goals';
-      case 'learning':
-        return 'Learning';
-      case 'examinations':
-        return 'Exams';
-      case 'analytics':
-        return 'Analytics';
-      case 'settings':
-        return 'Settings';
-      default:
-        return 'Menu';
-    }
-  }, [currentModule]);
+  const moduleHeaderTitle = t(MODULE_TITLE_KEYS[currentModule] ?? 'sidebar.modules.menu');
 
   // Handler for in-module live search execution
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -256,10 +256,10 @@ export function SecondarySidebar() {
   return (
     <>
       <aside
-        aria-label="Secondary Contextual Navigation"
-        className={`fixed inset-y-0 left-[76px] z-30 flex flex-col bg-[#EEEEEF] dark:bg-[#1B1B1B] border-r border-[#E4E4E7] dark:border-[#303030] select-none transition-all duration-200 ${
+        aria-label={t('sidebar.secondaryNavAria')}
+        className={`fixed inset-y-0 start-[76px] z-30 flex flex-col bg-[#EEEEEF] dark:bg-[#1B1B1B] border-e border-[#E4E4E7] dark:border-[#303030] select-none transition-all duration-200 ${
           secondaryMode === 'hidden'
-            ? 'w-0 -translate-x-full lg:w-0 overflow-hidden opacity-0 pointer-events-none'
+            ? 'w-0 -translate-x-full rtl:translate-x-full lg:w-0 overflow-hidden opacity-0 pointer-events-none'
             : secondaryMode === 'compact'
             ? 'w-[64px] translate-x-0 opacity-100'
             : 'w-[240px] translate-x-0 opacity-100'
@@ -272,11 +272,11 @@ export function SecondarySidebar() {
           <div className="flex flex-col items-center justify-between h-full w-full py-3">
             <div className="flex flex-col items-center space-y-2 w-full overflow-y-auto no-scrollbar px-1">
               {/* White [+] Create Button with SidebarTooltip */}
-              <SidebarTooltip label="Create New (+)">
+              <SidebarTooltip label={t('sidebar.secondary.createNewTooltip')}>
                 <button
                   type="button"
                   onClick={() => setIsQuickCreateOpen((prev) => !prev)}
-                  aria-label="Create New Item"
+                  aria-label={t('sidebar.secondary.createNewAria')}
                   className="flex items-center justify-center h-10 w-10 rounded-2xl bg-white text-black hover:bg-neutral-100 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-95 shadow-xs transition-all cursor-pointer"
                 >
                   <Plus className="h-5 w-5 stroke-[2.5]" />
@@ -284,11 +284,11 @@ export function SecondarySidebar() {
               </SidebarTooltip>
 
               {/* Search Icon button */}
-              <SidebarTooltip label="Search Module">
+              <SidebarTooltip label={t('sidebar.secondary.searchModule')}>
                 <button
                   type="button"
                   onClick={() => setSecondaryMode('expanded')}
-                  aria-label="Search in module"
+                  aria-label={t('sidebar.secondary.searchInModuleAria')}
                   className="flex items-center justify-center h-8.5 w-8.5 rounded-xl bg-neutral-200/80 dark:bg-[#252525] text-neutral-600 dark:text-[#A1A1AA] hover:text-black dark:hover:text-white hover:bg-neutral-300 dark:hover:bg-[#303030] transition-all cursor-pointer"
                 >
                   <Search className="h-4 w-4" />
@@ -301,10 +301,10 @@ export function SecondarySidebar() {
               {/* General Tasks Group */}
               <div className="flex flex-col items-center space-y-1.5 w-full">
                 {/* My Task */}
-                <SidebarTooltip label="My Tasks">
+                <SidebarTooltip label={t('sidebar.secondary.myTasks')}>
                   <Link
                     href="/tasks?filter=my"
-                    aria-label="My Tasks"
+                    aria-label={t('sidebar.secondary.myTasks')}
                     className={`flex items-center justify-center h-8.5 w-8.5 rounded-xl transition ${
                       pathname === '/tasks' && searchParams?.get('filter') === 'my'
                         ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
@@ -316,10 +316,10 @@ export function SecondarySidebar() {
                 </SidebarTooltip>
 
                 {/* Task Submissions */}
-                <SidebarTooltip label="Task Submissions & Reports">
+                <SidebarTooltip label={t('sidebar.secondary.taskSubmissionsTooltip')}>
                   <Link
                     href="/reports?tab=queue"
-                    aria-label="Task Submissions"
+                    aria-label={t('sidebar.secondary.taskSubmissions')}
                     className={`flex items-center justify-center h-8.5 w-8.5 rounded-xl transition ${
                       pathname.startsWith('/reports') && searchParams?.get('tab') === 'queue'
                         ? 'bg-[#dbeafe] dark:bg-[#1e293b] text-[#2563EB] dark:text-[#60a5fa] font-bold shadow-2xs'
@@ -339,7 +339,7 @@ export function SecondarySidebar() {
                 <div className="flex flex-col items-center space-y-2 w-full">
                   <div className="w-11.5 py-2 px-1 rounded-2xl bg-neutral-200/90 dark:bg-[#252525] border border-neutral-300 dark:border-[#383838] flex flex-col items-center space-y-2.5 shadow-2xs">
                     {/* [H] Badge */}
-                    <SidebarTooltip label={`Project: ${activeProj.title}`}>
+                    <SidebarTooltip label={t('sidebar.secondary.projectTooltip', { title: activeProj.title })}>
                       <button
                         type="button"
                         onClick={() => {
@@ -355,10 +355,10 @@ export function SecondarySidebar() {
                     </SidebarTooltip>
 
                     {/* Sprints (Orange Zap) */}
-                    <SidebarTooltip label="Project Sprints & Timelines">
+                    <SidebarTooltip label={t('sidebar.secondary.sprintsTooltip')}>
                       <Link
                         href={`/tasks?project_id=${activeProj.id}&view=timelines`}
-                        aria-label="Sprints"
+                        aria-label={t('sidebar.secondary.sprints')}
                         className={`p-1.5 rounded-lg transition ${
                           pathname === '/tasks' &&
                           searchParams?.get('project_id') === String(activeProj.id) &&
@@ -372,10 +372,10 @@ export function SecondarySidebar() {
                     </SidebarTooltip>
 
                     {/* Kanban (Blue Columns) */}
-                    <SidebarTooltip label="Project Kanban Board">
+                    <SidebarTooltip label={t('sidebar.secondary.kanbanTooltip')}>
                       <Link
                         href={`/tasks?project_id=${activeProj.id}&view=kanban`}
-                        aria-label="Kanban"
+                        aria-label={t('sidebar.secondary.kanban')}
                         className={`p-1.5 rounded-xl transition ${
                           pathname === '/tasks' &&
                           searchParams?.get('project_id') === String(activeProj.id) &&
@@ -389,10 +389,10 @@ export function SecondarySidebar() {
                     </SidebarTooltip>
 
                     {/* Backlog (Purple Layers) */}
-                    <SidebarTooltip label="Backlog & Task List">
+                    <SidebarTooltip label={t('sidebar.secondary.backlogTooltip')}>
                       <Link
                         href={`/tasks?project_id=${activeProj.id}&view=table`}
-                        aria-label="Backlog"
+                        aria-label={t('sidebar.secondary.backlog')}
                         className={`p-1.5 rounded-lg transition ${
                           pathname === '/tasks' &&
                           searchParams?.get('project_id') === String(activeProj.id) &&
@@ -412,7 +412,7 @@ export function SecondarySidebar() {
                       .filter((p) => p.id !== activeProj.id)
                       .slice(0, 5)
                       .map((p) => (
-                        <SidebarTooltip key={p.id} label={`Switch to ${p.title}`}>
+                        <SidebarTooltip key={p.id} label={t('sidebar.secondary.switchToProject', { title: p.title })}>
                           <button
                             type="button"
                             onClick={() => {
@@ -434,14 +434,14 @@ export function SecondarySidebar() {
 
             {/* Bottom Expand Button */}
             <div className="w-full flex flex-col items-center pt-2 border-t border-[#E4E4E7] dark:border-[#303030]">
-              <SidebarTooltip label="Expand Full Panel">
+              <SidebarTooltip label={t('sidebar.secondary.expandPanelTooltip')}>
                 <button
                   type="button"
                   onClick={() => setSecondaryMode('expanded')}
-                  aria-label="Expand Secondary Panel"
+                  aria-label={t('sidebar.secondary.expandPanelAria')}
                   className="p-1.5 rounded-xl text-neutral-400 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-[#252525] transition cursor-pointer"
                 >
-                  <ChevronRight className="h-4.5 w-4.5" />
+                  <ChevronRight className="h-4.5 w-4.5 rtl:rotate-180" />
                 </button>
               </SidebarTooltip>
             </div>
@@ -456,7 +456,7 @@ export function SecondarySidebar() {
               <Link
                 href={moduleHomeRoute}
                 className="flex items-center gap-1.5 min-w-0 group hover:opacity-80 transition cursor-pointer"
-                title={`Back to ${moduleHeaderTitle}`}
+                title={t('sidebar.secondary.backToModule', { module: moduleHeaderTitle })}
               >
                 <Home className="h-4 w-4 text-[#737373] dark:text-[#A1A1AA] group-hover:text-foreground shrink-0" />
                 <span className="font-bold text-sm text-[#18181B] dark:text-[#F5F5F5] truncate tracking-tight">
@@ -469,21 +469,21 @@ export function SecondarySidebar() {
                 <button
                   type="button"
                   onClick={() => setIsQuickCreateOpen((prev) => !prev)}
-                  title="Create New Item"
+                  title={t('sidebar.secondary.createNewAria')}
                   className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white text-black hover:bg-neutral-100 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 active:scale-95 text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                  <span className="text-[11px]">Create</span>
+                  <span className="text-[11px]">{t('sidebar.secondary.create')}</span>
                 </button>
 
                 {/* Collapse Secondary Panel toggle */}
                 <button
                   type="button"
                   onClick={toggleSecondarySidebar}
-                  title="Collapse Secondary Sidebar"
+                  title={t('sidebar.secondary.collapseSidebar')}
                   className="p-1 rounded-lg text-neutral-400 hover:text-foreground hover:bg-neutral-200/60 dark:hover:bg-[#252525] transition cursor-pointer"
                 >
-                  <PanelLeftClose className="h-4 w-4" />
+                  <PanelLeftClose className="h-4 w-4 rtl:rotate-180" />
                 </button>
               </div>
             </div>
@@ -503,20 +503,21 @@ export function SecondarySidebar() {
             {/* Quick Search inside Secondary Panel */}
             <div className="px-3 pt-3 pb-1">
               <div className="relative flex items-center">
-                <Search className="absolute left-2.5 h-3.5 w-3.5 text-neutral-400 dark:text-[#A1A1AA]" />
+                <Search className="absolute start-2.5 h-3.5 w-3.5 text-neutral-400 dark:text-[#A1A1AA]" />
                 <input
                   type="text"
-                  placeholder="Search in module... (Enter)"
+                  placeholder={t('sidebar.secondary.searchPlaceholder')}
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
-                  className="w-full h-8 pl-8 pr-7 rounded-xl bg-white dark:bg-[#171717] border border-[#E4E4E7] dark:border-[#303030] text-xs text-[#18181B] dark:text-[#F5F5F5] placeholder:text-neutral-400 dark:placeholder:text-[#737373] focus:outline-none focus:border-[#2563EB] transition shadow-2xs"
+                  className="w-full h-8 ps-8 pe-7 rounded-xl bg-white dark:bg-[#171717] border border-[#E4E4E7] dark:border-[#303030] text-xs text-[#18181B] dark:text-[#F5F5F5] placeholder:text-neutral-400 dark:placeholder:text-[#737373] focus:outline-none focus:border-[#2563EB] transition shadow-2xs"
                 />
                 {searchFilter && (
                   <button
                     type="button"
                     onClick={() => setSearchFilter('')}
-                    className="absolute right-2 text-neutral-400 hover:text-foreground p-0.5"
+                    aria-label={t('sidebar.secondary.clearSearchAria')}
+                    className="absolute end-2 text-neutral-400 hover:text-foreground p-0.5"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -542,7 +543,7 @@ export function SecondarySidebar() {
                     >
                       <div className="flex items-center gap-2">
                         <ListTodo className="h-4 w-4" />
-                        <span>My Tasks</span>
+                        <span>{t('sidebar.secondary.myTasks')}</span>
                       </div>
                     </Link>
 
@@ -557,7 +558,7 @@ export function SecondarySidebar() {
                     >
                       <div className="flex items-center gap-2">
                         <FileCheck className="h-4 w-4" />
-                        <span>Task Submissions</span>
+                        <span>{t('sidebar.secondary.taskSubmissions')}</span>
                       </div>
                     </Link>
                   </div>
@@ -565,13 +566,13 @@ export function SecondarySidebar() {
                   {/* Project List Section matching Image 2 */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between px-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-[#737373]">
-                      <span>Project</span>
+                      <span>{t('sidebar.secondary.projectHeading')}</span>
                       <Link
                         href="/projects"
-                        title="View All Projects"
+                        title={t('sidebar.secondary.viewAllProjects')}
                         className="hover:text-foreground text-[10px] font-semibold lowercase transition"
                       >
-                        view all
+                        {t('sidebar.secondary.viewAll')}
                       </Link>
                     </div>
 
@@ -610,13 +611,21 @@ export function SecondarySidebar() {
                                 <button
                                   type="button"
                                   onClick={(e) => handleToggleMinimize(e, project.id)}
-                                  aria-label={isExpanded ? `Minimize menu ${project.title}` : `Expand menu ${project.title}`}
-                                  title={isExpanded ? "Collapse sub-menu" : "Expand sub-menu"}
-                                  className="p-1 -mr-1 rounded-lg text-neutral-400 hover:text-foreground hover:bg-neutral-300/60 dark:hover:bg-[#333333] transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                                  aria-label={
+                                    isExpanded
+                                      ? t('sidebar.secondary.minimizeMenu', { title: project.title })
+                                      : t('sidebar.secondary.expandMenu', { title: project.title })
+                                  }
+                                  title={
+                                    isExpanded
+                                      ? t('sidebar.secondary.collapseSubmenu')
+                                      : t('sidebar.secondary.expandSubmenu')
+                                  }
+                                  className="p-1 -me-1 rounded-lg text-neutral-400 hover:text-foreground hover:bg-neutral-300/60 dark:hover:bg-[#333333] transition-colors cursor-pointer flex items-center justify-center shrink-0"
                                 >
                                   <ChevronDown
                                     className={`h-4 w-4 transition-transform duration-200 ${
-                                      isExpanded ? 'rotate-0' : '-rotate-90'
+                                      isExpanded ? 'rotate-0' : '-rotate-90 rtl:rotate-90'
                                     }`}
                                   />
                                 </button>
@@ -630,7 +639,7 @@ export function SecondarySidebar() {
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
                                     transition={{ duration: 0.15 }}
-                                    className="pl-6 space-y-0.5 overflow-hidden"
+                                    className="ps-6 space-y-0.5 overflow-hidden"
                                   >
                                     {/* Sprints Submenu */}
                                     <div className="flex items-center justify-between group rounded-xl">
@@ -643,7 +652,7 @@ export function SecondarySidebar() {
                                         }`}
                                       >
                                         <Zap className="h-3.5 w-3.5 text-amber-500" />
-                                        <span>Sprints</span>
+                                        <span>{t('sidebar.secondary.sprints')}</span>
                                       </Link>
                                       {/* Functional (+) button opening CreateSprintModal */}
                                       <button
@@ -652,7 +661,7 @@ export function SecondarySidebar() {
                                           e.stopPropagation();
                                           handleOpenSprintModal(project);
                                         }}
-                                        title={`Create New Sprint for ${project.title}`}
+                                        title={t('sidebar.secondary.createSprintFor', { title: project.title })}
                                         className="p-1 rounded-lg text-neutral-400 hover:text-amber-500 hover:bg-amber-500/10 transition cursor-pointer shrink-0"
                                       >
                                         <Plus className="h-3 w-3" />
@@ -670,7 +679,7 @@ export function SecondarySidebar() {
                                         }`}
                                       >
                                         <Kanban className="h-3.5 w-3.5 text-[#2563EB]" />
-                                        <span>Kanban</span>
+                                        <span>{t('sidebar.secondary.kanban')}</span>
                                       </Link>
                                       {/* Functional (+) button opening Task Creation for Kanban */}
                                       <button
@@ -679,7 +688,7 @@ export function SecondarySidebar() {
                                           e.stopPropagation();
                                           router.push(`/tasks?action=create&project_id=${project.id}&status=todo`);
                                         }}
-                                        title={`Add Task to ${project.title} Kanban Board`}
+                                        title={t('sidebar.secondary.addTaskKanbanFor', { title: project.title })}
                                         className="p-1 rounded-lg text-neutral-400 hover:text-blue-500 hover:bg-blue-500/10 transition cursor-pointer shrink-0"
                                       >
                                         <Plus className="h-3 w-3" />
@@ -697,7 +706,7 @@ export function SecondarySidebar() {
                                         }`}
                                       >
                                         <Layers className="h-3.5 w-3.5 text-purple-500" />
-                                        <span>Backlog</span>
+                                        <span>{t('sidebar.secondary.backlog')}</span>
                                       </Link>
                                       {/* Functional (+) button opening Task Creation for Backlog */}
                                       <button
@@ -706,7 +715,7 @@ export function SecondarySidebar() {
                                           e.stopPropagation();
                                           router.push(`/tasks?action=create&project_id=${project.id}`);
                                         }}
-                                        title={`Add Task to ${project.title} Backlog`}
+                                        title={t('sidebar.secondary.addTaskBacklogFor', { title: project.title })}
                                         className="p-1 rounded-lg text-neutral-400 hover:text-purple-500 hover:bg-purple-500/10 transition cursor-pointer shrink-0"
                                       >
                                         <Plus className="h-3 w-3" />
@@ -721,7 +730,7 @@ export function SecondarySidebar() {
 
                       {projects.length === 0 && (
                         <div className="p-3 text-center text-xs text-muted-foreground">
-                          No active projects yet.
+                          {t('sidebar.secondary.noActiveProjects')}
                         </div>
                       )}
                     </div>
@@ -730,16 +739,16 @@ export function SecondarySidebar() {
                   {/* Task Categories Section */}
                   <div className="space-y-1 pt-2 border-t border-[#E4E4E7] dark:border-[#303030]">
                     <div className="flex items-center justify-between px-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-[#737373]">
-                      <span>Categories</span>
+                      <span>{t('sidebar.secondary.categoriesHeading')}</span>
                       {/* Functional (+) button to create new category */}
                       <button
                         type="button"
                         onClick={() => setIsCategoryModalOpen(true)}
-                        title="Create New Category"
+                        title={t('sidebar.secondary.createCategoryTitle')}
                         className="p-0.5 rounded-md hover:text-foreground text-[10px] font-semibold transition cursor-pointer flex items-center gap-0.5"
                       >
                         <Plus className="h-3 w-3" />
-                        <span>add</span>
+                        <span>{t('sidebar.secondary.add')}</span>
                       </button>
                     </div>
 
@@ -771,7 +780,7 @@ export function SecondarySidebar() {
 
                       {categories.length === 0 && (
                         <div className="px-3 py-2 text-xs text-muted-foreground">
-                          No categories yet.
+                          {t('sidebar.secondary.noCategories')}
                         </div>
                       )}
                     </div>
@@ -791,7 +800,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <FileText className="h-4 w-4" />
-                    <span>All Notes</span>
+                    <span>{t('sidebar.secondary.allNotes')}</span>
                   </Link>
 
                   <Link
@@ -803,7 +812,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Sparkles className="h-4 w-4 text-amber-500" />
-                    <span>Pinned Notes</span>
+                    <span>{t('sidebar.secondary.pinnedNotes')}</span>
                   </Link>
 
                   <Link
@@ -815,7 +824,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Clock className="h-4 w-4 text-neutral-400" />
-                    <span>Recent Drafts</span>
+                    <span>{t('sidebar.secondary.recentDrafts')}</span>
                   </Link>
                 </div>
               )}
@@ -832,7 +841,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <FileCheck className="h-4 w-4" />
-                    <span>All Work Reports</span>
+                    <span>{t('sidebar.secondary.allWorkReports')}</span>
                   </Link>
 
                   <Link
@@ -844,7 +853,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Clock className="h-4 w-4 text-neutral-400" />
-                    <span>Review Queue</span>
+                    <span>{t('sidebar.secondary.reviewQueue')}</span>
                   </Link>
 
                   <Link
@@ -856,7 +865,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <User className="h-4 w-4" />
-                    <span>My Submissions</span>
+                    <span>{t('sidebar.secondary.mySubmissions')}</span>
                   </Link>
                 </div>
               )}
@@ -873,7 +882,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Calendar className="h-4 w-4" />
-                    <span>Integrated Schedule</span>
+                    <span>{t('sidebar.secondary.integratedSchedule')}</span>
                   </Link>
 
                   <Link
@@ -885,7 +894,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <ListTodo className="h-4 w-4" />
-                    <span>Task Deadlines</span>
+                    <span>{t('sidebar.secondary.taskDeadlines')}</span>
                   </Link>
 
                   <Link
@@ -897,7 +906,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <GraduationCap className="h-4 w-4" />
-                    <span>Examinations</span>
+                    <span>{t('sidebar.secondary.examinations')}</span>
                   </Link>
                 </div>
               )}
@@ -914,7 +923,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Flame className="h-4 w-4 text-amber-500" />
-                    <span>Daily Habits & Streaks</span>
+                    <span>{t('sidebar.secondary.dailyHabits')}</span>
                   </Link>
                 </div>
               )}
@@ -931,7 +940,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Target className="h-4 w-4 text-rose-500" />
-                    <span>Objectives & KRs</span>
+                    <span>{t('sidebar.secondary.objectivesKrs')}</span>
                   </Link>
                 </div>
               )}
@@ -948,7 +957,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <BookOpen className="h-4 w-4" />
-                    <span>Study Management</span>
+                    <span>{t('sidebar.secondary.studyManagement')}</span>
                   </Link>
 
                   <Link
@@ -960,7 +969,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <GraduationCap className="h-4 w-4" />
-                    <span>Examinations Assessment</span>
+                    <span>{t('sidebar.secondary.examAssessment')}</span>
                   </Link>
                 </div>
               )}
@@ -977,7 +986,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <BarChart3 className="h-4 w-4" />
-                    <span>Productivity Telemetry</span>
+                    <span>{t('sidebar.secondary.productivityTelemetry')}</span>
                   </Link>
                 </div>
               )}
@@ -994,7 +1003,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <User className="h-4 w-4" />
-                    <span>My Profile</span>
+                    <span>{t('sidebar.secondary.myProfile')}</span>
                   </Link>
 
                   <Link
@@ -1006,7 +1015,7 @@ export function SecondarySidebar() {
                     }`}
                   >
                     <Folder className="h-4 w-4" />
-                    <span>Categories & Tags</span>
+                    <span>{t('sidebar.secondary.categoriesTags')}</span>
                   </Link>
                 </div>
               )}
@@ -1022,14 +1031,20 @@ export function SecondarySidebar() {
           onClose={() => setIsSprintModalOpen(false)}
           projectId={sprintTargetProject.id}
           projectTitle={sprintTargetProject.title}
-          onSprintCreated={() => fetchData()}
+          onSprintCreated={() => {
+            fetchData();
+            window.dispatchEvent(new CustomEvent('tuntas:projects-changed'));
+          }}
         />
       )}
 
       <CreateCategoryModal
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
-        onCategoryCreated={() => fetchData()}
+        onCategoryCreated={() => {
+          fetchData();
+          window.dispatchEvent(new CustomEvent('tuntas:categories-changed'));
+        }}
       />
     </>
   );

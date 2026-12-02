@@ -1,0 +1,681 @@
+{
+  "workspace": {
+    "status": {
+      "todo": "À faire",
+      "in_progress": "En cours",
+      "in_review": "En révision",
+      "completed": "Terminé",
+      "cancelled": "Annulé",
+      "planning": "Planification",
+      "on_hold": "En attente"
+    },
+    "priority": {
+      "low": "Basse",
+      "medium": "Moyenne",
+      "high": "Haute",
+      "urgent": "Urgente"
+    },
+    "health": {
+      "on_track": "Dans les temps",
+      "at_risk": "À risque",
+      "off_track": "En retard"
+    },
+    "recurrence": {
+      "daily": "Quotidienne",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuelle"
+    }
+  },
+  "dashboard": {
+    "hero": {
+      "title": "Bon retour dans votre espace de travail !",
+      "summary": "Vous avez <tasksSpan><tasksNum/> tâches</tasksSpan> en cours, <examsSpan><examsNum/> examens programmés</examsSpan> et <hoursSpan><hoursNum/> heures</hoursSpan> d'étude.",
+      "newTask": "Nouvelle tâche",
+      "exams": "Examens",
+      "alerts": "Alertes"
+    },
+    "insights": {
+      "detail": "Détails"
+    },
+    "metrics": {
+      "taskCompletion": "Achèvement des tâches",
+      "activeProjects": "Projets actifs",
+      "avgProgress": "{{percent}} % en moy.",
+      "habitStreaks": "Séries d'habitudes",
+      "daysShort": "{{count}} j",
+      "todayCount": "{{count}} aujourd'hui",
+      "upcomingExams": "Examens à venir",
+      "activeWindow": "Période active",
+      "studySessions": "Sessions d'étude",
+      "hoursShort": "{{count}} h",
+      "deepFocus": "Concentration profonde"
+    },
+    "todayPriorities": {
+      "title": "Priorités et échéances du jour",
+      "viewAll": "Voir toutes les tâches",
+      "generalTask": "Tâche générale",
+      "dueAt": "Échéance à {{time}}",
+      "dueToday": "Échéance aujourd'hui",
+      "empty": "Aucune tâche prioritaire prévue aujourd'hui. Beau travail !"
+    },
+    "activeProjects": {
+      "title": "Projets actifs",
+      "viewAll": "Tous les projets",
+      "progress": "Progression",
+      "tasksRatio": "{{completed}}/{{total}} tâches",
+      "noDate": "Aucune date",
+      "empty": "Aucun projet actif en cours."
+    },
+    "velocity": {
+      "title": "Vélocité hebdomadaire",
+      "subtitle": "Tâches terminées au cours des 7 derniers jours."
+    },
+    "habits": {
+      "title": "Séries d'habitudes",
+      "all": "Tout",
+      "done": "Fait ✓",
+      "check": "Valider",
+      "empty": "Aucune habitude enregistrée pour le moment."
+    },
+    "goals": {
+      "title": "Objectifs et OKR",
+      "all": "Tout",
+      "empty": "Aucun objectif actif configuré."
+    },
+    "exams": {
+      "title": "Examens à venir",
+      "portal": "Portail",
+      "meta": "{{minutes}} min • Seuil de réussite : {{score}} %",
+      "prepare": "Préparer",
+      "empty": "Aucun examen programmé sur cette période."
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "Gestion de projets",
+      "subtitle": "Suivez les initiatives multi-étapes, surveillez les jalons et les tâches, et coordonnez les flux de travail collaboratifs."
+    },
+    "tabs": {
+      "active": "Actifs",
+      "archived": "Archivés ({{count}})"
+    },
+    "actions": {
+      "newProject": "Nouveau projet",
+      "createProject": "Créer le projet",
+      "saveChanges": "Enregistrer les modifications"
+    },
+    "kpi": {
+      "activeProjects": "Projets actifs",
+      "completed": "Terminés",
+      "onTrack": "Dans les temps",
+      "atRiskAttention": "À risque / Attention"
+    },
+    "filters": {
+      "searchPlaceholder": "Rechercher des projets...",
+      "allStatuses": "Tous les statuts",
+      "allHealth": "Toute la santé",
+      "healthOnTrack": "🟢 Dans les temps",
+      "healthAtRisk": "🟡 À risque",
+      "healthOffTrack": "🔴 En retard"
+    },
+    "empty": {
+      "archivedTitle": "Aucun projet archivé",
+      "archivedDesc": "Vous n'avez encore archivé aucun projet.",
+      "defaultTitle": "Aucun projet trouvé",
+      "defaultDesc": "Créez votre premier projet pour organiser les objectifs et les jalons de votre équipe."
+    },
+    "card": {
+      "manageTeamTooltip": "Gérer l'équipe et les rôles",
+      "editTooltip": "Modifier le projet",
+      "restoreTooltip": "Restaurer le projet",
+      "archiveTooltip": "Archiver le projet",
+      "deleteTooltip": "Supprimer le projet",
+      "unifiedProgress": "Progression unifiée",
+      "milestonesCount": "Jalons ({{completed}}/{{total}})",
+      "deleteMilestoneTooltip": "Supprimer le jalon",
+      "addMilestonePlaceholder": "Ajouter un jalon...",
+      "addMilestoneButton": "Ajouter",
+      "dueDate": "Échéance {{date}}",
+      "noDeadline": "Aucune échéance",
+      "membersCount_one": "{{count}} membre",
+      "membersCount_other": "{{count}} membres",
+      "viewTasks": "Voir {{count}} tâches"
+    },
+    "modal": {
+      "editTitle": "Modifier le projet",
+      "createTitle": "Créer un nouveau projet",
+      "titleLabel": "Titre du projet",
+      "titlePlaceholder": "ex. Sprint de refonte de l'application mobile",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Décrivez les livrables et les critères de réussite du projet...",
+      "statusLabel": "Statut",
+      "healthLabel": "État de santé",
+      "priorityLabel": "Priorité",
+      "goalLabel": "Lier à un objectif / OKR",
+      "noGoal": "Aucun objectif lié",
+      "startDateLabel": "Date de début",
+      "deadlineLabel": "Date limite",
+      "categoryLabel": "Catégorie (Optionnel)",
+      "noCategory": "Sans catégorie"
+    },
+    "toasts": {
+      "updated": "Projet mis à jour avec succès",
+      "created": "Projet créé avec succès",
+      "saveError": "Échec de l'enregistrement du projet.",
+      "deleteMilestoneError": "Échec de la suppression du jalon.",
+      "deleteConfirm": "Voulez-vous vraiment supprimer ce projet ?",
+      "deleted": "Projet supprimé avec succès",
+      "deleteError": "Échec de la suppression du projet."
+    },
+    "detail": {
+      "fallbackDescription": "Projet collaboratif",
+      "closeAria": "Fermer la fenêtre",
+      "tabs": {
+        "overview": "Aperçu",
+        "tasks": "Tâches",
+        "members": "Membres",
+        "roles": "Rôles et permissions",
+        "notes": "Notes",
+        "reports": "Rapports",
+        "activity": "Activité",
+        "settings": "Paramètres"
+      },
+      "overview": {
+        "overallProgress": "Progression globale",
+        "completedLabel": "terminé",
+        "projectHealth": "Santé du projet",
+        "priorityPrefix": "Priorité :",
+        "deadline": "Date limite",
+        "noDeadline": "Aucune",
+        "startPrefix": "Début : {{date}}",
+        "milestonesTitle": "Jalons du projet",
+        "noMilestones": "Aucun jalon dans ce projet pour le moment."
+      },
+      "tasks": {
+        "title": "Tâches du projet ({{count}})",
+        "manageLink": "Gérer dans la page Tâches",
+        "empty": "Aucune tâche dans ce projet pour le moment.",
+        "noDescription": "Aucune description"
+      },
+      "members": {
+        "title": "Membres de l'équipe ({{count}})"
+      },
+      "roles": {
+        "title": "Rôles et matrice de permissions",
+        "subtitle": "Configurez les rôles et les permissions pour ce projet.",
+        "addRole": "Ajouter un rôle",
+        "builtin": "Intégré",
+        "noDescription": "Aucune description",
+        "membersCount_one": "{{count}} membre",
+        "membersCount_other": "{{count}} membres",
+        "edit": "Modifier",
+        "matrixTitle": "Matrice de permissions du projet",
+        "loadingMatrix": "Chargement de la matrice de permissions..."
+      },
+      "notes": {
+        "title": "Notes et documentation du projet ({{count}})",
+        "openModule": "Ouvrir le module Notes",
+        "empty": "Aucune note pour ce projet pour le moment.",
+        "pinned": "📌 Épinglée",
+        "emptyContent": "Vide",
+        "meta": "Version {{version}} • {{status}}"
+      },
+      "reports": {
+        "title": "Rapports du projet ({{count}})",
+        "openModule": "Ouvrir le module Rapports",
+        "empty": "Aucun rapport pour ce projet pour le moment.",
+        "meta": "{{type}} • Auteur : {{author}}",
+        "defaultAuthor": "Utilisateur"
+      },
+      "settings": {
+        "title": "Paramètres du projet",
+        "nameLabel": "Nom du projet",
+        "descriptionLabel": "Description",
+        "statusLabel": "Statut",
+        "healthLabel": "Santé",
+        "priorityLabel": "Priorité",
+        "saveChanges": "Enregistrer les modifications"
+      },
+      "toasts": {
+        "settingsSaved": "Paramètres du projet enregistrés avec succès.",
+        "settingsError": "Échec de l'enregistrement des paramètres."
+      }
+    },
+    "members": {
+      "ownerRole": "Propriétaire",
+      "subtitle": "Gérez les membres de l'équipe, invitez des collaborateurs et configurez les matrices de permissions des rôles",
+      "closeAria": "Fermer la fenêtre",
+      "tabs": {
+        "members": "Membres de l'équipe",
+        "invitations": "Invitations",
+        "roles": "Rôles et permissions"
+      },
+      "loading": "Chargement des données des membres...",
+      "searchPlaceholder": "Rechercher des membres par nom ou e-mail...",
+      "inviteButton": "Inviter un membre",
+      "emptySearch": "Aucun membre ne correspond à votre recherche.",
+      "changeRoleTooltip": "Changer le rôle du membre",
+      "removeTooltip": "Retirer du projet",
+      "invitations": {
+        "title": "Envoyer une nouvelle invitation",
+        "emailPlaceholder": "nom@email.com",
+        "sendButton": "Inviter",
+        "activeTitle": "Invitations actives ({{count}})",
+        "empty": "Aucune invitation active pour le moment.",
+        "roleMeta": "Rôle : <role>{{role}}</role> • Invité par {{inviter}}",
+        "defaultInviter": "Administrateur",
+        "copied": "Copié",
+        "copyLink": "Copier le lien",
+        "cancelTooltip": "Annuler l'invitation"
+      },
+      "roles": {
+        "title": "Rôles du projet",
+        "subtitle": "Les rôles système intégrés incluent un jeu de permissions par défaut, tandis que les rôles personnalisés sont entièrement configurables.",
+        "createCustom": "Créer un rôle personnalisé",
+        "builtin": "Intégré",
+        "custom": "Personnalisé",
+        "noDescription": "Aucune description",
+        "fullAccess": "Accès complet (*)",
+        "permissionsCount": "{{count}} permissions",
+        "viewPermissions": "Voir les permissions",
+        "edit": "Modifier",
+        "view": "Voir",
+        "deleteTooltip": "Supprimer le rôle",
+        "builtinTag": "(Intégré)",
+        "customTag": "(Personnalisé)"
+      },
+      "footer": {
+        "currentRole": "Votre rôle actuel :",
+        "done": "Terminé"
+      },
+      "removeModal": {
+        "title": "Retirer le membre ?",
+        "message": "Retirer <name>{{name}}</name> de ce projet ? L'accès aux tâches et rapports du projet sera immédiatement révoqué.",
+        "removing": "Suppression...",
+        "remove": "Retirer"
+      },
+      "changeRoleModal": {
+        "title": "Changer le rôle du membre",
+        "subtitle": "Sélectionnez un nouveau rôle pour <name>{{name}}</name>",
+        "selectLabel": "Sélectionner un rôle",
+        "saving": "Enregistrement...",
+        "apply": "Appliquer le rôle"
+      },
+      "toasts": {
+        "emailRequired": "Veuillez saisir une adresse e-mail à inviter.",
+        "inviteSent": "Invitation envoyée avec succès !",
+        "inviteError": "Échec de l'envoi de l'invitation.",
+        "inviteCancelled": "Invitation annulée.",
+        "inviteCancelError": "Échec de l'annulation de l'invitation.",
+        "linkCopied": "Lien d'invitation copié dans le presse-papiers !",
+        "memberRemoved": "Le membre « {{name}} » a été retiré du projet.",
+        "removeError": "Échec de la suppression du membre.",
+        "roleUpdated": "Rôle du membre mis à jour avec succès.",
+        "roleUpdateError": "Échec de la mise à jour du rôle du membre.",
+        "deleteRoleConfirm": "Supprimer le rôle « {{name}} » ? Cette action est irréversible.",
+        "roleDeleted": "Rôle « {{name}} » supprimé avec succès.",
+        "roleDeleteError": "Échec de la suppression du rôle."
+      }
+    }
+  },
+  "roles": {
+    "matrix": {
+      "selectedLabel": "Permissions sélectionnées :",
+      "fullAccess": "Accès complet (*)",
+      "selectedCount": "{{selected}} sur {{total}}",
+      "selectAll": "Tout sélectionner",
+      "clearAll": "Tout effacer",
+      "clear": "Effacer",
+      "ownerOnly": "Propriétaire uniquement"
+    },
+    "modal": {
+      "colors": {
+        "indigo": "Indigo",
+        "sky": "Ciel",
+        "emerald": "Émeraude",
+        "amber": "Ambre",
+        "rose": "Rose vif",
+        "violet": "Violet",
+        "pink": "Rose",
+        "teal": "Sarcelle",
+        "slate": "Ardoise"
+      },
+      "editTitle": "Modifier le rôle : {{name}}",
+      "createTitle": "Créer un rôle personnalisé",
+      "editSubtitle": "Personnalisez la matrice de permissions et les attributs du rôle de projet",
+      "createSubtitle": "Définissez un nouveau rôle ainsi que les niveaux d'accès des membres",
+      "closeAria": "Fermer la fenêtre",
+      "protectedTitle": "Rôle de propriétaire protégé",
+      "protectedDesc": "Le rôle de Propriétaire dispose d'un accès complet (*) à tous les modules du projet et ne peut pas être restreint afin de préserver l'intégrité de la propriété du projet.",
+      "nameLabel": "Nom du rôle",
+      "namePlaceholder": "ex. Chef de projet, Ingénieur QA",
+      "slugLabel": "Identifiant (slug)",
+      "slugPlaceholder": "ex. chef-de-projet",
+      "descriptionLabel": "Description du rôle",
+      "descriptionPlaceholder": "Décrivez le périmètre des responsabilités pour ce rôle...",
+      "colorLabel": "Couleur du badge",
+      "matrixTitle": "Matrice de permissions des modules",
+      "ownerAllEnabled": "Toutes les permissions activées automatiquement",
+      "saveChanges": "Enregistrer les modifications",
+      "createRole": "Créer le rôle",
+      "unsaved": {
+        "title": "Modifications non enregistrées",
+        "description": "Vous avez des modifications de permissions non enregistrées. Voulez-vous vraiment quitter ?",
+        "keepEditing": "Continuer l'édition",
+        "discard": "Ignorer les modifications"
+      },
+      "toasts": {
+        "nameRequired": "Le nom du rôle est requis.",
+        "ownerProtected": "Le rôle de Propriétaire est protégé par le système.",
+        "updated": "Rôle « {{name}} » mis à jour avec succès.",
+        "created": "Nouveau rôle « {{name}} » créé avec succès.",
+        "saveError": "Échec de l'enregistrement de la configuration du rôle."
+      }
+    }
+  },
+  "tasks": {
+    "searchPlaceholder": "Rechercher ici...",
+    "filterButton": "Filtrer",
+    "filterPopover": {
+      "title": "Filtrer les tâches",
+      "reset": "Réinitialiser",
+      "priority": "Priorité",
+      "allPriorities": "Toutes",
+      "tags": "Étiquettes",
+      "allTags": "Toutes les étiquettes"
+    },
+    "newTask": "Nouvelle tâche",
+    "tabs": {
+      "kanban": "Kanban",
+      "table": "Tableau",
+      "list": "Liste",
+      "timelines": "Chronologies"
+    },
+    "empty": {
+      "title": "Aucune tâche trouvée",
+      "description": "Créez votre première tâche pour commencer à organiser votre travail et votre collaboration.",
+      "action": "Créer une nouvelle tâche"
+    },
+    "bulk": {
+      "selected_one": "{{count}} tâche sélectionnée",
+      "selected_other": "{{count}} tâches sélectionnées",
+      "markComplete": "Marquer comme terminée",
+      "delete": "Supprimer",
+      "clearAria": "Effacer la sélection"
+    },
+    "buckets": {
+      "overdue": "En retard",
+      "today": "Programme du jour",
+      "thisWeek": "À venir (7 jours)",
+      "later": "Plus tard",
+      "noDate": "Aucune date d'échéance"
+    },
+    "createModal": {
+      "title": "Créer une nouvelle tâche",
+      "taskTitleLabel": "Titre de la tâche",
+      "taskTitlePlaceholder": "ex. Mettre en place l'architecture",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Fournissez du contexte ou des instructions pour cette tâche...",
+      "priorityLabel": "Priorité",
+      "statusLabel": "Statut",
+      "projectLabel": "Lier un projet",
+      "noProject": "Aucun projet",
+      "goalLabel": "Lier un objectif / OKR",
+      "noGoal": "Aucun objectif",
+      "dueDateLabel": "Date d'échéance",
+      "recurrenceTitle": "Moteur de tâches récurrentes",
+      "repeatPattern": "Fréquence de répétition :",
+      "criteriaTitle": "Critères d'achèvement",
+      "requiresReport": "Nécessite un rapport d'activité approuvé",
+      "requiresReview": "Nécessite une révision",
+      "tagsLabel": "Étiquettes (séparées par des virgules)",
+      "tagsPlaceholder": "ex. Frontend, API, Sprint-3",
+      "subtasksLabel": "Liste des sous-tâches",
+      "addItem": "Ajouter un élément",
+      "subtaskPlaceholder": "Sous-tâche {{index}}",
+      "removeSubtaskAria": "Supprimer la sous-tâche",
+      "submit": "Créer la tâche"
+    },
+    "detailModal": {
+      "title": "Détails de la tâche",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "Titre de la tâche",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Description",
+      "statusLabel": "Statut",
+      "priorityLabel": "Priorité",
+      "projectLabel": "Projet",
+      "noProject": "Aucun projet",
+      "goalLabel": "Objectif / OKR",
+      "noGoal": "Aucun objectif",
+      "dueDateLabel": "Date d'échéance",
+      "requiresReportTitle": "Nécessite rapport et approbation (Contrôle)",
+      "requiresReportDesc": "La tâche ne peut pas être terminée tant qu'un rapport d'achèvement n'est pas approuvé par un réviseur.",
+      "requiresReviewTitle": "Nécessite une révision",
+      "requiresReviewDesc": "La tâche ne peut pas être terminée tant que le processus de révision n'est pas approuvé.",
+      "linkedNotes": "Notes liées ({{count}})",
+      "openNotes": "Ouvrir les notes",
+      "noNotes": "Aucune note liée à cette tâche pour le moment.",
+      "workReports": "Rapports d'activité et approbation ({{count}})",
+      "openReports": "Ouvrir les rapports",
+      "reportVersion": "Version {{version}}",
+      "noReports": "Aucun rapport d'achèvement soumis pour le moment.",
+      "subtasksHeading": "Sous-tâches ({{completed}}/{{total}})",
+      "noSubtasks": "Aucune sous-tâche ajoutée pour le moment.",
+      "addSubtaskPlaceholder": "Ajouter une nouvelle sous-tâche...",
+      "addSubtaskButton": "Ajouter",
+      "deleteTask": "Supprimer la tâche",
+      "saveChanges": "Enregistrer les modifications"
+    },
+    "toasts": {
+      "updated": "Tâche mise à jour avec succès",
+      "updateError": "Échec de l'enregistrement des modifications de la tâche.",
+      "created": "Tâche créée avec succès",
+      "quickCreated": "Nouvelle tâche créée avec succès.",
+      "createError": "Échec de la création de la tâche.",
+      "blockedPrereq": "La tâche ne peut pas être terminée car des tâches prérequises sont encore inachevées.",
+      "moveError": "Échec du déplacement de la tâche.",
+      "statusError": "Échec de la mise à jour du statut de la tâche.",
+      "genericUpdateError": "Échec de la mise à jour de la tâche.",
+      "scheduleUpdated": "Planification de la tâche mise à jour avec succès.",
+      "deleteConfirm": "Voulez-vous vraiment supprimer cette tâche ?",
+      "deleted": "Tâche supprimée avec succès",
+      "deleteError": "Échec de la suppression de la tâche.",
+      "bulkDeleteConfirm": "Supprimer {{count}} tâches sélectionnées ?",
+      "bulkPartial": "{{succeeded}} réussie(s), {{failed}} échouée(s) : {{reason}}",
+      "bulkSuccess": "Action groupée effectuée avec succès.",
+      "bulkError": "Échec du traitement de l'action groupée."
+    },
+    "kanban": {
+      "progressTitle": "Progression du flux Kanban",
+      "progressSummary": "{{completed}} sur {{total}} tâches terminées",
+      "moveLeftTooltip": "Déplacer la colonne à gauche",
+      "moveRightTooltip": "Déplacer la colonne à droite",
+      "setWipTooltip": "Définir la limite WIP",
+      "wipExceeded": "Limite WIP dépassée ({{current}} > {{limit}}) !",
+      "wipLabel": "Limite WIP :",
+      "wipPlaceholder": "0 (illimité)",
+      "projectTooltip": "Projet : {{title}}",
+      "deleteTaskTooltip": "Supprimer la tâche",
+      "waitingDependencies_one": "En attente de {{count}} dépendance",
+      "waitingDependencies_other": "En attente de {{count}} dépendances",
+      "subtasks": "Sous-tâches",
+      "noDueDate": "Aucune date d'échéance",
+      "assignedTo": "Assignée à : {{name}}",
+      "unassigned": "Non assignée",
+      "quickAddPlaceholder": "Saisissez le titre de la tâche... (Entrée)",
+      "add": "Ajouter",
+      "addTask": "Ajouter une tâche"
+    },
+    "list": {
+      "allTasks": "Toutes les tâches ({{count}})",
+      "collapseAll": "Tout réduire",
+      "expandAll": "Tout développer",
+      "addTask": "Ajouter une tâche",
+      "quickAddPlaceholder": "Saisissez le titre de la tâche... (Entrée)",
+      "markIncomplete": "Marquer comme inachevée",
+      "markCompleted": "Marquer comme terminée",
+      "addSubtask": "Ajouter une sous-tâche",
+      "deleteTaskTooltip": "Supprimer la tâche",
+      "deleteSubtaskTooltip": "Supprimer la sous-tâche",
+      "newSubtaskPlaceholder": "Titre de la nouvelle sous-tâche... (Entrée)",
+      "toasts": {
+        "subtaskToggleError": "Échec de la mise à jour du statut de la sous-tâche",
+        "subtaskDeleted": "Sous-tâche supprimée",
+        "subtaskDeleteError": "Échec de la suppression de la sous-tâche",
+        "subtaskAdded": "Sous-tâche ajoutée avec succès",
+        "subtaskAddError": "Échec de l'ajout de la sous-tâche"
+      }
+    },
+    "table": {
+      "groupByLabel": "Grouper par :",
+      "groupBy": {
+        "project": "Projet",
+        "status": "Statut",
+        "priority": "Priorité",
+        "none": "À plat"
+      },
+      "groups": {
+        "allTasks": "Toutes les tâches",
+        "other": "Autre",
+        "noProject": "Aucun projet",
+        "priorityGroup": "Priorité {{priority}}"
+      },
+      "columnsButton": "Colonnes",
+      "showColumns": "Afficher les colonnes",
+      "columns": {
+        "taskName": "Nom de la tâche",
+        "assignee": "Responsable",
+        "status": "Statut",
+        "priority": "Priorité",
+        "category": "Catégorie",
+        "subtasks": "Sous-tâches",
+        "dueDate": "Date d'échéance",
+        "actions": "Actions"
+      },
+      "bulk": {
+        "selected_one": "tâche sélectionnée",
+        "selected_other": "tâches sélectionnées",
+        "markCompleted": "Marquer comme terminée",
+        "setInProgress": "Passer en cours",
+        "setUrgent": "Passer en urgent",
+        "delete": "Supprimer",
+        "clearTooltip": "Effacer la sélection"
+      },
+      "addToGroupTooltip": "Ajouter une tâche à ce groupe",
+      "quickEditTooltip": "Modification rapide du titre",
+      "unassigned": "Non assignée",
+      "deleteTaskTooltip": "Supprimer la tâche",
+      "newTaskPlaceholder": "Titre de la nouvelle tâche... (Entrée)",
+      "addNewTask": "Ajouter une nouvelle tâche"
+    },
+    "timelines": {
+      "shiftBackward": "Reculer",
+      "today": "Aujourd'hui",
+      "shiftForward": "Avancer",
+      "zoom": {
+        "D": "Vue jour",
+        "W": "Vue semaine",
+        "M": "Vue mois",
+        "Q": "Vue trimestre",
+        "Y": "Vue année"
+      },
+      "zoomShort": {
+        "D": "J",
+        "W": "S",
+        "M": "M",
+        "Q": "T",
+        "Y": "A"
+      },
+      "milestoneTooltip": "Jalon : {{title}}",
+      "changeStartDate": "Modifier la date de début",
+      "changeDueDate": "Modifier la date d'échéance",
+      "stats": {
+        "tasks": "{{count}} tâches",
+        "dependencies": "{{count}} dépendances",
+        "milestones": "{{count}} jalons"
+      },
+      "legend": {
+        "inProgress": "En cours",
+        "conflict": "Conflit d'horaire",
+        "milestone": "Jalon"
+      }
+    }
+  },
+  "calendar": {
+    "page": {
+      "title": "Calendrier et agenda",
+      "subtitle": "Agenda unifié synchronisant les échéances de tâches, les livraisons de projets et les examens programmés."
+    },
+    "controls": {
+      "today": "Aujourd'hui",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant"
+    },
+    "legend": {
+      "taskDeadline": "Échéance de tâche",
+      "projectDelivery": "Livraison de projet",
+      "examinationDate": "Date d'examen",
+      "studySession": "Session d'étude",
+      "habitLogged": "Habitude enregistrée"
+    },
+    "grid": {
+      "itemsCount": "{{count}} éléments",
+      "moreEvents": "+{{count}} de plus"
+    },
+    "modal": {
+      "title": "Agenda du {{date}}",
+      "description": "Détail des tâches programmées, livraisons, sessions et examens.",
+      "emptyTitle": "Aucun événement prévu ce jour",
+      "emptyDescription": "Les tâches avec date d'échéance ou les examens programmés apparaîtront automatiquement ici.",
+      "types": {
+        "task": "Tâche",
+        "examination": "Examen",
+        "project": "Livraison de projet",
+        "studySession": "Session d'étude",
+        "habit": "Routine d'habitude"
+      },
+      "viewLink": "Voir",
+      "allDay": "Toute la journée"
+    }
+  },
+  "categories": {
+    "page": {
+      "title": "Catégories et étiquettes",
+      "subtitle": "Organisez les tâches, projets et ressources d'apprentissage avec des catégories de pôle et des étiquettes personnalisées."
+    },
+    "actions": {
+      "newCategory": "Nouvelle catégorie"
+    },
+    "sections": {
+      "categoriesTitle": "Catégories de pôle ({{count}})",
+      "loading": "Chargement des catégories...",
+      "empty": "Aucune catégorie créée.",
+      "tasksCount": "{{count}} tâches",
+      "editTooltip": "Modifier la catégorie",
+      "deleteTooltip": "Supprimer la catégorie",
+      "tagsTitle": "Étiquettes rapides ({{count}})",
+      "tagPlaceholder": "Ajouter un nouveau nom d'étiquette...",
+      "addTag": "Ajouter une étiquette",
+      "deleteTagAria": "Supprimer l'étiquette {{name}}"
+    },
+    "modal": {
+      "createTitle": "Créer une catégorie",
+      "createDescription": "Ajoutez un regroupement par pôle ou matière.",
+      "createSubmit": "Créer la catégorie",
+      "editTitle": "Modifier la catégorie",
+      "editDescription": "Mettez à jour le nom et la couleur d'accentuation pour « {{name}} ».",
+      "editSubmit": "Enregistrer les modifications",
+      "nameLabel": "Nom de la catégorie",
+      "namePlaceholder": "ex. Administration, Ingénierie, Marketing",
+      "colorLabel": "Couleur d'accentuation"
+    },
+    "toasts": {
+      "createCategoryError": "Échec de la création de la catégorie.",
+      "updateCategoryError": "Échec de la mise à jour de la catégorie.",
+      "deleteConfirm": "Voulez-vous vraiment supprimer cette catégorie ?",
+      "deleteCategoryError": "Échec de la suppression de la catégorie.",
+      "createTagError": "Échec de la création de l'étiquette."
+    }
+  }
+}

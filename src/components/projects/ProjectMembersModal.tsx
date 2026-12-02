@@ -18,16 +18,21 @@ import {
   AlertTriangle,
   Clock,
 } from 'lucide-react';
-import api, { extractApiErrorMessage } from '@/lib/api';
+import { useTranslation, Trans } from 'react-i18next';
+import api, { extractApiErrorMessage, invalidateApiCache } from '@/lib/api';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { showToast } from '@/components/ui/Toast';
 import { RoleModal, RoleData } from '@/components/roles/RoleModal';
 import { PermissionGroup } from '@/components/roles/PermissionMatrix';
+import { formatAppNumber } from '@/lib/locale';
+import { normalizeLocaleCode } from '@/lib/i18n/languages';
 
 interface MemberItem {
   id: number;
   user_id: number;
   name: string;
   email: string;
+  avatar?: string | null;
   role_id: number | null;
   role: string;
   role_name: string;
@@ -61,6 +66,8 @@ export function ProjectMembersModal({
   projectTitle,
   onClose,
 }: ProjectMembersModalProps) {
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLocaleCode(i18n.language) ?? undefined;
   const [activeTab, setActiveTab] = useState<'members' | 'invitations' | 'roles'>('members');
   const [loading, setLoading] = useState(false);
 
@@ -112,6 +119,7 @@ export function ProjectMembersModal({
 
   const fetchMembersAndCurrentUser = useCallback(async () => {
     try {
+      invalidateApiCache(`/projects/${projectId}/members`);
       const res = await api.get(`/projects/${projectId}/members`);
       if (res.data?.success) {
         setMembers(res.data.data.members || []);
@@ -170,6 +178,15 @@ export function ProjectMembersModal({
     }
   }, [isOpen, loadAllData]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleFocus = () => {
+      fetchMembersAndCurrentUser();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [isOpen, fetchMembersAndCurrentUser]);
+
   // Set default invite role once roles are loaded
   useEffect(() => {
     if (roles.length > 0 && !inviteRoleId) {
@@ -183,7 +200,7 @@ export function ProjectMembersModal({
   const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inviteEmail.trim()) {
-      showToast('Please enter an email address to invite.', 'error');
+      showToast(t('projects.members.toasts.emailRequired'), 'error');
       return;
     }
 
@@ -195,12 +212,12 @@ export function ProjectMembersModal({
       });
 
       if (res.data?.success) {
-        showToast(res.data.message || 'Invitation sent successfully!', 'success');
+        showToast(res.data.message || t('projects.members.toasts.inviteSent'), 'success');
         setInviteEmail('');
         fetchInvitations();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to send invitation.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.members.toasts.inviteError')), 'error');
     } finally {
       setInviting(false);
     }
@@ -209,10 +226,10 @@ export function ProjectMembersModal({
   const handleCancelInvite = async (invitationId: number) => {
     try {
       await api.delete(`/projects/${projectId}/invitations/${invitationId}`);
-      showToast('Invitation cancelled.', 'info');
+      showToast(t('projects.members.toasts.inviteCancelled'), 'info');
       setInvitations((prev) => prev.filter((i) => i.id !== invitationId));
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to cancel invitation.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.members.toasts.inviteCancelError')), 'error');
     }
   };
 
@@ -221,7 +238,7 @@ export function ProjectMembersModal({
       const url = `${window.location.origin}/invite/${token}`;
       navigator.clipboard.writeText(url);
       setCopiedToken(token);
-      showToast('Invitation link copied to clipboard!', 'info');
+      showToast(t('projects.members.toasts.linkCopied'), 'info');
       setTimeout(() => setCopiedToken(null), 2500);
     }
   };
@@ -231,11 +248,14 @@ export function ProjectMembersModal({
     try {
       setRemovingMember(true);
       await api.delete(`/projects/${projectId}/members/${memberToRemove.user_id}`);
-      showToast(`Member '${memberToRemove.name}' has been removed from the project.`, 'info');
+      showToast(
+        t('projects.members.toasts.memberRemoved', { name: memberToRemove.name }),
+        'info'
+      );
       setMembers((prev) => prev.filter((m) => m.id !== memberToRemove.id));
       setMemberToRemove(null);
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to remove member.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.members.toasts.removeError')), 'error');
     } finally {
       setRemovingMember(false);
     }
@@ -255,25 +275,25 @@ export function ProjectMembersModal({
       );
 
       if (res.data?.success) {
-        showToast('Member role updated successfully.', 'success');
+        showToast(t('projects.members.toasts.roleUpdated'), 'success');
         fetchMembersAndCurrentUser();
         setMemberToChangeRole(null);
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to update member role.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.members.toasts.roleUpdateError')), 'error');
     } finally {
       setChangingRole(false);
     }
   };
 
   const handleDeleteRole = async (roleObj: RoleData) => {
-    if (!confirm(`Delete role '${roleObj.name}'? This action cannot be undone.`)) return;
+    if (!confirm(t('projects.members.toasts.deleteRoleConfirm', { name: roleObj.name }))) return;
     try {
       await api.delete(`/projects/${projectId}/roles/${roleObj.id}`);
-      showToast(`Role '${roleObj.name}' deleted successfully.`, 'info');
+      showToast(t('projects.members.toasts.roleDeleted', { name: roleObj.name }), 'info');
       setRoles((prev) => prev.filter((r) => r.id !== roleObj.id));
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete role.'), 'error');
+      showToast(extractApiErrorMessage(err, t('projects.members.toasts.roleDeleteError')), 'error');
     }
   };
 
@@ -350,11 +370,11 @@ export function ProjectMembersModal({
                     {projectTitle}
                   </h3>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neutral-100 dark:bg-neutral-800 text-foreground border border-neutral-200 dark:border-neutral-700">
-                    {currentUserData.is_owner ? 'Owner' : currentUserData.role}
+                    {currentUserData.is_owner ? t('projects.members.ownerRole') : currentUserData.role}
                   </span>
                 </div>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Manage team members, invite collaborators, and configure role permission matrices
+                  {t('projects.members.subtitle')}
                 </p>
               </div>
             </div>
@@ -362,6 +382,7 @@ export function ProjectMembersModal({
             <button
               type="button"
               onClick={onClose}
+              aria-label={t('projects.members.closeAria')}
               className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
             >
               <X className="h-5 w-5" />
@@ -380,9 +401,9 @@ export function ProjectMembersModal({
               }`}
             >
               <Users className="h-4 w-4" />
-              <span>Team Members</span>
+              <span>{t('projects.members.tabs.members')}</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-                {members.length}
+                {formatAppNumber(members.length, undefined, activeLang)}
               </span>
             </button>
 
@@ -396,10 +417,10 @@ export function ProjectMembersModal({
               }`}
             >
               <Mail className="h-4 w-4" />
-              <span>Invitations</span>
+              <span>{t('projects.members.tabs.invitations')}</span>
               {invitations.length > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-foreground">
-                  {invitations.length}
+                  {formatAppNumber(invitations.length, undefined, activeLang)}
                 </span>
               )}
             </button>
@@ -414,9 +435,9 @@ export function ProjectMembersModal({
               }`}
             >
               <Shield className="h-4 w-4" />
-              <span>Roles & Permissions</span>
+              <span>{t('projects.members.tabs.roles')}</span>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-                {roles.length}
+                {formatAppNumber(roles.length, undefined, activeLang)}
               </span>
             </button>
           </div>
@@ -426,7 +447,9 @@ export function ProjectMembersModal({
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-3">
                 <div className="h-8 w-8 animate-spin rounded-full border-3 border-neutral-900 dark:border-white border-t-transparent" />
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Loading membership data...</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
+                  {t('projects.members.loading')}
+                </p>
               </div>
             ) : (
               <>
@@ -436,13 +459,13 @@ export function ProjectMembersModal({
                     {/* Search & Actions Bar */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                       <div className="relative flex-1">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
+                        <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
                         <input
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Search members by name or email..."
-                          className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
+                          placeholder={t('projects.members.searchPlaceholder')}
+                          className="w-full h-10 ps-9 pe-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                         />
                       </div>
 
@@ -453,7 +476,7 @@ export function ProjectMembersModal({
                           className="h-10 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                         >
                           <UserPlus className="h-4 w-4" />
-                          <span>Invite Member</span>
+                          <span>{t('projects.members.inviteButton')}</span>
                         </button>
                       )}
                     </div>
@@ -462,7 +485,7 @@ export function ProjectMembersModal({
                     <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-card">
                       {filteredMembers.length === 0 ? (
                         <div className="py-12 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                          No members match your search.
+                          {t('projects.members.emptySearch')}
                         </div>
                       ) : (
                         filteredMembers.map((member) => (
@@ -471,12 +494,13 @@ export function ProjectMembersModal({
                             className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-elevated transition"
                           >
                             <div className="flex items-center gap-3">
-                              <div
-                                className="h-10 w-10 rounded-2xl flex items-center justify-center font-bold text-xs text-white shadow-xs shrink-0"
-                                style={{ backgroundColor: member.role_color || '#6366F1' }}
-                              >
-                                {member.name.substring(0, 2).toUpperCase()}
-                              </div>
+                              <UserAvatar
+                                src={member.avatar}
+                                name={member.name}
+                                size="lg"
+                                fallbackColor={member.role_color || '#6366F1'}
+                                className="rounded-2xl shadow-xs"
+                              />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
                                   <h4 className="font-bold text-xs text-foreground truncate">
@@ -485,7 +509,7 @@ export function ProjectMembersModal({
                                   {member.is_owner && (
                                     <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                       <Lock className="h-2.5 w-2.5" />
-                                      Owner
+                                      {t('projects.members.ownerRole')}
                                     </span>
                                   )}
                                 </div>
@@ -515,7 +539,8 @@ export function ProjectMembersModal({
                                         setNewSelectedRole(member.role);
                                       }}
                                       className="p-2 rounded-xl text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:bg-neutral-800 transition cursor-pointer"
-                                      title="Change Member Role"
+                                      title={t('projects.members.changeRoleTooltip')}
+                                      aria-label={t('projects.members.changeRoleTooltip')}
                                     >
                                       <Edit2 className="h-3.5 w-3.5" />
                                     </button>
@@ -526,7 +551,8 @@ export function ProjectMembersModal({
                                       type="button"
                                       onClick={() => setMemberToRemove(member)}
                                       className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
-                                      title="Remove from Project"
+                                      title={t('projects.members.removeTooltip')}
+                                      aria-label={t('projects.members.removeTooltip')}
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -549,7 +575,7 @@ export function ProjectMembersModal({
                       <div className="p-4 rounded-2xl bg-surface border border-neutral-200 dark:border-neutral-800 space-y-3">
                         <div className="flex items-center gap-2 text-xs font-bold text-foreground">
                           <UserPlus className="h-4 w-4 text-foreground" />
-                          <span>Send New Invitation</span>
+                          <span>{t('projects.members.invitations.title')}</span>
                         </div>
 
                         <form
@@ -557,13 +583,13 @@ export function ProjectMembersModal({
                           className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
                         >
                           <div className="relative flex-1">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
+                            <Mail className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 pointer-events-none" />
                             <input
                               type="email"
                               value={inviteEmail}
                               onChange={(e) => setInviteEmail(e.target.value)}
-                              placeholder="name@email.com"
-                              className="w-full h-10 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
+                              placeholder={t('projects.members.invitations.emailPlaceholder')}
+                              className="w-full h-10 ps-9 pe-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white"
                               required
                             />
                           </div>
@@ -592,7 +618,7 @@ export function ProjectMembersModal({
                             {inviting ? (
                               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                             ) : (
-                              <span>Invite</span>
+                              <span>{t('projects.members.invitations.sendButton')}</span>
                             )}
                           </button>
                         </form>
@@ -603,13 +629,17 @@ export function ProjectMembersModal({
                     <div className="space-y-3">
                       <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                         <Clock className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
-                        <span>Active Invitations ({invitations.length})</span>
+                        <span>
+                          {t('projects.members.invitations.activeTitle', {
+                            count: formatAppNumber(invitations.length, undefined, activeLang),
+                          })}
+                        </span>
                       </h4>
 
                       <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden bg-card">
                         {invitations.length === 0 ? (
                           <div className="py-10 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                            No active invitations at the moment.
+                            {t('projects.members.invitations.empty')}
                           </div>
                         ) : (
                           invitations.map((inv) => (
@@ -627,8 +657,16 @@ export function ProjectMembersModal({
                                   </span>
                                 </div>
                                 <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">
-                                  Role: <strong className="text-neutral-700 dark:text-neutral-300 font-semibold">{inv.project_role?.name || inv.role}</strong>{' '}
-                                  • Invited by {inv.inviter?.name || 'Admin'}
+                                  <Trans
+                                    i18nKey="projects.members.invitations.roleMeta"
+                                    values={{
+                                      role: inv.project_role?.name || inv.role,
+                                      inviter: inv.inviter?.name || t('projects.members.invitations.defaultInviter'),
+                                    }}
+                                    components={{
+                                      role: <strong className="text-neutral-700 dark:text-neutral-300 font-semibold" />,
+                                    }}
+                                  />
                                 </p>
                               </div>
 
@@ -641,12 +679,14 @@ export function ProjectMembersModal({
                                   {copiedToken === inv.token ? (
                                     <>
                                       <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                      <span className="text-emerald-700 font-bold">Copied</span>
+                                      <span className="text-emerald-700 font-bold">
+                                        {t('projects.members.invitations.copied')}
+                                      </span>
                                     </>
                                   ) : (
                                     <>
                                       <Copy className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
-                                      <span>Copy Link</span>
+                                      <span>{t('projects.members.invitations.copyLink')}</span>
                                     </>
                                   )}
                                 </button>
@@ -656,7 +696,8 @@ export function ProjectMembersModal({
                                     type="button"
                                     onClick={() => handleCancelInvite(inv.id)}
                                     className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
-                                    title="Cancel Invitation"
+                                    title={t('projects.members.invitations.cancelTooltip')}
+                                    aria-label={t('projects.members.invitations.cancelTooltip')}
                                   >
                                     <X className="h-4 w-4" />
                                   </button>
@@ -676,10 +717,10 @@ export function ProjectMembersModal({
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                          Project Roles
+                          {t('projects.members.roles.title')}
                         </h4>
                         <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                          Built-in system roles include a default permission set, while custom roles can be fully configured.
+                          {t('projects.members.roles.subtitle')}
                         </p>
                       </div>
 
@@ -693,7 +734,7 @@ export function ProjectMembersModal({
                           className="h-9 px-3.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer"
                         >
                           <Plus className="h-4 w-4" />
-                          <span>Create Custom Role</span>
+                          <span>{t('projects.members.roles.createCustom')}</span>
                         </button>
                       )}
                     </div>
@@ -726,20 +767,24 @@ export function ProjectMembersModal({
                                       : 'bg-neutral-200 dark:bg-neutral-700 text-foreground border border-neutral-300 dark:border-neutral-600'
                                   }`}
                                 >
-                                  {isRoleBuiltin ? 'Built-in' : 'Custom'}
+                                  {isRoleBuiltin
+                                    ? t('projects.members.roles.builtin')
+                                    : t('projects.members.roles.custom')}
                                 </span>
                               </div>
 
                               <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed mt-1 line-clamp-2">
-                                {r.description || 'No description'}
+                                {r.description || t('projects.members.roles.noDescription')}
                               </p>
                             </div>
 
                             <div className="flex items-center justify-between pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px]">
                               <span className="font-semibold text-neutral-500 dark:text-neutral-400">
                                 {r.permissions?.includes('*')
-                                  ? 'Full Access (*)'
-                                  : `${r.permissions?.length || 0} Permissions`}
+                                  ? t('projects.members.roles.fullAccess')
+                                  : t('projects.members.roles.permissionsCount', {
+                                      count: formatAppNumber(r.permissions?.length || 0, undefined, activeLang),
+                                    })}
                               </span>
 
                               <div className="flex items-center gap-1.5">
@@ -751,7 +796,11 @@ export function ProjectMembersModal({
                                   }}
                                   className="text-foreground hover:underline font-semibold px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                                 >
-                                  {isRoleOwner ? 'View Permissions' : can('roles.update') ? 'Edit' : 'View'}
+                                  {isRoleOwner
+                                    ? t('projects.members.roles.viewPermissions')
+                                    : can('roles.update')
+                                    ? t('projects.members.roles.edit')
+                                    : t('projects.members.roles.view')}
                                 </button>
 
                                 {!isRoleBuiltin && can('roles.delete') && (
@@ -759,7 +808,8 @@ export function ProjectMembersModal({
                                     type="button"
                                     onClick={() => handleDeleteRole(r)}
                                     className="text-rose-500 hover:text-rose-700 p-1 rounded-md hover:bg-rose-50 transition cursor-pointer"
-                                    title="Delete Role"
+                                    title={t('projects.members.roles.deleteTooltip')}
+                                    aria-label={t('projects.members.roles.deleteTooltip')}
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -779,9 +829,9 @@ export function ProjectMembersModal({
           {/* Footer */}
           <div className="px-6 py-3 border-t border-neutral-200 dark:border-neutral-800 bg-surface flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 shrink-0">
             <span>
-              Your current role:{' '}
+              {t('projects.members.footer.currentRole')}{' '}
               <strong className="text-foreground font-bold capitalize">
-                {currentUserData.is_owner ? 'Owner' : currentUserData.role}
+                {currentUserData.is_owner ? t('projects.members.ownerRole') : currentUserData.role}
               </strong>
             </span>
             <button
@@ -789,7 +839,7 @@ export function ProjectMembersModal({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold hover:opacity-90 transition cursor-pointer"
             >
-              Done
+              {t('projects.members.footer.done')}
             </button>
           </div>
 
@@ -802,9 +852,13 @@ export function ProjectMembersModal({
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-foreground">Remove Member?</h4>
+                    <h4 className="font-bold text-sm text-foreground">{t('projects.members.removeModal.title')}</h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Remove <strong className="text-foreground">{memberToRemove.name}</strong> from this project? Access to project tasks and reports will be revoked immediately.
+                      <Trans
+                        i18nKey="projects.members.removeModal.message"
+                        values={{ name: memberToRemove.name }}
+                        components={{ name: <strong className="text-foreground" /> }}
+                      />
                     </p>
                   </div>
                 </div>
@@ -815,7 +869,7 @@ export function ProjectMembersModal({
                     onClick={() => setMemberToRemove(null)}
                     className="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-surface transition cursor-pointer"
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="button"
@@ -823,7 +877,9 @@ export function ProjectMembersModal({
                     onClick={handleConfirmRemoveMember}
                     className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
                   >
-                    {removingMember ? 'Removing...' : 'Remove'}
+                    {removingMember
+                      ? t('projects.members.removeModal.removing')
+                      : t('projects.members.removeModal.remove')}
                   </button>
                 </div>
               </div>
@@ -839,16 +895,22 @@ export function ProjectMembersModal({
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-foreground">Change Member Role</h4>
+                    <h4 className="font-bold text-sm text-foreground">
+                      {t('projects.members.changeRoleModal.title')}
+                    </h4>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Select a new role for <strong className="text-foreground">{memberToChangeRole.name}</strong>
+                      <Trans
+                        i18nKey="projects.members.changeRoleModal.subtitle"
+                        values={{ name: memberToChangeRole.name }}
+                        components={{ name: <strong className="text-foreground" /> }}
+                      />
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider block">
-                    Select Role
+                    {t('projects.members.changeRoleModal.selectLabel')}
                   </label>
                   <select
                     value={newSelectedRole}
@@ -859,7 +921,10 @@ export function ProjectMembersModal({
                       .filter((r) => r.slug !== 'owner' || currentUserData.is_owner)
                       .map((r) => (
                         <option key={r.id} value={r.slug}>
-                          {r.name} {r.is_builtin ? '(Built-in)' : '(Custom)'}
+                          {r.name}{' '}
+                          {r.is_builtin
+                            ? t('projects.members.roles.builtinTag')
+                            : t('projects.members.roles.customTag')}
                         </option>
                       ))}
                   </select>
@@ -871,7 +936,7 @@ export function ProjectMembersModal({
                     onClick={() => setMemberToChangeRole(null)}
                     className="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="button"
@@ -879,7 +944,9 @@ export function ProjectMembersModal({
                     onClick={handleConfirmChangeRole}
                     className="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:opacity-60"
                   >
-                    {changingRole ? 'Saving...' : 'Apply Role'}
+                    {changingRole
+                      ? t('projects.members.changeRoleModal.saving')
+                      : t('projects.members.changeRoleModal.apply')}
                   </button>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Clock,
   Activity,
@@ -20,7 +21,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import api from '@/lib/api';
-import { APP_LOCALE } from '@/lib/locale';
+import { formatAppDate, formatAppTime } from '@/lib/locale';
 
 export interface AuditItem {
   id: number;
@@ -56,7 +57,17 @@ interface ActivityTimelineProps {
   compact?: boolean;
 }
 
+const ACTIVITY_CATEGORIES = [
+  { id: 'all', labelKey: 'activity.categories.all' },
+  { id: 'task', labelKey: 'activity.categories.task' },
+  { id: 'notes', labelKey: 'activity.categories.notes' },
+  { id: 'report', labelKey: 'activity.categories.report' },
+  { id: 'members', labelKey: 'activity.categories.members' },
+  { id: 'roles', labelKey: 'activity.categories.roles' },
+] as const;
+
 export function ActivityTimeline({ projectId, className, compact = false }: ActivityTimelineProps) {
+  const { t } = useTranslation();
   const [activities, setActivities] = useState<AuditItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -108,7 +119,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <Folder className="h-3.5 w-3.5 text-foreground" />,
         bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
         text: 'text-foreground',
-        label: 'Project',
+        label: t('activity.badges.project'),
       };
     }
     if (act.startsWith('members')) {
@@ -116,7 +127,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <Users className="h-3.5 w-3.5 text-foreground" />,
         bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
         text: 'text-foreground',
-        label: 'Member',
+        label: t('activity.badges.member'),
       };
     }
     if (act.startsWith('task')) {
@@ -124,7 +135,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <CheckCircle2 className="h-3.5 w-3.5 text-foreground" />,
         bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
         text: 'text-foreground',
-        label: 'Task',
+        label: t('activity.badges.task'),
       };
     }
     if (act.startsWith('notes')) {
@@ -132,7 +143,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <StickyNote className="h-3.5 w-3.5 text-foreground" />,
         bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
         text: 'text-foreground',
-        label: 'Note',
+        label: t('activity.badges.note'),
       };
     }
     if (act.startsWith('report')) {
@@ -140,7 +151,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <FileText className="h-3.5 w-3.5 text-amber-500" />,
         bg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800',
         text: 'text-amber-700 dark:text-amber-300',
-        label: 'Report',
+        label: t('activity.badges.report'),
       };
     }
     if (act.startsWith('roles')) {
@@ -148,7 +159,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <Shield className="h-3.5 w-3.5 text-foreground" />,
         bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
         text: 'text-foreground',
-        label: 'Role',
+        label: t('activity.badges.role'),
       };
     }
     if (act.includes('habit')) {
@@ -156,7 +167,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <Flame className="h-3.5 w-3.5 text-rose-500" />,
         bg: 'bg-rose-50 border-rose-100',
         text: 'text-rose-700',
-        label: 'Habit',
+        label: t('activity.badges.habit'),
       };
     }
     if (act.includes('goal')) {
@@ -164,7 +175,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <Target className="h-3.5 w-3.5 text-emerald-500" />,
         bg: 'bg-emerald-50 border-emerald-100',
         text: 'text-emerald-700',
-        label: 'Goal',
+        label: t('activity.badges.goal'),
       };
     }
     if (act.includes('exam')) {
@@ -172,14 +183,14 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         icon: <GraduationCap className="h-3.5 w-3.5 text-foreground" />,
         bg: 'bg-neutral-100 dark:bg-neutral-800 border-border',
         text: 'text-foreground',
-        label: 'Exam',
+        label: t('activity.badges.exam'),
       };
     }
     return {
       icon: <Activity className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />,
       bg: 'bg-neutral-50 dark:bg-neutral-800/30 border-neutral-200 dark:border-neutral-800',
       text: 'text-neutral-700 dark:text-neutral-300',
-      label: 'Activity',
+      label: t('activity.badges.activity'),
     };
   };
 
@@ -187,61 +198,61 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
     const act = item.action;
     const meta = item.metadata || {};
     const payload = item.payload || {};
-    const title = payload.title || payload.name || meta.description;
+    const title = payload.title || payload.name || meta.description || '';
 
     switch (act) {
       case 'project.created':
-        return `created project "${title || 'New'}"`;
+        return t('activity.actions.projectCreated', { title: title || t('activity.actions.projectCreatedDefault') });
       case 'project.updated':
-        return `updated project "${title || ''}"`;
+        return t('activity.actions.projectUpdated', { title });
       case 'project.archived':
-        return `archived project "${title || ''}"`;
+        return t('activity.actions.projectArchived', { title });
       case 'members.invited':
-        return `invited ${payload.email || 'a member'} to the project`;
+        return t('activity.actions.memberInvited', { target: payload.email || t('activity.actions.memberFallback') });
       case 'members.joined':
-        return `joined the project`;
+        return t('activity.actions.memberJoined');
       case 'members.removed':
-        return `removed a member from the project`;
+        return t('activity.actions.memberRemoved');
       case 'members.role_updated':
-        return `updated a member's role to ${payload.new_role || 'new role'}`;
+        return t('activity.actions.memberRoleUpdated', { role: payload.new_role || t('activity.actions.newRoleFallback') });
       case 'task.created':
-        return `created task "${title || ''}"`;
+        return t('activity.actions.taskCreated', { title });
       case 'task.assigned':
-        return `assigned task "${title || ''}"`;
+        return t('activity.actions.taskAssigned', { title });
       case 'task.updated':
-        return `updated task "${title || ''}"`;
+        return t('activity.actions.taskUpdated', { title });
       case 'task.completed':
-        return `completed task "${title || ''}"`;
+        return t('activity.actions.taskCompleted', { title });
       case 'notes.created':
-        return `created note "${title || ''}"`;
+        return t('activity.actions.noteCreated', { title });
       case 'notes.updated':
-        return `updated note "${title || ''}"`;
+        return t('activity.actions.noteUpdated', { title });
       case 'notes.published':
-        return `published note "${title || ''}"`;
+        return t('activity.actions.notePublished', { title });
       case 'notes.archived':
-        return `archived note "${title || ''}"`;
+        return t('activity.actions.noteArchived', { title });
       case 'notes.pinned':
-        return `pinned note "${title || ''}"`;
+        return t('activity.actions.notePinned', { title });
       case 'notes.unpinned':
-        return `unpinned note "${title || ''}"`;
+        return t('activity.actions.noteUnpinned', { title });
       case 'report.submitted':
-        return `submitted report "${title || ''}"`;
+        return t('activity.actions.reportSubmitted', { title });
       case 'report.in_review':
-        return `started reviewing report "${title || ''}"`;
+        return t('activity.actions.reportInReview', { title });
       case 'report.revision_requested':
-        return `requested revision for report "${title || ''}"`;
+        return t('activity.actions.reportRevisionRequested', { title });
       case 'report.resubmitted':
-        return `resubmitted revised report "${title || ''}"`;
+        return t('activity.actions.reportResubmitted', { title });
       case 'report.approved':
-        return `approved report "${title || ''}"`;
+        return t('activity.actions.reportApproved', { title });
       case 'report.rejected':
-        return `rejected report "${title || ''}"`;
+        return t('activity.actions.reportRejected', { title });
       case 'roles.created':
-        return `created role "${title || ''}"`;
+        return t('activity.actions.roleCreated', { title });
       case 'roles.updated':
-        return `updated permissions for role "${title || ''}"`;
+        return t('activity.actions.roleUpdated', { title });
       case 'roles.deleted':
-        return `deleted role "${title || ''}"`;
+        return t('activity.actions.roleDeleted', { title });
       default:
         return meta.description || payload.description || act.replace('.', ' ');
     }
@@ -267,14 +278,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         <div className="flex items-center justify-between gap-2">
           {/* Category Tabs */}
           <div className="flex items-center gap-1 overflow-x-auto text-xs py-0.5">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'task', label: 'Tasks' },
-              { id: 'notes', label: 'Notes' },
-              { id: 'report', label: 'Reports' },
-              { id: 'members', label: 'Members' },
-              { id: 'roles', label: 'Roles' },
-            ].map((cat) => (
+            {ACTIVITY_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -285,7 +289,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                     : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:bg-neutral-700/60'
                 }`}
               >
-                {cat.label}
+                {t(cat.labelKey)}
               </button>
             ))}
           </div>
@@ -299,7 +303,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                   ? 'bg-neutral-200 dark:bg-neutral-700/70 border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200'
                   : 'bg-white border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30'
               }`}
-              title="Additional filters"
+              title={t('activity.additionalFiltersTitle')}
             >
               <Filter className="h-3.5 w-3.5" />
             </button>
@@ -307,7 +311,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
               type="button"
               onClick={() => fetchActivities(1, false)}
               className="p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30 transition cursor-pointer"
-              title="Refresh"
+              title={t('activity.refreshTitle')}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-foreground' : ''}`} />
             </button>
@@ -318,13 +322,13 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         {showFilters && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 absolute left-2.5 top-2.5" />
+              <Search className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 absolute start-2.5 top-2.5" />
               <input
                 type="text"
-                placeholder="Search activity..."
+                placeholder={t('activity.searchPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1.5 bg-surface text-foreground border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
+                className="w-full ps-8 pe-2.5 py-1.5 bg-surface text-foreground border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-400"
               />
             </div>
             <div>
@@ -356,13 +360,13 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
         ) : activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-center p-4">
             <Clock className="h-8 w-8 text-neutral-300 dark:text-neutral-600 mb-2" />
-            <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">No activity history</p>
-            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Recorded activities will appear here.</p>
+            <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t('activity.emptyTitle')}</p>
+            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">{t('activity.emptyDescription')}</p>
           </div>
         ) : (
           activities.map((item) => {
             const badge = getActionBadge(item.action);
-            const actorName = item.actor?.name || 'System';
+            const actorName = item.actor?.name || t('activity.systemActor');
             const resourceLink = getResourceLink(item);
 
             return (
@@ -387,7 +391,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                       </span>
                     </div>
                     <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium shrink-0">
-                      {new Date(item.created_at).toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' })}
+                      {formatAppTime(item.created_at, { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
 
@@ -403,7 +407,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                     )}
                     <span>•</span>
                     <span>
-                      {new Date(item.created_at).toLocaleDateString(APP_LOCALE, {
+                      {formatAppDate(item.created_at, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
@@ -412,9 +416,9 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
                     {resourceLink && (
                       <Link
                         href={resourceLink}
-                        className="ml-auto inline-flex items-center gap-0.5 text-foreground hover:opacity-80 transition font-semibold"
+                        className="ms-auto inline-flex items-center gap-0.5 text-foreground hover:opacity-80 transition font-semibold"
                       >
-                        Open <ExternalLink className="h-2.5 w-2.5" />
+                        {t('activity.openLink')} <ExternalLink className="h-2.5 w-2.5" />
                       </Link>
                     )}
                   </div>
@@ -433,7 +437,7 @@ export function ActivityTimeline({ projectId, className, compact = false }: Acti
               disabled={loading}
               className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white hover:bg-neutral-50 dark:bg-neutral-800/30 text-xs font-semibold text-neutral-700 dark:text-neutral-300 transition cursor-pointer"
             >
-              {loading ? 'Loading...' : 'Load More'}
+              {loading ? t('common.loading') : t('activity.loadMore')}
             </button>
           </div>
         )}

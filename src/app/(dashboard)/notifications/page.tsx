@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   CheckCheck,
@@ -27,6 +28,7 @@ import {
   MinusSquare,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { showToast } from '@/components/ui/Toast';
@@ -42,25 +44,26 @@ type StatusTab = 'all' | 'unread' | 'read' | 'archived';
 
 interface CategoryFilterOption {
   id: string;
-  label: string;
+  labelKey: string;
   typeQuery: string;
 }
 
 const CATEGORY_OPTIONS: CategoryFilterOption[] = [
-  { id: 'all', label: 'All Categories', typeQuery: 'all' },
-  { id: 'tasks', label: 'Tasks & Deadlines', typeQuery: 'task_assigned,task_completed,deadline' },
-  { id: 'projects', label: 'Projects & Team', typeQuery: 'project_invitation,member_joined,role_changed' },
-  { id: 'mentions', label: 'Mentions (@Mention)', typeQuery: 'user_mentioned,role_mentioned,mention' },
-  { id: 'reports', label: 'Reports & Reviews', typeQuery: 'report_submitted,report_approved,report_rejected,revision_requested' },
-  { id: 'notes', label: 'Notes', typeQuery: 'note_commented' },
-  { id: 'exams', label: 'Examinations', typeQuery: 'exam' },
-  { id: 'habits', label: 'Habits', typeQuery: 'habit' },
-  { id: 'goals', label: 'Goals / OKRs', typeQuery: 'goal' },
-  { id: 'learning', label: 'Learning', typeQuery: 'learning' },
-  { id: 'system', label: 'System', typeQuery: 'system' },
+  { id: 'all', labelKey: 'notifications.categories.all', typeQuery: 'all' },
+  { id: 'tasks', labelKey: 'notifications.categories.tasks', typeQuery: 'task_assigned,task_completed,deadline' },
+  { id: 'projects', labelKey: 'notifications.categories.projects', typeQuery: 'project_invitation,member_joined,role_changed' },
+  { id: 'mentions', labelKey: 'notifications.categories.mentions', typeQuery: 'user_mentioned,role_mentioned,mention' },
+  { id: 'reports', labelKey: 'notifications.categories.reports', typeQuery: 'report_submitted,report_approved,report_rejected,revision_requested' },
+  { id: 'notes', labelKey: 'notifications.categories.notes', typeQuery: 'note_commented' },
+  { id: 'exams', labelKey: 'notifications.categories.exams', typeQuery: 'exam' },
+  { id: 'habits', labelKey: 'notifications.categories.habits', typeQuery: 'habit' },
+  { id: 'goals', labelKey: 'notifications.categories.goals', typeQuery: 'goal' },
+  { id: 'learning', labelKey: 'notifications.categories.learning', typeQuery: 'learning' },
+  { id: 'system', labelKey: 'notifications.categories.system', typeQuery: 'system' },
 ];
 
 export default function NotificationsPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [, startTransition] = useTransition();
 
@@ -161,7 +164,7 @@ export default function NotificationsPage() {
         setSelectedIds(new Set());
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to load notifications'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.loadFailed')), 'error');
     } finally {
       setLoading(false);
     }
@@ -219,12 +222,12 @@ export default function NotificationsPage() {
       setScanning(true);
       const res = await api.post('/notifications/check-reminders');
       if (res.data?.success) {
-        showToast(res.data.message || 'Reminder scan completed!', 'success');
+        showToast(res.data.message || t('notifications.toast.scanCompleted'), 'success');
         fetchNotifications();
         notifyNotificationStateChanged();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to scan schedule'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.scanFailed')), 'error');
     } finally {
       setScanning(false);
     }
@@ -237,9 +240,9 @@ export default function NotificationsPage() {
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
       notifyNotificationStateChanged();
-      showToast('All notifications marked as read', 'success');
+      showToast(t('notifications.toast.allMarkedRead'), 'success');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to mark all as read'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.markAllReadFailed')), 'error');
     }
   };
 
@@ -260,7 +263,7 @@ export default function NotificationsPage() {
         notifyNotificationStateChanged();
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to update read status'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.updateReadFailed')), 'error');
     }
   };
 
@@ -272,9 +275,9 @@ export default function NotificationsPage() {
       setUnreadCount((c) => Math.max(0, c - 1));
       setArchivedCount((c) => c + 1);
       notifyNotificationStateChanged();
-      showToast('Notification archived', 'info');
+      showToast(t('notifications.toast.archived'), 'info');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to archive notification'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.archiveFailed')), 'error');
     }
   };
 
@@ -285,9 +288,9 @@ export default function NotificationsPage() {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       setArchivedCount((c) => Math.max(0, c - 1));
       notifyNotificationStateChanged();
-      showToast('Notification restored from archive', 'success');
+      showToast(t('notifications.toast.unarchived'), 'success');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to unarchive notification'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.unarchiveFailed')), 'error');
     }
   };
 
@@ -298,9 +301,9 @@ export default function NotificationsPage() {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       setTotalItems((t) => Math.max(0, t - 1));
       notifyNotificationStateChanged();
-      showToast('Notification deleted', 'info');
+      showToast(t('notifications.toast.deleted'), 'info');
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to delete notification'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.deleteFailed')), 'error');
     } finally {
       setDeleteModal({ isOpen: false, mode: 'single' });
     }
@@ -364,10 +367,10 @@ export default function NotificationsPage() {
         }
         setSelectedIds(new Set());
         notifyNotificationStateChanged();
-        showToast(`${res.data.affected ?? ids.length} notifications marked as read`, 'success');
+        showToast(t('notifications.toast.bulkReadSuccess', { count: res.data.affected ?? ids.length }), 'success');
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to process bulk read'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.bulkReadFailed')), 'error');
     } finally {
       setBulkActionLoading(false);
     }
@@ -384,10 +387,10 @@ export default function NotificationsPage() {
         setNotifications((prev) => prev.filter((n) => !selectedIds.has(n.id)));
         setSelectedIds(new Set());
         notifyNotificationStateChanged();
-        showToast(`${res.data.affected ?? ids.length} notifications archived`, 'info');
+        showToast(t('notifications.toast.bulkArchiveSuccess', { count: res.data.affected ?? ids.length }), 'info');
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to process bulk archive'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.bulkArchiveFailed')), 'error');
     } finally {
       setBulkActionLoading(false);
     }
@@ -405,10 +408,10 @@ export default function NotificationsPage() {
         setTotalItems((t) => Math.max(0, t - ids.length));
         setSelectedIds(new Set());
         notifyNotificationStateChanged();
-        showToast(`${res.data.affected ?? ids.length} notifications deleted`, 'info');
+        showToast(t('notifications.toast.bulkDeleteSuccess', { count: res.data.affected ?? ids.length }), 'info');
       }
     } catch (err: unknown) {
-      showToast(extractApiErrorMessage(err, 'Failed to process bulk delete'), 'error');
+      showToast(extractApiErrorMessage(err, t('notifications.toast.bulkDeleteFailed')), 'error');
     } finally {
       setBulkActionLoading(false);
       setDeleteModal({ isOpen: false, mode: 'bulk' });
@@ -440,16 +443,16 @@ export default function NotificationsPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-              Notification Center
+              {t('notifications.title')}
             </h2>
             {unreadCount > 0 && (
               <span className="flex h-5 items-center justify-center rounded-full bg-rose-500 px-2 text-[10px] font-bold text-white shadow-xs">
-                {unreadCount} New
+                {t('notifications.newBadge', { count: unreadCount })}
               </span>
             )}
           </div>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Manage all updates for your tasks, reports, mentions, exam schedules, and deadline alerts.
+            {t('notifications.subtitle')}
           </p>
         </div>
 
@@ -457,7 +460,7 @@ export default function NotificationsPage() {
           {/* Notification Preferences Link */}
           <Link href="/settings?tab=notifications">
             <Button size="sm" variant="outline" leftIcon={<Settings className="h-3.5 w-3.5" />}>
-              Settings
+              {t('notifications.settingsButton')}
             </Button>
           </Link>
 
@@ -469,7 +472,7 @@ export default function NotificationsPage() {
             onClick={handleCheckReminders}
             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
           >
-            Scan Schedule
+            {t('notifications.scanSchedule')}
           </Button>
 
           {/* Mark All Read */}
@@ -480,7 +483,7 @@ export default function NotificationsPage() {
               onClick={handleMarkAllRead}
               leftIcon={<CheckCheck className="h-3.5 w-3.5" />}
             >
-              Mark All Read
+              {t('notifications.markAllRead')}
             </Button>
           )}
         </div>
@@ -492,14 +495,14 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-2.5">
             <Moon className="h-4 w-4 text-foreground shrink-0" />
             <span>
-              <strong>Quiet Hours Active:</strong> New notifications will not trigger sounds or popups until {quietHoursEnd}.
+              <strong>{t('notifications.quietHoursActive')}</strong> {t('notifications.quietHoursDescription', { endTime: quietHoursEnd || '' })}
             </span>
           </div>
           <Link
             href="/settings?tab=notifications"
             className="text-xs font-semibold text-foreground hover:underline shrink-0"
           >
-            Change Settings
+            {t('notifications.changeSettings')}
           </Link>
         </div>
       )}
@@ -511,10 +514,10 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-1.5 p-1 bg-neutral-100 dark:bg-neutral-800 dark:bg-neutral-800 rounded-2xl w-fit">
             {(
               [
-                { id: 'all', label: 'All', count: undefined },
-                { id: 'unread', label: 'Unread', count: unreadCount },
-                { id: 'read', label: 'Read', count: readCount },
-                { id: 'archived', label: 'Archived', count: archivedCount },
+                { id: 'all', labelKey: 'notifications.tabs.all', count: undefined },
+                { id: 'unread', labelKey: 'notifications.tabs.unread', count: unreadCount },
+                { id: 'read', labelKey: 'notifications.tabs.read', count: readCount },
+                { id: 'archived', labelKey: 'notifications.tabs.archived', count: archivedCount },
               ] as const
             ).map((tab) => (
               <button
@@ -530,7 +533,7 @@ export default function NotificationsPage() {
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-foreground'
                 }`}
               >
-                <span>{tab.label}</span>
+                <span>{t(tab.labelKey)}</span>
                 {tab.count !== undefined && tab.count > 0 && (
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
@@ -539,7 +542,7 @@ export default function NotificationsPage() {
                         : 'bg-neutral-200 dark:bg-neutral-700 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
-                    {tab.count}
+                    {formatAppNumber(tab.count)}
                   </span>
                 )}
               </button>
@@ -548,19 +551,19 @@ export default function NotificationsPage() {
 
           {/* Search Box */}
           <div className="relative w-full md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 dark:text-neutral-500" />
             <input
               type="text"
-              placeholder="Search notification title or message..."
+              placeholder={t('notifications.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-8 rounded-xl border border-border bg-card text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white transition shadow-2xs"
+              className="w-full h-9 ps-9 pe-8 rounded-xl border border-border bg-card text-xs text-foreground placeholder:text-neutral-400 dark:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-1 focus:ring-neutral-400 focus:border-neutral-900 dark:focus:border-white transition shadow-2xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-neutral-400 dark:text-neutral-500 hover:text-foreground"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 p-0.5 text-neutral-400 dark:text-neutral-500 hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -570,7 +573,7 @@ export default function NotificationsPage() {
 
         {/* Category Horizontal Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-          <Filter className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 shrink-0 ml-1 mr-0.5" />
+          <Filter className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500 shrink-0 ms-1 me-0.5" />
           {CATEGORY_OPTIONS.map((cat) => {
             const isSelected = categoryFilter === cat.id;
             return (
@@ -587,7 +590,7 @@ export default function NotificationsPage() {
                     : 'bg-card border border-border text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800 hover:text-foreground'
                 }`}
               >
-                {cat.label}
+                {t(cat.labelKey)}
               </button>
             );
           })}
@@ -604,11 +607,11 @@ export default function NotificationsPage() {
             transition={{ duration: 0.15 }}
             className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-900 text-white dark:bg-[#202020] text-white shadow-xl border border-neutral-700/60"
           >
-            <div className="flex items-center gap-2.5 text-xs font-semibold pl-2">
+            <div className="flex items-center gap-2.5 text-xs font-semibold ps-2">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-neutral-900 text-[11px] font-bold">
-                {selectedIds.size}
+                {formatAppNumber(selectedIds.size)}
               </span>
-              <span>{selectedIds.size === 1 ? 'notification selected' : 'notifications selected'}</span>
+              <span>{t('notifications.bulkSelected', { count: selectedIds.size })}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -619,7 +622,7 @@ export default function NotificationsPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="h-3.5 w-3.5 text-white" />
-                <span>Mark Read</span>
+                <span>{t('notifications.bulkMarkRead')}</span>
               </button>
 
               <button
@@ -629,7 +632,7 @@ export default function NotificationsPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 transition cursor-pointer disabled:opacity-50"
               >
                 <Archive className="h-3.5 w-3.5 text-amber-400" />
-                <span>Archive</span>
+                <span>{t('notifications.bulkArchive')}</span>
               </button>
 
               <button
@@ -645,14 +648,14 @@ export default function NotificationsPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete</span>
+                <span>{t('notifications.bulkDelete')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
                 className="p-1.5 rounded-xl hover:bg-neutral-800 text-neutral-400 dark:text-neutral-500 hover:text-white transition cursor-pointer"
-                title="Clear selection"
+                title={t('notifications.clearSelectionTitle')}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -671,7 +674,7 @@ export default function NotificationsPage() {
               onClick={toggleSelectAll}
               disabled={loading || notifications.length === 0}
               className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground transition cursor-pointer disabled:opacity-40"
-              title={isAllSelected ? 'Deselect all' : 'Select all'}
+              title={isAllSelected ? t('notifications.deselectAllTitle') : t('notifications.selectAllTitle')}
             >
               {isAllSelected ? (
                 <CheckSquare className="h-4 w-4 text-neutral-500" />
@@ -681,12 +684,15 @@ export default function NotificationsPage() {
                 <Square className="h-4 w-4" />
               )}
             </button>
-            <span>Notification List</span>
+            <span>{t('notifications.listHeader')}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <span>
-              Showing {notifications.length} of {totalItems} items
+              {t('notifications.showingItems', {
+                shown: formatAppNumber(notifications.length),
+                total: formatAppNumber(totalItems),
+              })}
             </span>
           </div>
         </div>
@@ -711,15 +717,15 @@ export default function NotificationsPage() {
               icon={Bell}
               title={
                 statusTab === 'archived'
-                  ? 'No archived notifications'
+                  ? t('notifications.empty.archivedTitle')
                   : statusTab === 'unread'
-                  ? 'All notifications read'
-                  : 'No active notifications'
+                  ? t('notifications.empty.unreadTitle')
+                  : t('notifications.empty.defaultTitle')
               }
               description={
                 debouncedSearch
-                  ? `No notifications found matching "${debouncedSearch}".`
-                  : 'Your schedules and activities are all up to date. New alerts will appear here automatically.'
+                  ? t('notifications.empty.searchDescription', { query: debouncedSearch })
+                  : t('notifications.empty.defaultDescription')
               }
             />
           </div>
@@ -787,7 +793,7 @@ export default function NotificationsPage() {
                           <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white shrink-0" />
                         )}
 
-                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium ml-auto shrink-0">
+                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium ms-auto shrink-0">
                           {timeAgo(notif.created_at)}
                         </span>
                       </div>
@@ -800,12 +806,12 @@ export default function NotificationsPage() {
                       {/* Safe Action Link & Meta Tag */}
                       <div className="flex items-center gap-3 pt-1">
                         <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                          {meta.label}
+                          {t(meta.labelKey)}
                         </span>
 
                         {safeUrl && (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground group-hover:underline">
-                            <span>Open Related Page</span>
+                            <span>{t('notifications.openRelatedPage')}</span>
                             <ExternalLink className="h-2.5 w-2.5" />
                           </span>
                         )}
@@ -813,12 +819,12 @@ export default function NotificationsPage() {
                     </div>
 
                     {/* Item Hover / Action Buttons */}
-                    <div className="flex items-center gap-1 shrink-0 ml-2 pt-0.5">
+                    <div className="flex items-center gap-1 shrink-0 ms-2 pt-0.5">
                       {/* Read / Unread toggle */}
                       <button
                         type="button"
                         onClick={() => handleToggleRead(notif.id, notif.is_read)}
-                        title={notif.is_read ? 'Mark as unread' : 'Mark as read'}
+                        title={notif.is_read ? t('notifications.actions.markUnread') : t('notifications.actions.markRead')}
                         className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                       >
                         {notif.is_read ? (
@@ -833,7 +839,7 @@ export default function NotificationsPage() {
                         <button
                           type="button"
                           onClick={() => handleUnarchive(notif.id)}
-                          title="Restore from archive"
+                          title={t('notifications.actions.restoreArchive')}
                           className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <RotateCcw className="h-4 w-4 text-emerald-500" />
@@ -842,7 +848,7 @@ export default function NotificationsPage() {
                         <button
                           type="button"
                           onClick={() => handleArchive(notif.id)}
-                          title="Archive notification"
+                          title={t('notifications.actions.archive')}
                           className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-foreground hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <Archive className="h-4 w-4" />
@@ -859,7 +865,7 @@ export default function NotificationsPage() {
                             targetId: notif.id,
                           })
                         }
-                        title="Delete notification"
+                        title={t('notifications.actions.delete')}
                         className="p-1.5 rounded-xl text-neutral-400 dark:text-neutral-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -876,7 +882,7 @@ export default function NotificationsPage() {
         {!loading && totalItems > 0 && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-t border-border bg-neutral-50 dark:bg-neutral-800/40 dark:bg-black/60 text-xs text-neutral-500 dark:text-neutral-400">
             <div className="flex items-center gap-2">
-              <span>Rows per page:</span>
+              <span>{t('notifications.pagination.rowsPerPage')}</span>
               <select
                 value={perPage}
                 onChange={(e) => {
@@ -893,7 +899,10 @@ export default function NotificationsPage() {
 
             <div className="flex items-center gap-2 self-end sm:self-auto">
               <span>
-                Page {page} of {lastPage || 1}
+                {t('notifications.pagination.pageOf', {
+                  page: formatAppNumber(page),
+                  total: formatAppNumber(lastPage || 1),
+                })}
               </span>
 
               <div className="flex items-center gap-1">
@@ -902,18 +911,18 @@ export default function NotificationsPage() {
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="p-1.5 rounded-lg border border-border bg-card text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 disabled:opacity-40 transition cursor-pointer"
-                  title="Previous page"
+                  title={t('notifications.pagination.previousPage')}
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
                 </button>
                 <button
                   type="button"
                   disabled={page >= lastPage}
                   onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
                   className="p-1.5 rounded-lg border border-border bg-card text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:bg-neutral-800 dark:hover:bg-neutral-800 disabled:opacity-40 transition cursor-pointer"
-                  title="Next page"
+                  title={t('notifications.pagination.nextPage')}
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                 </button>
               </div>
             </div>
@@ -944,18 +953,18 @@ export default function NotificationsPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-foreground">
-                    Confirm Delete Notification
+                    {t('notifications.deleteModal.title')}
                   </h3>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    This action cannot be undone.
+                    {t('notifications.deleteModal.subtitle')}
                   </p>
                 </div>
               </div>
 
               <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
                 {deleteModal.mode === 'bulk'
-                  ? `Are you sure you want to permanently delete ${deleteModal.count} selected notifications?`
-                  : 'Are you sure you want to permanently delete this notification?'}
+                  ? t('notifications.deleteModal.bulkConfirm', { count: deleteModal.count || 0 })
+                  : t('notifications.deleteModal.singleConfirm')}
               </p>
 
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -964,7 +973,7 @@ export default function NotificationsPage() {
                   onClick={() => setDeleteModal({ isOpen: false, mode: 'single' })}
                   className="px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:bg-neutral-800/30 dark:hover:bg-neutral-800 transition cursor-pointer"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="button"
@@ -977,7 +986,7 @@ export default function NotificationsPage() {
                   }}
                   className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
                 >
-                  Delete Permanently
+                  {t('notifications.deleteModal.confirmButton')}
                 </button>
               </div>
             </motion.div>

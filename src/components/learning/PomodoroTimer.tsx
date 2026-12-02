@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import {
   Play,
   Pause,
@@ -14,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import api, { extractApiErrorMessage } from '@/lib/api';
+import { formatAppNumber } from '@/lib/locale';
 import { Button } from '@/components/ui/Button';
 
 interface PomodoroTimerProps {
@@ -24,6 +26,7 @@ interface PomodoroTimerProps {
 type TimerMode = 'focus' | 'short_break' | 'long_break';
 
 export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
+  const { t } = useTranslation();
   // Timer durations in minutes
   const [focusDuration, setFocusDuration] = useState(25);
   const [shortBreakDuration, setShortBreakDuration] = useState(5);
@@ -142,7 +145,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             await api.post(`/learning-sessions/${activeBackendSessionId}/resume`);
           } else {
             const course = courses.find((c) => c.id === selectedCourseId);
-            const topic = sessionTopic.trim() || (course ? `Study: ${course.title}` : 'Pomodoro Focus Session');
+            const topic = sessionTopic.trim() || (course ? t('learning.pomodoro.studyCourseTopic', { title: course.title }) : t('learning.pomodoro.defaultTopic'));
             const res = await api.post('/learning-sessions/start', {
               topic,
               course_id: selectedCourseId || null,
@@ -176,7 +179,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
     if (activeBackendSessionId && mode === 'focus') {
       try {
         await api.post(`/learning-sessions/${activeBackendSessionId}/complete`, {
-          notes: 'Session terminated via reset.',
+          notes: t('learning.pomodoro.resetNote'),
         });
         setActiveBackendSessionId(null);
         if (onSessionSaved) onSessionSaved();
@@ -211,12 +214,12 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       try {
         if (activeBackendSessionId) {
           await api.post(`/learning-sessions/${activeBackendSessionId}/complete`, {
-            notes: `Completed Pomodoro focus session (${focusDuration}m focus). Total focus sessions: ${newCount}.`,
+            notes: t('learning.pomodoro.completedNote', { minutes: focusDuration, count: newCount }),
           });
           setActiveBackendSessionId(null);
         } else {
           const course = courses.find((c) => c.id === selectedCourseId);
-          const topic = sessionTopic.trim() || (course ? `Study: ${course.title}` : 'Pomodoro Focus Session');
+          const topic = sessionTopic.trim() || (course ? t('learning.pomodoro.studyCourseTopic', { title: course.title }) : t('learning.pomodoro.defaultTopic'));
           const today = new Date().toISOString().split('T')[0];
 
           await api.post('/learning-sessions', {
@@ -224,11 +227,11 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             duration_minutes: focusDuration,
             session_date: today,
             course_id: selectedCourseId || null,
-            notes: `Completed 1 Pomodoro session (${focusDuration}m focus). Total focus sessions: ${newCount}.`,
+            notes: t('learning.pomodoro.completedManualNote', { minutes: focusDuration, count: newCount }),
           });
         }
 
-        setCompletedMessage(`Great job! Completed ${focusDuration}m focus session.`);
+        setCompletedMessage(t('learning.pomodoro.completedFocusMsg', { minutes: focusDuration }));
         if (onSessionSaved) onSessionSaved();
       } catch (err) {
         console.error('Failed to log pomodoro study session:', err);
@@ -242,7 +245,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       setTimeLeft(getDurationForMode(nextMode));
     } else {
       // Break finished
-      setCompletedMessage('Break finished! Ready to focus?');
+      setCompletedMessage(t('learning.pomodoro.completedBreakMsg'));
       setMode('focus');
       setTimeLeft(getDurationForMode('focus'));
     }
@@ -261,19 +264,19 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
     focus: {
       bg: 'bg-neutral-100 dark:bg-neutral-800 text-foreground border-neutral-300 dark:border-neutral-700',
       stroke: 'currentColor',
-      label: 'Focus Time',
+      label: t('learning.pomodoro.modes.focus'),
       icon: Brain,
     },
     short_break: {
       bg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       stroke: '#10b981',
-      label: 'Short Break',
+      label: t('learning.pomodoro.modes.short_break'),
       icon: Coffee,
     },
     long_break: {
       bg: 'bg-neutral-100 dark:bg-neutral-800 text-foreground border-neutral-300 dark:border-neutral-700',
       stroke: 'currentColor',
-      label: 'Long Rest',
+      label: t('learning.pomodoro.modes.long_break'),
       icon: Sparkles,
     },
   };
@@ -303,11 +306,11 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
 
         <button
           onClick={() => setShowSettings(!showSettings)}
-          title="Configure Timer Durations"
+          title={t('learning.pomodoro.configureTitle')}
           className="flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:bg-neutral-800/30 transition"
         >
           <Settings className="h-4 w-4" />
-          <span className="hidden sm:inline">Settings</span>
+          <span className="hidden sm:inline">{t('learning.pomodoro.settings')}</span>
         </button>
       </div>
 
@@ -320,10 +323,10 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden rounded-2xl bg-neutral-50 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800/70 p-4 text-xs space-y-3"
           >
-            <div className="font-bold text-foreground">Custom Durations (minutes)</div>
+            <div className="font-bold text-foreground">{t('learning.pomodoro.customDurations')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">Focus Duration</label>
+                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">{t('learning.pomodoro.focusDuration')}</label>
                 <input
                   type="number"
                   min="5"
@@ -338,7 +341,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">Short Break</label>
+                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">{t('learning.pomodoro.shortBreak')}</label>
                 <input
                   type="number"
                   min="1"
@@ -353,7 +356,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">Long Break</label>
+                <label className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">{t('learning.pomodoro.longBreak')}</label>
                 <input
                   type="number"
                   min="5"
@@ -399,14 +402,14 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-            Associate with Course (Optional)
+            {t('learning.pomodoro.associateCourse')}
           </label>
           <select
             value={selectedCourseId ?? ''}
             onChange={(e) => setSelectedCourseId(e.target.value ? Number(e.target.value) : undefined)}
             className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
           >
-            <option value="">No course (General study)</option>
+            <option value="">{t('learning.pomodoro.noCourse')}</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
                 {course.title}
@@ -417,11 +420,11 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
 
         <div>
           <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-            Focus Topic / Note
+            {t('learning.pomodoro.topicLabel')}
           </label>
           <input
             type="text"
-            placeholder="e.g., Quantum Mechanics Chapter 4..."
+            placeholder={t('learning.pomodoro.topicPlaceholder')}
             value={sessionTopic}
             onChange={(e) => setSessionTopic(e.target.value)}
             className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface px-3 py-2 text-xs text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 shadow-xs focus:border-neutral-900 dark:focus:border-white focus:outline-hidden"
@@ -474,7 +477,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             </motion.span>
 
             <span className="mt-1 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500">
-              {isActive ? 'In Session' : 'Paused'}
+              {isActive ? t('learning.pomodoro.inSession') : t('learning.pomodoro.paused')}
             </span>
           </div>
         </div>
@@ -485,7 +488,7 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             variant="outline"
             size="md"
             onClick={handleReset}
-            title="Reset session"
+            title={t('learning.pomodoro.resetTitle')}
             className="rounded-2xl"
           >
             <RotateCcw className="h-4 w-4" />
@@ -500,13 +503,13 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
           >
             {isActive ? (
               <>
-                <Pause className="h-4 w-4 mr-2" />
-                Pause
+                <Pause className="h-4 w-4 me-2" />
+                {t('learning.pomodoro.pause')}
               </>
             ) : (
               <>
-                <Play className="h-4 w-4 mr-2" />
-                {timeLeft === totalDuration ? 'Start Focus' : 'Resume'}
+                <Play className="h-4 w-4 me-2" />
+                {timeLeft === totalDuration ? t('learning.pomodoro.startFocus') : t('learning.pomodoro.resume')}
               </>
             )}
           </Button>
@@ -515,10 +518,10 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
             variant="outline"
             size="md"
             onClick={handleSkip}
-            title="Skip to next session"
+            title={t('learning.pomodoro.skipTitle')}
             className="rounded-2xl"
           >
-            <SkipForward className="h-4 w-4" />
+            <SkipForward className="h-4 w-4 rtl:rotate-180" />
           </Button>
         </div>
       </div>
@@ -526,17 +529,19 @@ export function PomodoroTimer({ courses, onSessionSaved }: PomodoroTimerProps) {
       {/* Focus Session Counter & Analytics Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-neutral-200 dark:border-neutral-800 pt-5 text-center">
         <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
-          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Pomodoros Done</p>
-          <p className="text-xl font-bold text-foreground">{completedSessionsCount}</p>
+          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">{t('learning.pomodoro.pomodorosDone')}</p>
+          <p className="text-xl font-bold text-foreground">{formatAppNumber(completedSessionsCount)}</p>
         </div>
         <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
-          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Total Focused Time</p>
-          <p className="text-xl font-bold text-foreground">{completedSessionsCount * focusDuration}m</p>
+          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">{t('learning.pomodoro.totalFocusedTime')}</p>
+          <p className="text-xl font-bold text-foreground">{t('learning.pomodoro.totalFocusedMinutes', { minutes: formatAppNumber(completedSessionsCount * focusDuration) })}</p>
         </div>
         <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/30">
-          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Next Long Rest In</p>
+          <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">{t('learning.pomodoro.nextLongRestIn')}</p>
           <p className="text-xl font-bold text-foreground">
-            {4 - (completedSessionsCount % 4 === 0 && completedSessionsCount > 0 ? 4 : completedSessionsCount % 4)} sessions
+            {t('learning.pomodoro.sessionsRemaining', {
+              count: 4 - (completedSessionsCount % 4 === 0 && completedSessionsCount > 0 ? 4 : completedSessionsCount % 4),
+            })}
           </p>
         </div>
       </div>

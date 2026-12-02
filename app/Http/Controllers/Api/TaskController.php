@@ -263,7 +263,7 @@ class TaskController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Task created successfully',
-            'data' => $task->load(['category', 'project', 'goal', 'subtasks', 'tags', 'dependencies', 'dependents']),
+            'data' => $task->load(['category', 'project', 'goal', 'subtasks', 'tags', 'dependencies', 'dependents', 'assignee:id,name,email,avatar']),
         ], 201);
     }
 
@@ -451,7 +451,7 @@ class TaskController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Task updated successfully',
-            'data' => $task->load(['category', 'project', 'goal', 'subtasks', 'tags', 'dependencies', 'dependents']),
+            'data' => $task->load(['category', 'project', 'goal', 'subtasks', 'tags', 'dependencies', 'dependents', 'assignee:id,name,email,avatar']),
         ]);
     }
 
@@ -512,7 +512,7 @@ class TaskController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Task status updated',
-            'data' => $task->fresh()->load(['category', 'project', 'goal', 'subtasks', 'tags', 'dependencies', 'dependents']),
+            'data' => $task->fresh()->load(['category', 'project', 'goal', 'subtasks', 'tags', 'dependencies', 'dependents', 'assignee:id,name,email,avatar']),
         ]);
     }
 

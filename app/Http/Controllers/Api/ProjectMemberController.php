@@ -38,7 +38,7 @@ class ProjectMemberController extends Controller
         // Ensure project owner is in project_members
         $this->ensureOwnerMember($project);
 
-        $members = ProjectMember::with(['user:id,name,email', 'projectRole'])
+        $members = ProjectMember::with(['user:id,name,email,avatar', 'projectRole'])
             ->where('project_id', $project->id)
             ->get()
             ->map(function ($member) use ($project) {
@@ -52,6 +52,7 @@ class ProjectMemberController extends Controller
                     'user_id' => $member->user_id,
                     'name' => $member->user->name ?? 'Unknown User',
                     'email' => $member->user->email ?? '',
+                    'avatar' => $member->user->avatar ?? null,
                     'role_id' => $member->role_id,
                     'role' => $roleSlug,
                     'role_name' => $roleName,

@@ -1,0 +1,681 @@
+{
+  "workspace": {
+    "status": {
+      "todo": "Akan Dikerjakan",
+      "in_progress": "Sedang Berjalan",
+      "in_review": "Dalam Tinjauan",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan",
+      "planning": "Perencanaan",
+      "on_hold": "Ditunda"
+    },
+    "priority": {
+      "low": "Rendah",
+      "medium": "Sedang",
+      "high": "Tinggi",
+      "urgent": "Mendesak"
+    },
+    "health": {
+      "on_track": "Sesuai Jalur",
+      "at_risk": "Berisiko",
+      "off_track": "Keluar Jalur"
+    },
+    "recurrence": {
+      "daily": "Harian",
+      "weekly": "Mingguan",
+      "monthly": "Bulanan"
+    }
+  },
+  "dashboard": {
+    "hero": {
+      "title": "Selamat datang kembali di ruang kerja Anda!",
+      "summary": "Anda memiliki <tasksSpan><tasksNum/> tugas</tasksSpan> yang sedang berjalan, <examsSpan><examsNum/> ujian terjadwal</examsSpan>, dan <hoursSpan><hoursNum/> jam</hoursSpan> belajar.",
+      "newTask": "Tugas Baru",
+      "exams": "Ujian",
+      "alerts": "Peringatan"
+    },
+    "insights": {
+      "detail": "Detail"
+    },
+    "metrics": {
+      "taskCompletion": "Penyelesaian Tugas",
+      "activeProjects": "Proyek Aktif",
+      "avgProgress": "Rata-rata {{percent}}%",
+      "habitStreaks": "Runtutan Kebiasaan",
+      "daysShort": "{{count}}h",
+      "todayCount": "{{count}} hari ini",
+      "upcomingExams": "Ujian Mendatang",
+      "activeWindow": "Periode Aktif",
+      "studySessions": "Sesi Belajar",
+      "hoursShort": "{{count}}j",
+      "deepFocus": "Fokus mendalam"
+    },
+    "todayPriorities": {
+      "title": "Prioritas & Tenggat Hari Ini",
+      "viewAll": "Lihat semua tugas",
+      "generalTask": "Tugas Umum",
+      "dueAt": "Tenggat {{time}}",
+      "dueToday": "Tenggat Hari Ini",
+      "empty": "Tidak ada tugas prioritas yang dijadwalkan hari ini. Kerja bagus!"
+    },
+    "activeProjects": {
+      "title": "Proyek Aktif",
+      "viewAll": "Semua proyek",
+      "progress": "Progres",
+      "tasksRatio": "{{completed}}/{{total}} Tugas",
+      "noDate": "Tanpa tanggal",
+      "empty": "Tidak ada proyek aktif yang sedang berjalan."
+    },
+    "velocity": {
+      "title": "Kecepatan Penyelesaian Mingguan",
+      "subtitle": "Tugas yang diselesaikan selama 7 hari terakhir."
+    },
+    "habits": {
+      "title": "Runtutan Kebiasaan",
+      "all": "Semua",
+      "done": "Selesai ✓",
+      "check": "Tandai",
+      "empty": "Belum ada kebiasaan yang terdaftar."
+    },
+    "goals": {
+      "title": "Target & OKR",
+      "all": "Semua",
+      "empty": "Belum ada target aktif yang dikonfigurasi."
+    },
+    "exams": {
+      "title": "Ujian Mendatang",
+      "portal": "Portal",
+      "meta": "{{minutes}} menit • Kelulusan: {{score}}%",
+      "prepare": "Persiapan",
+      "empty": "Tidak ada ujian terjadwal dalam periode ini."
+    }
+  },
+  "projects": {
+    "page": {
+      "title": "Manajemen Proyek",
+      "subtitle": "Pantau inisiatif bertahap, awasi pencapaian & tugas, dan selaraskan alur kerja kolaboratif."
+    },
+    "tabs": {
+      "active": "Aktif",
+      "archived": "Diarsipkan ({{count}})"
+    },
+    "actions": {
+      "newProject": "Proyek Baru",
+      "createProject": "Buat Proyek",
+      "saveChanges": "Simpan Perubahan"
+    },
+    "kpi": {
+      "activeProjects": "Proyek Aktif",
+      "completed": "Selesai",
+      "onTrack": "Sesuai Jalur",
+      "atRiskAttention": "Berisiko / Perlu Perhatian"
+    },
+    "filters": {
+      "searchPlaceholder": "Cari proyek...",
+      "allStatuses": "Semua Status",
+      "allHealth": "Semua Kondisi",
+      "healthOnTrack": "🟢 Sesuai Jalur",
+      "healthAtRisk": "🟡 Berisiko",
+      "healthOffTrack": "🔴 Keluar Jalur"
+    },
+    "empty": {
+      "archivedTitle": "Tidak ada proyek yang diarsipkan",
+      "archivedDesc": "Anda belum mengarsipkan proyek apa pun.",
+      "defaultTitle": "Proyek tidak ditemukan",
+      "defaultDesc": "Buat proyek pertama Anda untuk mengatur target tim dan pencapaian."
+    },
+    "card": {
+      "manageTeamTooltip": "Kelola Tim & Peran",
+      "editTooltip": "Edit Proyek",
+      "restoreTooltip": "Pulihkan Proyek",
+      "archiveTooltip": "Arsipkan Proyek",
+      "deleteTooltip": "Hapus Proyek",
+      "unifiedProgress": "Progres Terpadu",
+      "milestonesCount": "Pencapaian ({{completed}}/{{total}})",
+      "deleteMilestoneTooltip": "Hapus pencapaian",
+      "addMilestonePlaceholder": "Tambah pencapaian...",
+      "addMilestoneButton": "Tambah",
+      "dueDate": "Tenggat {{date}}",
+      "noDeadline": "Tanpa tenggat waktu",
+      "membersCount_one": "{{count}} anggota",
+      "membersCount_other": "{{count}} anggota",
+      "viewTasks": "Lihat {{count}} Tugas"
+    },
+    "modal": {
+      "editTitle": "Edit Proyek",
+      "createTitle": "Buat Proyek Baru",
+      "titleLabel": "Judul Proyek",
+      "titlePlaceholder": "mis. Sprint Desain Ulang Aplikasi Seluler",
+      "descriptionLabel": "Deskripsi",
+      "descriptionPlaceholder": "Uraikan hasil proyek dan kriteria keberhasilan...",
+      "statusLabel": "Status",
+      "healthLabel": "Status Kondisi",
+      "priorityLabel": "Prioritas",
+      "goalLabel": "Hubungkan ke Target / OKR",
+      "noGoal": "Tanpa Target Tertaut",
+      "startDateLabel": "Tanggal Mulai",
+      "deadlineLabel": "Tenggat Waktu",
+      "categoryLabel": "Kategori (Opsional)",
+      "noCategory": "Tanpa Kategori"
+    },
+    "toasts": {
+      "updated": "Proyek berhasil diperbarui",
+      "created": "Proyek berhasil dibuat",
+      "saveError": "Gagal menyimpan proyek.",
+      "deleteMilestoneError": "Gagal menghapus pencapaian.",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus proyek ini?",
+      "deleted": "Proyek berhasil dihapus",
+      "deleteError": "Gagal menghapus proyek."
+    },
+    "detail": {
+      "fallbackDescription": "Proyek kolaboratif",
+      "closeAria": "Tutup modal",
+      "tabs": {
+        "overview": "Ringkasan",
+        "tasks": "Tugas",
+        "members": "Anggota",
+        "roles": "Peran & Izin",
+        "notes": "Catatan",
+        "reports": "Laporan",
+        "activity": "Aktivitas",
+        "settings": "Pengaturan"
+      },
+      "overview": {
+        "overallProgress": "Progres Keseluruhan",
+        "completedLabel": "selesai",
+        "projectHealth": "Kondisi Proyek",
+        "priorityPrefix": "Prioritas:",
+        "deadline": "Tenggat Waktu",
+        "noDeadline": "Tidak ada",
+        "startPrefix": "Mulai: {{date}}",
+        "milestonesTitle": "Pencapaian Proyek",
+        "noMilestones": "Belum ada pencapaian dalam proyek ini."
+      },
+      "tasks": {
+        "title": "Tugas Proyek ({{count}})",
+        "manageLink": "Kelola di Halaman Tugas",
+        "empty": "Belum ada tugas dalam proyek ini.",
+        "noDescription": "Tidak ada deskripsi"
+      },
+      "members": {
+        "title": "Anggota Tim ({{count}})"
+      },
+      "roles": {
+        "title": "Matriks Peran & Izin",
+        "subtitle": "Konfigurasikan peran dan izin untuk proyek ini.",
+        "addRole": "Tambah Peran",
+        "builtin": "Bawaan",
+        "noDescription": "Tidak ada deskripsi",
+        "membersCount_one": "{{count}} anggota",
+        "membersCount_other": "{{count}} anggota",
+        "edit": "Edit",
+        "matrixTitle": "Matriks Izin Proyek",
+        "loadingMatrix": "Memuat matriks izin..."
+      },
+      "notes": {
+        "title": "Catatan & Dokumentasi Proyek ({{count}})",
+        "openModule": "Buka Modul Catatan",
+        "empty": "Belum ada catatan untuk proyek ini.",
+        "pinned": "📌 Disematkan",
+        "emptyContent": "Kosong",
+        "meta": "Versi {{version}} • {{status}}"
+      },
+      "reports": {
+        "title": "Laporan Proyek ({{count}})",
+        "openModule": "Buka Modul Laporan",
+        "empty": "Belum ada laporan untuk proyek ini.",
+        "meta": "{{type}} • Penulis: {{author}}",
+        "defaultAuthor": "Pengguna"
+      },
+      "settings": {
+        "title": "Pengaturan Proyek",
+        "nameLabel": "Nama Proyek",
+        "descriptionLabel": "Deskripsi",
+        "statusLabel": "Status",
+        "healthLabel": "Kondisi",
+        "priorityLabel": "Prioritas",
+        "saveChanges": "Simpan Perubahan"
+      },
+      "toasts": {
+        "settingsSaved": "Pengaturan proyek berhasil disimpan.",
+        "settingsError": "Gagal menyimpan pengaturan."
+      }
+    },
+    "members": {
+      "ownerRole": "Pemilik",
+      "subtitle": "Kelola anggota tim, undang kolaborator, dan konfigurasikan matriks izin peran",
+      "closeAria": "Tutup modal",
+      "tabs": {
+        "members": "Anggota Tim",
+        "invitations": "Undangan",
+        "roles": "Peran & Izin"
+      },
+      "loading": "Memuat data keanggotaan...",
+      "searchPlaceholder": "Cari anggota berdasarkan nama atau email...",
+      "inviteButton": "Undang Anggota",
+      "emptySearch": "Tidak ada anggota yang cocok dengan pencarian Anda.",
+      "changeRoleTooltip": "Ubah Peran Anggota",
+      "removeTooltip": "Hapus dari Proyek",
+      "invitations": {
+        "title": "Kirim Undangan Baru",
+        "emailPlaceholder": "nama@email.com",
+        "sendButton": "Undang",
+        "activeTitle": "Undangan Aktif ({{count}})",
+        "empty": "Tidak ada undangan aktif saat ini.",
+        "roleMeta": "Peran: <role>{{role}}</role> • Diundang oleh {{inviter}}",
+        "defaultInviter": "Admin",
+        "copied": "Disalin",
+        "copyLink": "Salin Tautan",
+        "cancelTooltip": "Batalkan Undangan"
+      },
+      "roles": {
+        "title": "Peran Proyek",
+        "subtitle": "Peran bawaan sistem mencakup set izin default, sedangkan peran kustom dapat dikonfigurasi sepenuhnya.",
+        "createCustom": "Buat Peran Kustom",
+        "builtin": "Bawaan",
+        "custom": "Kustom",
+        "noDescription": "Tidak ada deskripsi",
+        "fullAccess": "Akses Penuh (*)",
+        "permissionsCount": "{{count}} Izin",
+        "viewPermissions": "Lihat Izin",
+        "edit": "Edit",
+        "view": "Lihat",
+        "deleteTooltip": "Hapus Peran",
+        "builtinTag": "(Bawaan)",
+        "customTag": "(Kustom)"
+      },
+      "footer": {
+        "currentRole": "Peran Anda saat ini:",
+        "done": "Selesai"
+      },
+      "removeModal": {
+        "title": "Hapus Anggota?",
+        "message": "Hapus <name>{{name}}</name> dari proyek ini? Akses ke tugas dan laporan proyek akan segera dicabut.",
+        "removing": "Menghapus...",
+        "remove": "Hapus"
+      },
+      "changeRoleModal": {
+        "title": "Ubah Peran Anggota",
+        "subtitle": "Pilih peran baru untuk <name>{{name}}</name>",
+        "selectLabel": "Pilih Peran",
+        "saving": "Menyimpan...",
+        "apply": "Terapkan Peran"
+      },
+      "toasts": {
+        "emailRequired": "Silakan masukkan alamat email untuk diundang.",
+        "inviteSent": "Undangan berhasil dikirim!",
+        "inviteError": "Gagal mengirim undangan.",
+        "inviteCancelled": "Undangan dibatalkan.",
+        "inviteCancelError": "Gagal membatalkan undangan.",
+        "linkCopied": "Tautan undangan disalin ke papan klip!",
+        "memberRemoved": "Anggota '{{name}}' telah dihapus dari proyek.",
+        "removeError": "Gagal menghapus anggota.",
+        "roleUpdated": "Peran anggota berhasil diperbarui.",
+        "roleUpdateError": "Gagal memperbarui peran anggota.",
+        "deleteRoleConfirm": "Hapus peran '{{name}}'? Tindakan ini tidak dapat dibatalkan.",
+        "roleDeleted": "Peran '{{name}}' berhasil dihapus.",
+        "roleDeleteError": "Gagal menghapus peran."
+      }
+    }
+  },
+  "roles": {
+    "matrix": {
+      "selectedLabel": "Izin Dipilih:",
+      "fullAccess": "Akses Penuh (*)",
+      "selectedCount": "{{selected}} dari {{total}}",
+      "selectAll": "Pilih Semua",
+      "clearAll": "Hapus Semua",
+      "clear": "Hapus",
+      "ownerOnly": "Khusus Pemilik"
+    },
+    "modal": {
+      "colors": {
+        "indigo": "Nila",
+        "sky": "Biru Langit",
+        "emerald": "Zamrud",
+        "amber": "Kuning Sawo",
+        "rose": "Mawar",
+        "violet": "Ungu",
+        "pink": "Merah Muda",
+        "teal": "Hijau Kebiruan",
+        "slate": "Abu-abu Batu"
+      },
+      "editTitle": "Edit Peran: {{name}}",
+      "createTitle": "Buat Peran Kustom",
+      "editSubtitle": "Sesuaikan matriks izin dan atribut peran proyek",
+      "createSubtitle": "Tentukan peran baru beserta tingkat akses anggota",
+      "closeAria": "Tutup modal",
+      "protectedTitle": "Peran Pemilik Terlindungi",
+      "protectedDesc": "Peran Pemilik memiliki akses penuh (*) ke semua modul proyek dan tidak dapat dibatasi untuk menjaga integritas kepemilikan proyek.",
+      "nameLabel": "Nama Peran",
+      "namePlaceholder": "mis. Manajer Proyek, Insinyur QA",
+      "slugLabel": "Slug Pengenal",
+      "slugPlaceholder": "mis. manajer-proyek",
+      "descriptionLabel": "Deskripsi Peran",
+      "descriptionPlaceholder": "Jelaskan cakupan tanggung jawab untuk peran ini...",
+      "colorLabel": "Warna Lencana",
+      "matrixTitle": "Matriks Izin Modul",
+      "ownerAllEnabled": "Semua Izin Diaktifkan Secara Otomatis",
+      "saveChanges": "Simpan Perubahan",
+      "createRole": "Buat Peran",
+      "unsaved": {
+        "title": "Perubahan Belum Disimpan",
+        "description": "Anda memiliki perubahan izin yang belum disimpan. Yakin ingin keluar?",
+        "keepEditing": "Lanjutkan Mengedit",
+        "discard": "Buang Perubahan"
+      },
+      "toasts": {
+        "nameRequired": "Nama peran wajib diisi.",
+        "ownerProtected": "Peran Pemilik dilindungi oleh sistem.",
+        "updated": "Peran '{{name}}' berhasil diperbarui.",
+        "created": "Peran baru '{{name}}' berhasil dibuat.",
+        "saveError": "Gagal menyimpan konfigurasi peran."
+      }
+    }
+  },
+  "tasks": {
+    "searchPlaceholder": "Cari di sini...",
+    "filterButton": "Filter",
+    "filterPopover": {
+      "title": "Filter Tugas",
+      "reset": "Atur Ulang",
+      "priority": "Prioritas",
+      "allPriorities": "Semua",
+      "tags": "Tag",
+      "allTags": "Semua Tag"
+    },
+    "newTask": "Tugas Baru",
+    "tabs": {
+      "kanban": "Kanban",
+      "table": "Tabel",
+      "list": "Daftar",
+      "timelines": "Linimasa"
+    },
+    "empty": {
+      "title": "Tugas tidak ditemukan",
+      "description": "Buat tugas pertama Anda untuk mulai mengatur pekerjaan dan kolaborasi.",
+      "action": "Buat Tugas Baru"
+    },
+    "bulk": {
+      "selected_one": "{{count}} tugas dipilih",
+      "selected_other": "{{count}} tugas dipilih",
+      "markComplete": "Tandai Selesai",
+      "delete": "Hapus",
+      "clearAria": "Hapus pilihan"
+    },
+    "buckets": {
+      "overdue": "Terlambat",
+      "today": "Jadwal Hari Ini",
+      "thisWeek": "Mendatang (7 Hari)",
+      "later": "Jangka Panjang",
+      "noDate": "Tanpa Tenggat Waktu"
+    },
+    "createModal": {
+      "title": "Buat Tugas Baru",
+      "taskTitleLabel": "Judul Tugas",
+      "taskTitlePlaceholder": "mis. Siapkan Desain Arsitektur",
+      "descriptionLabel": "Deskripsi",
+      "descriptionPlaceholder": "Berikan konteks atau instruksi untuk tugas ini...",
+      "priorityLabel": "Prioritas",
+      "statusLabel": "Status",
+      "projectLabel": "Tautan Proyek",
+      "noProject": "Tanpa Proyek",
+      "goalLabel": "Tautan Target / OKR",
+      "noGoal": "Tanpa Target",
+      "dueDateLabel": "Tenggat Waktu",
+      "recurrenceTitle": "Mesin Tugas Berulang",
+      "repeatPattern": "Pola Pengulangan:",
+      "criteriaTitle": "Kriteria Penyelesaian",
+      "requiresReport": "Memerlukan Laporan Kerja yang Disetujui",
+      "requiresReview": "Memerlukan Tinjauan",
+      "tagsLabel": "Tag (dipisahkan koma)",
+      "tagsPlaceholder": "mis. Frontend, API, Sprint-3",
+      "subtasksLabel": "Daftar Periksa Subtugas",
+      "addItem": "Tambah Item",
+      "subtaskPlaceholder": "Subtugas {{index}}",
+      "removeSubtaskAria": "Hapus subtugas",
+      "submit": "Buat Tugas"
+    },
+    "detailModal": {
+      "title": "Detail Tugas",
+      "titleLabel": "Judul",
+      "titlePlaceholder": "Judul tugas",
+      "descriptionLabel": "Deskripsi",
+      "descriptionPlaceholder": "Deskripsi",
+      "statusLabel": "Status",
+      "priorityLabel": "Prioritas",
+      "projectLabel": "Proyek",
+      "noProject": "Tanpa Proyek",
+      "goalLabel": "Target / OKR",
+      "noGoal": "Tanpa Target",
+      "dueDateLabel": "Tenggat Waktu",
+      "requiresReportTitle": "Memerlukan Laporan & Persetujuan (Gatekeeping)",
+      "requiresReportDesc": "Tugas tidak dapat diselesaikan sebelum laporan penyelesaian disetujui oleh peninjau.",
+      "requiresReviewTitle": "Memerlukan Tinjauan",
+      "requiresReviewDesc": "Tugas tidak dapat diselesaikan sebelum proses peninjauan disetujui.",
+      "linkedNotes": "Catatan Tertaut ({{count}})",
+      "openNotes": "Buka Catatan",
+      "noNotes": "Belum ada catatan yang ditautkan ke tugas ini.",
+      "workReports": "Laporan Kerja & Persetujuan ({{count}})",
+      "openReports": "Buka Laporan",
+      "reportVersion": "Versi {{version}}",
+      "noReports": "Belum ada laporan penyelesaian yang dikirim.",
+      "subtasksHeading": "Subtugas ({{completed}}/{{total}})",
+      "noSubtasks": "Belum ada subtugas yang ditambahkan.",
+      "addSubtaskPlaceholder": "Tambah item subtugas baru...",
+      "addSubtaskButton": "Tambah",
+      "deleteTask": "Hapus Tugas",
+      "saveChanges": "Simpan Perubahan"
+    },
+    "toasts": {
+      "updated": "Tugas berhasil diperbarui",
+      "updateError": "Gagal menyimpan perubahan tugas.",
+      "created": "Tugas berhasil dibuat",
+      "quickCreated": "Tugas baru berhasil dibuat.",
+      "createError": "Gagal membuat tugas.",
+      "blockedPrereq": "Tugas tidak dapat diselesaikan karena tugas prasyarat masih belum selesai.",
+      "moveError": "Gagal memindahkan tugas.",
+      "statusError": "Gagal memperbarui status tugas.",
+      "genericUpdateError": "Gagal memperbarui tugas.",
+      "scheduleUpdated": "Jadwal tugas berhasil diperbarui.",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus tugas ini?",
+      "deleted": "Tugas berhasil dihapus",
+      "deleteError": "Gagal menghapus tugas.",
+      "bulkDeleteConfirm": "Hapus {{count}} tugas yang dipilih?",
+      "bulkPartial": "{{succeeded}} berhasil, {{failed}} gagal: {{reason}}",
+      "bulkSuccess": "Tindakan massal berhasil diselesaikan.",
+      "bulkError": "Gagal memproses tindakan massal."
+    },
+    "kanban": {
+      "progressTitle": "Progres Alur Kerja Kanban",
+      "progressSummary": "{{completed}} dari {{total}} tugas selesai",
+      "moveLeftTooltip": "Geser kolom ke kiri",
+      "moveRightTooltip": "Geser kolom ke kanan",
+      "setWipTooltip": "Atur Batas WIP",
+      "wipExceeded": "Batas WIP Terlampaui ({{current}} > {{limit}})!",
+      "wipLabel": "Batas WIP:",
+      "wipPlaceholder": "0 (tak terbatas)",
+      "projectTooltip": "Proyek: {{title}}",
+      "deleteTaskTooltip": "Hapus tugas",
+      "waitingDependencies_one": "Menunggu {{count}} dependensi",
+      "waitingDependencies_other": "Menunggu {{count}} dependensi",
+      "subtasks": "Subtugas",
+      "noDueDate": "Tanpa tenggat waktu",
+      "assignedTo": "Ditugaskan kepada: {{name}}",
+      "unassigned": "Belum ditugaskan",
+      "quickAddPlaceholder": "Ketik judul tugas baru... (Enter)",
+      "add": "Tambah",
+      "addTask": "Tambah Tugas"
+    },
+    "list": {
+      "allTasks": "Semua Tugas ({{count}})",
+      "collapseAll": "Ciutkan Semua",
+      "expandAll": "Bentangkan Semua",
+      "addTask": "Tambah Tugas",
+      "quickAddPlaceholder": "Ketik judul tugas baru... (Enter)",
+      "markIncomplete": "Tandai belum selesai",
+      "markCompleted": "Tandai selesai",
+      "addSubtask": "Tambah subtugas",
+      "deleteTaskTooltip": "Hapus tugas",
+      "deleteSubtaskTooltip": "Hapus subtugas",
+      "newSubtaskPlaceholder": "Judul subtugas baru... (Enter)",
+      "toasts": {
+        "subtaskToggleError": "Gagal memperbarui status subtugas",
+        "subtaskDeleted": "Subtugas dihapus",
+        "subtaskDeleteError": "Gagal menghapus subtugas",
+        "subtaskAdded": "Subtugas berhasil ditambahkan",
+        "subtaskAddError": "Gagal menambahkan subtugas"
+      }
+    },
+    "table": {
+      "groupByLabel": "Kelompokkan menurut:",
+      "groupBy": {
+        "project": "Proyek",
+        "status": "Status",
+        "priority": "Prioritas",
+        "none": "Datar"
+      },
+      "groups": {
+        "allTasks": "Semua Tugas",
+        "other": "Lainnya",
+        "noProject": "Tanpa Proyek",
+        "priorityGroup": "Prioritas {{priority}}"
+      },
+      "columnsButton": "Kolom",
+      "showColumns": "Tampilkan Kolom",
+      "columns": {
+        "taskName": "Nama Tugas",
+        "assignee": "Penerima Tugas",
+        "status": "Status",
+        "priority": "Prioritas",
+        "category": "Kategori",
+        "subtasks": "Subtugas",
+        "dueDate": "Tenggat Waktu",
+        "actions": "Tindakan"
+      },
+      "bulk": {
+        "selected_one": "tugas dipilih",
+        "selected_other": "tugas dipilih",
+        "markCompleted": "Tandai Selesai",
+        "setInProgress": "Atur Sedang Berjalan",
+        "setUrgent": "Atur Mendesak",
+        "delete": "Hapus",
+        "clearTooltip": "Hapus pilihan"
+      },
+      "addToGroupTooltip": "Tambah tugas ke grup ini",
+      "quickEditTooltip": "Edit cepat judul",
+      "unassigned": "Belum ditugaskan",
+      "deleteTaskTooltip": "Hapus Tugas",
+      "newTaskPlaceholder": "Judul tugas baru... (Enter)",
+      "addNewTask": "Tambah tugas baru"
+    },
+    "timelines": {
+      "shiftBackward": "Geser ke belakang",
+      "today": "Hari Ini",
+      "shiftForward": "Geser ke depan",
+      "zoom": {
+        "D": "Tampilan Harian",
+        "W": "Tampilan Mingguan",
+        "M": "Tampilan Bulanan",
+        "Q": "Tampilan Kuartalan",
+        "Y": "Tampilan Tahunan"
+      },
+      "zoomShort": {
+        "D": "H",
+        "W": "M",
+        "M": "B",
+        "Q": "K",
+        "Y": "T"
+      },
+      "milestoneTooltip": "Pencapaian: {{title}}",
+      "changeStartDate": "Ubah Tanggal Mulai",
+      "changeDueDate": "Ubah Tenggat Waktu",
+      "stats": {
+        "tasks": "{{count}} tugas",
+        "dependencies": "{{count}} dependensi",
+        "milestones": "{{count}} pencapaian"
+      },
+      "legend": {
+        "inProgress": "Sedang Berjalan",
+        "conflict": "Konflik Jadwal",
+        "milestone": "Pencapaian"
+      }
+    }
+  },
+  "calendar": {
+    "page": {
+      "title": "Kalender & Jadwal",
+      "subtitle": "Jadwal terpadu yang menyinkronkan tenggat tugas, pengiriman proyek, dan ujian terjadwal."
+    },
+    "controls": {
+      "today": "Hari Ini",
+      "previousMonth": "Bulan Sebelumnya",
+      "nextMonth": "Bulan Berikutnya"
+    },
+    "legend": {
+      "taskDeadline": "Tenggat Tugas",
+      "projectDelivery": "Pengiriman Proyek",
+      "examinationDate": "Tanggal Ujian",
+      "studySession": "Sesi Belajar",
+      "habitLogged": "Kebiasaan Tercatat"
+    },
+    "grid": {
+      "itemsCount": "{{count}} item",
+      "moreEvents": "+{{count}} lainnya"
+    },
+    "modal": {
+      "title": "Jadwal untuk {{date}}",
+      "description": "Rincian tugas terjadwal, pengiriman, sesi, dan ujian.",
+      "emptyTitle": "Tidak ada acara terjadwal pada hari ini",
+      "emptyDescription": "Tugas dengan tenggat waktu atau ujian terjadwal akan otomatis muncul di sini.",
+      "types": {
+        "task": "Tugas",
+        "examination": "Ujian",
+        "project": "Pengiriman Proyek",
+        "studySession": "Sesi Belajar",
+        "habit": "Rutinitas Kebiasaan"
+      },
+      "viewLink": "Lihat",
+      "allDay": "Sepanjang Hari"
+    }
+  },
+  "categories": {
+    "page": {
+      "title": "Kategori & Tag",
+      "subtitle": "Atur tugas, proyek, dan materi belajar dengan kategori divisi dan tag kustom."
+    },
+    "actions": {
+      "newCategory": "Kategori Baru"
+    },
+    "sections": {
+      "categoriesTitle": "Kategori Divisi ({{count}})",
+      "loading": "Memuat kategori...",
+      "empty": "Belum ada kategori yang dibuat.",
+      "tasksCount": "{{count}} tugas",
+      "editTooltip": "Edit Kategori",
+      "deleteTooltip": "Hapus Kategori",
+      "tagsTitle": "Tag Cepat ({{count}})",
+      "tagPlaceholder": "Tambah nama tag baru...",
+      "addTag": "Tambah Tag",
+      "deleteTagAria": "Hapus tag {{name}}"
+    },
+    "modal": {
+      "createTitle": "Buat Kategori",
+      "createDescription": "Tambahkan pengelompokan divisi atau mata pelajaran.",
+      "createSubmit": "Buat Kategori",
+      "editTitle": "Edit Kategori",
+      "editDescription": "Perbarui nama dan warna aksen untuk \"{{name}}\".",
+      "editSubmit": "Simpan Perubahan",
+      "nameLabel": "Nama Kategori",
+      "namePlaceholder": "mis. Administrator, Teknik, Pemasaran",
+      "colorLabel": "Warna Aksen"
+    },
+    "toasts": {
+      "createCategoryError": "Gagal membuat kategori.",
+      "updateCategoryError": "Gagal memperbarui kategori.",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus kategori ini?",
+      "deleteCategoryError": "Gagal menghapus kategori.",
+      "createTagError": "Gagal membuat tag."
+    }
+  }
+}

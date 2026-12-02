@@ -8,12 +8,15 @@ import api, { extractApiErrorMessage } from '@/lib/api';
 import { showToast } from '@/components/ui/Toast';
 import { SettingsNav } from '@/components/settings/SettingsNav';
 import { ProfileSection } from '@/components/settings/ProfileSection';
+import { LanguageSection } from '@/components/settings/LanguageSection';
 import { AppearanceSection } from '@/components/settings/AppearanceSection';
 import { NotificationSection } from '@/components/settings/NotificationSection';
 import { SecuritySection } from '@/components/settings/SecuritySection';
 import { WorkspaceSection } from '@/components/settings/WorkspaceSection';
 import { DataPrivacySection } from '@/components/settings/DataPrivacySection';
 import { AboutSection } from '@/components/settings/AboutSection';
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { useTranslation } from 'react-i18next';
 import {
   SettingsTabId,
   UserProfileData,
@@ -22,6 +25,7 @@ import {
 
 const VALID_TABS: SettingsTabId[] = [
   'profile',
+  'language',
   'appearance',
   'notifications',
   'security',
@@ -31,6 +35,8 @@ const VALID_TABS: SettingsTabId[] = [
 ];
 
 function SettingsContent() {
+  const { t } = useTranslation();
+  const { syncFromServerPreferences } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -56,7 +62,8 @@ function SettingsContent() {
     interface_density: 'comfortable',
     accent_color: 'sky',
     reduced_motion: false,
-    language: 'id',
+    language: null,
+    language_mode: 'auto',
   });
 
   // Sync tab with URL
@@ -108,11 +115,12 @@ function SettingsContent() {
             ...prev,
             ...s.preferences,
           }));
+          await syncFromServerPreferences(s.preferences);
         }
       }
     } catch (err) {
       console.error('Failed to load settings data:', err);
-      showToast(extractApiErrorMessage(err, 'Failed to load settings data.'), 'error');
+      showToast(extractApiErrorMessage(err, t('settings.loadError')), 'error');
     } finally {
       setLoading(false);
     }
@@ -143,17 +151,17 @@ function SettingsContent() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
-                Settings Center
+                {t('settings.page.title')}
               </h1>
               <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                Manage your profile, security, notifications, interface theme, and Tuntas workspace preferences.
+                {t('settings.page.subtitle')}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-border">
-              Timezone: {user.timezone || 'Asia/Jakarta'}
+              {t('settings.page.timezoneBadge', { timezone: user.timezone || 'Asia/Jakarta' })}
             </span>
           </div>
         </div>
@@ -195,6 +203,13 @@ function SettingsContent() {
                   />
                 )}
 
+                {activeTab === 'language' && (
+                  <LanguageSection
+                    preferences={preferences}
+                    onPreferencesUpdated={handlePreferencesUpdated}
+                  />
+                )}
+
                 {activeTab === 'appearance' && (
                   <AppearanceSection
                     preferences={preferences}
@@ -228,11 +243,12 @@ function SettingsContent() {
 }
 
 export default function SettingsPage() {
+  const { t } = useTranslation();
   return (
     <Suspense
       fallback={
         <div className="max-w-6xl mx-auto p-8 text-center text-xs text-neutral-500 dark:text-neutral-400 animate-pulse">
-          Loading Settings Center...
+          {t('settings.page.loading')}
         </div>
       }
     >

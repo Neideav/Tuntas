@@ -3,6 +3,7 @@
 import React, { forwardRef, useState, useId } from 'react';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 
 interface PasswordInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -27,6 +28,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     },
     ref
   ) => {
+    const { t } = useTranslation();
     const [isFocused, setIsFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const reactGeneratedId = useId();
@@ -54,7 +56,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           }`}
         >
           {label}
-          {required && <span className="text-rose-500 ml-1" aria-hidden="true">*</span>}
+          {required && <span className="text-rose-500 ms-1" aria-hidden="true">*</span>}
         </label>
 
         <div className="relative flex items-center">
@@ -67,7 +69,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : undefined}
             aria-required={required}
-            className={`w-full bg-transparent py-2 pr-9 text-sm font-medium text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden border-b transition-colors tracking-normal pointer-events-auto disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full bg-transparent py-2 pe-9 text-sm font-medium text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-hidden border-b transition-colors tracking-normal pointer-events-auto disabled:opacity-50 disabled:cursor-not-allowed ${
               error
                 ? 'border-rose-500 dark:border-rose-400'
                 : isFocused
@@ -90,8 +92,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             onMouseDown={(e) => e.preventDefault()}
             onClick={toggleVisibility}
             disabled={disabled}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute right-0 text-neutral-400 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-white transition p-2 cursor-pointer focus:outline-hidden disabled:opacity-40 disabled:cursor-not-allowed"
+            aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+            className="absolute end-0 text-neutral-400 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-white transition p-2 cursor-pointer focus:outline-hidden disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
