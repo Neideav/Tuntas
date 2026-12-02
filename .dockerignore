@@ -1,31 +1,56 @@
 # Version control
 .git
 .gitignore
+.gitattributes
 .github
 
 # Environment & secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Host ops, docs & container orchestration (not needed inside app container)
+Dockerfile
+docker-compose.yml
+docker/nginx/
+deploy.sh
+auto-deploy.sh
+diagnose.sh
+scripts/
+docs/
+/*.md
 
 # PHP / Composer
 vendor/
+**/vendor/
 composer.lock.backup
+bootstrap/cache/*.php
 storage/*.key
 storage/logs/*.log
+storage/pail/
 storage/framework/*.txt
 storage/framework/*.lock
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
+storage/framework/testing/*
+public/build/
+public/hot
+public/storage
 
 # Node / Frontend
 node_modules/
+**/node_modules/
+.pnpm-store/
 .next/
 src/.next/
+**/.next/
 out/
 build/
 dist/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -39,10 +64,13 @@ database/*.sqlite-wal
 
 # Testing & Coverage
 tests/
+phpunit.xml
 phpunit.xml.bak
 .phpunit.result.cache
+.phpunit.cache/
 
 # IDE & OS
+.editorconfig
 .idea/
 .vscode/
 *.swp
