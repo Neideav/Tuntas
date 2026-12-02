@@ -1,22 +1,80 @@
-# ⚡ Tuntas — Enterprise-Grade Productivity, LMS & Examination Platform
+<h1 align="center">TUNTAS</h1>
+
+<div align="center">
+
+[![Release](https://img.shields.io/badge/release-v2.0.0--GA-06B6D4?style=flat-square)](./RELEASE_NOTES.md)
+[![Tests](https://img.shields.io/badge/tests-97%20passed%20(847%20assertions)-brightgreen?style=flat-square)](#testing)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![Tailwind](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+
+[![Monorepo](https://img.shields.io/badge/architecture-monorepo-ff8c00?style=flat-square)](#module-integration-map)
+[![Multi-tenant](https://img.shields.io/badge/multi--tenant-strict%20isolation-ff8c00?style=flat-square)](#key-modules)
+[![Exams](https://img.shields.io/badge/exams-anti--leak%20snapshots-8957e5?style=flat-square)](#key-modules)
+[![Analytics](https://img.shields.io/badge/analytics-deterministic%2C%20rule--based-00b3a4?style=flat-square)](#key-modules)
+[![Docker](https://img.shields.io/badge/deploy-Docker%20%2B%20Nginx-1f6feb?style=flat-square)](#docker-deployment)
+
+</div>
+
+<p align="center">Tasks, projects, habits, goals, courses and exams in one workspace.</p>
+
+<p align="center"><b>The productivity platform that treats studying and exams as first-class work, not a separate app.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Architecture-Monorepo-06B6D4?style=for-the-badge&logo=monorepo&logoColor=white" alt="Monorepo" />
-  <img src="https://img.shields.io/badge/Next.js-15.5-black?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 15" />
-  <img src="https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Tests-97%20Passed%20(847%20Assertions)-emerald?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Tests" />
+  <a href="#overview">Overview</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#api">API</a> ·
+  <a href="./DEPLOYMENT.md">Deployment</a> ·
+  <a href="./RELEASE_NOTES.md">Release notes</a> ·
+  <a href="./CHANGELOG.md">Changelog</a>
 </p>
 
-**Tuntas** is an enterprise-grade, integrated productivity management, continuous learning, and assessment platform designed to harmonize daily execution, project milestone delivery, habit discipline, deep-focus study, and formal examination into a unified digital workspace.
+## Overview
 
-Engineered with a cohesive **Monorepo** architecture, Tuntas pairs a high-performance **Next.js 15 (React 19, TypeScript, Tailwind CSS v4, Motion / Framer Motion, Lucide Icons)** frontend with a headless **Laravel 12 RESTful API** backend featuring strict multi-tenant isolation, immutable examination state snapshotting, deterministic rule-based analytics, and automated multi-domain notification intelligence.
+Most productivity tools stop at the to-do list, and most LMS tools stop at the lesson.
+Tuntas connects them. A task belongs to a project, a project feeds a goal, a study
+session counts toward a course, an exam lands on the calendar, and one analytics layer
+reads all of it. A Next.js 15 frontend talks to a headless Laravel 12 API, and the data
+is isolated per user.
+
+| Module | What it does |
+|---|---|
+| **Tasks** | Kanban, table, list and timeline views. Subtasks, dependencies, recurrence, bulk actions |
+| **Projects** | Milestones with automatic progress rollup from linked tasks |
+| **Habits** | Daily, weekday, weekly or custom schedules. Streaks and freeze tokens |
+| **Goals (OKR)** | Objectives with weighted key results, linked to tasks and projects |
+| **Learning (LMS)** | Courses, modules, lessons, notes, and a Pomodoro study timer |
+| **Examinations** | Question banks, 5 question types, auto-grading with partial scoring |
+| **Analytics** | Productivity and learning reports, rule-based insights, user-isolated CSV export |
+| **Notifications** | Deadline and habit reminders, quiet hours, idempotent deduplication |
+
+**Exams are built to resist leaks.** Answers are sanitized while an attempt is running,
+the exam state is snapshotted when it starts, progress syncs every 30 seconds, and
+review is only available after submission.
+
+**Insights are deterministic.** Overdue, slump, momentum and near-goal alerts come from
+transparent rules, not a model. Learning effort (activity) and learning results
+(attainment) are reported separately.
+
+### Try it
+
+```sh
+git clone https://github.com/Neideav/Tuntas.git && cd Tuntas
+composer install && npm install
+cp .env.example .env && php artisan key:generate && php artisan migrate
+npm run dev
+```
+Verify: the app opens at `http://localhost:3000` and the API answers at `http://localhost:8000/api/v1`.
+
+Production runs behind a single Nginx gateway with SSL via `./scripts/setup-ssl.sh <domain> <email>`.
+Ports 3000 and 8000 are never exposed to the host. See [Docker deployment](#docker-deployment).
 
 ---
 
-## 🗺️ Module Integration Map
+## Module integration map
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -68,112 +126,112 @@ Engineered with a cohesive **Monorepo** architecture, Tuntas pairs a high-perfor
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
----
+## Key modules
 
-## 🚀 Key Modules & System Capabilities
+- **Authentication and multi-tenancy.** Registration, token issuance and session control
+  through Laravel Sanctum, with salted password hashing. Cross-tenant reads or writes
+  return `403 Forbidden`.
+- **Dashboard.** Today's tasks, active projects, habit check-ins, OKR snapshot, exam
+  countdown and an insights banner in one view.
+- **Tasks.** Four views (Kanban with HTML5 drag-and-drop and optimistic reordering, Table,
+  List, Timeline). Subtasks, priorities (`urgent`, `high`, `medium`, `low`), categories,
+  tags, dependencies (`blocked_by` / `blocking`), bulk actions, and recurring tasks
+  (`daily`, `weekly`, `monthly`) that spawn automatically.
+- **Projects.** Multi-phase initiatives. Progress is calculated deterministically from
+  linked task completions and milestone deliverables.
+- **Habits.** Daily, weekday, weekly or custom-day schedules, numeric and boolean
+  measurements, current and best streaks, and freeze tokens that protect a streak on a
+  missed day.
+- **Goals and OKRs.** Objectives with measurable key results, custom units, confidence
+  levels and weighted rollups linked to tasks and projects.
+- **Learning (LMS).** Course, module and lesson structure with rich content, resource
+  URLs, study notes, and a Pomodoro timer that logs focus sessions.
+- **Examinations.** Question banks with `multiple_choice_single`,
+  `multiple_choice_multiple`, `true_false`, `short_answer` and `essay` questions.
+  Anti-leak answer sanitization during attempts, 30s autosync heartbeats, proctoring
+  violation alerts, server-side auto-grading with partial scoring, and review guards
+  after submission.
+- **Analytics.** Date ranges (`today`, `this_week`, `this_month`, `last_30_days`,
+  `custom`), activity versus attainment for learning, exam difficulty classification,
+  and user-isolated CSV export.
+- **Notifications.** Per-module preferences, quiet hours, and a CLI scanner
+  (`php artisan reminders:generate`) with idempotent deduplication.
 
-1. **🔐 Authentication & Multi-Tenant Access**:
-   - Secure registration, token issuance, session control, and salted password hashing via Laravel Sanctum.
-   - Enforced multi-tenant data isolation (`403 Forbidden` on cross-tenant entity access or mutation).
-2. **📊 Personal Command Dashboard**:
-   - Real-time productivity cockpit: today's tasks, active projects, habit check-in widget, OKR snapshot, exam countdown, and deterministic rule-based insights banner.
-3. **⚡ Advanced Task Management**:
-   - 4 flexible views: **Kanban Board** (with HTML5 Drag-and-Drop and optimistic reordering), **Table**, **List**, and **Timelines**.
-   - Subtasks checklist, priority hierarchy (`urgent`, `high`, `medium`, `low`), categories, tags, task dependencies (`blocked_by` / `blocking`), bulk actions, and auto-spawning recurring tasks (`daily`, `weekly`, `monthly`).
-4. **📁 Strategic Project Management**:
-   - Multi-phase project initiatives with automatic progress percentage rollups calculated deterministically from linked task completions and milestone deliverables.
-5. **🔥 Habit Streak & Freeze Token Engine**:
-   - Multi-frequency schedules (`daily`, `weekdays`, `weekly`, or custom selected days), numeric and boolean habit measurements, continuous streak calculation, all-time best streaks, and redeemable freeze tokens to safeguard streaks against missed days.
-6. **🎯 Goals & OKR Tracking**:
-   - High-level objectives with measurable key results, custom target units, confidence levels, and weighted milestone rollups linked to operational tasks and projects.
-7. **📚 Dedicated Learning Management System (LMS)**:
-   - Structured Course, Module, and Lesson taxonomy with rich content, resource URLs, study notes, and an active Pomodoro study timer that logs focus study sessions.
-8. **📝 Dedicated Examination Assessment Subsystem**:
-   - Autonomous assessment engine with question banks, multi-type questions (`multiple_choice_single`, `multiple_choice_multiple`, `true_false`, `short_answer`, `essay`), **anti-leak answer sanitization during ongoing attempts**, 30s autosync heartbeats, proctoring violation alerts, server auto-grading with partial scoring, and post-exam review guards.
-9. **📈 Productivity & Learning Analytics**:
-   - Filter by date range (`today`, `this_week`, `this_month`, `last_30_days`, `custom`), strict separation of learning effort (*activity*) vs outcome (*attainment*), exam difficulty classification, and user-isolated CSV data export.
-10. **🔔 Automated Notification Hub**:
-    - Notification preferences per module, quiet hours suppression, and CLI reminder scanner (`php artisan reminders:generate`) with idempotent deduplication.
+## Quickstart
 
----
+### Requirements
 
-## 🛠️ Quickstart & Local Setup Guide
-
-### System Requirements
-- **PHP**: 8.2 or 8.3+ with `pdo_sqlite`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`.
-- **Node.js**: 18.18+ or 20+ (Next.js 15 compatible).
+- **PHP**: 8.2 or 8.3+ with `pdo_sqlite`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`
+- **Node.js**: 18.18+ or 20+ (Next.js 15 compatible)
 - **Composer**: 2.x
-- **Package Manager**: `npm` or `pnpm`
+- **Package manager**: `npm` or `pnpm`
 
-### Step-by-Step Installation
+### Install
 
 ```bash
-# 1. Clone repository
+# 1. Clone
 git clone https://github.com/Neideav/Tuntas.git
 cd Tuntas
 
-# 2. Install PHP backend dependencies
+# 2. Backend dependencies
 composer install
 
-# 3. Install Node frontend dependencies
+# 3. Frontend dependencies
 npm install
 
-# 4. Configure environment
+# 4. Environment
 cp .env.example .env
 php artisan key:generate
 
-# 5. Run database migrations and seed default data
+# 5. Migrate and seed default data
 php artisan migrate
 
-# 6. Verify static types and compile frontend
+# 6. Typecheck and build the frontend
 npm run typecheck
 npm run build
 
-# 7. Start full-stack development servers concurrently
+# 7. Start both dev servers
 npm run dev
 ```
 
-The application will be accessible at:
-- **Frontend Next.js**: `http://localhost:3000`
-- **Backend API Laravel**: `http://localhost:8000/api/v1`
+- **Frontend (Next.js)**: `http://localhost:3000`
+- **Backend API (Laravel)**: `http://localhost:8000/api/v1`
 
----
+### Environment variables
 
-## ⚙️ Environment Variables Reference (`.env`)
-
-| Variable | Default Value | Description |
+| Variable | Default | Description |
 | :--- | :--- | :--- |
-| `APP_NAME` | `Tuntas` | Application name displayed in emails and headers |
+| `APP_NAME` | `Tuntas` | Application name shown in emails and headers |
 | `APP_ENV` | `local` | Environment mode (`local`, `production`) |
-| `APP_KEY` | *(Generated)* | Application encryption key (`php artisan key:generate`) |
-| `APP_DEBUG` | `true` | Debug flag (must be `false` in production) |
+| `APP_KEY` | *(generated)* | Encryption key (`php artisan key:generate`) |
+| `APP_DEBUG` | `true` | Debug flag, must be `false` in production |
 | `APP_URL` | `http://localhost:8000` | Backend API URL |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api/v1` | Public API endpoint consumed by Next.js frontend client |
-| `DB_CONNECTION` | `sqlite` | Primary database connection driver |
-| `DB_DATABASE` | `database/database.sqlite` | SQLite database file location |
-| `QUEUE_CONNECTION` | `database` | Background queue connection (`sync`, `database`, `redis`) |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api/v1` | Public API endpoint used by the Next.js client |
+| `DB_CONNECTION` | `sqlite` | Database driver |
+| `DB_DATABASE` | `database/database.sqlite` | SQLite file location |
+| `QUEUE_CONNECTION` | `database` | Queue driver (`sync`, `database`, `redis`) |
 | `SESSION_DRIVER` | `database` | Session storage driver |
 
----
+## Production scheduler and queue
 
-## 🔄 Production Background Scheduler & Queue Setup
-
-### 1. Linux Crontab (Hourly Automated Deadlines & Reminders Scanner)
-Configure the system crontab to execute Laravel's scheduled commands:
+### Cron (reminders and deadline scanner)
 
 ```bash
 crontab -e
 ```
-Add the following line:
+
 ```bash
 * * * * * cd /path/to/tuntas && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Scheduled jobs configured in `routes/console.php`:
-- `reminders:generate`: Runs hourly with overlap protection to scan tasks (<24h), projects (<48h), exams (<48h), and habits.
+Scheduled in `routes/console.php`:
 
-### 2. Supervisor Configuration (Background Queue Worker)
-Create a Supervisor worker configuration at `/etc/supervisor/conf.d/tuntas-worker.conf`:
+- `reminders:generate` runs hourly with overlap protection. It scans tasks (<24h),
+  projects (<48h), exams (<48h) and habits.
+
+### Supervisor (queue worker)
+
+Create `/etc/supervisor/conf.d/tuntas-worker.conf`:
 
 ```ini
 [program:tuntas-worker]
@@ -189,94 +247,94 @@ redirect_stderr=true
 stdout_logfile=/path/to/tuntas/storage/logs/worker.log
 stopwaitsecs=3600
 ```
-Update and start Supervisor:
+
 ```bash
 sudo supervisorctl reread
 sudo supervisorctl update
 sudo supervisorctl start tuntas-worker:*
 ```
 
----
-
-## 🧪 Comprehensive Verification & Automated Testing
-
-Tuntas ships with a complete, automated verification test suite:
+## Testing
 
 ```bash
-# 1. Run all 79 backend Unit & Feature tests (702 assertions)
+# Backend unit and feature tests (79 tests, 702 assertions)
 php artisan test
 
-# 2. Run the 19-Step End-to-End User Journey test specifically
+# 19-step end-to-end user journey
 php artisan test --filter=FullIntegrationAndUserJourneyE2ETest
 
-# 3. Run frontend TypeScript contract validation
+# Frontend TypeScript contract check
 npm run typecheck
 
-# 4. Run frontend linter
+# Frontend linter
 npm run lint
 
-# 5. Build optimized Next.js production bundle
+# Production build
 npm run build
 ```
 
----
+## API
 
-## 📡 RESTful API Endpoints Summary (`/api/v1`)
+Base path: `/api/v1`
 
-### Authentication & User
-- `POST /auth/register` — Create user account & issue Sanctum bearer token.
-- `POST /auth/login` — Authenticate and receive token.
-- `POST /auth/logout` — Revoke active token.
-- `GET /auth/me` — Authenticated profile.
-- `PUT /auth/profile` — Update name, email, timezone.
-- `PUT /auth/password` — Change password.
-- `POST /auth/forgot-password` — Password reset token creation.
-- `POST /auth/reset-password` — Reset password using token.
+### Authentication and user
 
-### Tasks & Projects
+- `POST /auth/register`: create an account and issue a Sanctum bearer token
+- `POST /auth/login`: authenticate and receive a token
+- `POST /auth/logout`: revoke the active token
+- `GET /auth/me`: authenticated profile
+- `PUT /auth/profile`: update name, email, timezone
+- `PUT /auth/password`: change password
+- `POST /auth/forgot-password`: create a password reset token
+- `POST /auth/reset-password`: reset a password with a token
+
+### Tasks and projects
+
 - `GET /tasks` | `POST /tasks` | `PUT /tasks/{id}` | `DELETE /tasks/{id}`
-- `PATCH /tasks/{id}/toggle` — Toggle status (`todo` ↔ `completed`).
-- `POST /tasks/bulk` — Perform bulk complete, delete, priority update.
+- `PATCH /tasks/{id}/toggle`: toggle status (`todo` and `completed`)
+- `POST /tasks/bulk`: bulk complete, delete, priority update
 - `POST /tasks/{id}/subtasks` | `PATCH /subtasks/{id}/toggle` | `DELETE /subtasks/{id}`
 - `GET /projects` | `POST /projects` | `PUT /projects/{id}` | `DELETE /projects/{id}`
 - `POST /projects/{id}/milestones` | `PATCH /projects/{id}/milestones/{mid}/toggle`
 
-### Habits & Goals
-- `GET /habits` | `POST /habits` | `PUT /habits/{id}` | `DELETE /habits/{id}`
-- `POST /habits/{id}/toggle` — Check-in habit for date with streak calculation.
-- `POST /habits/{id}/freeze` — Apply freeze token to preserve streak.
-- `GET /habits/{id}/history` — Visual 30-day log history.
-- `GET /goals` | `POST /goals` | `PUT /goals/{id}` | `DELETE /goals/{id}`
-- `POST /goals/{id}/milestones` — Add measurable key result with weight.
-- `PATCH /milestones/{id}` — Update key result value and trigger auto goal rollup.
+### Habits and goals
 
-### Learning Management & Examination Engine
+- `GET /habits` | `POST /habits` | `PUT /habits/{id}` | `DELETE /habits/{id}`
+- `POST /habits/{id}/toggle`: check in for a date, with streak calculation
+- `POST /habits/{id}/freeze`: apply a freeze token to preserve a streak
+- `GET /habits/{id}/history`: 30-day log history
+- `GET /goals` | `POST /goals` | `PUT /goals/{id}` | `DELETE /goals/{id}`
+- `POST /goals/{id}/milestones`: add a measurable key result with weight
+- `PATCH /milestones/{id}`: update a key result value and trigger goal rollup
+
+### Learning and examinations
+
 - `GET /courses` | `POST /courses` | `PUT /courses/{id}` | `DELETE /courses/{id}`
 - `POST /courses/{id}/modules` | `POST /modules/{id}/lessons` | `PATCH /lessons/{id}/toggle`
 - `POST /learning-sessions/start` | `POST /learning-sessions/{id}/complete`
 - `GET /question-banks` | `POST /question-banks` | `POST /question-banks/{id}/questions`
 - `GET /exam-blueprints` | `POST /exam-blueprints` | `POST /exam-blueprints/{id}/attach-questions`
-- `POST /exam-blueprints/{id}/start` — Begin exam attempt with anti-leak snapshot.
-- `POST /exam-attempts/{id}/sync` — Heartbeat answer synchronization.
-- `POST /exam-attempts/{id}/submit` — Atomic grade and evaluation.
-- `GET /exam-attempts/{id}/review` — Post-submission review with explanations.
+- `POST /exam-blueprints/{id}/start`: begin an attempt with an anti-leak snapshot
+- `POST /exam-attempts/{id}/sync`: heartbeat answer sync
+- `POST /exam-attempts/{id}/submit`: atomic grading and evaluation
+- `GET /exam-attempts/{id}/review`: post-submission review with explanations
 
-### Analytics & Reporting
+### Analytics and reporting
+
 - `GET /analytics/productivity?range={today|this_week|this_month|last_30_days|custom}`
 - `GET /analytics/learning?range={...}&course_id={id}`
-- `GET /analytics/export?type={productivity|tasks|projects|learning|exams}` — Stream CSV.
+- `GET /analytics/export?type={productivity|tasks|projects|learning|exams}`: stream CSV
 
-### Notifications & Schedule
+### Notifications and schedule
+
 - `GET /notifications` | `PATCH /notifications/{id}/read` | `PATCH /notifications/{id}/archive`
 - `GET /notifications/preferences` | `PUT /notifications/preferences`
-- `POST /notifications/check-reminders` — On-demand idempotent scan.
-- `GET /calendar/events?start={iso}&end={iso}` — Unified cross-module schedule.
+- `POST /notifications/check-reminders`: on-demand idempotent scan
+- `GET /calendar/events?start={iso}&end={iso}`: unified cross-module schedule
 
----
+## Docker deployment
 
-## 🐳 Docker Production Infrastructure & Architecture
-
-Tuntas is engineered to run in production with a dedicated **Nginx Reverse Proxy & Cohesive Monorepo** architecture:
+Tuntas runs in production behind a single Nginx gateway.
 
 ```
                        Internet (Browser Clients)
@@ -302,65 +360,172 @@ Tuntas is engineered to run in production with a dedicated **Nginx Reverse Proxy
                     (Ports 3000 & 8000 NEVER exposed to host)
 ```
 
-- **Single Public Gateway**: Nginx on ports `80` and `443` handles all incoming client requests.
-- **Direct IP Access**: Browsing `http://IP-VPS` works immediately out of the box without specifying `:3000` or `:8000`.
-- **Domain & SSL**: Running `./scripts/setup-ssl.sh <domain> <email>` automatically provisions Let's Encrypt certificates, activates HTTP->HTTPS redirects for the domain, and sets up automated daily renewal cron jobs.
-- **Zero Port Exposure**: Ports `3000` and `8000` remain strictly internal within the Docker bridge network.
-- **Health Check**: Probes `/api/v1/health` verifying database PDO connectivity every 30s.
-- **Entrypoint Lifecycle**:
-  1. Database connection retry loop (up to 30 attempts, 2s interval).
-  2. Isolated atomic schema migrations (`php artisan migrate --force --isolated`).
-  3. Production route and configuration cache warmup.
-  4. Background queue worker auto-spawn.
-  5. Graceful shutdown trap on `SIGTERM`/`SIGINT`.
+- **One public gateway.** Nginx on ports 80 and 443 handles all client traffic.
+- **Direct IP access.** `http://IP-VPS` works out of the box, no `:3000` or `:8000`.
+- **Domain and SSL.** `./scripts/setup-ssl.sh <domain> <email>` provisions Let's Encrypt
+  certificates, enables HTTP to HTTPS redirects, and sets up daily renewal.
+- **Zero port exposure.** Ports 3000 and 8000 stay inside the Docker bridge network.
+- **Health check.** `/api/v1/health` verifies database PDO connectivity every 30s.
+- **Entrypoint lifecycle.**
+  1. Database connection retry loop (up to 30 attempts, 2s interval)
+  2. Isolated atomic migrations (`php artisan migrate --force --isolated`)
+  3. Production route and config cache warmup
+  4. Background queue worker auto-spawn
+  5. Graceful shutdown trap on `SIGTERM` / `SIGINT`
 
-For step-by-step server provisioning and AWS configuration, refer to [DEPLOYMENT.md](DEPLOYMENT.md).
+Server provisioning and AWS setup: [DEPLOYMENT.md](./DEPLOYMENT.md).
 
----
+## Deploy on AWS (Docker)
 
-## 💾 Backup, Disaster Recovery & High Availability
+Step-by-step flow for a fresh Ubuntu EC2 instance. Open ports 22, 80 and 443 in the
+instance security group first. Run as root, or prefix each command with `sudo`.
 
-### 1. AWS RDS Automated Backups & PITR
-- **Automated Snapshots**: Enable AWS RDS automated daily backups with a retention period of 7–35 days.
-- **Point-in-Time Recovery (PITR)**: AWS RDS enables restoring the database to any specific second within the retention window.
+### 1. Install packages and Docker
 
-### 2. Manual Logical Database Dumps
-To create an off-site logical backup:
 ```bash
-# Dump compressed database schema & data
+apt update
+apt upgrade -y
+apt install -y mariadb-client git curl ca-certificates
+install -m 0755 -d /etc/apt/keyrings
+
+# Add the Docker apt repository
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+
+tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+# Install Docker
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+docker --version
+docker compose version
+
+# Run docker without sudo (log out and back in for this to take effect)
+usermod -aG docker $USER
+docker ps
+```
+
+### 2. Clone and configure
+
+```bash
+mkdir -p /var/www
+git clone https://github.com/Neideav/Tuntas.git /var/www/tuntas
+chown -R $USER:$USER /var/www/tuntas
+cd /var/www/tuntas
+cp .env.example .env
+nano .env
+```
+
+### 3. Build and start
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+### 4. Initialize the app
+
+```bash
+# Prints a key. Paste it into APP_KEY in .env, then restart.
+docker compose exec app php artisan key:generate --show
+
+# Apply migrations. Never use migrate:fresh on a live database, it drops every table.
+docker compose exec app php artisan migrate --force
+
+docker compose exec app php artisan config:cache
+docker compose exec app php artisan route:cache
+docker compose exec app php artisan view:cache
+docker compose restart
+docker ps
+```
+
+### 5. Firewall and SSL
+
+```bash
+# Allow SSH before enabling the firewall, or you lock yourself out
+ufw allow OpenSSH
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw enable
+ufw status
+
+# Set server_name to your server IP or domain
+nano docker/nginx/conf.d/default.conf
+docker compose exec nginx nginx -t
+docker compose restart nginx
+
+# Issue a short-lived Let's Encrypt certificate for the server IP
+docker compose run --rm --entrypoint certbot certbot certonly \
+  --webroot \
+  --webroot-path /var/www/certbot \
+  --preferred-profile shortlived \
+  --ip-address <SERVER_IP> \
+  --cert-name <SERVER_IP> \
+  --agree-tos \
+  -m <your-email>
+
+docker compose run --rm --entrypoint certbot certbot certificates
+
+# Enable the HTTPS server block
+cp docker/nginx/conf.d/ssl.conf.example docker/nginx/conf.d/ssl.conf
+nano docker/nginx/conf.d/ssl.conf
+docker compose exec nginx nginx -t
+docker compose restart nginx
+
+docker compose exec app php artisan config:clear
+docker compose exec app php artisan config:cache
+```
+
+For a domain instead of an IP, use `./scripts/setup-ssl.sh <domain> <email>` from
+[Docker deployment](#docker-deployment). More detail: [DEPLOYMENT.md](./DEPLOYMENT.md).
+
+## Backup and recovery
+
+**AWS RDS automated backups and PITR.** Enable daily automated backups with 7 to 35 days
+of retention. Point-in-time recovery restores the database to any second inside that window.
+
+**Logical dumps.**
+
+```bash
+# Dump
 mysqldump -h YOUR_RDS_ENDPOINT -u admin -p --single-transaction --routines --triggers tuntas | gzip > tuntas-backup-$(date +%F).sql.gz
 
-# Restore database dump
+# Restore
 gunzip < tuntas-backup-2026-11-24.sql.gz | mysql -h YOUR_RDS_ENDPOINT -u admin -p tuntas
 ```
 
-### 3. Persistent Storage Volumes
-The application mounts persistent storage for user uploads, logs, and framework caches:
+**Persistent volumes.** User uploads, logs and framework caches live in a named volume.
+
 ```bash
-# Backup persistent named volumes
 docker run --rm -v tuntas_app-storage:/data -v $(pwd):/backup alpine tar czf /backup/storage-backup-$(date +%F).tar.gz /data
 ```
 
----
+## Troubleshooting
 
-## 📚 Release Documentation & Changelogs
-
-- **[RELEASE_NOTES.md](RELEASE_NOTES.md)**: Release v2.0.0-GA highlights, pre-flight deployment checklist, rollback procedures, and known limitations.
-- **[CHANGELOG.md](CHANGELOG.md)**: Comprehensive changelog tracking all major, minor, and patch revisions.
-- **[DEPLOYMENT.md](DEPLOYMENT.md)**: Production deployment manual for AWS EC2, AWS RDS MariaDB, Nginx Reverse Proxy with Let's Encrypt SSL, and AWS Application Load Balancers.
-
----
-
-## 🔧 Troubleshooting Guide
-
-| Issue | Root Cause | Solution |
+| Issue | Root cause | Solution |
 | :--- | :--- | :--- |
-| `EPERM: operation not permitted` on Windows `src/.next` during build | Background `npm run dev` process holding file locks on generated types | Stop dev server before running `npm run build`, or run `npm run clean:next`. |
-| `Target [Illuminate\Contracts\Console\Kernel] is not instantiable` in tests | Laravel 12 application builder without Kernel singleton binding | Call `->withKernels()` in `bootstrap/app.php` before `withRouting()`. |
-| Notification reminders not generated during test or scan | Current time falls within user's configured Quiet Hours window | Check `quiet_hours_start` and `quiet_hours_end` in `/api/v1/notifications/preferences`. |
-| CORS or Unauthenticated error from Next.js | `NEXT_PUBLIC_API_URL` pointing to incorrect port | Ensure `.env` specifies `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1`. |
+| `EPERM: operation not permitted` on Windows `src/.next` during build | A running `npm run dev` holds file locks on generated types | Stop the dev server before `npm run build`, or run `npm run clean:next` |
+| `Target [Illuminate\Contracts\Console\Kernel] is not instantiable` in tests | Laravel 12 app builder has no Kernel singleton binding | Call `->withKernels()` in `bootstrap/app.php` before `withRouting()` |
+| Reminders not generated during a test or scan | Current time falls inside the user's Quiet Hours | Check `quiet_hours_start` and `quiet_hours_end` at `/api/v1/notifications/preferences` |
+| CORS or Unauthenticated error from Next.js | `NEXT_PUBLIC_API_URL` points to the wrong port | Set `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` in `.env` |
 
----
+## Documentation
 
-## ⚖️ License
-Distributed under the [MIT License](LICENSE).
+- [Release notes](./RELEASE_NOTES.md): v2.0.0-GA highlights, pre-flight checklist, rollback
+  procedures and known limitations
+- [Changelog](./CHANGELOG.md): all major, minor and patch revisions
+- [Deployment guide](./DEPLOYMENT.md): AWS EC2, AWS RDS MariaDB, Nginx with Let's Encrypt
+  SSL, and Application Load Balancers
+
+## License
+
+[MIT](./LICENSE).
