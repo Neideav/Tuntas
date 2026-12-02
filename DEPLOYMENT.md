@@ -101,21 +101,21 @@ sudo ufw status verbose
 
 ---
 
-## C. Install Docker & Docker Compose
+## C. Persiapan Host & Add Docker Repo
 
-Jalankan perintah berikut pada host EC2 untuk menginstal Docker Engine resmi:
+Jalankan perintah berikut pada host Ubuntu (sebagai `root` atau dengan `sudo`):
 
 ```bash
-# 1. Pasang dependensi sertifikat dan kunci apt
-sudo apt update && sudo apt install -y ca-certificates curl gnupg
+apt update
+apt upgrade -y
+apt install -y mariadb-client git curl ca-certificates
+install -m 0755 -d /etc/apt/keyrings
 
-# 2. Tambahkan GPG key resmi Docker
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
+# ADD DOCKER REPO
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
 
-# 3. Daftarkan repository resmi Docker
-sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+tee /etc/apt/sources.list.d/docker.sources <<EOF
 Types: deb
 URIs: https://download.docker.com/linux/ubuntu
 Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
@@ -123,30 +123,24 @@ Components: stable
 Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF
-
-# 4. Install Docker Engine, Buildx, dan Docker Compose Plugin
-sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
-# 5. Berikan izin non-root kepada user ubuntu
-sudo usermod -aG docker ubuntu
-
-# 6. Terapkan grup baru atau logout-login kembali
-newgrp docker
-docker --version
-docker compose version
 ```
 
 ---
 
-## D. Install MariaDB Client
-
-Pasang `mariadb-client` di host EC2 untuk melakukan pengujian konektivitas, verifikasi SSL, dan inisialisasi skema database ke AWS RDS:
+## D. Install Docker
 
 ```bash
-sudo apt update && sudo apt install -y mariadb-client
-mariadb --version
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+docker --version
+docker compose version
+
+usermod -aG docker $USER
+docker ps
 ```
+
+> Catatan: Jika menjalankan sebagai user non-root (misal `ubuntu`), jalankan `newgrp docker` atau login ulang setelah `usermod -aG docker $USER`.
 
 ---
 
@@ -170,30 +164,13 @@ mariadb --version
 
 ---
 
-## F. Clone Repository
-
-Siapkan direktori aplikasi `/var/www/tuntas` dan unduh kode program:
+## F. Clone Repo GitHub and Configure
 
 ```bash
-# 1. Buat direktori kerja
-sudo mkdir -p /var/www/tuntas
-sudo chown -R $USER:$USER /var/www/tuntas
-
-# 2. Clone repository Tuntas
+mkdir -p /var/www
 git clone https://github.com/Neideav/Tuntas.git /var/www/tuntas
+chown -R $USER:$USER /var/www/tuntas
 cd /var/www/tuntas
-
-# 3. Berikan permission eksekusi pada skrip otomasi
-chmod +x deploy.sh auto-deploy.sh docker-entrypoint.sh scripts/setup-ssl.sh
-```
-
----
-
-## G. Membuat dan Mengisi `.env`
-
-Salin template `.env.example` ke `.env` produksi:
-
-```bash
 cp .env.example .env
 nano .env
 ```
@@ -279,34 +256,11 @@ Atau gunakan skrip otomatis `deploy.sh` yang secara otomatis mendeteksi dan meng
 
 ---
 
-## I. Build Docker Image
-
-Build image Docker `tuntas` secara terisolasi. Tahap ini akan:
-- Mengunduh AWS RDS global CA bundle ke `/etc/ssl/certs/global-bundle.pem`.
-- Menginstal dependensi PHP via Composer dengan `--no-dev --optimize-autoloader`.
-- Menginstal dependensi Node.js via pnpm (`--frozen-lockfile`), meng-compile Next.js, dan melakukan `pnpm prune --prod`.
+## I. Build App & Run Docker Compose
 
 ```bash
-docker compose build --pull
-```
-
----
-
-## J. Menjalankan Docker Compose
-
-Luncurkan stack layanan menggunakan skrip deployment terpadu atau Docker Compose:
-
-### Cara 1: Menggunakan Skrip Deployment Resmi (Direkomendasikan)
-```bash
-./deploy.sh
-```
-
-### Cara 2: Menjalankan Manual
-```bash
-# Jalankan container di background
+docker compose build
 docker compose up -d
-
-# Periksa status seluruh container
 docker compose ps
 ```
 
@@ -323,35 +277,19 @@ Container yang berjalan:
 
 ---
 
-## K. Menjalankan Database Migration
-
-Pada saat container `app` pertama kali dinyalakan, `docker-entrypoint.sh` secara otomatis:
-1. Memverifikasi koneksi TLS/SSL ke AWS RDS MariaDB.
-2. Mendeteksi apakah tabel `cache_locks` sudah tersedia.
-3. Menjalankan `php artisan migrate --force` (untuk database baru) atau `php artisan migrate --force --isolated` (untuk database yang sudah berjalan).
-
-Jika Anda ingin menjalankan migrasi atau seeder secara manual dari host:
+## J. Migrate Services & Cache Laravel
 
 ```bash
-# Jalankan migrasi
-docker compose exec app php artisan migrate --force
-
-# Buat akun administrator resmi dengan input password tersembunyi (aman dari bash history & process inspection)
-docker compose exec app php artisan admin:create --name="Admin Tuntas" --email="admin@tuntas.id"
-# Sistem akan meminta input password secara tersembunyi dan mengonfirmasinya.
-```
-
----
-
-## L. Menyiapkan Cache & Optimasi Laravel
-
-Docker entrypoint secara otomatis meng-cache konfigurasi, route, dan view saat container boot. Anda dapat menyegarkan cache sewaktu-waktu:
-
-```bash
+docker compose exec app php artisan key:generate --show
+docker compose exec app php artisan migrate:fresh --force
 docker compose exec app php artisan config:cache
 docker compose exec app php artisan route:cache
 docker compose exec app php artisan view:cache
+docker compose restart
+docker ps
 ```
+
+> **Catatan**: Gunakan `migrate:fresh --force` hanya saat instalasi awal/database kosong. Untuk update pada database yang sudah berisi data produksi, gunakan `php artisan migrate --force`.
 
 ---
 
@@ -409,39 +347,44 @@ curl -i http://localhost/api/v1/health
 
 ---
 
-## O. Mengaktifkan HTTPS (Let's Encrypt SSL)
+## O. SSL (UFW, Nginx & Certbot Shortlived IP Certificate)
 
-Jika Anda memiliki domain (misal: `tuntas.id`):
-
-1. **Arahkan DNS**:
-   - `A Record`: `tuntas.id` -> `EC2_PUBLIC_IP`
-   - `A Record`: `www.tuntas.id` -> `EC2_PUBLIC_IP`
-
-2. **Jalankan Skrip Otomasi SSL**:
+1. **Aktifkan Port Firewall (UFW)**:
    ```bash
-   ./scripts/setup-ssl.sh tuntas.id admin@tuntas.id
+   ufw status
+   ufw enable
+   ufw allow 80/tcp
+   ufw allow 443/tcp
    ```
 
-3. **Perbarui `.env` untuk HTTPS**:
-   ```env
-   APP_URL=https://tuntas.id
-   FRONTEND_URL=https://tuntas.id
-   CORS_ALLOWED_ORIGINS=https://tuntas.id,https://www.tuntas.id
-   SESSION_SECURE_COOKIE=true
+2. **Verifikasi & Restart Konfigurasi HTTP Nginx**:
+   ```bash
+   nano docker/nginx/conf.d/default.conf
+   docker compose exec nginx nginx -t
+   docker compose restart nginx
    ```
 
-4. **Reload Cache Aplikasi**:
+3. **Terbitkan Sertifikat SSL via Certbot** (ganti `IP` dengan IP publik EC2 Anda):
    ```bash
+   docker compose run --rm --entrypoint certbot certbot certonly \
+     --webroot \
+     --webroot-path /var/www/certbot \
+     --preferred-profile shortlived \
+     --ip-address IP \
+     --cert-name IP \
+     --agree-tos \
+     -m nvaldymaulana@gmail.com
+   ```
+
+4. **Aktifkan Konfigurasi HTTPS Nginx & Refresh Config Laravel**:
+   ```bash
+   docker compose run --rm --entrypoint certbot certbot certificates
+   cp docker/nginx/conf.d/ssl.conf.example docker/nginx/conf.d/ssl.conf
+   nano docker/nginx/conf.d/ssl.conf
+   docker compose exec nginx nginx -t
+   docker compose restart nginx
+   docker compose exec app php artisan config:clear
    docker compose exec app php artisan config:cache
-   ```
-
-5. **Verifikasi Renewal Otomatis**:
-   Sertifikat akan di-renew secara otomatis oleh Certbot. Anda dapat mengujinya dengan simulasi dry-run:
-   ```bash
-   ./scripts/setup-ssl.sh --dry-run
-   # Atau langsung via docker compose:
-   docker compose run --rm certbot renew --dry-run
-   ```
    ```
 
 ---
