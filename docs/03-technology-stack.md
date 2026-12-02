@@ -4,66 +4,62 @@
 
 | Technology | Version | Purpose | Justification |
 | :--- | :--- | :--- | :--- |
-| **TypeScript** | `5.8.2` | Frontend Presentation & Packages | Guarantees compile-time type safety across UI components, API DTOs, and event payloads with zero runtime overhead. |
-| **Node.js** | `>=20.x` LTS | Frontend Build & Runtime | Modern JavaScript engine with native Fetch, ESM module support, and high build performance. |
-| **PHP** | `8.3.x` | Backend Server Engine | Features typed properties, readonly classes, JIT compilation, enums, and native fiber support for high-throughput API responses. |
+| **TypeScript** | `5.8.x` | Frontend Presentation & API Client | Compile-time type safety across React components, state hooks, i18n keys, and API DTOs with zero runtime overhead. |
+| **Node.js** | `>=20.x` LTS | Frontend Build & SSR Runtime | Modern ESM runtime powering Next.js 15 SSR, Tailwind CSS v4 compilation, and E2E verification scripts. |
+| **PHP** | `8.3.x` | Backend Server Engine | Typed properties, enums, JIT compilation, and PHP-FPM 8.3 worker pools for low-latency REST API responses. |
 
 ---
 
 ## 2. Frameworks & Core Libraries
 
-### A. Frontend Tier (`@tuntas/web`)
-* **Next.js 15.5 (App Router)**: Hybrid static site generation (`SSG`) and server-side rendering (`SSR`) with nested layout grouping `(auth)` and `(dashboard)`.
-* **React 19.0**: Concurrent rendering engine with enhanced transitions and React Server Components.
-* **Tailwind CSS v4.0**: High-performance utility-first styling engine with native CSS cascade layer support and custom color tokens (`primary`, `neutral`, `success`, `warning`, `danger`).
-* **Lucide React (`0.475`)**: Consistent, accessible iconography across all navigation, action, and indicator components.
-* **Axios (`1.11`)**: Enterprise HTTP client featuring interceptor pipelines for automated token injection and status code interception.
-* **date-fns (`4.1`)**: Lightweight, immutable date arithmetic utility for calendar calculations and relative deadline strings.
-* **tailwind-merge & clsx**: Dynamic class name conflict resolution for composable UI primitives.
+### A. Frontend Tier (`src/`)
+- **Next.js 15.5 (App Router)**: Hybrid SSG/SSR architecture with `(auth)` and `(dashboard)` route groups, `<Suspense>` boundaries for `useSearchParams()`, and `/api/:path*` + `/storage/:path*` rewrites in `src/next.config.mjs`.
+- **React 19**: Concurrent rendering, transitions, and hooks-driven state management.
+- **Tailwind CSS v4**: Utility-first styling with CSS custom properties, `.dark` class theming, and Tuntas's monochromatic Black & White palette.
+- **Lucide React**: Consistent vector iconography across sidebars, editors, modals, and task views.
+- **Motion (`motion/react`)**: Spring-driven animations for sidebar active indicators, drawers, and modal transitions.
+- **i18next / react-i18next / i18next-browser-languagedetector**: Centralized 10-language localization (`en`, `id`, `ja`, `ko`, `zh-CN`, `es`, `fr`, `de`, `ar`, `pt`) with automatic RTL switching (`dir="rtl"` for Arabic) and backend preference sync.
+- **Axios (`src/lib/api.ts`)**: Configured with bearer token injection, 401 cache clearing, in-flight request deduplication, TTL response caching (`invalidateApiCache` / `clearApiCache`), and localized error extraction (`extractApiErrorMessage`).
+- **date-fns**: Immutable date arithmetic for timelines, calendars, and period filters.
 
-### B. Backend Tier (`@tuntas/api`)
-* **Laravel 12.x**: Premier PHP web framework utilized in headless API mode.
-* **Laravel Sanctum**: Lightweight bearer token issuing, management, and revocation for SPA and API authentication.
-* **Eloquent ORM**: Object-relational mapping supporting eager loading (`with(...)`), model events, and query scopes.
-* **PHPUnit 11.5 / Pest**: Automated testing framework powering unit, feature, and security verification suites.
-
-### C. Shared Monorepo Packages
-* **`@tuntas/types`**: Shared TypeScript definitions ensuring synchrony between backend API contracts and frontend views.
-* **`@tuntas/ui`**: Shared design tokens and Tailwind utility configurations.
-* **`@tuntas/tsconfig`**: Shared base TypeScript compiler options enforcing strict null checks and modern module resolution.
+### B. Backend Tier (`app/`, `routes/`, `database/`)
+- **Laravel 12.x**: Headless RESTful API (`/api/v1`) with Form Request validation, `DB::transaction`, and `lockForUpdate()` pessimism for concurrent state transitions.
+- **Laravel Sanctum**: Stateful/bearer token authentication with rate limiting and token revocation.
+- **Eloquent ORM**: Relational modeling across 25+ tables with eager loading (`with(...)`) and explicit column projections (`user:id,name,email,avatar`).
+- **DomPDF / Streamed CSV**: Server-side PDF generation for Work Reports and streamed `fputcsv` exports for Reports & Analytics.
+- **PHPUnit 11.x**: Automated Unit & Feature test suites (`264` tests / `1808` assertions).
 
 ---
 
-## 3. Package Management & Build Tooling
+## 3. Repository Layout & Tooling
 
-* **pnpm 12 (Workspace Monorepo)**:
-  - Hard-linked content-addressable storage saving disk space and speeding up CI/CD install times.
-  - Workspace protocol (`workspace:*`) enabling zero-copy symlinked internal dependencies.
-* **Composer 2.8**:
-  - PHP dependency management with classmap optimization (`composer dump-autoload -o`) for high production throughput.
-* **Turbopack & Next.js Compiler**:
-  - Rust-based fast bundling engine powering instantaneous Hot Module Replacement (`HMR`) during development.
-
----
-
-## 4. Database & Storage Architecture
-
-### A. SQLite 3 with Write-Ahead Logging (WAL)
-* **Default Configuration**: Embedded zero-configuration relational database ideal for development, testing, and single-instance production deployments.
-* **Performance Enhancements**: WAL mode (`PRAGMA journal_mode=WAL;`) allows concurrent reads while writes are occurring without locking readers.
-
-### B. PostgreSQL 14+ Compatibility
-* **Production Scale**: All migrations and queries adhere strictly to ANSI SQL / Eloquent standards, enabling seamless connection switching to PostgreSQL for enterprise clusters without application code modification.
+Tuntas uses a unified root repository structure:
+- **Backend**: `app/`, `bootstrap/`, `config/`, `database/`, `routes/`, `storage/`, `tests/`
+- **Frontend**: `src/app/`, `src/components/`, `src/lib/`, `src/locales/`, `src/next.config.mjs`
+- **Container & Proxy**: `Dockerfile`, `docker-compose.yml`, `docker-entrypoint.sh`, `docker/nginx/conf.d/`
+- **Package Managers**:
+  - **pnpm** (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`) for Node.js dependencies.
+  - **Composer 2.8** (`composer.json`, `composer.lock`) for PHP dependencies with `--no-dev --optimize-autoloader` in production builds.
 
 ---
 
-## 5. Infrastructure & Containerization
+## 4. Database & File Storage
 
-* **Docker & Docker Compose**:
-  - Multi-stage container builds minimizing image sizes (`alpine` base images).
-  - Isolated bridge network (`tuntas-network`) securing communication between frontend and backend.
-  - Persistent volume mounts for database data (`api-db`) and file storage (`api-storage`).
-* **Process Management**:
-  - PHP-CLI built-in server for rapid development (`php artisan serve`).
-  - PHP-FPM / Nginx reverse proxy architecture for high-load production workloads.
+### A. MariaDB / AWS RDS (Production)
+- **Driver**: `mariadb` (`DB_CONNECTION=mariadb`) with TLS/SSL verification (`MYSQL_ATTR_SSL_CA=/etc/ssl/certs/global-bundle.pem`, `DB_SSL_VERIFY_CERT=true`).
+- **Concurrency**: InnoDB row-level locking (`lockForUpdate()`) for report submission/review transitions, note optimistic locking, and exam attempt sync.
 
+### B. SQLite 3 with WAL (Local Dev & Automated Testing)
+- Fast zero-config relational database used by `phpunit.xml` (`RefreshDatabase`) and local prototyping.
+
+### C. File & Avatar Storage
+- **Laravel `public` Disk**: Uploaded avatars and note attachments are stored under `storage/app/public/` and served via `/storage/...` (`php artisan storage:link` symlink in `public/storage`, proxied by Nginx in production and `src/next.config.mjs` in local Next.js dev).
+
+---
+
+## 5. Production Infrastructure & Containerization
+
+- **Docker Compose**:
+  - `tuntas` (`app`): Unified container running Supervisord (`PHP-FPM 8.3`, `Next.js 15` on `:3000`, `queue:work` daemon, and `schedule:run` cron).
+  - `tuntas-nginx` (`nginx`): Reverse proxy on ports `80` and `443` routing `/api/` to `app:9000` and `/` to `app:3000`.
+  - `tuntas-certbot` (`certbot`): Automated Let's Encrypt issuance and renewal (including `--preferred-profile shortlived` IP certificates).

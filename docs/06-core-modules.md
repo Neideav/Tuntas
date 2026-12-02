@@ -1,149 +1,84 @@
 # 06. Core Functional Modules Specification
 
-This document details the functional specifications, data models, state machines, and calculations powering the 11 integrated modules of the **Tuntas** platform.
+This document details the functional specifications, state machines, permission boundaries, and deterministic calculations powering **Tuntas v2.1.0**.
 
 ---
 
-## 1. Personal Command Dashboard
-The Dashboard serves as the executive summary cockpit synthesizing user productivity and academic data across domains.
-
-### Data Aggregation Pipeline (`DashboardController@index`)
-- **Summary Metrics**: Real-time counter of total tasks, completed tasks, pending tasks, and overdue tasks.
-- **Velocity Curve (7 Days)**: Daily task completions computed over the preceding 7 calendar days:
-  $$\text{Velocity}(d) = \sum_{t \in \text{Tasks}} \mathbb{I}(\text{status}(t) = \text{'completed'} \land \text{date}(\text{completed\_at}(t)) = d)$$
-- **Today's Priorities**: Top 5 urgent/high priority tasks due on or before current date.
-- **Active Projects**: Projects with status `active` showing calculated progress bars.
-- **Habit Daily Check-in**: Habits showing completion state for the current day.
-- **Upcoming Examinations**: Published exams within the next 14 days.
+## 1. Personal Command Dashboard (`DashboardController@index`)
+- **Summary Metrics**: Real-time counters for total, completed, pending, and overdue tasks.
+- **Velocity Curve (7 Days)**: Daily task completions over the preceding 7 calendar days.
+- **Today's Priorities**: Top urgent/high-priority tasks due on or before today.
+- **Active Projects & Habit Check-ins**: Live project progress bars and daily habit completion controls.
+- **Upcoming Examinations**: Published exams scheduled within the next 14 days.
 
 ---
 
-## 2. Advanced Task Management
-Implements enterprise-grade workflow execution across 4 Kanban lanes (`To-Do`, `On Progress`, `In Review`, `Completed`).
-
-### A. Lifecycle State Transitions
-```mermaid
-stateDiagram-v2
-    [*] --> Todo : Create Task
-    Todo --> OnProgress : Start Work
-    OnProgress --> InReview : Submit for Review
-    InReview --> Completed : Approved & Finished
-    InReview --> OnProgress : Revisions Needed
-    Completed --> Todo : Reopened
-    Completed --> [*] : Recurring Auto-Spawn Clone
-```
-
-### B. Recurring Tasks Engine
-When a task with `is_recurring = true` transitions to `completed`:
-1. Current record is frozen as `completed` with timestamp `completed_at` to preserve historical productivity metrics.
-2. The controller automatically clones a new instance:
-   - Sets `due_date` to $D + \Delta$ where $\Delta \in \{+1\text{ day}, +7\text{ days}, +1\text{ month}\}$.
-   - Resets status to `todo`.
-   - Duplicates all subtasks with `is_completed = false`.
-   - Preserves category, project association, and priority.
-
-### C. Subtask Completion Calculation
-$$\text{Subtask Ratio} = \frac{\sum \mathbb{I}(\text{subtask.is\_completed} = \text{true})}{\text{Total Subtasks}} \times 100\%$$
+## 2. Advanced Task Management & Multi-View Architecture
+All four task views (**Kanban**, **Table**, **List**, **Timelines**) consume the same underlying `tasks` dataset scoped by URL query parameters (`project_id`, `category`, `filter=my`, `view`):
+- **Sidebar-Driven View Switching**: Switching between `Kanban`, `Table`, `List`, and `Timelines` in `SecondarySidebar` updates `?project_id=<id>&view=<view>` without re-fetching or duplicating task records.
+- **Project & Category Scoping**: `GET /api/v1/tasks` enforces `tasks.view` authorization on `project_id` and filters tasks server-side (`per_page=200` in the board view); `TimelinesView` filters milestones strictly to the active `project_id`.
+- **Lifecycle & Dependencies**: Tasks transition across `todo`, `in_progress`, `in_review`, `completed`, and `cancelled`, enforcing dependency prerequisites (`blocked_by`), subtask checklists, `requires_report`, and `requires_review` gates.
+- **Recurring Tasks**: Completing a recurring task preserves the completed record and spawns the next scheduled instance (`daily`, `weekly`, `monthly`) with reset subtasks.
+- **Assignee Avatars**: `TaskController` eager-loads `assignee:id,name,email,avatar` on `index`, `store`, `show`, `update`, and `toggleStatus`, rendered via `UserAvatar` across Kanban, Table, and Timelines.
 
 ---
 
-## 3. Project Management & Progress Engine
-Enables tracking of strategic initiatives with dynamic progress recalculation.
-
-### Deterministic Progress Calculation
-$$\text{Project Progress} = \text{round}\left( \frac{\sum_{t \in \text{ProjectTasks}} \mathbb{I}(\text{status}(t) = \text{'completed'})}{|\text{ProjectTasks}|} \times 100 \right)$$
-- If the project contains no tasks, progress defaults to `0%` or reflects manual milestone completions.
-- Automatically updates whenever a linked task is created, updated, status-toggled, or deleted.
-
----
-
-## 4. Unified Calendar Aggregator
-Aggregates heterogeneous date-driven events into a normalized monthly/weekly view.
-
-### Event Normalization Mapping
-```mermaid
-classDiagram
-    class CalendarEventDTO {
-        +string id
-        +string type
-        +string title
-        +date date
-        +string priority
-        +string status
-        +string color
-    }
-    CalendarEventDTO <.. Task : "maps due_date"
-    CalendarEventDTO <.. Project : "maps deadline"
-    CalendarEventDTO <.. Examination : "maps starts_at"
-    CalendarEventDTO <.. HabitLog : "maps log_date"
-```
+## 3. Project Management, Categories, RBAC & Progress Engine
+- **Optional Categories**: `projects.category_id` is nullable (`nullOnDelete` foreign key). Projects can be created without a category, assigned/reassigned freely, and preserved if a category is deleted.
+- **Deterministic Progress Calculation (`Project::updateProgress()`)**:
+  $$\text{Project Progress} = \text{round}\left( \frac{\text{Completed Active Tasks} + \text{Completed Milestones}}{\text{Active Tasks (status} \neq \text{'cancelled')} + \text{Total Milestones}} \times 100 \right)$$
+  - Excludes `cancelled` tasks from both numerator and denominator.
+  - Guards against division-by-zero (`0%` when total is `0`).
+  - Automatically recalculates on task/milestone mutations and propagates to linked Goals.
+- **RBAC & Invitations**:
+  - `ProjectRole::ensureBuiltinRolesForProject()` initializes `owner`, `admin`, `member`, and `viewer` roles; custom roles support granular permission matrices.
+  - `InvitationService` unifies token-link and invitation-code validation inside `DB::transaction`, deriving the user's role strictly from the persisted invitation record.
+  - `ProjectMemberController::index()` returns each member's `avatar` URL alongside role metadata.
 
 ---
 
-## 5. Habit & Consistency Engine
-Builds long-term habits using atomic daily check-ins, continuous streaks, and freeze token protection.
-
-### Streak Calculation Algorithm
-- **Continuous Streak**: Count of consecutive calendar days with `status = 'completed'` or `status = 'frozen'`.
-- **Missed Day Handling**:
-  - If a user misses day $D$, but has `freeze_tokens > 0`, they can redeem a freeze token:
-    $$\text{freeze\_tokens} \leftarrow \text{freeze\_tokens} - 1, \quad \text{Log}(D) \leftarrow \text{'frozen'}$$
-  - If no token is redeemed and a gap $>1$ day exists, `current_streak` resets to `0`.
-- **Best Streak**:
-  $$\text{best\_streak} \leftarrow \max(\text{best\_streak}, \text{current\_streak})$$
-
----
-
-## 6. Goal Tracking & OKR Engine
-Manages quarterly objectives and key results with custom units of measure.
-
-### Milestone Weighted Progress
-Each milestone has `current_value` and `target_value`:
-$$\text{Milestone Progress}_i = \min\left(100, \frac{\text{current\_value}_i}{\text{target\_value}_i} \times 100\right)$$
-$$\text{Goal Progress} = \frac{1}{N} \sum_{i=1}^N \text{Milestone Progress}_i$$
+## 4. Notes & Markdown Documentation (`NoteController`, `RichTextEditor`)
+- **Context & Visibility Isolation**:
+  - Supports `workspace`, `project`, and `task` contexts.
+  - **Draft Author-Only Isolation**: Notes with `status = 'draft'` are visible **only** to their author (`$note->user_id === $user->id`), even inside shared projects.
+  - **Active Membership Enforcement**: Private project notes (`visibility = 'private'`) require active project membership, immediately blocking removed members.
+  - **Permission Elevation**: `convertToTask()` requires `notes.update` rather than `notes.view`.
+- **Filtering & Sorting**:
+  - `?pinned_only=1` returns exclusively `is_pinned = true` notes (the "Pinned Notes" view hides the unpinned "Other" section).
+  - `?status=draft` sorts strictly by `updated_at DESC` without `is_pinned` overriding recency.
+  - `summary()` `draft_notes` scopes `where('user_id', $user->id)` to match `index()`.
+- **Theme-Aware Colors & Markdown Editor**:
+  - `color` validates `^#[0-9A-Fa-f]{6}$` and normalizes to lowercase; `noteColors.ts` maps colors to low-glare dark charcoal surfaces in Dark Mode.
+  - `RichTextEditor` extracts fenced code blocks cleanly before inline Markdown rules, blocks `javascript:` URLs in preview, disables toolbar actions in Preview mode, preserves focus on line-start formatting, and prevents duplicate `POST /notes` autosave races via `latestStateRef`, `inFlightSaveRef`, and `cancelSignal` with `409` conflict handling.
 
 ---
 
-## 7. Dedicated Learning Management System (LMS)
-Structured knowledge repository linking Courses, Modules, Lessons, and Study Sessions.
-
-- **Content Organization**: Hierarchical Course $\rightarrow$ Module $\rightarrow$ Lesson taxonomy.
-- **Reading Resources**: Direct external links to reference PDFs, docs, and git repos.
-- **Focused Study Session Timer**: Built-in Pomodoro timer logging focused minutes to `learning_sessions`.
-
----
-
-## 8. Dedicated Examination Subsystem
-*(Detailed exhaustively in `docs/07-dedicated-examination-system.md`)*
-Autonomous subsystem supporting question banks, multi-type questions, timer locks, anti-leak answer sanitization, real-time autosync, proctoring violations, and auto-grading.
-
----
-
-## 9. Productivity & Learning Analytics
-- **Productivity Analytics (`GET /api/v1/analytics/productivity`)**:
-  - Task completion velocity by day and week.
-  - Distribution by priority (`urgent`, `high`, `medium`, `low`) and category.
-  - Project milestone delivery rates.
-  - Habit consistency score:
-    $$\text{Consistency} = \frac{\text{Total Logged Days}}{\text{Total Active Days}} \times 100\%$$
-- **Learning Analytics (`GET /api/v1/analytics/learning`)**:
-  - Total study hours and session frequencies by subject.
-  - Exam pass rates and average scores.
-  - 4-Tier grade distribution ($85-100\%$, $70-84\%$, $50-69\%$, $<50\%$).
+## 5. Work Reports & Review Workflow (`WorkReportController`)
+- **Lifecycle State Machine**:
+  `draft` -> `submitted` -> `in_review` -> (`revision_requested` -> `resubmitted` -> `in_review`) -> `approved` | `rejected`
+- **Concurrency & Authorization Guards**:
+  - Authors cannot review/approve their own reports (`403 Forbidden`).
+  - Duplicate active task-report submissions (`submitted`, `in_review`, `approved`) for the same task and author are rejected (`422`).
+  - `submit()`, `resubmit()`, and `applyReviewDecision()` re-check status inside `DB::transaction` with `lockForUpdate()`, returning `409 Conflict` on concurrent transitions.
+  - `update()` and `destroy()` are blocked once a report is `submitted`, `in_review`, or `approved`.
+  - `show()` computes `can_review` and `can_approve` server-side to gate review action buttons in `ReportDetailModal`.
+- **Metrics, Period Filters & Exports**:
+  - `GET /api/v1/reports/summary` and `index()` compute `review_queue` from the same reviewer-eligible query used by `?queue=pending`.
+  - Period filters (`all`, `today`, `this_week`, `30_days`, `custom`) validate `end_date >= start_date`.
+  - `GET /api/v1/reports/export-csv` streams filtered reports as UTF-8 CSV; `GET /api/v1/reports/{id}/export-pdf` generates formatted PDFs.
 
 ---
 
-## 10. Automated Notification Engine & Deadline Scanner
-- **Categorized In-App Alerts**: Filterable by `all`, `deadlines`, `exams`, `habits`, and `system`.
-- **Automated Deadline Scanner (`POST /api/v1/notifications/check-reminders`)**:
-  - Scans tasks due in $<24\text{ hours}$.
-  - Scans scheduled examinations starting in $<48\text{ hours}$.
-  - Computes deterministic hash `md5(user_id + type + target_id + today)` to ensure zero duplicate notifications within a 24-hour cycle.
+## 6. Unified Calendar, Habits, Goals, LMS & Analytics
+- **Calendar Aggregator**: Normalizes tasks, project deadlines, habit logs, and exam schedules into a unified monthly/weekly feed.
+- **Habits & Consistency Engine**: Tracks daily/weekday/weekly habits, numeric targets, `current_streak`, `best_streak`, and `freeze_tokens`.
+- **Goals & OKRs**: Weighted milestone progress rollups with custom units (`%`, `count`, `currency`, `score`).
+- **Learning Hub (LMS)**: Courses -> Modules -> Lessons with Pomodoro focus timer logging.
+- **Analytics (`AnalyticsService`)**: Period-filtered productivity/learning metrics and CSV exports (`productivity`, `tasks`, `projects`, `reports`, `learning`, `exams`).
 
 ---
 
-## 11. User Management & Security Settings
-- **Profile Updates**: Name, email, and avatar customization.
-- **Timezone Customization**: Supports Indonesian (`WIB`, `WITA`, `WIT`) and international (`UTC`, `PST`, `EST`) timezones for deadline alerts.
-- **Security**: Current password validation and salt updates.
-- **Multi-Tenant Protection**: Strict tenant isolation across all tables.
+## 7. 10-Language Localization & User Profile Sync
+- **10 Supported Locales**: `en` (canonical fallback), `id`, `ja`, `ko`, `zh-CN`, `es`, `fr`, `de`, `ar` (RTL), `pt` stored in `src/locales/<lang>/{common,workspace,productivity,settings}.json`.
+- **Priority Chain**: Explicit manual preference -> Browser/device language detection (`navigator.languages`) -> English fallback.
+- **Avatar Pipeline**: Uploaded via `AuthController::uploadAvatar()` to `public/storage/avatars/`, persisted on `users.avatar`, exposed on profile, member listings, reports, and task assignees, and synced across sessions with `invalidateApiCache` + window-focus refresh.

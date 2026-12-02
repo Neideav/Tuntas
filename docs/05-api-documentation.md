@@ -282,3 +282,78 @@
 ### `POST /api/v1/notifications/check-reminders`
 * **Summary**: Automated scanner checking tasks due in $<24\text{h}$ and exams scheduled in $<48\text{h}$. Prevents duplicate spam via a 1-hour event hash filter.
 
+---
+
+## 12. Notes & Collaborative Documentation
+
+### `GET /api/v1/notes`
+* **Query Params**: `context_type` (`workspace`, `project`, `task`), `project_id`, `task_id`, `status` (`draft`, `published`), `pinned_only=1`, `archived=1`, `search`.
+* **Rules**: Drafts are isolated strictly to their author (`user_id`); `status=draft` sorts by `updated_at DESC`; private project notes require active project membership.
+
+### `GET /api/v1/notes/summary`
+* **Summary**: Returns `total_notes`, `pinned_notes`, and `draft_notes` (scoped consistently to the authenticated user).
+
+### `POST /api/v1/notes` / `PUT /api/v1/notes/{id}`
+* **Validation**: `color` must match `^#[0-9A-Fa-f]{6}$` and is normalized to lowercase (`#ffffff` default). Supports optimistic locking via `version` (`409 Conflict` on stale concurrent saves).
+
+### `POST /api/v1/notes/{id}/pin` & `POST /api/v1/notes/{id}/convert-to-task`
+* **Summary**: Toggles `is_pinned`, or converts a note to a tracked task (requires `notes.update` permission).
+
+### `GET /api/v1/notes/{id}/versions` & `POST /api/v1/notes/{id}/versions/{versionId}/restore`
+* **Summary**: Lists historical snapshots and restores a selected version as a new monotonic snapshot.
+
+---
+
+## 13. Work Reports & Review Workflow
+
+### `GET /api/v1/reports` & `GET /api/v1/reports/summary`
+* **Query Params**: `queue=pending`, `context` (`workspace`, `project`, `task`), `project_id`, `status`, `type`, `period` (`all`, `today`, `this_week`, `30_days`, `custom`), `start_date`, `end_date` (`after_or_equal:start_date`), `search`, `sort_by`, `sort_dir`.
+* **Metrics**: Returns `total`, `draft`, `submitted`, `in_review`, `revision_requested`, `approved`, `rejected`, and `review_queue`.
+
+### `GET /api/v1/reports/export-csv` & `GET /api/v1/reports/{id}/export-pdf`
+* **Summary**: Streams filtered reports as UTF-8 CSV (`text/csv`) or downloads an individual report as a formatted PDF.
+
+### `POST /api/v1/reports` / `PUT /api/v1/reports/{id}` / `DELETE /api/v1/reports/{id}`
+* **Guards**: Blocks duplicate active task-report submissions (`422`); restricts `update()` and `destroy()` to `draft` and `revision_requested` states.
+
+### `GET /api/v1/reports/{id}`
+* **Summary**: Returns full report details, `reviews` audit trail with snapshots, and server-computed `can_review` / `can_approve` flags.
+
+### `POST /api/v1/reports/{id}/submit`, `start-review`, `request-revision`, `approve`, `reject`, `resubmit`
+* **Concurrency & RBAC**: Uses `DB::transaction` + `lockForUpdate()` returning `409 Conflict` on concurrent transitions; blocks author self-review/self-approval (`403 Forbidden`).
+
+---
+
+## 14. Project Members, Roles & Invitations
+
+### `GET /api/v1/projects/{project}/members`
+* **Summary**: Returns active project members (including `avatar`, `role_id`, `role`, `role_name`, `role_color`, `is_owner`) and `current_user` effective permissions.
+
+### `GET /api/v1/projects/{project}/roles` / `POST /api/v1/projects/{project}/roles`
+* **Summary**: Lists built-in/custom project roles and permission catalog; creates or updates custom permission matrices.
+
+### `POST /api/v1/projects/{project}/invitations` & `POST /api/v1/invitations/accept`
+* **Summary**: Creates email/token/code invitations and accepts them atomically inside `DB::transaction` via unified `InvitationService`.
+
+---
+
+## 15. Analytics & CSV Exports
+
+### `GET /api/v1/analytics/productivity` & `GET /api/v1/analytics/learning`
+* **Query Params**: `range` (`today`, `this_week`, `this_month`, `last_30_days`, `custom`), `start_date`, `end_date` (`after_or_equal:start_date`).
+
+### `GET /api/v1/analytics/export`
+* **Query Params**: `type` (`productivity`, `tasks`, `projects`, `reports`, `learning`, `exams`), `range`, `start_date`, `end_date`.
+* **Summary**: Streams period-filtered CSV analytics exports.
+
+---
+
+## 16. User Settings, Language & Avatar Sync
+
+### `GET /api/v1/settings` & `PUT /api/v1/settings`
+* **Summary**: Persists user preferences including `language` (`en`, `id`, `ja`, `ko`, `zh-CN`, `es`, `fr`, `de`, `ar`, `pt`), `language_mode` (`auto` / `manual`), `theme` (`light` / `dark`), and `timezone`.
+
+### `POST /api/v1/auth/avatar` & `DELETE /api/v1/auth/avatar`
+* **Summary**: Uploads or removes the user's profile avatar under `/storage/avatars/...` and updates `users.avatar` across all project/task/report queries.
+
+
