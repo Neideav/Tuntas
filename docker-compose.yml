@@ -43,6 +43,10 @@ services:
     image: nginx:alpine
     container_name: tuntas-nginx
     restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 4096
     ports:
       - "80:80"
       - "443:443"
